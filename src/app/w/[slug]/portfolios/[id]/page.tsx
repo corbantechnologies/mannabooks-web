@@ -26,13 +26,14 @@ const TABS = [["groups", "Groups"], ["services", "Services"], ["dates", "Dates a
 /** One client's account: every service, what it earns and costs, the dates that matter, documents, work and history. */
 export default function PortfolioPage() {
   const { id } = useParams<{ id: string }>();
-  const { slug, can } = useWorkspace();
+  const { slug, can, context } = useWorkspace();
   const router = useRouter();
   const qc = useQueryClient();
   const key = ["portfolio", slug, id];
   const q = useQuery({ queryKey: key, queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/portfolios/{id}/", { params: { path: { workspace: slug, id } } })) });
   const saved = (d: PortfolioDetail) => qc.setQueryData(key, d);
-  const asked = useSearchParams().get("tab");
+  const search = useSearchParams();
+  const asked = search.get("tab");
   const [tab, setTab] = useState<(typeof TABS)[number][0]>(TABS.some(([k]) => k === asked) ? asked as (typeof TABS)[number][0] : "services");
   const [group, setGroup] = useState<PortfolioGroup | null | undefined>(undefined);
   const [shut, setShut] = useState<Set<string>>(new Set());  // collapsed groups
@@ -42,7 +43,7 @@ export default function PortfolioPage() {
     onSuccess: (r, g) => { saved(r); toast.success(`${g.name} copied with its services. Rename it and change what differs.`); },
     onError: (e) => toast.error(e.message),
   });
-  const [invoicing, setInvoicing] = useState(false);
+  const [invoicing, setInvoicing] = useState(Boolean(search.get("invoice")));  // from Coming up: straight to the invoice, on its month
   const [settings, setSettings] = useState(false);
   const remove = useMutation({
     mutationFn: async () => unwrap(await api.DELETE("/api/v1/w/{workspace}/portfolios/{id}/", { params: { path: { workspace: slug, id } } })),
@@ -59,20 +60,22 @@ export default function PortfolioPage() {
     <div className="w-full">
       <Link href={`/w/${slug}/portfolios`} className="text-sm text-stone-500 hover:underline">&larr; Client portfolios</Link>
       <PageHeader title={d.customer_name} guide="client-portfolios"
-        description={<><PartyLink kind="customer" id={d.customer_id} name="Customer record" /> · {d.lead_name ? `Lead: ${d.lead_name}` : "No lead yet"} · standard margin {Number(d.target_margin)}%</>}
+        description={<><PartyLink kind="customer" id={d.customer_id} name="Customer record" /> · {d.lead_name ? `Lead: ${d.lead_name}` : "No lead yet"}
+          {d.client_since && <> · client since {fmtDate(d.client_since)}</>}
+          {(d.contract_start || d.contract_end) && <> · contract {d.contract_start ? fmtDate(d.contract_start) : "..."} to {d.contract_end ? fmtDate(d.contract_end) : "open-ended"}</>}
+          {" "}· standard margin {Number(d.target_margin)}%</>}
         actions={
-          <div className="flex flex-wrap gap-2">
-            {d.can_manage && <Button onClick={() => setGroup(null)}><Plus className="h-4 w-4" /> New group</Button>}
-            <ActionMenu actions={[
-              { label: "Make the month's invoice", onClick: () => setInvoicing(true), hidden: !(d.can_manage && can("invoices.create")) },
+          <ActionMenu actions={[
+              { label: "Make the invoice", onClick: () => setInvoicing(true), hidden: !(d.can_manage && can("invoices.create")) },
+              { label: "Statement for the client (PDF)", onClick: () => window.open(`/api/backend/api/v1/w/${slug}/portfolios/reports/statement/pdf/?portfolio=${id}`, "_blank"), hidden: !context.pdf_enabled },
               { label: "Add a service", onClick: () => addService(), hidden: !d.can_manage },
+              { label: "New group", onClick: () => setGroup(null), hidden: !d.can_manage },
+              { label: "Internal review (costs and margins)", href: `/w/${slug}/portfolios/${id}/report` },
               { label: "Reports for this client", href: `/w/${slug}/portfolios/reports?portfolio=${id}` },
-              { label: "Portfolio summary (print or PDF)", href: `/w/${slug}/portfolios/${id}/report` },
-              { label: "Lead, margin and notes", onClick: () => setSettings(true), hidden: !d.can_manage },
+              { label: "Client details: since, contract, lead", onClick: () => setSettings(true), hidden: !d.can_manage },
               { label: "Delete the portfolio", danger: true, hidden: !can("portfolios.manage"),
                 onClick: () => void ask("Delete this portfolio with its services, documents and history? The customer and their invoices stay.").then((ok) => ok && remove.mutate()) },
-            ]} />
-          </div>
+          ]} />
         } />
 
       <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
@@ -298,7 +301,7 @@ export default function PortfolioPage() {
       )}
 
       {group !== undefined && <GroupForm key={group?.id ?? "new"} portfolioId={id} group={group} onClose={() => setGroup(undefined)} onSaved={saved} />}
-      {invoicing && <MakeInvoice data={d} open onClose={() => setInvoicing(false)} />}
+      {invoicing && <MakeInvoice data={d} open onClose={() => setInvoicing(false)} initialMonth={search.get("invoice") ?? undefined} />}
       {settings && <SettingsModal d={d} onClose={() => setSettings(false)} onSaved={saved} />}
     </div>
   );
@@ -307,22 +310,29 @@ export default function PortfolioPage() {
 function SettingsModal({ d, onClose, onSaved }: { d: PortfolioDetail; onClose: () => void; onSaved: (p: PortfolioDetail) => void }) {
   const { slug, can } = useWorkspace();
   const people = useAssignees(slug);
-  const [f, setF] = useState({ lead_id: d.lead_id ?? "", target_margin: String(Number(d.target_margin)), notes: d.notes });
+  const [f, setF] = useState({ lead_id: d.lead_id ?? "", target_margin: String(Number(d.target_margin)), notes: d.notes,
+    client_since: d.client_since ?? "", contract_start: d.contract_start ?? "", contract_end: d.contract_end ?? "" });
   const save = useMutation({
     mutationFn: async () => unwrap(await api.PATCH("/api/v1/w/{workspace}/portfolios/{id}/", {
       params: { path: { workspace: slug, id: d.id } },
-      body: { ...(can("portfolios.manage") ? { lead_id: f.lead_id || null } : {}), target_margin: f.target_margin, notes: f.notes } as never,
+      body: { ...(can("portfolios.manage") ? { lead_id: f.lead_id || null } : {}), target_margin: f.target_margin, notes: f.notes,
+        client_since: f.client_since || null, contract_start: f.contract_start || null, contract_end: f.contract_end || null } as never,
     })),
     onSuccess: (p) => { onSaved(p); onClose(); },
   });
   return (
-    <Modal open title="Lead, margin and notes" onClose={onClose}>
+    <Modal open title="Client details" onClose={onClose}>
       <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+        <Field label="Client since" hint="When they started using your business. Shown on their statement."><Input type="date" value={f.client_since} onChange={(e) => setF({ ...f, client_since: e.target.value })} /></Field>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="Contract starts" hint="Optional: one contract for the whole account"><Input type="date" value={f.contract_start} onChange={(e) => setF({ ...f, contract_start: e.target.value })} /></Field>
+          <Field label="Contract ends" hint="Blank: open-ended"><Input type="date" value={f.contract_end} onChange={(e) => setF({ ...f, contract_end: e.target.value })} /></Field>
+        </div>
         {can("portfolios.manage") && (
           <Field label="Portfolio lead"><Select value={f.lead_id} onChange={(e) => setF({ ...f, lead_id: e.target.value })}><option value="">No one</option>{people.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}</Select></Field>
         )}
         <Field label="Standard margin (%)"><Input type="number" inputMode="decimal" min="0" max="95" step="0.5" value={f.target_margin} onChange={(e) => setF({ ...f, target_margin: e.target.value })} /></Field>
-        <Field label="Notes"><Textarea rows={4} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></Field>
+        <Field label="Notes"><Textarea rows={3} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></Field>
         <FormError error={save.error} />
         <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={onClose}>Cancel</Button><Button type="submit" loading={save.isPending}>Save</Button></div>
       </form>

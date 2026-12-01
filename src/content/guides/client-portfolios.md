@@ -6,6 +6,11 @@ A portfolio holds everything you provide one client: the services, what the clie
 
 **New portfolio**, choose the client, and choose the **portfolio lead**. The lead is the person in charge of this client. They find it under **My portfolios**, can change it, and get its reminders. Set your **standard margin** too, for example 30%. It is used to work out what each service should cost the client.
 
+Two shortcuts make it quick:
+
+- **Client since:** when they started using your business. It shows on their statement. A contract is optional: if the whole account has one, add it under **Client details** on the portfolio. Services follow it, so you don't enter contract dates on each service.
+- **Copy the services of:** most clients take the same services. Pick another client and their groups, services, prices and costs are copied in. Change what differs.
+
 Who sees what:
 
 - with *Client portfolios: view*, a person sees every client's portfolio;
@@ -14,11 +19,11 @@ Who sees what:
 
 ## Services
 
-**Add a service** for each thing you provide. Choose its kind: core product, maintenance retainer, renewal (domain, SSL), prepaid managed service, hosting or other.
+**Add a service** for each thing you provide. **Start from** fills it in with one pick: a service you already sell to another client (its latest price, cost and cycle) or one of your products. Or just type a new name. Choose its kind: core product, maintenance retainer, renewal (domain, SSL), prepaid managed service, hosting or other.
 
-- **The client pays:** the quantity, the price each, how often (monthly, every 3 or 6 months, yearly or one-off), the contract dates, and the **next bill date**. *On the invoice as* picks the product, which sets the income account and VAT.
-- **It costs you:** the cost per cycle, the supplier, and the date you must **renew with them**.
-- **Remind (days before):** how early the lead is told about each date (30 days unless you change it).
+- **The client pays:** the quantity, the price each, how often (monthly, every 3 or 6 months, yearly or one-off), and the **next bill date**. A new service starts on the client's usual bill date, so it lands on the same invoice. *On the invoice as* picks the product, which sets the income account and VAT.
+- **It costs you:** your estimate of what it costs to provide, per cycle. For usage-based bills (hosting you buy in bulk and share), your estimated share is enough. There's no supplier to enter.
+- **More:** only when needed: the service's own contract dates, how many days before its bill date to remind the lead (30 unless you change it), and notes.
 
 The portfolio works out every service's revenue, cost and margin **per month**, so monthly and yearly services can be compared. A service that costs more than it brings in is marked **Loses money**.
 
@@ -130,3 +135,9 @@ A few things to know:
 ## Tasks and notes
 
 **Tasks and notes** shows the client's open tasks, and the calls, meetings and notes logged on the customer, in one place. To link a task to the client, choose this customer on it.
+
+## Quick reference
+
+- **Bill a client:** on **Coming up**, each client shows once per bill date ("Bill the client: 9 services"). Click it and the month's invoice opens ready. **Make the draft invoice**. That's two clicks.
+- **Send a statement:** on **Client portfolios**, click **Statement** on the client's row, or on the portfolio open **Actions > Statement for the client (PDF)**. It's a landscape PDF, group by group with subtotals, with no costs.
+- **Internal review:** **Actions > Internal review**: costs, margins, the next 90 days and price changes, landscape, to print.

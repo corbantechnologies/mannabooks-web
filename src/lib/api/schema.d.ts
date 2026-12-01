@@ -7094,6 +7094,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/portfolios/reports/{key}/pdf/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description One report as a designed A4 landscape PDF, with the same choices as the report (client, group, lead, dates). */
+        get: operations["w_portfolios_reports_pdf_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/portfolios/resources/{id}/": {
         parameters: {
             query?: never;
@@ -7120,6 +7137,23 @@ export interface paths {
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
          */
         patch: operations["w_portfolios_resources_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/portfolios/saved-services/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The services you already sell, once each, with their latest price and cost: pick one when adding a service. */
+        get: operations["w_portfolios_saved_services_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/w/{workspace}/portfolios/services/{id}/": {
@@ -19561,7 +19595,18 @@ export interface components {
             lead_id?: string | null;
             /** Format: decimal */
             target_margin?: string;
+            /** Format: date */
+            client_since?: string | null;
+            /** Format: date */
+            contract_start?: string | null;
+            /** Format: date */
+            contract_end?: string | null;
             notes?: string;
+            /**
+             * Format: uuid
+             * @description New portfolio only: copy the groups and active services of this other portfolio
+             */
+            copy_from?: string | null;
         };
         PatchedPortfolioResourceInRequest: {
             kind?: components["schemas"]["PortfolioResourceInKindEnum"];
@@ -21149,6 +21194,12 @@ export interface components {
             due_soon: number;
             /** Format: decimal */
             target_margin: string;
+            /** Format: date */
+            client_since: string | null;
+            /** Format: date */
+            contract_start: string | null;
+            /** Format: date */
+            contract_end: string | null;
             notes: string;
             /** Format: date */
             today: string;
@@ -21244,7 +21295,18 @@ export interface components {
             lead_id?: string | null;
             /** Format: decimal */
             target_margin?: string;
+            /** Format: date */
+            client_since?: string | null;
+            /** Format: date */
+            contract_start?: string | null;
+            /** Format: date */
+            contract_end?: string | null;
             notes?: string;
+            /**
+             * Format: uuid
+             * @description New portfolio only: copy the groups and active services of this other portfolio
+             */
+            copy_from?: string | null;
         };
         PortfolioMade: {
             /** Format: uuid */
@@ -21424,6 +21486,25 @@ export interface components {
             lead_name: string;
             /** @description Dates in the next 30 days (or overdue) */
             due_soon: number;
+        };
+        /** @description A service you already sell to a client, to add to another in one pick: its latest price, cost and cycle. */
+        PortfolioSavedService: {
+            name: string;
+            kind: string;
+            /** Format: decimal */
+            quantity: string;
+            /** Format: decimal */
+            price: string;
+            billing_cycle: string;
+            /** Format: decimal */
+            cost: string;
+            cost_cycle: string;
+            /** Format: uuid */
+            product_id: string | null;
+            /** Format: uuid */
+            tax_rate_id: string | null;
+            /** @description How many clients have it */
+            clients: number;
         };
         /**
          * @description * `core_product` - Core product
@@ -39197,6 +39278,36 @@ export interface operations {
             };
         };
     };
+    w_portfolios_reports_pdf_retrieve: {
+        parameters: {
+            query?: {
+                as_at?: string;
+                end?: string;
+                group?: string;
+                lead?: string;
+                months?: string;
+                portfolio?: string;
+                start?: string;
+            };
+            header?: never;
+            path: {
+                key: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
     w_portfolios_resources_destroy: {
         parameters: {
             query?: never;
@@ -39243,6 +39354,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PortfolioDetail"];
+                };
+            };
+        };
+    };
+    w_portfolios_saved_services_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortfolioSavedService"][];
                 };
             };
         };

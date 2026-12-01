@@ -5,7 +5,7 @@ import clsx from "clsx";
 import { Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import toast from "react-hot-toast";
 
 import { ask } from "@/components/confirm";
@@ -262,11 +262,11 @@ export function PortfolioDocuments({ data, onSaved }: { data: PortfolioDetail; o
 }
 
 /** "Make this month's invoice": a preview of the lines due, then a draft invoice. */
-export function MakeInvoice({ data, open, onClose }: { data: PortfolioDetail; open: boolean; onClose: () => void }) {
+export function MakeInvoice({ data, open, onClose, initialMonth }: { data: PortfolioDetail; open: boolean; onClose: () => void; initialMonth?: string }) {
   const { slug } = useWorkspace();
   const router = useRouter();
-  const [month, setMonth] = useState(data.today.slice(0, 7));
-  const [byGroup, setByGroup] = useState(Boolean(data.invoice_by_group));
+  const [month, setMonth] = useState(initialMonth && /^\d{4}-\d{2}$/.test(initialMonth) ? initialMonth : data.today.slice(0, 7));
+  const byGroup = true;  // portfolio invoices always come group by group
   const preview = useQuery({
     queryKey: ["portfolio-invoice", slug, data.id, month, byGroup], enabled: open,
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/portfolios/{id}/invoice/", { params: { path: { workspace: slug, id: data.id }, query: { month: `${month}-01`, by_group: byGroup } } })),
@@ -279,20 +279,22 @@ export function MakeInvoice({ data, open, onClose }: { data: PortfolioDetail; op
   return (
     <Modal open={open} title="Make the month's invoice" onClose={onClose} size="lg">
       <div className="space-y-3">
-        <Field label="Month" hint="Everything due by the end of this month: one billing cycle per service, a line per app for hosting."><Input type="month" value={month} onChange={(e) => setMonth(e.target.value)} /></Field>
-        {data.groups.length > 0 && (
-          <label className="flex items-start gap-2 text-sm">
-            <input type="checkbox" className="mt-0.5" checked={byGroup} onChange={(e) => setByGroup(e.target.checked)} />
-            <span>Group the lines by group<span className="block text-xs text-stone-500">Each line starts with its group&apos;s name, group by group. Remembered for this client.</span></span>
-          </label>
-        )}
-        {pv?.already && <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">This month is already invoiced: <Link className="font-mono underline" href={`/w/${slug}/sales/invoices/${pv.already.invoice_id}`}>{pv.already.number}</Link>.</p>}
+        <Field label="Month" hint="Everything due by the end of this month and not billed yet, whatever its date: one billing cycle per service. A service added later can go on a second invoice."><Input type="month" value={month} onChange={(e) => setMonth(e.target.value)} /></Field>
+        {pv?.already && <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">Everything due this month is billed: <Link className="font-mono underline" href={`/w/${slug}/sales/invoices/${pv.already.invoice_id}`}>{pv.already.number}</Link>.</p>}
         {pv?.warning && <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">{pv.warning}</p>}
         {pv && (pv.lines.length === 0 ? <p className="text-sm text-stone-500">Nothing is due to bill by the end of this month.</p> : (
           <Table head={["Line", "Quantity", "Price", "Amount"]}>
-            {pv.lines.map((l, i) => (
-              <tr key={i}><Td>{l.description}</Td><Td className="text-right font-mono">{Number(l.quantity)}</Td><Td className="text-right font-mono">{fmt(l.unit_price)}</Td><Td className="text-right font-mono">{fmt(l.amount)}</Td></tr>
-            ))}
+            {pv.lines.map((l, i) => {
+              const section = data.groups.length ? (l.group || "Other services") : "";
+              const head = section && (i === 0 || (pv.lines[i - 1].group || "Other services") !== section);
+              const text = l.group && l.description.startsWith(`${l.group}: `) ? l.description.slice(l.group.length + 2) : l.description;
+              return (
+                <Fragment key={i}>
+                  {head && <tr><Td colSpan={4} className="bg-stone-50 text-xs font-semibold uppercase tracking-wide text-emerald-800">{section}</Td></tr>}
+                  <tr><Td className={section ? "pl-6" : ""}>{text}</Td><Td className="text-right font-mono">{Number(l.quantity)}</Td><Td className="text-right font-mono">{fmt(l.unit_price)}</Td><Td className="text-right font-mono">{fmt(l.amount)}</Td></tr>
+                </Fragment>
+              );
+            })}
             <tr className="font-medium"><Td colSpan={3}>Before VAT</Td><Td className="text-right font-mono">{fmt(pv.total)}</Td></tr>
           </Table>
         ))}
