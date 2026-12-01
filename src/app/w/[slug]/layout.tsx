@@ -207,8 +207,10 @@ const NAV: { section: string | null; items: NavItem[] }[] = [
       { href: "/accounting/trial-balance", label: "Trial balance", icon: Scale, perm: ["reports.view"] },
       { href: "/accounting/budgets", label: "Budgets", icon: Target, perm: ["budgets.view"] },
       { href: "/accounting/cost-centres", label: "Cost centres", icon: Tags, perm: ["budgets.view"] },
+      { href: "/accounting/revenue-streams", label: "Revenue streams", icon: Tags, perm: ["budgets.view"] },
       { href: "/accounting/fixed-assets", label: "Fixed assets", icon: Building2, perm: ["fixedassets.view"] },
       { href: "/accounting/opening-balances", label: "Opening balances", icon: BookOpenCheck, perm: ["openingbalances.view"] },
+      { href: "/accounting/months", label: "Months", icon: CalendarRange, perm: ["fiscalyears.view", "periods.view"] },
       { href: "/accounting/years", label: "Financial years", icon: CalendarRange, perm: ["fiscalyears.view", "periods.view"] },
       { href: "/accounting/currencies", label: "Currencies", icon: Coins, perm: ["currencies.view"] },
       { href: "/accounting/tax-rates", label: "Tax rates", icon: Percent, perm: ["taxrates.view"] },
@@ -265,7 +267,7 @@ const NAV: { section: string | null; items: NavItem[] }[] = [
 ];
 
 /** Pages about the whole business, hidden from someone limited to one department (the API refuses them too). */
-const WHOLE_BUSINESS = ["/accounting/chart", "/accounting/journals", "/accounting/trial-balance", "/accounting/opening-balances", "/accounting/years"];
+const WHOLE_BUSINESS = ["/accounting/chart", "/accounting/journals", "/accounting/trial-balance", "/accounting/opening-balances", "/accounting/years", "/accounting/months"];
 
 /** The module a menu item belongs to; switched-off modules leave the menu (their data stays). Null: always shown. */
 function moduleOf(href: string): string | null {
@@ -280,7 +282,7 @@ function moduleOf(href: string): string | null {
   if (href.startsWith("/banking")) return "banking";
   if (href.startsWith("/projects")) return "projects";
   if (href.startsWith("/crm")) return "crm";
-  if (["/accounting/budgets", "/accounting/cost-centres", "/accounting/fixed-assets", "/approvals"].some((p) => href.startsWith(p))) return "control";
+  if (["/accounting/budgets", "/accounting/cost-centres", "/accounting/revenue-streams", "/accounting/fixed-assets", "/approvals"].some((p) => href.startsWith(p))) return "control";
   if (["/me", "/leave", "/advances", "/payroll", "/work-reports"].some((p) => href === p || href.startsWith(`${p}/`))) return "people";
   return null;
 }

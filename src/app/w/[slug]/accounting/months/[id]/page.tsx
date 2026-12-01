@@ -1,28 +1,54 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { CheckCircle2, CircleAlert } from "lucide-react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { BarChart3, CheckCircle2, CircleAlert } from "lucide-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
+import toast from "react-hot-toast";
 
-import { Badge, Button, Card, EmptyState, ErrorState, Input, PageHeader, Spinner, Table, Td } from "@/components/ui";
+import { ActionMenu } from "@/components/action-menu";
+import { ask } from "@/components/confirm";
+import { Badge, Card, EmptyState, ErrorState, Input, PageHeader, Spinner, Table, Td } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { fmt, fmtDate, todayIso } from "@/lib/format";
+import { usePeriod } from "@/lib/period";
 import { sourceLink } from "@/lib/source-links";
 import { useWorkspace } from "@/lib/workspace";
 
 const DRAFT_PATH = { invoice: "sales/invoices", bill: "purchasing/bills", journal: "accounting/journals" } as const;
 const PAYROLL: Record<string, string> = { draft: "Payroll is still a draft", approved: "Payroll approved, not yet paid", paid: "Payroll paid", none: "Payroll not run yet" };
 
+/** The month's reports: each opens with the header's period set to this month. */
+const REPORTS: [string, string, string][] = [
+  ["Profit and loss", "accounting/reports/profit-and-loss", "Income, costs and profit for the month"],
+  ["Balance sheet", "accounting/reports/balance-sheet", "What the business owns and owes at the month's end"],
+  ["Trial balance", "accounting/trial-balance", "Every account's balance"],
+  ["VAT", "accounting/reports/vat", "Output and input VAT, for the return"],
+  ["Aged receivables", "accounting/reports/aged-receivables", "Who owes you, and how late"],
+  ["Aged payables", "accounting/reports/aged-payables", "Who you owe, and how late"],
+  ["Profit by department", "accounting/reports/by-department", "Side by side: departments, cost centres, projects or streams"],
+  ["Spending by category", "accounting/reports/by-category", "Where the money went"],
+  ["Revenue streams", "accounting/revenue-streams", "Income and profit per product or platform"],
+];
+
 /**
- * One month of the books: its figures, what is still unfinished, every document posted in it, and buttons to record
- * more into it (a bill, an expense, an invoice or a journal dated in the month).
+ * One month of the books: its figures, what is still unfinished, its reports, every document posted in it, and one menu to
+ * record more into it (money in and out, transfers, invoices, bills, payments, journals) or to close it.
  */
 export default function MonthPage() {
   const { slug, can } = useWorkspace();
   const { id } = useParams<{ id: string }>();
+  const router = useRouter();
+  const period = usePeriod();
   const [find, setFind] = useState("");
+  const act = useMutation({
+    mutationFn: async (action: "close" | "reopen") => action === "close"
+      ? unwrap(await api.POST("/api/v1/w/{workspace}/periods/{id}/close/", { params: { path: { workspace: slug, id } } }))
+      : unwrap(await api.POST("/api/v1/w/{workspace}/periods/{id}/reopen/", { params: { path: { workspace: slug, id } } })),
+    onSuccess: (pr) => toast.success(`${pr.name} is ${pr.status}`),
+    onError: (e) => toast.error(e.message),
+  });
   const q = useQuery({
     queryKey: ["period-summary", slug, id],
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/periods/{id}/summary/", { params: { path: { workspace: slug, id } } })),
@@ -46,22 +72,34 @@ export default function MonthPage() {
   const needle = find.trim().toLowerCase();
   const docs = m.documents.filter((d) => !needle || `${d.description} ${d.reference} ${d.number} ${d.source}`.toLowerCase().includes(needle));
   const actions: [string, string, boolean][] = [
-    ["Enter bill", `purchasing/bills/new?date=${date}`, can("bills.create")],
-    ["Record expense", `banking/expenses/new?date=${date}`, can("banking.spend") || can("expenses.create")],
+    ["Money in (other income)", `banking/income/new?date=${date}`, can("banking.receive") || can("banking.spend")],
+    ["Money out (expense)", `banking/expenses/new?date=${date}`, can("banking.spend") || can("expenses.create")],
+    ["Move money between accounts", `banking/transfers?form=new&date=${date}`, can("banking.transfer") || can("banking.spend")],
     ["New invoice", `sales/invoices/new?date=${date}`, can("invoices.create")],
+    ["Record a customer payment", `sales/payments/new?date=${date}`, can("payments.create")],
+    ["Enter a bill", `purchasing/bills/new?date=${date}`, can("bills.create")],
     ["Journal entry", `accounting/journals/new?date=${date}`, can("journals.create")],
   ];
+  const year = period.years.find((y) => y.start_date <= m.start_date && y.end_date >= m.end_date);
+  const openReport = (path: string) => {
+    if (year) period.setPeriod({ yearId: year.id, month: m.start_date.slice(0, 7) });  // reports follow the header's period
+    router.push(w(path));
+  };
 
   return (
     <div className="w-full">
-      <Link href={w("accounting/years")} className="text-sm text-stone-500 hover:underline">&larr; Financial years</Link>
+      <Link href={w("accounting/months")} className="text-sm text-stone-500 hover:underline">&larr; Months</Link>
       <PageHeader title={m.name} guide="financial-years"
         description={<>{fmtDate(m.start_date)} to {fmtDate(m.end_date)}, {m.fiscal_year_name}. <Badge tone={open ? "green" : "stone"}>{open ? "Open" : "Closed"}</Badge></>}
-        actions={open && <div className="flex flex-wrap gap-2">{actions.filter((a) => a[2]).map(([label, href], i) => (
-          <Link key={label} href={w(href)}><Button variant={i === 0 ? "primary" : "secondary"}>{label}</Button></Link>
-        ))}</div>} />
+        actions={<ActionMenu actions={[
+          ...actions.map(([label, href, allowed]) => ({ label, onClick: () => router.push(w(href)), hidden: !open || !allowed })),
+          { label: "Reports for this month", onClick: () => document.getElementById("month-reports")?.scrollIntoView({ behavior: "smooth" }) },
+          { label: `Close ${m.name}`, hidden: !open || !can("periods.manage"),
+            onClick: () => void ask(`Close ${m.name}? Nothing can be recorded in it until it is reopened.`).then((ok) => ok && act.mutate("close")) },
+          { label: `Reopen ${m.name}`, hidden: open || !can("periods.manage"), onClick: () => act.mutate("reopen") },
+        ]} />} />
       {!open && <p className="mb-4 rounded-md bg-stone-100 px-3 py-2 text-sm text-stone-700">This month is closed, so nothing can be recorded in it. Reopen it on Financial years to make changes.</p>}
-      {open && <p className="-mt-3 mb-4 text-xs text-stone-500">New documents from these buttons are dated {fmtDate(date)}; change the date on the form if needed.</p>}
+      {open && <p className="-mt-3 mb-4 text-xs text-stone-500">New documents from the menu are dated {fmtDate(date)}; change the date on the form if needed.</p>}
 
       <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
         <Stat label="Income" value={fmt(m.income)} />
@@ -87,6 +125,22 @@ export default function MonthPage() {
           </div>
         ))}
       </Card>
+
+      {can("reports.view") && (
+        <section id="month-reports" className="mb-6 scroll-mt-20">
+          <h2 className="mb-2 text-sm font-semibold">Reports for {m.name}</h2>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {REPORTS.map(([label, path, hint]) => (
+              <button key={path} type="button" onClick={() => openReport(path)}
+                className="flex items-start gap-3 rounded-lg border border-stone-200 bg-white p-3 text-left hover:border-brand-300 hover:bg-stone-50">
+                <BarChart3 className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" />
+                <span><span className="block text-sm font-medium text-stone-900">{label}</span><span className="block text-xs text-stone-500">{hint}</span></span>
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-stone-500">Each opens with the period at the top set to {m.name}. Print or download from the report.</p>
+        </section>
+      )}
 
       <div className="mb-2 flex flex-wrap items-end justify-between gap-2">
         <h2 className="text-sm font-semibold">Everything recorded in {m.name}</h2>

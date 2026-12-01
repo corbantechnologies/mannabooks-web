@@ -2,7 +2,7 @@
 
 import { useMutation } from "@tanstack/react-query";
 import clsx from "clsx";
-import { Check, X } from "lucide-react";
+import { Check, X, BellRing } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
@@ -98,6 +98,7 @@ export function ApprovalPanel({ docType, id }: { docType: DocType; id: string })
             <Button variant="secondary" onClick={() => setDeciding("rejected")}>Don&apos;t approve</Button>
             <Button onClick={() => setDeciding("approved")}>Approve</Button>
           </>}
+          {pending && req!.can_nudge && <NudgeButton id={req!.id} nudgedAt={req!.nudged_at} />}
           {pending && req!.can_cancel && <Button variant="ghost" loading={cancel.isPending} onClick={() => void ask("Withdraw this request?").then((ok) => ok && cancel.mutate(req!.id))}>Withdraw</Button>}
           {s.can_submit && <Button onClick={() => { submit.reset(); setSending(true); }}>{req?.status === "rejected" ? "Send again" : "Send for approval"}</Button>}
         </div>
@@ -129,5 +130,21 @@ export function ApprovalPanel({ docType, id }: { docType: DocType; id: string })
       ))}
       <DecideModal req={deciding ? req ?? null : null} decision={deciding ?? "approved"} onClose={() => setDeciding(null)} />
     </Card>
+  );
+}
+
+/** Remind whoever it's waiting on: in MannaBooks and by email, at most once an hour. */
+export function NudgeButton({ id, nudgedAt }: { id: string; nudgedAt?: string | null }) {
+  const { slug } = useWorkspace();
+  const nudge = useMutation({
+    mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/approvals/{id}/nudge/", { params: { path: { workspace: slug, id } }, body: {} })),
+    onSuccess: (r) => toast.success(`Reminded ${r.reminded.join(", ")}`),
+    onError: (e) => toast.error(e.message),
+  });
+  return (
+    <Button variant="secondary" loading={nudge.isPending} onClick={() => nudge.mutate()}
+      title={nudgedAt ? `Last reminded ${new Date(nudgedAt).toLocaleString()}` : "Send them a reminder"}>
+      <BellRing className="h-4 w-4" /> Remind
+    </Button>
   );
 }

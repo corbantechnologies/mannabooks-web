@@ -267,12 +267,16 @@ export function MakeInvoice({ data, open, onClose, initialMonth }: { data: Portf
   const router = useRouter();
   const [month, setMonth] = useState(initialMonth && /^\d{4}-\d{2}$/.test(initialMonth) ? initialMonth : data.today.slice(0, 7));
   const byGroup = true;  // portfolio invoices always come group by group
+  const [amounts, setAmounts] = useState<Record<string, string>>({});  // this bill's amounts, by service
   const preview = useQuery({
     queryKey: ["portfolio-invoice", slug, data.id, month, byGroup], enabled: open,
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/portfolios/{id}/invoice/", { params: { path: { workspace: slug, id: data.id }, query: { month: `${month}-01`, by_group: byGroup } } })),
   });
   const make = useMutation({
-    mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/portfolios/{id}/invoice/", { ...p(slug, data.id), body: { month: `${month}-01`, by_group: byGroup } })),
+    mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/portfolios/{id}/invoice/", { ...p(slug, data.id), body: {
+      month: `${month}-01`, by_group: byGroup,
+      amounts: Object.fromEntries(Object.entries(amounts).filter(([, v]) => v !== "").map(([k, v]) => [k, v])),
+    } as never })),
     onSuccess: (r) => router.push(`/w/${slug}/sales/invoices/${r.invoice_id}`),
   });
   const pv = preview.data;
@@ -291,11 +295,21 @@ export function MakeInvoice({ data, open, onClose, initialMonth }: { data: Portf
               return (
                 <Fragment key={i}>
                   {head && <tr><Td colSpan={4} className="bg-stone-50 text-xs font-semibold uppercase tracking-wide text-emerald-800">{section}</Td></tr>}
-                  <tr><Td className={section ? "pl-6" : ""}>{text}</Td><Td className="text-right font-mono">{Number(l.quantity)}</Td><Td className="text-right font-mono">{fmt(l.unit_price)}</Td><Td className="text-right font-mono">{fmt(l.amount)}</Td></tr>
+                  <tr className={l.usage_based ? "bg-amber-50/60" : ""}>
+                    <Td className={section ? "pl-6" : ""}>{text}{l.usage_based && <span className="ml-2 rounded bg-amber-100 px-1.5 text-xs text-amber-900">usage: set the amount</span>}</Td>
+                    <Td className="text-right font-mono">{Number(l.quantity)}</Td>
+                    <Td className="text-right font-mono">{fmt(l.unit_price)}</Td>
+                    <Td className="text-right font-mono">
+                      {l.editable ? (
+                        <Input aria-label={`Amount for ${text}`} type="number" inputMode="decimal" min="0" step="0.01" className="ml-auto w-32 text-right font-mono"
+                          value={amounts[l.service_id] ?? String(Number(l.amount))} onChange={(e) => setAmounts({ ...amounts, [l.service_id]: e.target.value })} />
+                      ) : fmt(l.amount)}
+                    </Td>
+                  </tr>
                 </Fragment>
               );
             })}
-            <tr className="font-medium"><Td colSpan={3}>Before VAT</Td><Td className="text-right font-mono">{fmt(pv.total)}</Td></tr>
+            <tr className="font-medium"><Td colSpan={3}>Before VAT</Td><Td className="text-right font-mono">{fmt(pv.lines.reduce((t, l) => t + (l.editable && amounts[l.service_id] !== undefined && amounts[l.service_id] !== "" ? Number(amounts[l.service_id]) : Number(l.amount)), 0))}</Td></tr>
           </Table>
         ))}
         <FormError error={make.error} />

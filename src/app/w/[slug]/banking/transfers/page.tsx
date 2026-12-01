@@ -8,7 +8,7 @@ import toast from "react-hot-toast";
 import { Badge, Button, Card, EmptyState, Field, FormError, Input, Modal, PageHeader, Select, Table, Td } from "@/components/ui";
 import { useBankAccounts } from "@/lib/api/banking";
 import { api, unwrap } from "@/lib/api/client";
-import { fmt, fmtDate, todayIso } from "@/lib/format";
+import { fmt, fmtDate, startDate } from "@/lib/format";
 import { useWorkspace, wsPath } from "@/lib/workspace";
 import { ask } from "@/components/confirm";
 
@@ -17,8 +17,8 @@ export default function TransfersPage() {
   const accounts = useBankAccounts(slug);
   const active = (accounts.data?.results ?? []).filter((a) => a.is_active);
   const list = useQuery({ queryKey: ["bank-transfers", slug], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/bank-transfers/", { params: { path: { workspace: slug }, query: { page_size: 100 } } })) });
-  const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ transfer_date: todayIso(), from_account_id: "", to_account_id: "", amount: "", fee: "0", reference: "" });
+  const [open, setOpen] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("form") === "new");  // from a month page
+  const [form, setForm] = useState({ transfer_date: startDate(), from_account_id: "", to_account_id: "", amount: "", fee: "0", reference: "" });
   const save = useMutation({
     mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/bank-transfers/", { ...wsPath(slug), body: form as never })),
     onSuccess: (t) => { toast.success(`${t.number} saved`); setOpen(false); },

@@ -17,6 +17,7 @@ import { api, unwrap } from "@/lib/api/client";
 import { useVatRates } from "@/lib/api/sales";
 import type { components } from "@/lib/api/schema";
 import type { BankStatementLine } from "@/lib/api/types";
+import { downloadReconciliation, downloadStatementLines } from "@/lib/bank-downloads";
 import { downloadCsv, fmt, fmtDate, todayIso } from "@/lib/format";
 import { kindLabel, sourceLink } from "@/lib/source-links";
 import { useWorkspace, wsPath } from "@/lib/workspace";
@@ -97,6 +98,7 @@ export default function BankAccountPage() {
         <>
           <div className="mb-3 flex flex-wrap items-center gap-3 print:hidden">
             <div className="w-52"><Select value={filter} onChange={(e) => setFilter(e.target.value)}><option value="unmatched">To match</option><option value="matched">Matched</option><option value="excluded">Ignored</option><option value="">All</option></Select></div>
+            <button type="button" className="text-sm text-brand-700 hover:underline" onClick={() => void downloadStatementLines(slug, id, a.name, filter)}><FileDown className="mr-1 inline h-4 w-4" />Download these lines (CSV)</button>
             <button type="button" className="text-sm text-brand-700 hover:underline" onClick={() => downloadTemplate()}><FileDown className="mr-1 inline h-4 w-4" />Statement template (CSV)</button>
           </div>
           <Card>
@@ -126,7 +128,8 @@ export default function BankAccountPage() {
               {recs.data!.results.map((r) => (
                 <tr key={r.id}><Td>{fmtDate(r.statement_date)}</Td><Td className="text-right font-mono">{fmt(r.statement_balance)}</Td>
                   <Td><Badge tone={r.status === "completed" ? "green" : "amber"}>{r.status === "completed" ? "Completed" : "In progress"}</Badge></Td>
-                  <Td><Link className="text-sm text-brand-700 hover:underline" href={`/w/${slug}/banking/reconciliations/${r.id}`}>Open</Link></Td></tr>
+                  <Td className="space-x-3 whitespace-nowrap text-right"><button type="button" className="text-sm text-brand-700 hover:underline" onClick={() => void downloadReconciliation(slug, r.id)}>Download</button>
+                    <Link className="text-sm text-brand-700 hover:underline" href={`/w/${slug}/banking/reconciliations/${r.id}`}>Open</Link></Td></tr>
               ))}
             </Table>
           </Card>

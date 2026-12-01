@@ -6,6 +6,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 
 import { api, fieldError, unwrap } from "@/lib/api/client";
+import { CurrencyFields, useActiveCurrencies } from "@/lib/api/currency";
 import { useCustomers } from "@/lib/api/sales";
 import type { Invoice, Quotation } from "@/lib/api/types";
 import { startDate } from "@/lib/format";
@@ -40,13 +41,17 @@ export function SalesDocForm({ kind, existing, initialCustomer, original, dealId
     second_date: (billing ? inv?.due_date : quote?.valid_until) ?? "",
     reference: existing?.reference ?? "",
     notes: existing?.notes ?? "", terms: existing?.terms ?? "",
+    currency: existing?.currency ?? "",
   });
   const yearWarning = useYearWarning(head.issue_date);
   const [tags, setTags] = useState(tagsOf(existing));
   const [includeTax, setIncludeTax] = useState(existing?.prices_include_tax ?? false);
   const [whole, setWhole] = useState<WholeDiscount>(noWholeDiscount);
   const [addingCustomer, setAddingCustomer] = useState(false);
-  const setCustomer = (id: string) => setHead((prev) => ({ ...prev, customer_id: id }));
+  const fx = useActiveCurrencies();
+  // a new document follows the customer's own currency (set on the customer); the base currency otherwise
+  const setCustomer = (id: string) => setHead((prev) => ({ ...prev, customer_id: id,
+    ...(existing ? {} : { currency: ((customers.data?.results ?? []).find((c) => c.id === id) as { currency?: string } | undefined)?.currency ?? "" }) }));
   async function pickCustomer(value: string) {
     if (value === "__new") return setAddingCustomer(true);
     if (value !== "__walkin") return setCustomer(value);
@@ -69,6 +74,7 @@ export function SalesDocForm({ kind, existing, initialCustomer, original, dealId
         reference: head.reference,
         notes: head.notes, ...(existing || head.terms.trim() ? { terms: head.terms } : {}),
         prices_include_tax: includeTax,
+        ...(fx.many ? { currency: head.currency || fx.base } : {}),
         lines: linesToRequest(lines),
         ...wholeDiscountBody(whole),
         ...tagsBody(tags),
@@ -116,9 +122,11 @@ export function SalesDocForm({ kind, existing, initialCustomer, original, dealId
           <Input type="date" value={head.second_date} onChange={(e) => setHead((prev) => ({ ...prev, second_date: e.target.value }))} />
         </Field>
         <div className="sm:col-span-2"><Field label="Customer's reference (LPO or order no.)"><Input value={head.reference} onChange={(e) => setHead((prev) => ({ ...prev, reference: e.target.value }))} /></Field></div>
+        <CurrencyFields currency={head.currency} onCurrency={(v) => setHead((prev) => ({ ...prev, currency: v }))}
+          hint="Converted at the rate recorded for its date when issued" />
         <TagPickers value={tags} onChange={setTags} />
       </Card>
-      <LinesEditor slug={slug} customerId={head.customer_id} lines={lines} setLines={setLines} includeTax={includeTax} setIncludeTax={setIncludeTax} currency={context.workspace.currency ?? "KES"} whole={whole} setWhole={setWhole} />
+      <LinesEditor slug={slug} customerId={head.customer_id} lines={lines} setLines={setLines} includeTax={includeTax} setIncludeTax={setIncludeTax} currency={head.currency || fx.base || context.workspace.currency || "KES"} whole={whole} setWhole={setWhole} />
       <Field label="Notes printed on the document"><Textarea value={head.notes} onChange={(e) => setHead((prev) => ({ ...prev, notes: e.target.value }))} /></Field>
       <Field label="Terms and conditions" hint={existing ? "Kept with this document once issued." : "Blank: your standard terms (or the customer's own) are filled in when you save. Type here to use different ones."}>
         <Textarea rows={3} value={head.terms} onChange={(e) => setHead((prev) => ({ ...prev, terms: e.target.value }))} placeholder={existing ? "" : "Your standard terms"} />

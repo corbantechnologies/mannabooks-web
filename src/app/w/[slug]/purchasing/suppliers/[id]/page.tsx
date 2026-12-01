@@ -14,7 +14,7 @@ import { Button, Card, EmptyState, ErrorState, Modal, PageHeader, Spinner, Table
 import { PayTo } from "@/components/pay-to";
 import { ActionMenu } from "@/components/action-menu";
 import { api, unwrap } from "@/lib/api/client";
-import { fmt, fmtDate, fmtNonZero } from "@/lib/format";
+import { fmt, fmtDate, fmtNonZero, downloadCsv } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
 
 export default function SupplierPage() {
@@ -31,7 +31,15 @@ export default function SupplierPage() {
       <PageHeader title={s.name} description={s.number} guide="suppliers"
         actions={
           <div className="flex flex-wrap gap-2">
-            <ActionMenu actions={[{ label: "Edit", onClick: () => setEditing(true), hidden: !can("suppliers.manage") }]} />
+            <ActionMenu actions={[
+              { label: "Edit", onClick: () => setEditing(true), hidden: !can("suppliers.manage") },
+              { label: "Download statement (CSV)", onClick: () => downloadCsv(`${s.name} statement.csv`, [
+                ["Date", "Document", "Number", "Their ref.", "Billed", "Paid", "Balance"],
+                ...rows.map((r) => [r.date, r.kind === "bill" ? "Bill" : r.kind === "set_off" ? "Set-off" : "Payment", r.number ?? "", r.reference ?? "",
+                  Number(r.billed) ? Number(r.billed).toFixed(2) : "", Number(r.paid) ? Number(r.paid).toFixed(2) : "", Number(r.balance).toFixed(2)]),
+                ["", "", "", "Balance owed", "", "", Number(closing_balance).toFixed(2)],
+              ]) },
+            ]} />
             <ActionMenu label="New" actions={[
               { label: "Bill", href: `/w/${slug}/purchasing/bills/new?supplier=${s.id}`, hidden: !can("bills.create") },
               { label: "Purchase order (LPO)", href: `/w/${slug}/purchasing/orders/new?supplier=${s.id}`, hidden: !can("purchaseorders.create") },

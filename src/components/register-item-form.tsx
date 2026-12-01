@@ -62,7 +62,7 @@ export function RegisterItemForm({ register, item }: { register: Register; item?
             <Field label="Responsible" hint={manager ? "Reminded about renewals; decides who gets access" : "Only someone who manages registers changes this"}>
               <Select value={f.owner_id} onChange={set("owner_id")} disabled={!manager}><option value="">Nobody (register managers)</option>{people.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}</Select>
             </Field>
-            {item && <Field label="Status"><Select value={f.status} onChange={set("status")}><option value="active">Active</option><option value="ended">Ended (kept for the record)</option></Select></Field>}
+            <Field label="Status"><Select value={f.status} onChange={set("status")}><option value="planned">To buy</option><option value="active">In use</option><option value="repair">Being repaired</option><option value="ended">Ended (kept for the record)</option><option value="disposed">Disposed</option></Select></Field>
           </div>
         </Card>
         <Card className="space-y-3 p-4 sm:p-5">

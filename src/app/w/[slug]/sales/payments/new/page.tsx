@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 
 import { Button, Card, EmptyState, Field, FormError, Input, PageHeader, Select, Table, Td, Textarea } from "@/components/ui";
 import { api, fieldError, unwrap } from "@/lib/api/client";
+import { CurrencyFields, useActiveCurrencies } from "@/lib/api/currency";
 import { METHODS, depositFor, useCustomers, useDepositAccounts } from "@/lib/api/sales";
 import { fmt, fmtDate, todayIso } from "@/lib/format";
 import { useWorkspace, wsPath } from "@/lib/workspace";
@@ -20,7 +21,10 @@ function NewPayment() {
   const deposits = useDepositAccounts(slug);
   const [form, setForm] = useState({
     customer_id: params.get("customer") ?? "", payment_date: todayIso(), amount: "", method: "mpesa", reference: "", deposit_account_id: "", notes: "",
+    currency: "", exchange_rate: "",
   });
+  const fx = useActiveCurrencies();
+  const code = form.currency || fx.base;
   const [applied, setApplied] = useState<Record<string, string>>({});
   const open = useQuery({
     queryKey: ["invoices", slug, "open", form.customer_id],
@@ -30,7 +34,7 @@ function NewPayment() {
       querySerializer: { array: { style: "form", explode: false } },  // django-filter wants status__in=a,b
     })),
   });
-  const invoices = open.data?.results ?? [];
+  const invoices = (open.data?.results ?? []).filter((i) => !fx.many || (i.currency || fx.base) === code);  // only invoices in the payment's currency
   const appliedTotal = Object.values(applied).reduce((s, v) => s + (Number(v) || 0), 0);
   const amount = Number(form.amount) || 0;
 
@@ -49,7 +53,7 @@ function NewPayment() {
     mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/payments/", {
       ...wsPath(slug),
       body: {
-        ...form, method: form.method as "mpesa",
+        ...form, method: form.method as "mpesa", currency: form.currency || undefined, exchange_rate: form.exchange_rate || undefined,
         ...(form.method === "voucher" ? { deposit_account_id: undefined } : { deposit_account_id: form.deposit_account_id || depositFor(deposits.data, form.method) }),
         allocations: Object.entries(applied).filter(([, v]) => Number(v) > 0).map(([invoice_id, v]) => ({ invoice_id, amount: v })),
       },
@@ -73,7 +77,9 @@ function NewPayment() {
             </Field>
           </div>
           <Field label="Date" error={fieldError(save.error, "payment_date")}><Input type="date" required value={form.payment_date} onChange={set("payment_date")} /></Field>
-          <Field label={`Amount (${context.workspace.currency})`} error={fieldError(save.error, "amount")}>
+          <CurrencyFields currency={form.currency} rate={form.exchange_rate} withRate hint="The currency they paid in; only invoices in it are listed"
+            onCurrency={(v) => { setApplied({}); setForm((prev) => ({ ...prev, currency: v, exchange_rate: "" })); }} onRate={(v) => setForm((prev) => ({ ...prev, exchange_rate: v }))} />
+          <Field label={`Amount (${code || context.workspace.currency})`} error={fieldError(save.error, "amount")}>
             <Input required inputMode="decimal" value={form.amount} onChange={set("amount")} onBlur={() => appliedTotal === 0 && amount > 0 && autoApply(amount)} />
           </Field>
           <Field label="Method"><Select value={form.method} onChange={(e) => setForm((prev) => ({ ...prev, method: e.target.value, deposit_account_id: "" }))}>{METHODS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}</Select></Field>

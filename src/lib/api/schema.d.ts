@@ -1386,6 +1386,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/approvals/{id}/nudge/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Remind the approvers it's waiting on (the sender, or approvals.manage). At most once an hour. */
+        post: operations["w_approvals_nudge_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/approvals/status/": {
         parameters: {
             query?: never;
@@ -8254,6 +8271,23 @@ export interface paths {
         patch: operations["w_registers_partial_update"];
         trace?: never;
     };
+    "/api/v1/w/{workspace}/registers/events/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Remove a history line logged by mistake (the item's status stays as it is). */
+        delete: operations["w_registers_events_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/registers/items/": {
         parameters: {
             query?: never;
@@ -8302,6 +8336,23 @@ export interface paths {
         put?: never;
         /** @description Ask to use it (a login to a tool, say): the person responsible decides. */
         post: operations["w_registers_items_ask_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/registers/items/{id}/events/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Log what happened to an item (bought, repaired, relicensed, disposed...). Some change its status. */
+        post: operations["w_registers_items_events_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8931,6 +8982,60 @@ export interface paths {
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
          */
         get: operations["w_reports_vat_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/revenue-streams/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Anyone in the workspace can read revenue streams (documents pick them); budgets.manage changes them. */
+        get: operations["w_revenue_streams_list"];
+        put?: never;
+        /** @description Anyone in the workspace can read revenue streams (documents pick them); budgets.manage changes them. */
+        post: operations["w_revenue_streams_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/revenue-streams/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Anyone in the workspace can read revenue streams (documents pick them); budgets.manage changes them. */
+        get: operations["w_revenue_streams_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description Anyone in the workspace can read revenue streams (documents pick them); budgets.manage changes them. */
+        delete: operations["w_revenue_streams_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Anyone in the workspace can read revenue streams (documents pick them); budgets.manage changes them. */
+        patch: operations["w_revenue_streams_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/revenue-streams/results/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Each stream's income, costs and profit for a period, month by month (reports.view). */
+        get: operations["w_revenue_streams_results_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -10791,6 +10896,12 @@ export interface components {
             readonly waiting_on: string[];
             readonly can_decide: boolean;
             readonly can_cancel: boolean;
+            readonly can_nudge: boolean;
+            /**
+             * Format: date-time
+             * @description When the approvers were last reminded by the sender
+             */
+            nudged_at?: string | null;
             readonly requested_by_name: string;
             /** @description What it is for, from the person who sent it, so approvers understand it */
             note?: string;
@@ -11668,6 +11779,13 @@ export interface components {
             /** Format: uuid */
             supplier_id?: string;
             readonly supplier_name: string;
+            /** @description Blank: the base currency */
+            currency?: string;
+            /**
+             * Format: decimal
+             * @description 1 unit of its currency in the base currency, on its date
+             */
+            readonly exchange_rate: string;
             prices_include_tax?: boolean;
             reference?: string;
             notes?: string;
@@ -11689,6 +11807,9 @@ export interface components {
             /** Format: uuid */
             project_id?: string | null;
             readonly project_name: string;
+            /** Format: uuid */
+            revenue_stream_id?: string | null;
+            readonly revenue_stream_name: string;
             /** @description Recorded in bulk: the supplier's invoice and eTIMS numbers and line details still to add */
             readonly needs_details: boolean;
             supplier_invoice_number?: string;
@@ -11807,6 +11928,8 @@ export interface components {
         BillRequest: {
             /** Format: uuid */
             supplier_id?: string;
+            /** @description Blank: the base currency */
+            currency?: string;
             prices_include_tax?: boolean;
             reference?: string;
             notes?: string;
@@ -11818,6 +11941,8 @@ export interface components {
             cost_center_id?: string | null;
             /** Format: uuid */
             project_id?: string | null;
+            /** Format: uuid */
+            revenue_stream_id?: string | null;
             supplier_invoice_number?: string;
             /** @description The CU invoice number on the supplier's eTIMS invoice */
             supplier_etims_number?: string;
@@ -13248,6 +13373,9 @@ export interface components {
             /** Format: uuid */
             project_id?: string | null;
             readonly project_name: string;
+            /** Format: uuid */
+            revenue_stream_id?: string | null;
+            readonly revenue_stream_name: string;
             readonly etims_status: components["schemas"]["EtimsStatusEnum"] | components["schemas"]["BlankEnum"];
             readonly etims_cu_invoice_number: string;
             readonly etims_signature: string;
@@ -13293,6 +13421,8 @@ export interface components {
             cost_center_id?: string | null;
             /** Format: uuid */
             project_id?: string | null;
+            /** Format: uuid */
+            revenue_stream_id?: string | null;
             /** Format: uuid */
             invoice_id?: string | null;
             reason: string;
@@ -14214,6 +14344,9 @@ export interface components {
             /** Format: uuid */
             project_id?: string | null;
             readonly project_name: string;
+            /** Format: uuid */
+            revenue_stream_id?: string | null;
+            readonly revenue_stream_name: string;
         };
         ExpenseBulkRequest: {
             /** @description Each an expense, as for one; all are saved or none */
@@ -14293,6 +14426,8 @@ export interface components {
             cost_center_id?: string | null;
             /** Format: uuid */
             project_id?: string | null;
+            /** Format: uuid */
+            revenue_stream_id?: string | null;
         };
         ExpenseVoidRequest: {
             reason: string;
@@ -15472,6 +15607,9 @@ export interface components {
             /** Format: uuid */
             project_id?: string | null;
             readonly project_name: string;
+            /** Format: uuid */
+            revenue_stream_id?: string | null;
+            readonly revenue_stream_name: string;
             readonly etims_status: components["schemas"]["EtimsStatusEnum"] | components["schemas"]["BlankEnum"];
             readonly etims_cu_invoice_number: string;
             readonly etims_signature: string;
@@ -15548,6 +15686,8 @@ export interface components {
             cost_center_id?: string | null;
             /** Format: uuid */
             project_id?: string | null;
+            /** Format: uuid */
+            revenue_stream_id?: string | null;
             /**
              * Format: decimal
              * @description Percent off the whole document
@@ -16751,6 +16891,13 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        NudgeRequest: {
+            /** @description Optional: a line to add to the reminder */
+            message?: string;
+        };
+        Nudged: {
+            reminded: string[];
+        };
         /** @enum {unknown} */
         NullEnum: null;
         OnlineOrder: {
@@ -16997,6 +17144,9 @@ export interface components {
             /** Format: uuid */
             project_id?: string | null;
             readonly project_name: string;
+            /** Format: uuid */
+            revenue_stream_id?: string | null;
+            readonly revenue_stream_name: string;
         };
         OtherIncomeRequest: {
             /** Format: date */
@@ -17012,6 +17162,8 @@ export interface components {
             cost_center_id?: string | null;
             /** Format: uuid */
             project_id?: string | null;
+            /** Format: uuid */
+            revenue_stream_id?: string | null;
         };
         /**
          * @description * `dropped` - Dropped
@@ -18896,6 +19048,8 @@ export interface components {
         PatchedBillRequest: {
             /** Format: uuid */
             supplier_id?: string;
+            /** @description Blank: the base currency */
+            currency?: string;
             prices_include_tax?: boolean;
             reference?: string;
             notes?: string;
@@ -18907,6 +19061,8 @@ export interface components {
             cost_center_id?: string | null;
             /** Format: uuid */
             project_id?: string | null;
+            /** Format: uuid */
+            revenue_stream_id?: string | null;
             supplier_invoice_number?: string;
             /** @description The CU invoice number on the supplier's eTIMS invoice */
             supplier_etims_number?: string;
@@ -19350,6 +19506,8 @@ export interface components {
             cost_center_id?: string | null;
             /** Format: uuid */
             project_id?: string | null;
+            /** Format: uuid */
+            revenue_stream_id?: string | null;
             /**
              * Format: decimal
              * @description Percent off the whole document
@@ -19671,6 +19829,8 @@ export interface components {
             /** Format: decimal */
             price?: string;
             billing_cycle?: components["schemas"]["BillingCycleEnum"];
+            /** @description The amount changes each bill: set it when making the invoice */
+            usage_based?: boolean;
             /** Format: date */
             contract_start?: string | null;
             /** Format: date */
@@ -19824,6 +19984,8 @@ export interface components {
         PatchedPurchaseOrderRequest: {
             /** Format: uuid */
             supplier_id?: string;
+            /** @description Blank: the base currency */
+            currency?: string;
             prices_include_tax?: boolean;
             reference?: string;
             notes?: string;
@@ -19834,6 +19996,8 @@ export interface components {
             cost_center_id?: string | null;
             /** Format: uuid */
             project_id?: string | null;
+            /** Format: uuid */
+            revenue_stream_id?: string | null;
             /** Format: date */
             order_date?: string;
             /** Format: date */
@@ -19860,6 +20024,8 @@ export interface components {
             cost_center_id?: string | null;
             /** Format: uuid */
             project_id?: string | null;
+            /** Format: uuid */
+            revenue_stream_id?: string | null;
             /**
              * Format: decimal
              * @description Percent off the whole document
@@ -19958,6 +20124,15 @@ export interface components {
             /** @description Also goes to these team members */
             copy_to_membership_ids?: string[];
         };
+        /** @description For a ModelSerializer with a `code` field: a blank code gets the next one from the `code_key` sequence. */
+        PatchedRevenueStreamRequest: {
+            /** @description Blank: numbered for you (RS-001) */
+            code?: string;
+            name?: string;
+            kind?: components["schemas"]["RevenueStreamKindEnum"];
+            description?: string;
+            is_active?: boolean;
+        };
         PatchedRoleRequest: {
             name?: string;
             description?: string;
@@ -19973,6 +20148,8 @@ export interface components {
         PatchedServiceOrderRequest: {
             /** Format: uuid */
             supplier_id?: string;
+            /** @description Blank: the base currency */
+            currency?: string;
             prices_include_tax?: boolean;
             reference?: string;
             notes?: string;
@@ -19983,6 +20160,8 @@ export interface components {
             cost_center_id?: string | null;
             /** Format: uuid */
             project_id?: string | null;
+            /** Format: uuid */
+            revenue_stream_id?: string | null;
             /** Format: date */
             order_date?: string;
             /** Format: date */
@@ -20380,6 +20559,13 @@ export interface components {
             payment_date: string;
             /** Format: decimal */
             amount: string;
+            /** @description Blank: the invoices' currency, else the base currency */
+            currency?: string;
+            /**
+             * Format: decimal
+             * @description Leave out: the rate recorded for the payment date
+             */
+            exchange_rate?: string;
             method: components["schemas"]["PaymentMethodEnum"];
             /** @description M-Pesa code, cheque or bank reference */
             reference?: string;
@@ -20545,6 +20731,13 @@ export interface components {
             payment_date: string;
             /** Format: decimal */
             amount: string;
+            /** @description Blank: the invoices' currency, else the base currency */
+            currency?: string;
+            /**
+             * Format: decimal
+             * @description Leave out: the rate recorded for the payment date
+             */
+            exchange_rate?: string;
             method: components["schemas"]["PaymentMethodEnum"];
             /** @description M-Pesa code, cheque or bank reference */
             reference?: string;
@@ -21363,6 +21556,10 @@ export interface components {
             month: string;
             /** @description List the lines group by group (remembered for this client) */
             by_group?: boolean;
+            /** @description {service_id: amount before VAT} for this bill: the real amount of a usage-based service, or any change */
+            amounts?: {
+                [key: string]: string;
+            };
         };
         PortfolioNamed: {
             /** Format: uuid */
@@ -21420,6 +21617,10 @@ export interface components {
         PortfolioPreviewLine: {
             /** Format: uuid */
             service_id: string;
+            /** @description An estimate: set the real amount before making the invoice */
+            usage_based: boolean;
+            /** @description The amount can be changed for this bill (not a hosted app's line) */
+            editable: boolean;
             /** @description The group's name, or blank */
             group: string;
             description: string;
@@ -21601,6 +21802,8 @@ export interface components {
             /** Format: decimal */
             price?: string;
             billing_cycle?: components["schemas"]["BillingCycleEnum"];
+            /** @description The amount changes each bill: set it when making the invoice */
+            usage_based?: boolean;
             /** Format: date */
             contract_start?: string | null;
             /** Format: date */
@@ -21650,6 +21853,7 @@ export interface components {
             price: string;
             billing_cycle: string;
             billing_cycle_label: string;
+            usage_based: boolean;
             /** Format: date */
             contract_start: string | null;
             /** Format: date */
@@ -22445,6 +22649,13 @@ export interface components {
             /** Format: uuid */
             supplier_id: string;
             readonly supplier_name: string;
+            /** @description Blank: the base currency */
+            currency?: string;
+            /**
+             * Format: decimal
+             * @description 1 unit of its currency in the base currency, on its date
+             */
+            readonly exchange_rate: string;
             prices_include_tax?: boolean;
             reference?: string;
             notes?: string;
@@ -22465,6 +22676,9 @@ export interface components {
             /** Format: uuid */
             project_id?: string | null;
             readonly project_name: string;
+            /** Format: uuid */
+            revenue_stream_id?: string | null;
+            readonly revenue_stream_name: string;
             /** Format: date */
             order_date?: string;
             /** Format: date */
@@ -22480,6 +22694,8 @@ export interface components {
         PurchaseOrderRequest: {
             /** Format: uuid */
             supplier_id: string;
+            /** @description Blank: the base currency */
+            currency?: string;
             prices_include_tax?: boolean;
             reference?: string;
             notes?: string;
@@ -22490,6 +22706,8 @@ export interface components {
             cost_center_id?: string | null;
             /** Format: uuid */
             project_id?: string | null;
+            /** Format: uuid */
+            revenue_stream_id?: string | null;
             /** Format: date */
             order_date?: string;
             /** Format: date */
@@ -22553,6 +22771,9 @@ export interface components {
             /** Format: uuid */
             project_id?: string | null;
             readonly project_name: string;
+            /** Format: uuid */
+            revenue_stream_id?: string | null;
+            readonly revenue_stream_name: string;
             readonly status: components["schemas"]["QuotationStatusEnum"];
             /** Format: date */
             valid_until?: string;
@@ -22595,6 +22816,8 @@ export interface components {
             cost_center_id?: string | null;
             /** Format: uuid */
             project_id?: string | null;
+            /** Format: uuid */
+            revenue_stream_id?: string | null;
             /**
              * Format: decimal
              * @description Percent off the whole document
@@ -22697,6 +22920,9 @@ export interface components {
             /** Format: uuid */
             project_id?: string | null;
             readonly project_name: string;
+            /** Format: uuid */
+            revenue_stream_id?: string | null;
+            readonly revenue_stream_name: string;
             readonly etims_status: components["schemas"]["EtimsStatusEnum"] | components["schemas"]["BlankEnum"];
             readonly etims_cu_invoice_number: string;
             readonly etims_signature: string;
@@ -22752,6 +22978,8 @@ export interface components {
             cost_center_id?: string | null;
             /** Format: uuid */
             project_id?: string | null;
+            /** Format: uuid */
+            revenue_stream_id?: string | null;
             /**
              * Format: decimal
              * @description Percent off the whole document
@@ -22972,6 +23200,26 @@ export interface components {
             /** @description Blank with a preset: the preset's name */
             name?: string;
         };
+        /**
+         * @description * `bought` - Bought
+         *     * `repair_out` - Sent for repair
+         *     * `repaired` - Repaired
+         *     * `serviced` - Serviced or inspected
+         *     * `relicensed` - Relicensed or renewed
+         *     * `moved` - Moved or handed over
+         *     * `disposed` - Disposed (sold, scrapped, given away)
+         *     * `note` - Note
+         * @enum {string}
+         */
+        RegisterEventInKindEnum: "bought" | "repair_out" | "repaired" | "serviced" | "relicensed" | "moved" | "disposed" | "note";
+        RegisterEventInRequest: {
+            kind: components["schemas"]["RegisterEventInKindEnum"];
+            /** Format: date */
+            on: string;
+            /** Format: decimal */
+            cost?: string | null;
+            note?: string;
+        };
         RegisterField: {
             key?: string;
             label: string;
@@ -23000,6 +23248,9 @@ export interface components {
             register_name: string;
             name: string;
             status: string;
+            status_label: string;
+            /** @description Its history, newest first */
+            events: components["schemas"]["_Event"][];
             /** Format: uuid */
             supplier_id: string | null;
             supplier_name: string;
@@ -23063,11 +23314,14 @@ export interface components {
             };
         };
         /**
-         * @description * `active` - Active
+         * @description * `planned` - To buy
+         *     * `active` - In use
+         *     * `repair` - Being repaired
          *     * `ended` - Ended
+         *     * `disposed` - Disposed
          * @enum {string}
          */
-        RegisterItemInStatusEnum: "active" | "ended";
+        RegisterItemInStatusEnum: "planned" | "active" | "repair" | "ended" | "disposed";
         RegisterItemList: {
             items: components["schemas"]["RegisterItem"][];
             money_shown: boolean;
@@ -23114,6 +23368,20 @@ export interface components {
             is_active?: boolean;
             /** @description Active items */
             readonly items: number;
+            /**
+             * @description Items to buy
+             * @default 0
+             */
+            readonly planned: number;
+            /** @default 0 */
+            readonly in_repair: number;
+            /**
+             * Format: decimal
+             * @description Null: your role does not show costs
+             */
+            readonly monthly_cost: string | null;
+            /** @default 0 */
+            readonly renewing_soon: number;
         };
         RelatedDocument: {
             kind: string;
@@ -23407,6 +23675,75 @@ export interface components {
             requested_for_membership_id?: string | null;
             /** @description Also goes to these team members */
             copy_to_membership_ids?: string[];
+        };
+        /** @description For a ModelSerializer with a `code` field: a blank code gets the next one from the `code_key` sequence. */
+        RevenueStream: {
+            /** Format: uuid */
+            readonly id: string;
+            /** @description Blank: numbered for you (RS-001) */
+            code?: string;
+            name: string;
+            kind?: components["schemas"]["RevenueStreamKindEnum"];
+            description?: string;
+            is_active?: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `saas` - SaaS or subscription
+         *     * `app` - App
+         *     * `licence` - Licence or royalty (IP)
+         *     * `platform` - Platform or marketplace
+         *     * `services` - Services or consulting
+         *     * `hosting` - Hosting or infrastructure
+         *     * `products` - Products
+         *     * `other` - Other
+         * @enum {string}
+         */
+        RevenueStreamKindEnum: "saas" | "app" | "licence" | "platform" | "services" | "hosting" | "products" | "other";
+        RevenueStreamMonth: {
+            /** Format: date */
+            month: string;
+            /** Format: decimal */
+            income: string;
+            /** Format: decimal */
+            costs: string;
+        };
+        RevenueStreamReport: {
+            /** Format: date */
+            from_date: string;
+            /** Format: date */
+            to_date: string;
+            streams: components["schemas"]["RevenueStreamResult"][];
+            /** Format: decimal */
+            income: string;
+            /** Format: decimal */
+            tagged_income: string;
+        };
+        /** @description For a ModelSerializer with a `code` field: a blank code gets the next one from the `code_key` sequence. */
+        RevenueStreamRequest: {
+            /** @description Blank: numbered for you (RS-001) */
+            code?: string;
+            name: string;
+            kind?: components["schemas"]["RevenueStreamKindEnum"];
+            description?: string;
+            is_active?: boolean;
+        };
+        RevenueStreamResult: {
+            /** Format: uuid */
+            id: string | null;
+            code: string;
+            name: string;
+            kind: string;
+            /** Format: decimal */
+            income: string;
+            /** Format: decimal */
+            costs: string;
+            /** Format: decimal */
+            profit: string;
+            /** Format: decimal */
+            margin_percent: string | null;
+            months: components["schemas"]["RevenueStreamMonth"][];
         };
         ReverseRequest: {
             /** Format: date */
@@ -23740,6 +24077,13 @@ export interface components {
             /** Format: uuid */
             supplier_id: string;
             readonly supplier_name: string;
+            /** @description Blank: the base currency */
+            currency?: string;
+            /**
+             * Format: decimal
+             * @description 1 unit of its currency in the base currency, on its date
+             */
+            readonly exchange_rate: string;
             prices_include_tax?: boolean;
             reference?: string;
             notes?: string;
@@ -23760,6 +24104,9 @@ export interface components {
             /** Format: uuid */
             project_id?: string | null;
             readonly project_name: string;
+            /** Format: uuid */
+            revenue_stream_id?: string | null;
+            readonly revenue_stream_name: string;
             /** Format: date */
             order_date?: string;
             /** Format: date */
@@ -23783,6 +24130,8 @@ export interface components {
         ServiceOrderRequest: {
             /** Format: uuid */
             supplier_id: string;
+            /** @description Blank: the base currency */
+            currency?: string;
             prices_include_tax?: boolean;
             reference?: string;
             notes?: string;
@@ -23793,6 +24142,8 @@ export interface components {
             cost_center_id?: string | null;
             /** Format: uuid */
             project_id?: string | null;
+            /** Format: uuid */
+            revenue_stream_id?: string | null;
             /** Format: date */
             order_date?: string;
             /** Format: date */
@@ -24500,9 +24851,16 @@ export interface components {
             payment_date: string;
             /**
              * Format: decimal
-             * @description Money that left the account
+             * @description Money that left the account, in the payment's currency
              */
             amount: string;
+            /** @description Blank: the bills' currency, else the base currency */
+            currency?: string;
+            /**
+             * Format: decimal
+             * @description Leave out: the rate recorded for the payment date
+             */
+            exchange_rate?: string;
             /**
              * Format: decimal
              * @description Withholding tax kept back for KRA
@@ -24538,9 +24896,16 @@ export interface components {
             payment_date: string;
             /**
              * Format: decimal
-             * @description Money that left the account
+             * @description Money that left the account, in the payment's currency
              */
             amount: string;
+            /** @description Blank: the bills' currency, else the base currency */
+            currency?: string;
+            /**
+             * Format: decimal
+             * @description Leave out: the rate recorded for the payment date
+             */
+            exchange_rate?: string;
             /**
              * Format: decimal
              * @description Withholding tax kept back for KRA
@@ -25569,6 +25934,18 @@ export interface components {
             income_year_budget: string;
             /** Format: decimal */
             costs_year_budget: string;
+        };
+        _Event: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            kind_label: string;
+            /** Format: date */
+            on: string;
+            /** Format: decimal */
+            cost: string | null;
+            note: string;
+            by: string;
         };
         _LateReport: {
             id: string;
@@ -28287,6 +28664,34 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApprovalRequest"];
+                };
+            };
+        };
+    };
+    w_approvals_nudge_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["NudgeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["NudgeRequest"];
+                "multipart/form-data": components["schemas"]["NudgeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Nudged"];
                 };
             };
         };
@@ -41632,6 +42037,28 @@ export interface operations {
             };
         };
     };
+    w_registers_events_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegisterItem"];
+                };
+            };
+        };
+    };
     w_registers_items_retrieve: {
         parameters: {
             query?: {
@@ -41777,6 +42204,34 @@ export interface operations {
         };
         responses: {
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegisterItem"];
+                };
+            };
+        };
+    };
+    w_registers_items_events_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterEventInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RegisterEventInRequest"];
+                "multipart/form-data": components["schemas"]["RegisterEventInRequest"];
+            };
+        };
+        responses: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -42792,7 +43247,7 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Default: department */
-                dimension?: "branch" | "cost_center" | "department" | "project";
+                dimension?: "branch" | "cost_center" | "department" | "project" | "revenue_stream";
                 /** @description Default: 1 January */
                 from?: string;
                 /** @description Default: today */
@@ -42860,6 +43315,166 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VatSummary"];
+                };
+            };
+        };
+    };
+    w_revenue_streams_list: {
+        parameters: {
+            query?: {
+                is_active?: boolean;
+                /**
+                 * @description * `saas` - SaaS or subscription
+                 *     * `app` - App
+                 *     * `licence` - Licence or royalty (IP)
+                 *     * `platform` - Platform or marketplace
+                 *     * `services` - Services or consulting
+                 *     * `hosting` - Hosting or infrastructure
+                 *     * `products` - Products
+                 *     * `other` - Other
+                 */
+                kind?: "app" | "hosting" | "licence" | "other" | "platform" | "products" | "saas" | "services";
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevenueStream"][];
+                };
+            };
+        };
+    };
+    w_revenue_streams_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevenueStreamRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RevenueStreamRequest"];
+                "multipart/form-data": components["schemas"]["RevenueStreamRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevenueStream"];
+                };
+            };
+        };
+    };
+    w_revenue_streams_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevenueStream"];
+                };
+            };
+        };
+    };
+    w_revenue_streams_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_revenue_streams_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedRevenueStreamRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedRevenueStreamRequest"];
+                "multipart/form-data": components["schemas"]["PatchedRevenueStreamRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevenueStream"];
+                };
+            };
+        };
+    };
+    w_revenue_streams_results_retrieve: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevenueStreamReport"];
                 };
             };
         };

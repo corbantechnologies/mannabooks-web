@@ -4,17 +4,17 @@ import Link from "next/link";
 
 import { Meta } from "@/components/document-view";
 import { Field, Select } from "@/components/ui";
-import { useCostCenters, useProjects } from "@/lib/api/control";
+import { useCostCenters, useProjects, useRevenueStreams } from "@/lib/api/control";
 import { useWorkspace } from "@/lib/workspace";
 
-export interface Tags { cost_center_id: string; project_id: string }
+export interface Tags { cost_center_id: string; project_id: string; revenue_stream_id?: string }
 
-export function tagsOf(doc?: { cost_center_id?: string | null; project_id?: string | null } | null): Tags {
-  return { cost_center_id: doc?.cost_center_id ?? "", project_id: doc?.project_id ?? "" };
+export function tagsOf(doc?: { cost_center_id?: string | null; project_id?: string | null; revenue_stream_id?: string | null } | null): Tags {
+  return { cost_center_id: doc?.cost_center_id ?? "", project_id: doc?.project_id ?? "", revenue_stream_id: doc?.revenue_stream_id ?? "" };
 }
 
 export function tagsBody(t: Tags) {
-  return { cost_center_id: t.cost_center_id || null, project_id: t.project_id || null };
+  return { cost_center_id: t.cost_center_id || null, project_id: t.project_id || null, revenue_stream_id: t.revenue_stream_id || null };
 }
 
 /** Cost centre and project pickers. Shown only once the workspace has cost centres or projects. */
@@ -22,6 +22,7 @@ export function TagPickers({ value, onChange }: { value: Tags; onChange: (next: 
   const { slug } = useWorkspace();
   const centres = (useCostCenters(slug).data ?? []).filter((c) => c.is_active || c.id === value.cost_center_id);
   const projects = (useProjects(slug).data?.results ?? []).filter((p) => p.status === "active" || p.status === "on_hold" || p.id === value.project_id);
+  const streams = (useRevenueStreams(slug).data ?? []).filter((s) => s.is_active || s.id === value.revenue_stream_id);
   return (
     <>
       {centres.length > 0 && (
@@ -29,6 +30,14 @@ export function TagPickers({ value, onChange }: { value: Tags; onChange: (next: 
           <Select value={value.cost_center_id} onChange={(e) => onChange({ ...value, cost_center_id: e.target.value })}>
             <option value="">None</option>
             {centres.map((c) => <option key={c.id} value={c.id}>{c.code} {c.name}</option>)}
+          </Select>
+        </Field>
+      )}
+      {streams.length > 0 && (
+        <Field label="Revenue stream">
+          <Select value={value.revenue_stream_id ?? ""} onChange={(e) => onChange({ ...value, revenue_stream_id: e.target.value })}>
+            <option value="">None</option>
+            {streams.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
           </Select>
         </Field>
       )}

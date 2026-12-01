@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 
 import { Badge, Button, Card, ErrorState, Field, FormError, Modal, PageHeader, Spinner, Table, Td, Textarea } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
+import { downloadReconciliation } from "@/lib/bank-downloads";
 import { fmt, fmtDate } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
 import { ask } from "@/components/confirm";
@@ -44,6 +45,7 @@ export default function ReconciliationPage() {
       <PageHeader title={`Reconcile ${r.bank_account_name}`} description={`Statement of ${fmtDate(r.statement_date)}. Tick each transaction that appears on the statement.`} guide="bank-reconciliation"
         actions={
           <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={() => void downloadReconciliation(slug, id)}>Download (CSV)</Button>
             {editable && <Button variant="ghost" className="text-red-600" onClick={() => void ask("Delete this reconciliation?").then((ok) => ok && remove.mutate())}>Delete</Button>}
             {editable && <Button disabled={diff !== 0} loading={act.isPending} onClick={() => act.mutate("complete")}>Finish</Button>}
             {r.status === "completed" && can("banking.reconcile") && <Button variant="secondary" onClick={() => { act.reset(); setReopening(true); }}>Reopen</Button>}

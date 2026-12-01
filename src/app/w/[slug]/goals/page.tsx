@@ -6,9 +6,11 @@ import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
-import { GoalCard } from "@/components/goal-card";
+import { GoalBars, GoalCard } from "@/components/goal-card";
 import { GoalReviews } from "@/components/goal-review";
-import { Button, Card, EmptyState, ErrorState, PageHeader, Select, Spinner } from "@/components/ui";
+import { Badge, Button, Card, EmptyState, ErrorState, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
+import { fmt, fmtDate } from "@/lib/format";
+import { STATUS_TONE, figures } from "@/lib/goals";
 import { api, unwrap } from "@/lib/api/client";
 import { useWorkspace } from "@/lib/workspace";
 
@@ -19,6 +21,10 @@ export default function GoalsPage() {
   const { slug, can } = useWorkspace();
   const [tab, setTab] = useState<Tab>("all");
   const [when, setWhen] = useState<"now" | "ended" | "all">("now");
+  const [view, setView] = useState<"cards" | "list">(() => {
+    try { return typeof window !== "undefined" && localStorage.getItem("goals-view") === "list" ? "list" : "cards"; } catch { return "cards"; }
+  });
+  const pickView = (v: "cards" | "list") => { setView(v); try { localStorage.setItem("goals-view", v); } catch { /* no storage */ } };
   const q = useQuery({
     queryKey: ["goals", slug, when, tab === "all" || tab === "mine" ? "" : tab, tab === "mine"], enabled: tab !== "reviews",
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/goals/", {
@@ -42,7 +48,13 @@ export default function GoalsPage() {
               className={clsx("shrink-0 whitespace-nowrap border-b-2 px-3 py-2 text-sm", tab === k ? "border-brand-700 font-medium text-brand-800" : "border-transparent text-stone-500 hover:text-stone-800")}>{label}</button>
           ))}
         </div>
-        {tab !== "reviews" && <div className="ml-auto pb-2">
+        {tab !== "reviews" && <div className="ml-auto flex items-center gap-2 pb-2">
+          <div className="flex rounded-md border border-stone-300 p-0.5 text-sm" role="group" aria-label="View">
+            {(["cards", "list"] as const).map((v) => (
+              <button key={v} type="button" onClick={() => pickView(v)} aria-pressed={view === v}
+                className={clsx("rounded px-2.5 py-1", view === v ? "bg-brand-700 text-white" : "text-stone-600 hover:bg-stone-100")}>{v === "cards" ? "Cards" : "List"}</button>
+            ))}
+          </div>
           <Select aria-label="When" className="w-44" value={when} onChange={(e) => setWhen(e.target.value as typeof when)}>
             <option value="now">Running now and next</option><option value="ended">Ended</option><option value="all">All</option>
           </Select>
@@ -54,7 +66,7 @@ export default function GoalsPage() {
           <span><span className="font-semibold text-emerald-700">{counts.on_track}</span> on track</span>
           <span><span className="font-semibold text-amber-700">{counts.at_risk}</span> at risk</span>
           <span><span className="font-semibold text-red-700">{counts.behind}</span> behind</span>
-          <span className="text-stone-500">The line on each bar shows how much of the period has gone.</span>
+          <span className="text-stone-500">Done is how far along each goal is; Time is how much of its period has gone. Done behind Time means it needs a push.</span>
         </p>
       )}
       {q.isLoading ? <Spinner /> : q.error ? <ErrorState error={q.error} /> : rows.length === 0 ? (
@@ -69,7 +81,24 @@ export default function GoalsPage() {
             return (
               <section key={level}>
                 <h2 className="mb-2 text-sm font-semibold text-stone-700">{label} ({mine.length})</h2>
-                <div className="grid gap-3 lg:grid-cols-2">{mine.map((g) => <GoalCard key={g.id} g={g} />)}</div>
+                {view === "cards" ? (
+                  <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">{mine.map((g) => <GoalCard key={g.id} g={g} />)}</div>
+                ) : (
+                  <Card>
+                    <Table head={["Goal", "Whose", "Period", "Progress", "Where it is", "Status"]}>
+                      {mine.map((g) => (
+                        <tr key={g.id} className="hover:bg-stone-50">
+                          <Td><Link className="font-medium text-brand-700 hover:underline" href={`/w/${slug}/goals/${g.id}`}>{g.title}</Link></Td>
+                          <Td className="text-sm">{g.level === "company" ? "Company" : g.level === "department" ? g.department_name : g.owner_name}</Td>
+                          <Td className="whitespace-nowrap text-sm">{g.period_label}<span className="block text-xs text-stone-500">{g.status === "not_started" ? `Starts ${fmtDate(g.start_date)}` : `Ends ${fmtDate(g.end_date)}`}</span></Td>
+                          <Td className="min-w-56"><GoalBars g={g} /></Td>
+                          <Td className="text-sm">{figures(g, fmt)}</Td>
+                          <Td><Badge tone={STATUS_TONE[g.status]}>{g.status_label}</Badge></Td>
+                        </tr>
+                      ))}
+                    </Table>
+                  </Card>
+                )}
               </section>
             );
           })}

@@ -6,6 +6,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 
 import { api, fieldError, unwrap } from "@/lib/api/client";
+import { CurrencyFields } from "@/lib/api/currency";
 import { useSuppliers, useWarehouses } from "@/lib/api/purchasing";
 import type { Bill, PurchaseOrder, ServiceOrder } from "@/lib/api/types";
 import { startDate } from "@/lib/format";
@@ -36,6 +37,7 @@ export function PurchaseDocForm({ kind, existing, supplierId }: { kind: Kind; ex
     second: (kind === "bill" ? bill?.due_date : kind === "service" ? so?.required_by : po?.expected_date) ?? "",
     warehouse_id: (kind === "order" ? po?.warehouse_id : bill?.warehouse_id) ?? "", reference: existing?.reference ?? "", notes: existing?.notes ?? "", terms: existing?.terms ?? "",
     scope: so?.scope ?? "", supplier_invoice_number: bill?.supplier_invoice_number ?? "", supplier_etims_number: bill?.supplier_etims_number ?? "",
+    currency: (existing as { currency?: string } | undefined)?.currency ?? "",
   });
   const yearWarning = useYearWarning(head.date);
   const [tags, setTags] = useState(tagsOf(existing));
@@ -48,7 +50,7 @@ export function PurchaseDocForm({ kind, existing, supplierId }: { kind: Kind; ex
 
   const save = useMutation({
     mutationFn: async (andPost: boolean) => {
-      const common = { supplier_id: head.supplier_id, prices_include_tax: includeTax, reference: head.reference, notes: head.notes, ...(kind !== "bill" && (existing || head.terms.trim()) ? { terms: head.terms } : {}), lines: buyLinesToRequest(lines), ...tagsBody(tags) };
+      const common = { supplier_id: head.supplier_id, prices_include_tax: includeTax, reference: head.reference, notes: head.notes, ...(kind !== "bill" && (existing || head.terms.trim()) ? { terms: head.terms } : {}), lines: buyLinesToRequest(lines), ...tagsBody(tags), currency: head.currency };
       if (kind === "order") {
         const body = { ...common, order_date: head.date, expected_date: head.second || null, warehouse_id: head.warehouse_id || null };
         const r = existing
@@ -103,6 +105,7 @@ export function PurchaseDocForm({ kind, existing, supplierId }: { kind: Kind; ex
           </Field>
         )}
         <Field label="Reference"><Input value={head.reference} onChange={set("reference")} /></Field>
+        <CurrencyFields currency={head.currency} onCurrency={(v) => setHead((prev) => ({ ...prev, currency: v }))} hint="Converted at the rate recorded for its date when posted" />
         <TagPickers value={tags} onChange={setTags} />
         {kind === "service" && <div className="sm:col-span-4"><Field label="Work to be done"><Textarea rows={3} value={head.scope} onChange={set("scope")} /></Field></div>}
       </Card>

@@ -12,7 +12,7 @@ import { CYCLES, type PortfolioDetail, type PortfolioService, SERVICE_KINDS } fr
 import { useWorkspace } from "@/lib/workspace";
 
 const blank = {
-  name: "", kind: "other", status: "active", product_id: "", tax_rate_id: "", quantity: "1", price: "0", billing_cycle: "monthly",
+  name: "", kind: "other", status: "active", product_id: "", tax_rate_id: "", quantity: "1", price: "0", billing_cycle: "monthly", usage_based: "false",
   contract_start: "", contract_end: "", next_bill_date: "", prepaid_from: "", prepaid_to: "", cost: "0", cost_cycle: "monthly",
   supplier_id: "", supplier_renewal_date: "", remind_days: "30", notes: "", group_id: "", reason: "",
 };
@@ -80,6 +80,7 @@ export function ServiceEditor({ d, service, groupId = "", back }: { d: Portfolio
         if (k.endsWith("_id") || k.includes("date") || k.startsWith("contract_") || k.startsWith("prepaid_")) body[k] = v || null;
         else body[k] = v;
       }
+      body.usage_based = f.usage_based === "true";
       if (!hasSupplier) { delete body.supplier_id; delete body.supplier_renewal_date; }
       if (!service) delete body.reason;
       return service
@@ -143,6 +144,10 @@ export function ServiceEditor({ d, service, groupId = "", back }: { d: Portfolio
               <Select value={f.tax_rate_id} onChange={set("tax_rate_id")}><option value="">As the product, or the usual rate</option>{(rates.data?.results ?? []).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</Select>
             </Field>
           </div>
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" className="mt-0.5" checked={f.usage_based === "true"} onChange={(e) => setF({ ...f, usage_based: e.target.checked ? "true" : "false" })} />
+            <span>Usage-based: the amount changes each bill<span className="block text-xs text-stone-500">The price is your estimate. When you make the invoice, type what they actually used; that becomes the next estimate.</span></span>
+          </label>
           {f.kind === "prepaid" && (
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <Field label="Paid in advance from" hint="Shows how much is earned so far and how much is left"><Input type="date" value={f.prepaid_from} onChange={set("prepaid_from")} /></Field>

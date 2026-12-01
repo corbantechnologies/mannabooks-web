@@ -50,6 +50,13 @@ export function useCostCenters(slug: string) {
   });
 }
 
+export function useRevenueStreams(slug: string) {
+  return useQuery({
+    queryKey: ["revenue-streams", slug],
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/revenue-streams/", { params: { path: { workspace: slug } } })),
+  });
+}
+
 export function useProjects(slug: string) {
   return useQuery({
     queryKey: ["projects", slug, "all"],

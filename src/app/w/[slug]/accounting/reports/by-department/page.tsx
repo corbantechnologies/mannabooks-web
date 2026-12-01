@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
 import { Download, Printer } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Fragment, useState } from "react";
 
 import { Button, Card, EmptyState, ErrorState, Field, Input, PageHeader, Select, Spinner } from "@/components/ui";
@@ -13,7 +14,7 @@ import { downloadCsv, fmt, fmtDate } from "@/lib/format";
 import { usePeriod } from "@/lib/period";
 import { useWorkspace } from "@/lib/workspace";
 
-const DIMENSIONS = [["department", "Department"], ["cost_center", "Cost centre"], ["branch", "Branch"], ["project", "Project"]] as const;
+const DIMENSIONS = [["department", "Department"], ["cost_center", "Cost centre"], ["branch", "Branch"], ["project", "Project"], ["revenue_stream", "Revenue stream"]] as const;
 type Dimension = (typeof DIMENSIONS)[number][0];
 
 /** Profit and loss with a column per department (or cost centre, branch or project), lines not tagged, and the total. */
@@ -28,7 +29,8 @@ export default function ProfitAndLossByDepartmentPage() {
     setPeriodSeen(`${period.from}|${period.to}`);
     if (period.from && period.to) { setRange({ from: period.from, to: period.to }); setPreset("custom"); }
   }
-  const [dimension, setDimension] = useState<Dimension>("department");
+  const asked = useSearchParams().get("dimension");
+  const [dimension, setDimension] = useState<Dimension>(DIMENSIONS.some(([k]) => k === asked) ? asked as Dimension : "department");
   const report = useQuery({
     queryKey: ["profit-and-loss-by", slug, range, dimension],
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/reports/profit-and-loss/by/", {

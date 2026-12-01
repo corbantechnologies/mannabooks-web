@@ -6,7 +6,7 @@ import { Settings2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
-import { ApprovalChain, DecideModal } from "@/components/approval-panel";
+import { ApprovalChain, DecideModal, NudgeButton } from "@/components/approval-panel";
 import { Badge, Button, Card, EmptyState, ErrorState, PageHeader, Spinner } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { APPROVAL_STATUS, type ApprovalRequest } from "@/lib/api/control";
@@ -59,6 +59,7 @@ export default function ApprovalsPage() {
                 </div>
                 <div className="text-right">
                   <p className="font-mono text-lg font-semibold">{fmt(r.amount)}</p>
+                  {r.status === "pending" && r.can_nudge && !r.can_decide && <div className="mt-2"><NudgeButton id={r.id} nudgedAt={r.nudged_at} /></div>}
                   {r.can_decide && (
                     <div className="mt-2 flex gap-2">
                       <Button variant="secondary" onClick={() => setDeciding({ req: r, decision: "rejected" })}>Don&apos;t approve</Button>
