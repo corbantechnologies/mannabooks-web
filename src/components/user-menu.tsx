@@ -1,13 +1,14 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Building2, LogOut, ShieldCheck, UserRound } from "lucide-react";
+import { Building2, LogOut, ShieldCheck, UserRound, Download } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
+import { useInstall } from "@/components/pwa";
 import { PresenceDot, presenceLabel, type Presence } from "@/components/presence";
 import { api, unwrap } from "@/lib/api/client";
 
@@ -23,8 +24,13 @@ export function UserMenu() {
   // inside a workspace: your status there (the same query as the workspace layout's)
   const slug = usePathname()?.match(/^\/w\/([^/]+)/)?.[1] ?? "";
   const qc = useQueryClient();
+  const installer = useInstall();
   const ctx = useQuery({
     queryKey: ["workspace-context", slug], enabled: Boolean(slug && data),
+    // clocked in: check in every 5 minutes while MannaBooks is open, even in a background tab or the installed app, so
+    // "last seen" (used if a clock-out is forgotten) is when they really stopped; and refresh on focus or reconnecting
+    refetchInterval: (q) => (["in", "on_break"].includes(String((q.state.data as { my_status?: { state?: string } } | undefined)?.my_status?.state)) ? 300000 : false),
+    refetchIntervalInBackground: true, refetchOnWindowFocus: true, refetchOnReconnect: true,
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/context/", { params: { path: { workspace: slug } } })),
   });
   // your own dot only means something with Attendance on and your time tracked (you are always "active" yourself)
@@ -79,6 +85,11 @@ export function UserMenu() {
           <Link href="/account" onClick={() => setOpen(false)} className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-stone-50">
             <UserRound className="h-4 w-4" /> My account
           </Link>
+          {installer.can && (
+            <button type="button" onClick={() => { setOpen(false); void installer.install(); }} className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-stone-50">
+              <Download className="h-4 w-4" /> Install the app
+            </button>
+          )}
           {me.data?.is_staff && (
             <Link href="/admin" onClick={() => setOpen(false)} className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-stone-50">
               <ShieldCheck className="h-4 w-4" /> MannaBooks admin

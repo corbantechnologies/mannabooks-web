@@ -20,12 +20,17 @@ export default function AttendanceSettingsPage() {
   const [overrideOpen, setOverrideOpen] = useFormFlag("override");
   const { slug, can } = useWorkspace();
   const qc = useQueryClient();
-  const q = useQuery({ queryKey: ["attendance-settings", slug], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/attendance/settings/", wsPath(slug))) });
+  const q = useQuery({ queryKey: ["attendance-settings", slug], enabled: can("attendance.manage"),
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/attendance/settings/", wsPath(slug))) });
   const [draft, setDraft] = useState<Record<string, unknown>>({});
   const save = useMutation({
     mutationFn: async (body: Record<string, unknown>) => unwrap(await api.PATCH("/api/v1/w/{workspace}/attendance/settings/", { ...wsPath(slug), body: body as never })),
     onSuccess: (d) => { qc.setQueryData(["attendance-settings", slug], d); void qc.invalidateQueries({ queryKey: ["attendance-me", slug] }); setDraft({}); toast.success("Saved"); },
   });
+  if (!can("attendance.manage")) {
+    return <div className="w-full"><Link href={`/w/${slug}/attendance`} className="text-sm text-stone-500 hover:underline">&larr; Attendance</Link>
+      <p className="mt-4 rounded-md border border-stone-200 bg-white p-4 text-sm text-stone-600">Attendance settings are for HR, admins and owners.</p></div>;
+  }
   if (q.isLoading) return <Spinner />;
   if (q.error || !q.data) return <ErrorState error={q.error} />;
   const s = { ...q.data, ...draft } as typeof q.data;
@@ -73,6 +78,7 @@ export default function AttendanceSettingsPage() {
               <Field label="Fixed unpaid break (minutes)" hint="Taken off a full day when the buttons aren't used"><Input type="number" min="0" value={String(s.break_minutes)} onChange={(e) => set("break_minutes", Number(e.target.value))} /></Field>
               <Field label="Break buttons"><Select value={s.break_buttons ? "yes" : "no"} onChange={(e) => set("break_buttons", e.target.value === "yes")}><option value="yes">Show Start and End break</option><option value="no">No buttons: fixed break only</option></Select></Field>
               <Field label="Close a forgotten clock-out after (hours)" hint="After the end time and their last activity in MannaBooks; marked No clock-out. 0: never"><Input type="number" min="0" max="24" value={String(s.auto_close_hours)} onChange={(e) => set("auto_close_hours", Number(e.target.value))} /></Field>
+              <Field label="Longest day, flexible hours (hours)" hint="With no end time, a day still open is only treated as a forgotten clock-out this long after clocking in"><Input type="number" min="4" max="24" value={String(s.max_shift_hours ?? 14)} onChange={(e) => set("max_shift_hours", Number(e.target.value))} /></Field>
             </div>
           </Card>
 

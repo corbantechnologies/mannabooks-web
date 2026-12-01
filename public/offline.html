@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>No connection · MannaBooks</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #fafaf9; color: #1c1917; }
+  main { max-width: 360px; padding: 24px; text-align: center; }
+  img { width: 56px; height: 56px; }
+  h1 { font-size: 20px; margin: 16px 0 8px; }
+  p { color: #57534e; line-height: 1.5; margin: 0 0 20px; }
+  button { background: #065f46; color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font-size: 15px; cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <img src="/logo-mark.svg" alt="">
+  <h1>You're offline</h1>
+  <p>MannaBooks needs a connection to show live figures and your clock. Your clock-in is safe: it was saved when you tapped it.</p>
+  <button onclick="location.reload()">Try again</button>
+</main>
+<script>window.addEventListener("online", () => location.reload());</script>
+</body>
+</html>

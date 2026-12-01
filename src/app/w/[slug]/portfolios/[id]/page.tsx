@@ -48,7 +48,7 @@ export default function PortfolioPage() {
   const [pastMonth, setPastMonth] = useState(false);
   const unrecord = useMutation({
     mutationFn: async (runId: string) => unwrap(await api.DELETE("/api/v1/w/{workspace}/portfolios/past-months/{id}/", { params: { path: { workspace: slug, id: runId } } })),
-    onSuccess: (r) => { saved(r as PortfolioDetail); toast.success("Removed. Bill dates weren't moved back."); },
+    onSuccess: (r) => { saved(r as PortfolioDetail); toast.success("Removed. The bill dates are back, so you can make the month's invoice."); },
     onError: (e) => toast.error(e.message),
   });
   const remove = useMutation({
@@ -308,7 +308,7 @@ export default function PortfolioPage() {
                   <Td className="text-right">
                     {b.recorded && d.can_manage && (
                       <button type="button" className="text-xs text-red-700 hover:underline" disabled={unrecord.isPending}
-                        onClick={() => void ask("Remove this recorded month? The invoice itself stays; bill dates aren't moved back.").then((ok) => ok && unrecord.mutate(b.id))}>Remove</button>
+                        onClick={() => void ask("Remove this recorded month? Its services' bill dates go back to that month, so you can make its invoice from the portfolio. A linked invoice itself stays.").then((ok) => ok && unrecord.mutate(b.id))}>Remove</button>
                     )}
                   </Td>
                 </tr>

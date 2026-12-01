@@ -1,5 +1,5 @@
 import { Analytics } from "@vercel/analytics/next";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
 import { Providers } from "@/components/providers";
@@ -16,7 +16,10 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   openGraph: { siteName: "MannaBooks", type: "website", locale: "en_KE" },
   twitter: { card: "summary_large_image" },
+  appleWebApp: { capable: true, title: "MannaBooks", statusBarStyle: "default" },
 };
+
+export const viewport: Viewport = { themeColor: "#065f46" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

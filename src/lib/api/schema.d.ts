@@ -1706,7 +1706,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Everyone uses their own attendance; seeing and approving others follows the reporting line, or Attendance: view/manage. */
+        /** @description HR's rules: only for those who manage attendance (HR, admins, owners). */
         get: operations["w_attendance_settings_retrieve"];
         put?: never;
         post?: never;
@@ -7087,7 +7087,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** @description Remove a recorded past month (bill dates aren't moved back). Invoices made here are removed by voiding them. */
+        /** @description Remove a recorded past month and put back the bill dates it moved, so the month can be invoiced here instead. */
         delete: operations["w_portfolios_past_months_destroy"];
         options?: never;
         head?: never;
@@ -11349,6 +11349,8 @@ export interface components {
             own_timezone?: boolean;
             /** @description A forgotten clock-out closes this long after the end time and the person's last activity (0: never) */
             auto_close_hours?: number;
+            /** @description Hours with no end time (flexible): a day still open is only treated as a forgotten clock-out this long after clocking in */
+            max_shift_hours?: number;
             /**
              * Format: decimal
              * @description Daily-waged: at least this is a full day
@@ -18799,6 +18801,8 @@ export interface components {
             own_timezone?: boolean;
             /** @description A forgotten clock-out closes this long after the end time and the person's last activity (0: never) */
             auto_close_hours?: number;
+            /** @description Hours with no end time (flexible): a day still open is only treated as a forgotten clock-out this long after clocking in */
+            max_shift_hours?: number;
             /**
              * Format: decimal
              * @description Daily-waged: at least this is a full day

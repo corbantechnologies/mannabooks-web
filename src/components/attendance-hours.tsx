@@ -15,9 +15,9 @@ const STATUS: Record<string, [string, "red" | "amber" | "green" | "stone"]> = {
 
 /** Hours worked this month against the hours expected and what the person is paid (pay only with Payroll: view, or your own). */
 export function AttendanceHoursVsPay() {
-  const { slug } = useWorkspace();
+  const { slug, can } = useWorkspace();
   const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7));
-  const settings = useQuery({ queryKey: ["attendance-settings", slug], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/attendance/settings/", wsPath(slug))), retry: false });
+  const settings = useQuery({ queryKey: ["attendance-settings", slug], enabled: can("attendance.manage"), queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/attendance/settings/", wsPath(slug))), retry: false });
   const q = useQuery({
     queryKey: ["attendance-hours", slug, month],
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/attendance/hours-vs-pay/", { params: { path: { workspace: slug }, query: { month: `${month}-01` } } })),

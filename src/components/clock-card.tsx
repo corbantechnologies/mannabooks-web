@@ -20,7 +20,7 @@ export function ClockCard({ showLink = false }: { showLink?: boolean }) {
   const { slug } = useWorkspace();
   const qc = useQueryClient();
   const [keptNow, setKeptNow] = useState(false);
-  const q = useQuery({ queryKey: ["attendance-me", slug], refetchInterval: 60000, queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/attendance/me/", wsPath(slug))) });
+  const q = useQuery({ queryKey: ["attendance-me", slug], refetchInterval: 60000, refetchOnWindowFocus: true, refetchOnReconnect: true, queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/attendance/me/", wsPath(slug))) });
   const act = useMutation({
     mutationFn: async (action: Action) => unwrap(await api.POST("/api/v1/w/{workspace}/attendance/clock/", { ...wsPath(slug), body: { action } })),
     onSuccess: (_d, action) => {
