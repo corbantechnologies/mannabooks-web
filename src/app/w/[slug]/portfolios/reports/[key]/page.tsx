@@ -2,11 +2,11 @@
 
 import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
-import { Download, Printer } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 
 import { query, ReportScopePicker, scopeFrom, type ReportScope } from "@/components/portfolio-report-scope";
+import { ActionMenu } from "@/components/action-menu";
 import { Button, Card, EmptyState, ErrorState, Field, Input, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
@@ -78,9 +78,13 @@ export default function PortfolioReportPage() {
       <PageHeader title={meta.title} guide="client-portfolios"
         description={d ? <>{d.scope_label} · {d.period_label}</> : meta.description}
         actions={d ? (
-          <div className="flex flex-wrap gap-2 print:hidden">
-            <Button variant="secondary" onClick={() => window.print()}><Printer className="h-4 w-4" /> Print or PDF</Button>
-            <Button variant="secondary" onClick={exportCsv}><Download className="h-4 w-4" /> CSV</Button>
+          <div className="print:hidden">
+            <ActionMenu label="Actions" primary actions={[
+              { label: d.client_facing ? "Download PDF to send" : "Download PDF", hidden: !context.pdf_enabled,
+                onClick: () => window.open(`/api/backend/api/v1/w/${slug}/portfolios/reports/${key}/pdf/${query({ ...scope, ...extra })}`, "_blank", "noopener") },
+              { label: context.pdf_enabled ? "Print this page" : "Print or save as PDF", onClick: () => window.print() },
+              { label: "Download CSV", onClick: exportCsv },
+            ]} />
           </div>
         ) : undefined} />
 
