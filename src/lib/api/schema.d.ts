@@ -1076,6 +1076,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/suppliers-public/apply/{slug}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["suppliers_public_apply_retrieve"];
+        put?: never;
+        post: operations["suppliers_public_apply_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/suppliers-public/bids/{token}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["suppliers_public_bids_retrieve"];
+        put?: never;
+        post: operations["suppliers_public_bids_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/": {
         parameters: {
             query?: never;
@@ -2818,6 +2850,23 @@ export interface paths {
         patch: operations["w_cost_centers_partial_update"];
         trace?: never;
     };
+    "/api/v1/w/{workspace}/cost-centers/{id}/summary/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description One cost centre: income, costs and profit month by month, its tagged documents and its budgets (reports.view). */
+        get: operations["w_cost_centers_summary_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/credit-notes/": {
         parameters: {
             query?: never;
@@ -3540,6 +3589,58 @@ export interface paths {
         patch: operations["w_departments_partial_update"];
         trace?: never;
     };
+    "/api/v1/w/{workspace}/departments/groups/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Department groups (Finance: accounts, purchasing, costing), each with its executive head. */
+        get: operations["w_departments_groups_list"];
+        put?: never;
+        /** @description Department groups (Finance: accounts, purchasing, costing), each with its executive head. */
+        post: operations["w_departments_groups_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/departments/groups/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        get: operations["w_departments_groups_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        delete: operations["w_departments_groups_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        patch: operations["w_departments_groups_partial_update"];
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/departments/mine/": {
         parameters: {
             query?: never;
@@ -3551,6 +3652,46 @@ export interface paths {
         get: operations["w_departments_mine_list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/departments/stand-ins/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Stand-ins: yours (given and taken), those you decide, and with HR rights everyone's. POST: ask for one. */
+        get: operations["w_departments_stand_ins_list"];
+        put?: never;
+        /** @description Stand-ins: yours (given and taken), those you decide, and with HR rights everyone's. POST: ask for one. */
+        post: operations["w_departments_stand_ins_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/departments/stand-ins/{id}/{action}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        post: operations["w_departments_stand_ins_create_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -9062,6 +9203,23 @@ export interface paths {
         patch: operations["w_revenue_streams_partial_update"];
         trace?: never;
     };
+    "/api/v1/w/{workspace}/revenue-streams/{id}/summary/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description One revenue stream: income, costs and profit month by month, and its tagged documents (reports.view). */
+        get: operations["w_revenue_streams_summary_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/revenue-streams/results/": {
         parameters: {
             query?: never;
@@ -9325,6 +9483,215 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/sourcing/applications/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        get: operations["w_sourcing_applications_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/sourcing/applications/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        get: operations["w_sourcing_applications_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/sourcing/applications/{id}/decide/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        post: operations["w_sourcing_applications_decide_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/sourcing/approved/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Which suppliers may supply which product. Filter by product or supplier. */
+        get: operations["w_sourcing_approved_list"];
+        put?: never;
+        /** @description Which suppliers may supply which product. Filter by product or supplier. */
+        post: operations["w_sourcing_approved_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/sourcing/approved/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        get: operations["w_sourcing_approved_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        delete: operations["w_sourcing_approved_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        patch: operations["w_sourcing_approved_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/sourcing/rfqs/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        get: operations["w_sourcing_rfqs_list"];
+        put?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        post: operations["w_sourcing_rfqs_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/sourcing/rfqs/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        get: operations["w_sourcing_rfqs_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        patch: operations["w_sourcing_rfqs_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/sourcing/rfqs/{id}/action/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description invite suppliers, type in a bid, award a bid (makes a draft purchase order), close, reopen or cancel. */
+        post: operations["w_sourcing_rfqs_action_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/sourcing/settings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Taking supplier applications, and ordering only from approved suppliers. */
+        get: operations["w_sourcing_settings_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Taking supplier applications, and ordering only from approved suppliers. */
+        patch: operations["w_sourcing_settings_partial_update"];
         trace?: never;
     };
     "/api/v1/w/{workspace}/statement-lines/": {
@@ -10898,13 +11265,14 @@ export interface components {
         /**
          * @description * `supervisor` - supervisor
          *     * `department_head` - department_head
+         *     * `group_head` - group_head
          *     * `module_in_charge` - module_in_charge
          *     * `role` - role
          *     * `member` - member
          *     * `owner` - owner
          * @enum {string}
          */
-        ApprovalLevelKindEnum: "supervisor" | "department_head" | "module_in_charge" | "role" | "member" | "owner";
+        ApprovalLevelKindEnum: "supervisor" | "department_head" | "group_head" | "module_in_charge" | "role" | "member" | "owner";
         ApprovalLevelRequest: {
             kind: components["schemas"]["ApprovalLevelKindEnum"];
             /** Format: uuid */
@@ -11013,6 +11381,73 @@ export interface components {
          * @enum {string}
          */
         ApprovalStepDecisionEnum: "approved" | "rejected";
+        ApprovedSupplier: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            supplier_id: string;
+            readonly supplier_name: string;
+            /** Format: uuid */
+            product_id: string;
+            readonly product_name: string;
+            status?: components["schemas"]["ApprovedSupplierStatusEnum"];
+            readonly status_label: string;
+            /**
+             * Format: decimal
+             * @description Their usual price per unit, before VAT
+             */
+            price?: string | null;
+            /** @description Days from order to delivery */
+            lead_time_days?: number | null;
+            /** Format: decimal */
+            min_order?: string | null;
+            /**
+             * Format: date
+             * @description Approval to review again by (certificates, contract)
+             */
+            valid_until?: string | null;
+            /** @description The first choice for this product */
+            is_preferred?: boolean;
+            notes?: string;
+            readonly decided_by_name: string;
+            /** Format: date-time */
+            readonly decided_at: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        ApprovedSupplierRequest: {
+            /** Format: uuid */
+            supplier_id: string;
+            /** Format: uuid */
+            product_id: string;
+            status?: components["schemas"]["ApprovedSupplierStatusEnum"];
+            /**
+             * Format: decimal
+             * @description Their usual price per unit, before VAT
+             */
+            price?: string | null;
+            /** @description Days from order to delivery */
+            lead_time_days?: number | null;
+            /** Format: decimal */
+            min_order?: string | null;
+            /**
+             * Format: date
+             * @description Approval to review again by (certificates, contract)
+             */
+            valid_until?: string | null;
+            /** @description The first choice for this product */
+            is_preferred?: boolean;
+            notes?: string;
+        };
+        /**
+         * @description * `applied` - Applied
+         *     * `review` - Under review
+         *     * `approved` - Approved
+         *     * `suspended` - Suspended
+         *     * `rejected` - Rejected
+         * @enum {string}
+         */
+        ApprovedSupplierStatusEnum: "applied" | "review" | "approved" | "suspended" | "rejected";
         /**
          * @description * `client` - client
          *     * `business` - business
@@ -13775,6 +14210,12 @@ export interface components {
             /** Format: uuid */
             head_id?: string | null;
             readonly head_name: string;
+            /**
+             * Format: uuid
+             * @description The department group it belongs to
+             */
+            group_id?: string | null;
+            readonly group_name: string;
             /** @description Module keys this department runs, e.g. inventory */
             modules?: unknown;
             is_active?: boolean;
@@ -13835,6 +14276,37 @@ export interface components {
          * @enum {string}
          */
         DepartmentDocumentKindEnum: "spent" | "earned";
+        DepartmentGroup: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            code?: string;
+            description?: string;
+            /** Format: uuid */
+            head_id?: string | null;
+            readonly head_name: string;
+            /** Format: uuid */
+            deputy_id?: string | null;
+            readonly deputy_name: string;
+            is_active?: boolean;
+            readonly departments: {
+                [key: string]: unknown;
+            }[];
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        DepartmentGroupRequest: {
+            name: string;
+            code?: string;
+            description?: string;
+            /** Format: uuid */
+            head_id?: string | null;
+            /** Format: uuid */
+            deputy_id?: string | null;
+            is_active?: boolean;
+            /** @description Sent: exactly these departments are in the group */
+            department_ids?: string[];
+        };
         /** @description For a ModelSerializer with a `code` field: a blank code gets the next one from the `code_key` sequence. */
         DepartmentRequest: {
             name: string;
@@ -13847,6 +14319,11 @@ export interface components {
              * @description A team member without a staff record: one is made for them and they become the head
              */
             head_membership_id?: string | null;
+            /**
+             * Format: uuid
+             * @description The department group it belongs to
+             */
+            group_id?: string | null;
             /** @description Module keys this department runs, e.g. inventory */
             modules?: unknown;
             is_active?: boolean;
@@ -13970,6 +14447,55 @@ export interface components {
             /** Format: uuid */
             id: string;
             description: string;
+        };
+        DimensionBudget: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            status: string;
+        };
+        DimensionDocument: {
+            /** Format: uuid */
+            entry_id: string;
+            /** Format: date */
+            date: string;
+            number: string;
+            reference: string;
+            description: string;
+            source: string;
+            source_model: string;
+            source_id: string;
+            /** Format: decimal */
+            income: string;
+            /** Format: decimal */
+            costs: string;
+        };
+        DimensionMonth: {
+            /** Format: date */
+            month: string;
+            /** Format: decimal */
+            income: string;
+            /** Format: decimal */
+            costs: string;
+            /** Format: decimal */
+            profit: string;
+        };
+        DimensionSummary: {
+            /** Format: date */
+            from_date: string;
+            /** Format: date */
+            to_date: string;
+            /** Format: decimal */
+            income: string;
+            /** Format: decimal */
+            costs: string;
+            /** Format: decimal */
+            profit: string;
+            /** Format: decimal */
+            margin_percent: string | null;
+            months: components["schemas"]["DimensionMonth"][];
+            documents: components["schemas"]["DimensionDocument"][];
+            budgets?: components["schemas"]["DimensionBudget"][];
         };
         /**
          * @description * `out` - out
@@ -18609,6 +19135,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["ReportSubmission"][];
         };
+        PaginatedRfqList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Rfq"][];
+        };
         PaginatedRoleList: {
             /** @example 123 */
             count: number;
@@ -18804,6 +19345,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["SubscriptionPayment"][];
         };
+        PaginatedSupplierApplicationList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["SupplierApplication"][];
+        };
         PaginatedSupplierList: {
             /** @example 123 */
             count: number;
@@ -18970,6 +19526,30 @@ export interface components {
             max_amount?: string | null;
             levels?: components["schemas"]["ApprovalLevelRequest"][];
             is_active?: boolean;
+        };
+        PatchedApprovedSupplierRequest: {
+            /** Format: uuid */
+            supplier_id?: string;
+            /** Format: uuid */
+            product_id?: string;
+            status?: components["schemas"]["ApprovedSupplierStatusEnum"];
+            /**
+             * Format: decimal
+             * @description Their usual price per unit, before VAT
+             */
+            price?: string | null;
+            /** @description Days from order to delivery */
+            lead_time_days?: number | null;
+            /** Format: decimal */
+            min_order?: string | null;
+            /**
+             * Format: date
+             * @description Approval to review again by (certificates, contract)
+             */
+            valid_until?: string | null;
+            /** @description The first choice for this product */
+            is_preferred?: boolean;
+            notes?: string;
         };
         PatchedAttachmentRequest: {
             kind?: components["schemas"]["KindA2fEnum"];
@@ -19342,6 +19922,18 @@ export interface components {
             terms?: string;
             lines?: components["schemas"]["DeliveryNoteLineRequest"][];
         };
+        PatchedDepartmentGroupRequest: {
+            name?: string;
+            code?: string;
+            description?: string;
+            /** Format: uuid */
+            head_id?: string | null;
+            /** Format: uuid */
+            deputy_id?: string | null;
+            is_active?: boolean;
+            /** @description Sent: exactly these departments are in the group */
+            department_ids?: string[];
+        };
         /** @description For a ModelSerializer with a `code` field: a blank code gets the next one from the `code_key` sequence. */
         PatchedDepartmentRequest: {
             name?: string;
@@ -19354,6 +19946,11 @@ export interface components {
              * @description A team member without a staff record: one is made for them and they become the head
              */
             head_membership_id?: string | null;
+            /**
+             * Format: uuid
+             * @description The department group it belongs to
+             */
+            group_id?: string | null;
             /** @description Module keys this department runs, e.g. inventory */
             modules?: unknown;
             is_active?: boolean;
@@ -20210,6 +20807,23 @@ export interface components {
             description?: string;
             is_active?: boolean;
         };
+        PatchedRfqRequest: {
+            title?: string;
+            /** Format: uuid */
+            product_id?: string | null;
+            /** @description Specification, quality, packaging, delivery place */
+            description?: string;
+            /** Format: decimal */
+            quantity?: string;
+            unit?: string;
+            /** Format: date */
+            needed_by?: string | null;
+            /**
+             * Format: date
+             * @description Bids accepted until this day
+             */
+            closes_on?: string | null;
+        };
         PatchedRoleRequest: {
             name?: string;
             description?: string;
@@ -20245,6 +20859,10 @@ export interface components {
             required_by?: string | null;
             /** @description What the supplier must do */
             scope?: string;
+        };
+        PatchedSourcingSettingsRequest: {
+            supplier_applications_open?: boolean;
+            approved_suppliers_only?: boolean;
         };
         PatchedStatutoryRateRequest: {
             /** Format: date */
@@ -22583,6 +23201,32 @@ export interface components {
          * @enum {string}
          */
         ProviderEnum: "paystack";
+        PublicApplyInfo: {
+            business: string;
+            open: boolean;
+            products: {
+                [key: string]: string;
+            }[];
+        };
+        PublicApplyRequest: {
+            company: string;
+            contact_name: string;
+            /** Format: email */
+            email: string;
+            phone?: string;
+            kra_pin?: string;
+            product_ids?: string[];
+            other_products?: string;
+            message?: string;
+        };
+        PublicBidRequest: {
+            /** Format: decimal */
+            unit_price: string;
+            lead_time_days?: number | null;
+            /** Format: date */
+            valid_until?: string | null;
+            note?: string;
+        };
         PublicCatalogue: {
             name: string;
             intro: string;
@@ -22672,6 +23316,24 @@ export interface components {
             currency: string;
             methods: string[];
             closed: string;
+        };
+        PublicRfq: {
+            business: string;
+            supplier: string;
+            number: string;
+            title: string;
+            description: string;
+            /** Format: decimal */
+            quantity: string;
+            unit: string;
+            /** Format: date */
+            needed_by: string | null;
+            /** Format: date */
+            closes_on: string | null;
+            open: boolean;
+            my_bid: {
+                [key: string]: unknown;
+            } | null;
         };
         /** @description One purchase line. Leave out the cost, VAT or account to use the product's. */
         PurchaseLine: {
@@ -23917,6 +24579,143 @@ export interface components {
             /** @default  */
             comment: string;
         };
+        Rfq: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly number: string;
+            title: string;
+            /** Format: uuid */
+            product_id?: string | null;
+            readonly product_name: string;
+            /** @description Specification, quality, packaging, delivery place */
+            description?: string;
+            /** Format: decimal */
+            quantity?: string;
+            unit?: string;
+            /** Format: date */
+            needed_by?: string | null;
+            /**
+             * Format: date
+             * @description Bids accepted until this day
+             */
+            closes_on?: string | null;
+            readonly status: components["schemas"]["RfqStatusEnum"];
+            readonly status_label: string;
+            readonly invites: components["schemas"]["RfqInvite"][];
+            readonly bids: components["schemas"]["RfqBid"][];
+            /** Format: uuid */
+            readonly awarded_bid_id: string | null;
+            /** Format: uuid */
+            readonly purchase_order_id: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `invite` - invite
+         *     * `bid` - bid
+         *     * `award` - award
+         *     * `close` - close
+         *     * `reopen` - reopen
+         *     * `cancel` - cancel
+         * @enum {string}
+         */
+        RfqActionActionEnum: "invite" | "bid" | "award" | "close" | "reopen" | "cancel";
+        RfqActionRequest: {
+            action: components["schemas"]["RfqActionActionEnum"];
+            /** @description invite: blank sends to every approved supplier */
+            supplier_ids?: string[];
+            /**
+             * Format: uuid
+             * @description bid: the supplier whose quote you're typing in
+             */
+            supplier_id?: string;
+            /** Format: decimal */
+            unit_price?: string;
+            lead_time_days?: number | null;
+            /** Format: date */
+            valid_until?: string | null;
+            note?: string;
+            /**
+             * Format: uuid
+             * @description award: the winning bid
+             */
+            bid_id?: string;
+        };
+        RfqBid: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            supplier_id: string;
+            readonly supplier_name: string;
+            /**
+             * Format: decimal
+             * @description Per unit, before VAT
+             */
+            unit_price: string;
+            readonly total: string;
+            lead_time_days?: number | null;
+            /** Format: date */
+            valid_until?: string | null;
+            note?: string;
+            /** @description Sent by the supplier themselves */
+            readonly from_link: boolean;
+            /** @description Approved for the product */
+            readonly approved: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        RfqBidRequest: {
+            /** Format: uuid */
+            supplier_id: string;
+            /**
+             * Format: decimal
+             * @description Per unit, before VAT
+             */
+            unit_price: string;
+            lead_time_days?: number | null;
+            /** Format: date */
+            valid_until?: string | null;
+            note?: string;
+        };
+        RfqInvite: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly supplier_id: string;
+            readonly supplier_name: string;
+            readonly supplier_email: string;
+            readonly token: string;
+            /** Format: date-time */
+            readonly sent_at: string | null;
+            /** Format: date-time */
+            readonly viewed_at: string | null;
+        };
+        RfqRequest: {
+            title: string;
+            /** Format: uuid */
+            product_id?: string | null;
+            /** @description Specification, quality, packaging, delivery place */
+            description?: string;
+            /** Format: decimal */
+            quantity?: string;
+            unit?: string;
+            /** Format: date */
+            needed_by?: string | null;
+            /**
+             * Format: date
+             * @description Bids accepted until this day
+             */
+            closes_on?: string | null;
+        };
+        /**
+         * @description * `draft` - Draft
+         *     * `open` - Open for bids
+         *     * `closed` - Closed
+         *     * `awarded` - Awarded
+         *     * `cancelled` - Cancelled
+         * @enum {string}
+         */
+        RfqStatusEnum: "draft" | "open" | "closed" | "awarded" | "cancelled";
         Role: {
             /** Format: uuid */
             readonly id: string;
@@ -24474,6 +25273,11 @@ export interface components {
             id: string;
             reason: string;
         };
+        SourcingSettings: {
+            supplier_applications_open?: boolean;
+            approved_suppliers_only?: boolean;
+            readonly apply_link: string;
+        };
         SpendingRow: {
             /** Format: uuid */
             account_id: string;
@@ -24502,6 +25306,66 @@ export interface components {
             weighted: string;
             probability: number;
         };
+        StandIn: {
+            /** Format: uuid */
+            readonly id: string;
+            /**
+             * Format: uuid
+             * @description Blank: you. HR can set it for anyone
+             */
+            absent_id?: string;
+            readonly absent_name: string;
+            /** Format: uuid */
+            stand_in_id: string;
+            readonly stand_in_name: string;
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
+            reason?: string;
+            readonly status: components["schemas"]["StandInStatusEnum"];
+            readonly status_label: string;
+            readonly decided_by_name: string;
+            /** Format: date-time */
+            readonly decided_at: string | null;
+            /** @description The decision's note */
+            readonly note: string;
+            /** Format: date */
+            readonly ended_on: string | null;
+            readonly can_decide: boolean;
+            readonly can_end: boolean;
+            /** @description What the stand-in takes over */
+            readonly covers: string[];
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        StandInDecideRequest: {
+            approve: boolean;
+            note?: string;
+        };
+        StandInRequest: {
+            /**
+             * Format: uuid
+             * @description Blank: you. HR can set it for anyone
+             */
+            absent_id?: string;
+            /** Format: uuid */
+            stand_in_id: string;
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
+            reason?: string;
+        };
+        /**
+         * @description * `requested` - Waiting for approval
+         *     * `approved` - Approved
+         *     * `declined` - Declined
+         *     * `ended` - Ended early
+         *     * `cancelled` - Withdrawn
+         * @enum {string}
+         */
+        StandInStatusEnum: "requested" | "approved" | "declined" | "ended" | "cancelled";
         /**
          * @description * `in` - in
          *     * `on_break` - on_break
@@ -24998,9 +25862,46 @@ export interface components {
             /** Format: decimal */
             amount: string;
         };
+        SupplierApplication: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly company: string;
+            readonly contact_name: string;
+            /** Format: email */
+            readonly email: string;
+            readonly phone: string;
+            readonly kra_pin: string;
+            readonly products: {
+                [key: string]: unknown;
+            }[];
+            /** @description What else they can supply */
+            readonly other_products: string;
+            readonly message: string;
+            readonly status: components["schemas"]["SupplierApplicationStatusEnum"];
+            readonly status_label: string;
+            /** Format: uuid */
+            readonly supplier_id: string | null;
+            readonly decided_by_name: string;
+            /** Format: date-time */
+            readonly decided_at: string | null;
+            readonly note: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `new` - New
+         *     * `approved` - Approved
+         *     * `rejected` - Not approved
+         * @enum {string}
+         */
+        SupplierApplicationStatusEnum: "new" | "approved" | "rejected";
         SupplierBulkRequest: {
             /** @description Up to 100 new suppliers; saved together or not at all */
             rows: components["schemas"]["SupplierRequest"][];
+        };
+        SupplierDecideRequest: {
+            approve: boolean;
+            note?: string;
         };
         SupplierPayment: {
             /** Format: uuid */
@@ -28148,6 +29049,100 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PublicOrder"];
                 };
+            };
+        };
+    };
+    suppliers_public_apply_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicApplyInfo"];
+                };
+            };
+        };
+    };
+    suppliers_public_apply_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublicApplyRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PublicApplyRequest"];
+                "multipart/form-data": components["schemas"]["PublicApplyRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    suppliers_public_bids_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicRfq"];
+                };
+            };
+        };
+    };
+    suppliers_public_bids_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublicBidRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PublicBidRequest"];
+                "multipart/form-data": components["schemas"]["PublicBidRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -31633,6 +32628,31 @@ export interface operations {
             };
         };
     };
+    w_cost_centers_summary_retrieve: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DimensionSummary"];
+                };
+            };
+        };
+    };
     w_credit_notes_list: {
         parameters: {
             query?: {
@@ -33088,6 +34108,131 @@ export interface operations {
             };
         };
     };
+    w_departments_groups_list: {
+        parameters: {
+            query?: {
+                is_active?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentGroup"][];
+                };
+            };
+        };
+    };
+    w_departments_groups_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepartmentGroupRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DepartmentGroupRequest"];
+                "multipart/form-data": components["schemas"]["DepartmentGroupRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentGroup"];
+                };
+            };
+        };
+    };
+    w_departments_groups_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentGroup"];
+                };
+            };
+        };
+    };
+    w_departments_groups_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_departments_groups_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedDepartmentGroupRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedDepartmentGroupRequest"];
+                "multipart/form-data": components["schemas"]["PatchedDepartmentGroupRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentGroup"];
+                };
+            };
+        };
+    };
     w_departments_mine_list: {
         parameters: {
             query?: {
@@ -33110,6 +34255,88 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MyDepartment"][];
+                };
+            };
+        };
+    };
+    w_departments_stand_ins_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandIn"][];
+                };
+            };
+        };
+    };
+    w_departments_stand_ins_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StandInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["StandInRequest"];
+                "multipart/form-data": components["schemas"]["StandInRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandIn"];
+                };
+            };
+        };
+    };
+    w_departments_stand_ins_create_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                action: string;
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StandInDecideRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["StandInDecideRequest"];
+                "multipart/form-data": components["schemas"]["StandInDecideRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandIn"];
                 };
             };
         };
@@ -43695,6 +44922,31 @@ export interface operations {
             };
         };
     };
+    w_revenue_streams_summary_retrieve: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DimensionSummary"];
+                };
+            };
+        };
+    };
     w_revenue_streams_results_retrieve: {
         parameters: {
             query?: {
@@ -44188,6 +45440,418 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ServiceOrder"];
+                };
+            };
+        };
+    };
+    w_sourcing_applications_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+                /**
+                 * @description * `new` - New
+                 *     * `approved` - Approved
+                 *     * `rejected` - Not approved
+                 */
+                status?: "approved" | "new" | "rejected";
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedSupplierApplicationList"];
+                };
+            };
+        };
+    };
+    w_sourcing_applications_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierApplication"];
+                };
+            };
+        };
+    };
+    w_sourcing_applications_decide_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierDecideRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SupplierDecideRequest"];
+                "multipart/form-data": components["schemas"]["SupplierDecideRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierApplication"];
+                };
+            };
+        };
+    };
+    w_sourcing_approved_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                product?: string;
+                /** @description A search term. */
+                search?: string;
+                /**
+                 * @description * `applied` - Applied
+                 *     * `review` - Under review
+                 *     * `approved` - Approved
+                 *     * `suspended` - Suspended
+                 *     * `rejected` - Rejected
+                 */
+                status?: "applied" | "approved" | "rejected" | "review" | "suspended";
+                supplier?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovedSupplier"][];
+                };
+            };
+        };
+    };
+    w_sourcing_approved_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApprovedSupplierRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ApprovedSupplierRequest"];
+                "multipart/form-data": components["schemas"]["ApprovedSupplierRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovedSupplier"];
+                };
+            };
+        };
+    };
+    w_sourcing_approved_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovedSupplier"];
+                };
+            };
+        };
+    };
+    w_sourcing_approved_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_sourcing_approved_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedApprovedSupplierRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedApprovedSupplierRequest"];
+                "multipart/form-data": components["schemas"]["PatchedApprovedSupplierRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovedSupplier"];
+                };
+            };
+        };
+    };
+    w_sourcing_rfqs_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                product?: string;
+                /** @description A search term. */
+                search?: string;
+                /**
+                 * @description * `draft` - Draft
+                 *     * `open` - Open for bids
+                 *     * `closed` - Closed
+                 *     * `awarded` - Awarded
+                 *     * `cancelled` - Cancelled
+                 */
+                status?: "awarded" | "cancelled" | "closed" | "draft" | "open";
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedRfqList"];
+                };
+            };
+        };
+    };
+    w_sourcing_rfqs_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RfqRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RfqRequest"];
+                "multipart/form-data": components["schemas"]["RfqRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Rfq"];
+                };
+            };
+        };
+    };
+    w_sourcing_rfqs_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Rfq"];
+                };
+            };
+        };
+    };
+    w_sourcing_rfqs_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedRfqRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedRfqRequest"];
+                "multipart/form-data": components["schemas"]["PatchedRfqRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Rfq"];
+                };
+            };
+        };
+    };
+    w_sourcing_rfqs_action_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RfqActionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RfqActionRequest"];
+                "multipart/form-data": components["schemas"]["RfqActionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Rfq"];
+                };
+            };
+        };
+    };
+    w_sourcing_settings_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourcingSettings"];
+                };
+            };
+        };
+    };
+    w_sourcing_settings_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedSourcingSettingsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedSourcingSettingsRequest"];
+                "multipart/form-data": components["schemas"]["PatchedSourcingSettingsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourcingSettings"];
                 };
             };
         };

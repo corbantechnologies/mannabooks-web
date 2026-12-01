@@ -64,3 +64,16 @@ People see the head and people with the right to see departments. The money (doc
 ## People in a department
 
 When you create or edit a department, tick its people under **People in it**. Ticking someone moves them in from any other department; unticking takes them out.
+
+## Department groups
+
+Some businesses group departments under an executive: Finance with Accounts, Purchasing and Costing, say, under a Finance director. On **Departments**, choose **New department group**, name it, pick its **executive head** (and a deputy if you like) and tick its departments. A department can also be put in a group from its own form.
+
+The group's head and deputy lead every department in the group: they see and approve what each department's head does there, such as leave, attendance, tasks, work reports, advances and budgets. Approval rules get a **Their department group's head** level, so a purchase can go department head, then group head, then owner. The **Executive (group head)** role adds reports, budgets and approvals for them; their reach over the group comes from being its head.
+
+## Stand-ins
+
+Going on leave? Open **Stand-ins** (in the sidebar, or the Departments menu), choose **Ask for a stand-in**, pick who and the dates. Your supervisor, department head, group head or HR approves it; HR can also set one for anyone, which takes effect at once.
+
+For those dates the stand-in acts for you: they lead your departments, see and approve for your direct reports (leave, attendance, tasks, advances), and the approvals waiting on you go to them too. You're still copied. It ends by itself on the last day; either of you, or HR, can end it early.
+

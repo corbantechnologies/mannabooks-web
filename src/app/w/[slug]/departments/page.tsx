@@ -1,12 +1,13 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 
+import { ActionMenu } from "@/components/action-menu";
+import { DepartmentGroups, useDepartmentGroups } from "@/components/department-groups";
 import { Badge, Button, Card, EmptyState, ErrorState, Field, FormError, Input, Modal, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
 import { api, fieldError, unwrap } from "@/lib/api/client";
 import { pickedPerson, usePeoplePicker } from "@/lib/api/people";
@@ -14,13 +15,15 @@ import type { Department } from "@/lib/api/types";
 import { useWorkspace, wsPath } from "@/lib/workspace";
 import { ask } from "@/components/confirm";
 
-const EMPTY = { name: "", code: "", description: "", head_id: "" as string, modules: [] as string[], is_active: true, employee_ids: [] as string[] };
+const EMPTY = { name: "", code: "", description: "", head_id: "" as string, group_id: "" as string, modules: [] as string[], is_active: true, employee_ids: [] as string[] };
 
 export default function DepartmentsPage() {
   const { slug, can } = useWorkspace();
   const p = wsPath(slug);
   const [editing, setEditing] = useState<Department | "new" | null>(null);
   const [form, setForm] = useState(EMPTY);
+  const [groupEditing, setGroupEditing] = useState<Parameters<typeof DepartmentGroups>[0]["editing"]>(null);
+  const groups = useDepartmentGroups();
 
   const list = useQuery({ queryKey: ["departments", slug], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/departments/", p)) });
   const people = usePeoplePicker(slug, can("employees.view"));
@@ -28,7 +31,7 @@ export default function DepartmentsPage() {
 
   const save = useMutation({
     mutationFn: async () => {
-      const body = { ...form, ...pickedPerson(form.head_id, "head_id", "head_membership_id") } as never;
+      const body = { ...form, group_id: form.group_id || null, ...pickedPerson(form.head_id, "head_id", "head_membership_id") } as never;
       if (editing === "new") return unwrap(await api.POST("/api/v1/w/{workspace}/departments/", { ...p, body }));
       const id = (editing as Department).id;
       return unwrap(await api.PATCH("/api/v1/w/{workspace}/departments/{id}/", { params: { path: { workspace: slug, id } }, body }));
@@ -43,7 +46,7 @@ export default function DepartmentsPage() {
 
   function open(d: Department | "new") {
     save.reset();
-    setForm(d === "new" ? EMPTY : { name: d.name, code: d.code ?? "", description: d.description ?? "", head_id: d.head_id ?? "", modules: (d.modules as string[]) ?? [], is_active: d.is_active ?? true, employee_ids: (d.employee_ids as string[] | undefined) ?? [] });
+    setForm(d === "new" ? EMPTY : { name: d.name, code: d.code ?? "", description: d.description ?? "", head_id: d.head_id ?? "", group_id: (d as { group_id?: string | null }).group_id ?? "", modules: (d.modules as string[]) ?? [], is_active: d.is_active ?? true, employee_ids: (d.employee_ids as string[] | undefined) ?? [] });
     setEditing(d);
   }
   const moduleLabels = (catalog.data?.department_modules ?? {}) as Record<string, string>;
@@ -69,16 +72,22 @@ export default function DepartmentsPage() {
         title="Departments"
         description="Each department runs one or more modules. Its head is the in-charge of those modules and receives their approvals and alerts. Open one to see its people, documents and spending."
         guide="departments"
-        actions={manage && <Button onClick={() => open("new")}><Plus className="h-4 w-4" /> New department</Button>}
+        actions={<ActionMenu actions={[
+          { label: "New department", onClick: () => open("new"), hidden: !manage },
+          { label: "New department group", onClick: () => setGroupEditing("new"), hidden: !manage },
+          { label: "Stand-ins", href: `/w/${slug}/stand-ins` },
+        ]} />}
       />
+      <DepartmentGroups departments={rows.map((d) => ({ id: d.id, name: d.name }))} people={people.employees} editing={groupEditing} setEditing={setGroupEditing} />
       <Card>
         {list.isLoading ? <div className="px-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
           <EmptyState title="No departments yet">For example: Sales, Stores, Finance, HR.</EmptyState>
         ) : (
-          <Table head={["Department", "Head (in-charge)", "Runs", "Employees", ""]}>
+          <Table head={["Department", "Group", "Head (in-charge)", "Runs", "Employees", ""]}>
             {rows.map((d) => (
               <tr key={d.id} className="cursor-pointer hover:bg-stone-50" onClick={() => router.push(`/w/${slug}/departments/${d.id}`)}>
                 <Td className="font-medium"><Link href={`/w/${slug}/departments/${d.id}`} className="hover:underline" onClick={(e) => e.stopPropagation()}>{d.name}</Link> {!d.is_active && <Badge>Inactive</Badge>}</Td>
+                <Td className="text-sm">{(d as { group_name?: string | null }).group_name || <span className="text-stone-400">-</span>}</Td>
                 <Td>{d.head_name || <span className="text-stone-400">No head</span>}</Td>
                 <Td>
                   <div className="flex flex-wrap gap-1">{((d.modules as string[]) ?? []).map((m) => <Badge key={m} tone="blue">{moduleLabels[m] ?? m}</Badge>)}</div>
@@ -110,6 +119,13 @@ export default function DepartmentsPage() {
               {people.members.length > 0 && <optgroup label="Team members">{people.members.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</optgroup>}
             </Select>
           </Field>
+          {(groups.data ?? []).length > 0 && (
+            <Field label="Department group" hint="Its executive head leads this department too">
+              <Select value={form.group_id} onChange={(e) => setForm((prev) => ({ ...prev, group_id: e.target.value }))}>
+                <option value="">No group</option>{(groups.data ?? []).map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+              </Select>
+            </Field>
+          )}
           {can("employees.view") && <PeopleIn value={form.employee_ids} options={people.employees} onChange={(ids) => setForm((prev) => ({ ...prev, employee_ids: ids }))} />}
           <fieldset>
             <legend className="text-sm font-medium text-stone-700">Modules this department runs</legend>

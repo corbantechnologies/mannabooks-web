@@ -117,6 +117,7 @@ const NAV: { section: string | null; items: NavItem[] }[] = [
     { href: "/my-department", label: "My department", icon: Network, perm: null },
     { href: "/all-departments", label: "All departments", icon: Network, perm: ["reports.view"] },
     { href: "/my-team", label: "My team", icon: UsersRound, perm: null },
+    { href: "/stand-ins", label: "Stand-ins", icon: UsersRound, perm: null },
     { href: "/approvals", label: "Approvals", icon: CheckCheck, perm: null },
     { href: "/inbox", label: "Business inbox", icon: Inbox, perm: ["inbox.view", "inbox.send"] },
   ] },
@@ -165,6 +166,8 @@ const NAV: { section: string | null; items: NavItem[] }[] = [
     section: "Purchasing",
     items: [
       { href: "/purchasing/suppliers", label: "Suppliers", icon: TruckIcon, perm: ["suppliers.view"] },
+      { href: "/purchasing/approved-suppliers", label: "Approved suppliers", icon: TruckIcon, perm: ["suppliers.view"] },
+      { href: "/purchasing/rfqs", label: "Requests for quotation", icon: ClipboardList, perm: ["suppliers.view"] },
       { href: "/purchasing/orders", label: "Purchase orders", icon: ClipboardList, perm: ["purchaseorders.view"] },
       { href: "/purchasing/service-orders", label: "Service orders", icon: Wrench, perm: ["purchaseorders.view"] },
       { href: "/purchasing/receipts", label: "Goods received", icon: PackageCheck, perm: ["goodsreceipts.view"] },

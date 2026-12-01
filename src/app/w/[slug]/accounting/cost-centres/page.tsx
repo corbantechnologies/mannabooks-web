@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
@@ -50,7 +51,7 @@ export default function CostCentresPage() {
             {rows.map((c) => (
               <tr key={c.id} className="hover:bg-stone-50">
                 <Td className="font-mono text-xs">{c.code}</Td>
-                <Td>{c.name}{c.description && <span className="block text-xs text-stone-500">{c.description}</span>}</Td>
+                <Td><Link href={`/w/${slug}/accounting/cost-centres/${c.id}`} className="font-medium text-brand-700 hover:underline">{c.name}</Link>{c.description && <span className="block text-xs text-stone-500">{c.description}</span>}</Td>
                 <Td>{c.department_name ?? "-"}</Td>
                 <Td className="text-right">{!c.is_active && <Badge>Inactive</Badge>} {can("budgets.manage") && <Button variant="ghost" onClick={() => open(c)}>Edit</Button>}</Td>
               </tr>

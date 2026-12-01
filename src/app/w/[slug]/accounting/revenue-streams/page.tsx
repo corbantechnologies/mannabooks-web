@@ -61,7 +61,7 @@ export default function RevenueStreamsPage() {
                 const x = r?.streams.find((y) => y.id === s.id);
                 return (
                   <tr key={s.id} className="hover:bg-stone-50">
-                    <Td><span className="font-mono text-xs text-stone-500">{s.code}</span> <span className="font-medium">{s.name}</span>{s.description && <span className="block text-xs text-stone-500">{s.description}</span>}</Td>
+                    <Td><span className="font-mono text-xs text-stone-500">{s.code}</span> <Link href={`/w/${slug}/accounting/revenue-streams/${s.id}`} className="font-medium text-brand-700 hover:underline">{s.name}</Link>{s.description && <span className="block text-xs text-stone-500">{s.description}</span>}</Td>
                     <Td className="text-sm">{STREAM_KINDS.find(([k]) => k === s.kind)?.[1] ?? s.kind}</Td>
                     {r && <>
                       <Td className="text-right font-mono">{fmt(x?.income ?? 0)}</Td>
