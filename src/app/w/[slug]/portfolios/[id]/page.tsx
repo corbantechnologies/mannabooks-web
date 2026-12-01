@@ -11,7 +11,7 @@ import { Fragment, useState } from "react";
 import { ActionMenu } from "@/components/action-menu";
 import { ask } from "@/components/confirm";
 import { PartyLink } from "@/components/party-link";
-import { MakeInvoice, PortfolioDocuments, Repricing } from "@/components/portfolio-parts";
+import { MakeInvoice, PortfolioDocuments, RecordPastMonth, Repricing } from "@/components/portfolio-parts";
 import { GroupForm, ServiceRows } from "@/components/portfolio-services";
 import { serviceEditHref, serviceNewHref } from "@/components/portfolio-service-form";
 import { Badge, Button, Card, EmptyState, ErrorState, Field, FormError, Input, Modal, PageHeader, Select, Spinner, Table, Td, Textarea } from "@/components/ui";
@@ -45,6 +45,12 @@ export default function PortfolioPage() {
   });
   const [invoicing, setInvoicing] = useState(Boolean(search.get("invoice")));  // from Coming up: straight to the invoice, on its month
   const [settings, setSettings] = useState(false);
+  const [pastMonth, setPastMonth] = useState(false);
+  const unrecord = useMutation({
+    mutationFn: async (runId: string) => unwrap(await api.DELETE("/api/v1/w/{workspace}/portfolios/past-months/{id}/", { params: { path: { workspace: slug, id: runId } } })),
+    onSuccess: (r) => { saved(r as PortfolioDetail); toast.success("Removed. Bill dates weren't moved back."); },
+    onError: (e) => toast.error(e.message),
+  });
   const remove = useMutation({
     mutationFn: async () => unwrap(await api.DELETE("/api/v1/w/{workspace}/portfolios/{id}/", { params: { path: { workspace: slug, id } } })),
     onSuccess: () => router.push(`/w/${slug}/portfolios`),
@@ -69,6 +75,7 @@ export default function PortfolioPage() {
               { label: "Make the invoice", onClick: () => setInvoicing(true), hidden: !(d.can_manage && can("invoices.create")) },
               { label: "Statement for the client (PDF)", onClick: () => window.open(`/api/backend/api/v1/w/${slug}/portfolios/reports/statement/pdf/?portfolio=${id}`, "_blank"), hidden: !context.pdf_enabled },
               { label: "Add a service", onClick: () => addService(), hidden: !d.can_manage },
+              { label: "Record a past month", onClick: () => setPastMonth(true), hidden: !d.can_manage },
               { label: "New group", onClick: () => setGroup(null), hidden: !d.can_manage },
               { label: "Internal review (costs and margins)", href: `/w/${slug}/portfolios/${id}/report` },
               { label: "Reports for this client", href: `/w/${slug}/portfolios/reports?portfolio=${id}` },
@@ -266,6 +273,7 @@ export default function PortfolioPage() {
                   <Td>{h.what}</Td>
                   <Td className="text-sm">{h.field === "added" ? (h.new_value.startsWith("copied") ? `Added, ${h.new_value}` : `Added at ${h.new_value}`)
                     : h.field === "removed" ? "Removed"
+                    : h.field === "recorded" ? (h.new_value === "removed" ? "Recorded month removed" : `Past month recorded: ${h.new_value}`)
                     : h.field === "app" || h.field === "resource" ? `${h.field === "app" ? "App" : "Resource"} ${h.new_value}`
                     : <>{h.field}: <span className="font-mono">{h.old_value || "-"}</span> to <span className="font-mono">{h.new_value || "-"}</span></>}</Td>
                   <Td className={clsx("text-right font-mono text-sm", Number(h.monthly_value) < 0 && "text-red-700")}>{h.monthly_value == null ? "" : `${Number(h.monthly_value) > 0 ? "+" : ""}${fmt(h.monthly_value)}`}</Td>
@@ -285,23 +293,38 @@ export default function PortfolioPage() {
               This client also has a recurring invoice ({d.recurring_invoices.map((r) => <Link key={r.id} className="underline" href={`/w/${slug}/sales/recurring-invoices/${r.id}`}>{r.name}</Link>)}). Stop it once the portfolio bills the same services, so nothing is billed twice.
             </p>
           )}
-          {d.invoices.length === 0 ? <EmptyState title="No invoices made from the portfolio yet" /> : (
-            <Table head={["Month", "Invoice", "Status", "Total"]}>
+          {d.invoices.length === 0 ? <EmptyState title="No invoices made from the portfolio yet">{d.can_manage ? <p className="text-sm text-stone-500">Billed months before the portfolio? <button type="button" className="text-brand-700 hover:underline" onClick={() => setPastMonth(true)}>Record a past month</button>.</p> : undefined}</EmptyState> : (
+            <Table head={["Month", "Invoice", "Status", "Total", ""]}>
               {d.invoices.map((b) => (
-                <tr key={b.month}>
+                <tr key={b.id}>
                   <Td>{new Date(b.month).toLocaleDateString(undefined, { month: "long", year: "numeric" })}</Td>
-                  <Td>{b.invoice_id ? <Link className="font-mono text-xs text-brand-700 hover:underline" href={`/w/${slug}/sales/invoices/${b.invoice_id}`}>{b.number || "Draft"}</Link> : "Deleted"}</Td>
+                  <Td>
+                    {b.invoice_id ? <Link className="font-mono text-xs text-brand-700 hover:underline" href={`/w/${slug}/sales/invoices/${b.invoice_id}`}>{b.number || "Draft"}</Link> : b.recorded ? "No invoice" : "Deleted"}
+                    {b.recorded && <span className="ml-2"><Badge tone="stone">Recorded</Badge></span>}
+                    {b.note && <span className="block text-xs text-stone-500">{b.note}</span>}
+                  </Td>
                   <Td>{b.status}</Td>
                   <Td className="text-right font-mono">{fmt(b.total)}</Td>
+                  <Td className="text-right">
+                    {b.recorded && d.can_manage && (
+                      <button type="button" className="text-xs text-red-700 hover:underline" disabled={unrecord.isPending}
+                        onClick={() => void ask("Remove this recorded month? The invoice itself stays; bill dates aren't moved back.").then((ok) => ok && unrecord.mutate(b.id))}>Remove</button>
+                    )}
+                  </Td>
                 </tr>
               ))}
             </Table>
+          )}
+          {d.can_manage && d.invoices.length > 0 && (
+            <div className="p-3"><Button variant="secondary" onClick={() => setPastMonth(true)}><Plus className="h-4 w-4" /> Record a past month</Button>
+              <span className="ml-2 text-xs text-stone-500">A month billed outside the portfolio, or at a different price.</span></div>
           )}
         </Card>
       )}
 
       {group !== undefined && <GroupForm key={group?.id ?? "new"} portfolioId={id} group={group} onClose={() => setGroup(undefined)} onSaved={saved} />}
       {invoicing && <MakeInvoice data={d} open onClose={() => setInvoicing(false)} initialMonth={search.get("invoice") ?? undefined} />}
+      {pastMonth && <RecordPastMonth data={d} onClose={() => setPastMonth(false)} onSaved={saved} />}
       {settings && <SettingsModal d={d} onClose={() => setSettings(false)} onSaved={saved} />}
     </div>
   );

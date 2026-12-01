@@ -6875,6 +6875,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/portfolios/{id}/past-months/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Record a month billed outside the portfolio: link its invoice, or enter the amount. Nothing new is invoiced. */
+        post: operations["w_portfolios_past_months_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/portfolios/{id}/services/": {
         parameters: {
             query?: never;
@@ -7055,6 +7072,23 @@ export interface paths {
         /** @description A copy of the group with a copy of each of its services, to change from. */
         post: operations["w_portfolios_groups_duplicate_create"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/portfolios/past-months/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Remove a recorded past month (bill dates aren't moved back). Invoices made here are removed by voiding them. */
+        delete: operations["w_portfolios_past_months_destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -21101,6 +21135,8 @@ export interface components {
             resources: components["schemas"]["PortfolioResourceOut"][];
         };
         PortfolioBilled: {
+            /** Format: uuid */
+            id: string;
             /** Format: date */
             month: string;
             /** Format: uuid */
@@ -21109,6 +21145,9 @@ export interface components {
             status: string;
             /** Format: decimal */
             total: string;
+            /** @description A past month recorded by hand */
+            recorded: boolean;
+            note: string;
         };
         PortfolioCostInRequest: {
             /** Format: uuid */
@@ -21325,6 +21364,35 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
+        };
+        PortfolioPastMonthRequest: {
+            /**
+             * Format: date
+             * @description Any day in the month; the first is used
+             */
+            month: string;
+            /**
+             * Format: uuid
+             * @description The client's invoice for that month, made outside the portfolio
+             */
+            invoice_id?: string | null;
+            /**
+             * Format: decimal
+             * @description No invoice: what was billed, before VAT
+             */
+            amount?: string | null;
+            /**
+             * @description No invoice: the client paid it
+             * @default true
+             */
+            paid: boolean;
+            /** @description e.g. Introductory rate */
+            note?: string;
+            /**
+             * @description Move services' next bill dates past this month
+             * @default true
+             */
+            move_dates: boolean;
         };
         PortfolioPrepaid: {
             /** Format: decimal */
@@ -38922,6 +38990,34 @@ export interface operations {
             };
         };
     };
+    w_portfolios_past_months_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortfolioPastMonthRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PortfolioPastMonthRequest"];
+                "multipart/form-data": components["schemas"]["PortfolioPastMonthRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortfolioDetail"];
+                };
+            };
+        };
+    };
     w_portfolios_services_create: {
         parameters: {
             query?: never;
@@ -39213,6 +39309,28 @@ export interface operations {
         };
         responses: {
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortfolioDetail"];
+                };
+            };
+        };
+    };
+    w_portfolios_past_months_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

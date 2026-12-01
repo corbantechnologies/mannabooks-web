@@ -343,3 +343,56 @@ export function Repricing({ data }: { data: PortfolioDetail }) {
     </div>
   );
 }
+
+/**
+ * A month billed outside the portfolio (before it was set up, or at a lower price): link the client's invoice, or enter what
+ * was billed. Nothing new is invoiced; the reports then show the month as billed, and the bill dates move past it.
+ */
+export function RecordPastMonth({ data, onClose, onSaved }: { data: PortfolioDetail; onClose: () => void; onSaved: Saved }) {
+  const { slug } = useWorkspace();
+  const last = new Date(`${data.today.slice(0, 7)}-01T00:00:00`);
+  last.setMonth(last.getMonth() - 1);
+  const [f, setF] = useState({ month: `${last.getFullYear()}-${String(last.getMonth() + 1).padStart(2, "0")}`, invoice_id: "", amount: "", paid: true, note: "", move_dates: true });
+  const linked = new Set(data.invoices.map((b) => b.invoice_id).filter(Boolean));
+  const invoices = useQuery({
+    queryKey: ["portfolio-client-invoices", slug, data.customer_id],
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/invoices/", { params: { path: { workspace: slug }, query: { customer: data.customer_id, page_size: 100 } as never } })),
+  });
+  const choices = (invoices.data?.results ?? []).filter((i) => i.status !== "void" && !linked.has(i.id));
+  const save = useMutation({
+    mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/portfolios/{id}/past-months/", {
+      ...p(slug, data.id),
+      body: { month: `${f.month}-01`, invoice_id: f.invoice_id || null, amount: f.invoice_id ? null : f.amount || null, paid: f.paid, note: f.note, move_dates: f.move_dates } as never,
+    })),
+    onSuccess: (r) => { onSaved(r); toast.success("Month recorded"); onClose(); },
+  });
+  return (
+    <Modal open title="Record a past month" onClose={onClose}>
+      <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+        <p className="text-sm text-stone-600">For a month billed outside the portfolio, or at a different price. Nothing new is invoiced: the reports just show what really happened.</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="Month"><Input type="month" required max={data.today.slice(0, 7)} value={f.month} onChange={(e) => setF({ ...f, month: e.target.value })} /></Field>
+          <Field label="Their invoice" hint="Its amount before VAT is used">
+            <Select value={f.invoice_id} onChange={(e) => setF({ ...f, invoice_id: e.target.value })}>
+              <option value="">No invoice: enter the amount</option>
+              {choices.map((i) => <option key={i.id} value={i.id}>{i.number || "Draft"} · {fmtDate(i.issue_date)} · {fmt(i.total)}</option>)}
+            </Select>
+          </Field>
+        </div>
+        {!f.invoice_id && (
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Amount billed" hint="Before VAT"><Input type="number" inputMode="decimal" min="0" step="0.01" required value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} /></Field>
+            <label className="flex items-center gap-2 self-end pb-2 text-sm"><input type="checkbox" checked={f.paid} onChange={(e) => setF({ ...f, paid: e.target.checked })} /> They paid it</label>
+          </div>
+        )}
+        <Field label="Note" hint="Optional, e.g. Introductory rate"><Input maxLength={200} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></Field>
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" className="mt-0.5" checked={f.move_dates} onChange={(e) => setF({ ...f, move_dates: e.target.checked })} />
+          <span>Move the bill dates past this month<span className="block text-xs text-stone-500">Services due in or before this month move to their next date, so they aren&apos;t billed again.</span></span>
+        </label>
+        <FormError error={save.error} />
+        <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={onClose}>Cancel</Button><Button type="submit" loading={save.isPending}>Record the month</Button></div>
+      </form>
+    </Modal>
+  );
+}

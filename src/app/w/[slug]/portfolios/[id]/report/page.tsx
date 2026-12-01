@@ -33,8 +33,8 @@ export default function PortfolioReportPage() {
   const blocks = [...d.groups.map((g) => ({ id: g.id, name: g.name, rows: active.filter((s) => s.group_id === g.id), g })),
     { id: "none", name: d.groups.length ? "Other services" : "", rows: active.filter((s) => !s.group_id), g: null }].filter((b) => b.rows.length);
   const cols = internal ? 7 : 4;
-  const th = "border-b border-stone-300 py-1.5 text-left text-xs font-semibold uppercase tracking-wide text-stone-500";
-  const td = "border-b border-stone-100 py-1.5 align-top";
+  const th = "border-b border-stone-300 px-3 py-1.5 text-left first:pl-0 last:pr-0 text-xs font-semibold uppercase tracking-wide text-stone-500";
+  const td = "border-b border-stone-100 px-3 py-1.5 align-top first:pl-0 last:pr-0";
   const num = `${td} text-right font-mono`;
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-stone-100 py-6 print:static print:bg-white print:py-0">
