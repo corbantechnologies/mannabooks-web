@@ -1927,6 +1927,23 @@ export interface paths {
         patch: operations["w_bank_accounts_partial_update"];
         trace?: never;
     };
+    "/api/v1/w/{workspace}/bank-accounts/{id}/revalue/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description A foreign-currency account at the rate of a date: posts the unrealised exchange gain or loss (journals.create). */
+        post: operations["w_bank_accounts_revalue_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/bank-accounts/{id}/transactions/": {
         parameters: {
             query?: never;
@@ -11648,6 +11665,8 @@ export interface components {
             readonly id: string;
             name: string;
             kind?: components["schemas"]["BankAccountKindEnum"];
+            /** @description Blank: the base currency. Can't change once it has transactions */
+            currency?: string;
             /** Format: uuid */
             readonly ledger_account_id: string;
             readonly ledger_code: string;
@@ -11656,8 +11675,10 @@ export interface components {
             /** @description Or the till / paybill number */
             account_number?: string;
             is_active?: boolean;
-            /** @description Per the books */
+            /** @description Per the books, in the account's own currency */
             readonly balance: string;
+            /** @description In the base currency, as the books hold it */
+            readonly balance_base: string;
             /**
              * Format: decimal
              * @description Warn when the balance falls below this. Blank: no warning
@@ -11684,6 +11705,8 @@ export interface components {
         BankAccountRequest: {
             name: string;
             kind?: components["schemas"]["BankAccountKindEnum"];
+            /** @description Blank: the base currency. Can't change once it has transactions */
+            currency?: string;
             bank_name?: string;
             branch?: string;
             /** @description Or the till / paybill number */
@@ -11743,6 +11766,11 @@ export interface components {
              * @description Bank or M-Pesa charge, taken from the sending account
              */
             fee?: string;
+            /**
+             * Format: decimal
+             * @description Accounts in different currencies: what arrived, in the receiving account's currency
+             */
+            to_amount?: string | null;
             reference?: string;
             notes?: string;
             readonly status: components["schemas"]["PaymentStatusEnum"];
@@ -11763,6 +11791,11 @@ export interface components {
              * @description Bank or M-Pesa charge, taken from the sending account
              */
             fee?: string;
+            /**
+             * Format: decimal
+             * @description Accounts in different currencies: what arrived, in the receiving account's currency
+             */
+            to_amount?: string | null;
             reference?: string;
             notes?: string;
         };
@@ -12435,10 +12468,10 @@ export interface components {
             date: string;
             description: string;
             reference: string;
-            /** Format: decimal */
-            money_in: string;
-            /** Format: decimal */
-            money_out: string;
+            /** @description In the account's own currency */
+            readonly money_in: string;
+            /** @description In the account's own currency */
+            readonly money_out: string;
             cleared: boolean;
         };
         Card: {
@@ -14326,6 +14359,13 @@ export interface components {
             /** @description eTIMS CU number on the receipt, to claim its VAT */
             supplier_etims_number?: string;
             prices_include_tax?: boolean;
+            /** @description Blank: the base currency (set from a foreign account) */
+            readonly currency: string;
+            /**
+             * Format: decimal
+             * @description Paid from a foreign account: the rate (blank: the one recorded for the date)
+             */
+            exchange_rate?: string;
             /** Format: decimal */
             readonly subtotal: string;
             /** Format: decimal */
@@ -14420,6 +14460,11 @@ export interface components {
             /** @description eTIMS CU number on the receipt, to claim its VAT */
             supplier_etims_number?: string;
             prices_include_tax?: boolean;
+            /**
+             * Format: decimal
+             * @description Paid from a foreign account: the rate (blank: the one recorded for the date)
+             */
+            exchange_rate?: string;
             notes?: string;
             lines: components["schemas"]["PurchaseLineRequest"][];
             /** Format: uuid */
@@ -17126,6 +17171,13 @@ export interface components {
             payer?: string;
             reference?: string;
             prices_include_tax?: boolean;
+            /** @description Blank: the base currency (set from a foreign account) */
+            readonly currency: string;
+            /**
+             * Format: decimal
+             * @description Into a foreign account: the rate (blank: the one recorded for the date)
+             */
+            exchange_rate?: string;
             /** Format: decimal */
             readonly subtotal: string;
             /** Format: decimal */
@@ -17156,6 +17208,11 @@ export interface components {
             payer?: string;
             reference?: string;
             prices_include_tax?: boolean;
+            /**
+             * Format: decimal
+             * @description Into a foreign account: the rate (blank: the one recorded for the date)
+             */
+            exchange_rate?: string;
             notes?: string;
             lines: components["schemas"]["IncomeLineRequest"][];
             /** Format: uuid */
@@ -19012,6 +19069,8 @@ export interface components {
         PatchedBankAccountRequest: {
             name?: string;
             kind?: components["schemas"]["BankAccountKindEnum"];
+            /** @description Blank: the base currency. Can't change once it has transactions */
+            currency?: string;
             bank_name?: string;
             branch?: string;
             /** @description Or the till / paybill number */
@@ -23675,6 +23734,39 @@ export interface components {
             requested_for_membership_id?: string | null;
             /** @description Also goes to these team members */
             copy_to_membership_ids?: string[];
+        };
+        RevalueInRequest: {
+            /**
+             * Format: date
+             * @description Usually the last day of a month
+             */
+            on: string;
+            /**
+             * Format: decimal
+             * @description Blank: the rate recorded for the date
+             */
+            rate?: string | null;
+        };
+        RevalueOut: {
+            /** Format: decimal */
+            rate: string;
+            /**
+             * Format: decimal
+             * @description In the account's currency
+             */
+            balance: string;
+            /**
+             * Format: decimal
+             * @description Base currency, before
+             */
+            was: string;
+            /**
+             * Format: decimal
+             * @description Base currency, at the rate
+             */
+            now: string;
+            /** Format: decimal */
+            difference: string;
         };
         /** @description For a ModelSerializer with a `code` field: a blank code gets the next one from the `code_key` sequence. */
         RevenueStream: {
@@ -29754,6 +29846,34 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BankAccount"];
+                };
+            };
+        };
+    };
+    w_bank_accounts_revalue_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevalueInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RevalueInRequest"];
+                "multipart/form-data": components["schemas"]["RevalueInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevalueOut"];
                 };
             };
         };

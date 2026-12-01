@@ -6,6 +6,8 @@
 
 Your starting accounts (Cash on hand, Petty cash, Bank account, M-Pesa) are there already. Choose **Add account** for each other bank account or till; a matching account is added to your chart of accounts.
 
+A bank account can be in another currency, such as a USD account: pick its **Currency** when adding it. Its balance shows in that currency; see **Currencies and exchange rates** for how money moves in and out of it, and revaluing it at month end.
+
 ## Everyday money in and out
 
 - **Customer payments** and **cash sales** (Sales) and **supplier payments** (Purchasing) already move money; you don't enter them again here.
@@ -63,3 +65,9 @@ Click a month to see what makes up its money in and out.
 Set **Warn me below** (or leave it to your accounts' minimums) and it tells you the first month cash would go below it, with the chart turning red past that line. It knows only what is in the books: a guide, not a promise.
 
 **Analytics** also shows the last 12 months as a chart: income and costs as bars, cash at each month's end as a line.
+
+## Downloads
+
+- On an account's **Statement lines** tab, **Download these lines (CSV)**: the imported lines with whether each is matched, and to what.
+- Each reconciliation has a **Download**: its balances and difference, then every transaction with whether it was ticked.
+- A supplier's page has **Download statement (CSV)**: bills, payments and set-offs with the running balance. Together they help find, say, a bill that was paid but still shows as owed.

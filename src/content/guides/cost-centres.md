@@ -16,3 +16,9 @@ Once you have a cost centre, invoices, quotations, bills, orders, expenses and o
 - **Budgets**: make a budget for a cost centre to plan and watch its spending.
 
 A cost centre that has been used can't be deleted; make it inactive instead, so it is no longer offered on new documents.
+
+## Revenue streams
+
+A **revenue stream** is the same idea for where money comes from: each SaaS product, app, licence or royalty, platform, or line of services. Add them under **Accounting > Revenue streams** (a code, a name and a kind). Invoices, quotations, receipts, credit notes, bills, orders, expenses and other income then get a **Revenue stream** box, and the stream goes on the income and expense lines they post.
+
+The Revenue streams page shows each stream's **income, costs, profit and margin** for the dates you choose, profit month by month, and how much of your income is tagged. **Profit and loss by stream** (the side-by-side report, by Revenue stream) shows every account.

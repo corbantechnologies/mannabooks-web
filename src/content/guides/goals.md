@@ -38,7 +38,7 @@ People without access to reports see how far along a money goal is (as a percent
 
 ## On track, at risk or behind
 
-Each bar shows how far along the goal is, and a line shows how much of the period has gone. A goal is:
+Each goal has two bars: **Done**, how far along it is (coloured by how it's going), and **Time**, how much of its period has gone. Done behind Time means it needs a push. Show goals as **Cards** or a **List** with the switch at the top; the choice is remembered. A goal is:
 
 - **On track** when it is at least 95% of where it should be by now;
 - **At risk** from 75%;

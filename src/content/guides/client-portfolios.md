@@ -23,6 +23,7 @@ Who sees what:
 
 - **The client pays:** the quantity, the price each, how often (monthly, every 3 or 6 months, yearly or one-off), and the **next bill date**. A new service starts on the client's usual bill date, so it lands on the same invoice. *On the invoice as* picks the product, which sets the income account and VAT.
 - **It costs you:** your estimate of what it costs to provide, per cycle. For usage-based bills (hosting you buy in bulk and share), your estimated share is enough. There's no supplier to enter.
+- **Usage-based:** tick it for a service whose amount changes each bill. The price is your estimate; when you make the invoice, type what they actually used on its line (highlighted). That becomes the next estimate. Statements mark it as an estimate.
 - **More:** only when needed: the service's own contract dates, how many days before its bill date to remind the lead (30 unless you change it), and notes.
 
 The portfolio works out every service's revenue, cost and margin **per month**, so monthly and yearly services can be compared. A service that costs more than it brings in is marked **Loses money**.
@@ -138,6 +139,8 @@ A few things to know:
 
 ## Quick reference
 
+- **Different bill dates:** the month's invoice bills everything due that month, whatever the day. A service added later, or due after the month's invoice was made, can go on a second invoice: it only holds what isn't billed yet.
+- **Months billed outside the portfolio:** on the **Invoices** tab, **Record a past month**: link the invoice they got, or enter the amount. Nothing new is invoiced; reports then show the month as billed. **Remove** puts the bill dates back if it was a mistake.
 - **Bill a client:** on **Coming up**, each client shows once per bill date ("Bill the client: 9 services"). Click it and the month's invoice opens ready. **Make the draft invoice**. That's two clicks.
 - **Send a statement:** on **Client portfolios**, click **Statement** on the client's row, or on the portfolio open **Actions > Statement for the client (PDF)**. It's a landscape PDF, group by group with subtotals, with no costs.
 - **Internal review:** **Actions > Internal review**: costs, margins, the next 90 days and price changes, landscape, to print.

@@ -20,3 +20,11 @@ For each line **To match**, choose **Match**:
 Choose **Reconcile**, and enter the statement date and **closing balance**. Matched transactions are ticked for you; tick any others that appear on the statement. When the **Difference** is 0.00, choose **Finish**.
 
 Transactions in a finished reconciliation are locked: a document behind one can't be voided or changed until you **Reopen** the reconciliation (only the latest can be reopened). Unticked items, such as cheques not yet cleared, carry forward to next month.
+
+## Foreign-currency accounts
+
+A USD (or other foreign) account is matched and reconciled in its own currency: the statement lines, the amounts to tick and the closing balance are all in dollars, as the bank shows them.
+
+## Keeping a copy
+
+**Download (CSV)** on a reconciliation, or **Download** beside it on the account, saves the balances and every transaction with whether it was ticked.

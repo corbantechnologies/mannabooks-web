@@ -1,12 +1,13 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Download, FileDown, Printer, Upload } from "lucide-react";
+import { Download, FileDown, Printer } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
+import { ActionMenu } from "@/components/action-menu";
 import { downloadTemplate, StatementImport } from "@/components/statement-import";
 import { OWNER_KINDS, useOwners } from "@/lib/api/owners";
 import { Badge, Button, Card, EmptyState, ErrorState, Field, FormError, Input, Modal, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
@@ -45,7 +46,7 @@ export default function BankAccountPage() {
   const [filter, setFilter] = useState("unmatched");
   const [working, setWorking] = useState<BankStatementLine | null>(null);
   const [reconciling, setReconciling] = useState(false);
-  const [recording, setRecording] = useState<"in" | "out" | "transfer" | null>(null);
+  const [recording, setRecording] = useState<"in" | "out" | "transfer" | "revalue" | null>(null);
   const [rec, setRec] = useState({ statement_date: todayIso(), statement_balance: "" });
   const account = useQuery({ queryKey: ["bank-account", slug, id], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/bank-accounts/{id}/", { params: { path: { workspace: slug, id } } })) });
   const lines = useQuery({
@@ -68,18 +69,17 @@ export default function BankAccountPage() {
   return (
     <div className="w-full">
       <Link href={`/w/${slug}/banking`} className="text-sm text-stone-500 hover:underline print:hidden">&larr; Cash and banking</Link>
-      <PageHeader title={a.name} description={`Ledger ${a.ledger_code}${a.last_reconciled ? ` · reconciled to ${fmtDate(a.last_reconciled)}` : " · not reconciled yet"}`} guide="bank-reconciliation"
-        actions={(
-          <div className="flex flex-wrap gap-2 print:hidden">
-            {can("banking.receive") && <Button variant="secondary" onClick={() => setRecording("in")}><ArrowDownLeft className="h-4 w-4" /> Money in</Button>}
-            {can("banking.spend") && <Button variant="secondary" onClick={() => setRecording("out")}><ArrowUpRight className="h-4 w-4" /> Money out</Button>}
-            {can("banking.transfer") && <Button variant="secondary" onClick={() => setRecording("transfer")}><ArrowLeftRight className="h-4 w-4" /> Transfer</Button>}
-            {can("banking.reconcile") && <Button variant="secondary" onClick={() => setImporting(true)}><Upload className="h-4 w-4" /> Import statement</Button>}
-            {can("banking.reconcile") && (open
-              ? <Link href={`/w/${slug}/banking/reconciliations/${open.id}`}><Button>Continue reconciling</Button></Link>
-              : <Button onClick={() => { start.reset(); setReconciling(true); }}>Reconcile</Button>)}
-          </div>
-        )} />
+      <PageHeader title={a.name} guide="bank-reconciliation"
+        description={`${a.currency ? `${a.currency} account · ${a.currency} ${fmt(a.balance)} (${fmt(a.balance_base)} in the books) · ` : ""}Ledger ${a.ledger_code}${a.last_reconciled ? ` · reconciled to ${fmtDate(a.last_reconciled)}` : " · not reconciled yet"}`}
+        actions={<div className="print:hidden"><ActionMenu actions={[
+          { label: "Money in", onClick: () => setRecording("in"), hidden: !can("banking.receive") },
+          { label: "Money out", onClick: () => setRecording("out"), hidden: !can("banking.spend") },
+          { label: "Transfer", onClick: () => setRecording("transfer"), hidden: !can("banking.transfer") },
+          { label: "Import statement", onClick: () => setImporting(true), hidden: !can("banking.reconcile") },
+          { label: open ? "Continue reconciling" : "Reconcile", hidden: !can("banking.reconcile"),
+            onClick: () => { if (open) router.push(`/w/${slug}/banking/reconciliations/${open.id}`); else { start.reset(); setReconciling(true); } } },
+          { label: `Revalue at today's rate (${a.currency})`, onClick: () => setRecording("revalue"), hidden: !a.currency || !can("journals.create") },
+        ]} /></div>} />
       <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="p-4"><p className="text-xs uppercase tracking-wide text-stone-500">Balance in the books</p><p className="mt-1 break-words text-xl font-semibold tabular-nums sm:text-2xl">{fmt(a.balance)}</p></Card>
         <Card className="p-4"><p className="text-xs uppercase tracking-wide text-stone-500">Last reconciled</p><p className="mt-1 text-xl font-semibold sm:text-2xl">{a.last_reconciled ? fmtDate(a.last_reconciled) : "Never"}</p></Card>
@@ -137,8 +137,9 @@ export default function BankAccountPage() {
       )}
       {importing && <StatementImport bankAccountId={id} onClose={() => setImporting(false)} />}
       {working && <MatchModal line={working} onClose={() => setWorking(null)} />}
-      {(recording === "in" || recording === "out") && <MoneyModal accountId={id} accountName={a.name} direction={recording} onClose={() => setRecording(null)} />}
+      {(recording === "in" || recording === "out") && <MoneyModal accountId={id} accountName={a.name} currency={a.currency ?? ""} direction={recording} onClose={() => setRecording(null)} />}
       {recording === "transfer" && <TransferModal accountId={id} accountName={a.name} onClose={() => setRecording(null)} />}
+      {recording === "revalue" && <RevalueModal accountId={id} currency={a.currency ?? ""} onClose={() => setRecording(null)} />}
       <Modal open={reconciling} title={`Reconcile ${a.name}`} onClose={() => setReconciling(false)}>
         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); start.mutate(); }}>
           <div className="rounded-md bg-stone-50 p-3 text-sm text-stone-700">
@@ -280,7 +281,7 @@ function TransactionModal({ tx, onClose }: { tx: Tx; onClose: () => void }) {
 }
 
 /** Quick money in (other income) or money out (an expense) for this account. Supplier, VAT and several lines: the full form. */
-function MoneyModal({ accountId, accountName, direction, onClose }: { accountId: string; accountName: string; direction: "in" | "out"; onClose: () => void }) {
+function MoneyModal({ accountId, accountName, direction, onClose, currency = "" }: { accountId: string; accountName: string; direction: "in" | "out"; onClose: () => void; currency?: string }) {
   const { slug } = useWorkspace();
   const accounts = useAccounts(slug);
   const out = direction === "out";
@@ -304,7 +305,7 @@ function MoneyModal({ accountId, accountName, direction, onClose }: { accountId:
       <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Date"><Input type="date" required value={form.date} onChange={set("date")} /></Field>
-          <Field label="Amount"><Input required inputMode="decimal" value={form.amount} onChange={set("amount")} /></Field>
+          <Field label={`Amount${currency ? ` (${currency})` : ""}`} hint={currency ? "In the account's currency; posted at the rate for the date" : undefined}><Input required inputMode="decimal" value={form.amount} onChange={set("amount")} /></Field>
           <Field label={out ? "What it was for" : "What it was"}>
             <Select required={out} value={form.account_id} onChange={set("account_id")}><option value="">{out ? "Choose" : "Other income"}</option><AccountOptions accounts={chart} /></Select>
           </Field>
@@ -324,12 +325,18 @@ function TransferModal({ accountId, accountName, onClose }: { accountId: string;
   const { slug } = useWorkspace();
   const all = useBankAccounts(slug);
   const others = (all.data?.results ?? []).filter((x) => x.is_active && x.id !== accountId);
-  const [form, setForm] = useState({ way: "out", other: "", transfer_date: todayIso(), amount: "", fee: "", reference: "" });
+  const [form, setForm] = useState({ way: "out", other: "", transfer_date: todayIso(), amount: "", fee: "", reference: "", to_amount: "" });
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm((p) => ({ ...p, [key]: e.target.value }));
+  const me = (all.data?.results ?? []).find((x) => x.id === accountId);
+  const other = others.find((x) => x.id === form.other);
+  const sending = form.way === "out" ? me : other;
+  const receiving = form.way === "out" ? other : me;
+  const between = Boolean(sending && receiving && (sending.currency || "") !== (receiving.currency || ""));
   const save = useMutation({
     mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/bank-transfers/", { ...wsPath(slug), body: {
       from_account_id: form.way === "out" ? accountId : form.other, to_account_id: form.way === "out" ? form.other : accountId,
       transfer_date: form.transfer_date, amount: form.amount, fee: form.fee || "0", reference: form.reference,
+      ...(between ? { to_amount: form.to_amount } : {}),
     } as never })),
     onSuccess: (t) => { toast.success(`${t.number} saved`); onClose(); },
   });
@@ -342,9 +349,11 @@ function TransferModal({ accountId, accountName, onClose }: { accountId: string;
             <Select required value={form.other} onChange={set("other")}><option value="">Choose</option>{others.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</Select>
           </Field>
           <Field label="Date"><Input type="date" required value={form.transfer_date} onChange={set("transfer_date")} /></Field>
-          <Field label="Amount"><Input required inputMode="decimal" value={form.amount} onChange={set("amount")} /></Field>
+          <Field label={`Amount${sending?.currency ? ` (${sending.currency})` : ""}`}><Input required inputMode="decimal" value={form.amount} onChange={set("amount")} /></Field>
           <Field label="Fee" hint="Charged on the account it leaves"><Input inputMode="decimal" value={form.fee} onChange={set("fee")} /></Field>
-          <Field label="Reference"><Input value={form.reference} onChange={set("reference")} /></Field>
+          {between
+            ? <Field label={`What arrived${receiving?.currency ? ` (${receiving.currency})` : ""}`} hint="After the bank's conversion"><Input required inputMode="decimal" value={form.to_amount} onChange={set("to_amount")} /></Field>
+            : <Field label="Reference"><Input value={form.reference} onChange={set("reference")} /></Field>}
         </div>
         <FormError error={save.error} />
         <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={onClose}>Cancel</Button><Button type="submit" loading={save.isPending}>Save</Button></div>
@@ -439,5 +448,34 @@ function OwnerMoney({ out, saving, onRecord }: { out: boolean; saving: boolean; 
       {(owners.data?.results ?? []).length === 0 && <p className="text-xs text-stone-500">Add your owners and directors under Cash and banking &gt; Owners and directors first.</p>}
       <div className="flex justify-end"><Button type="submit" variant="secondary" loading={saving}>Record and match</Button></div>
     </form>
+  );
+}
+
+/** A foreign account at the rate of a date: the difference to what the books hold is an unrealised exchange gain or loss. */
+function RevalueModal({ accountId, currency, onClose }: { accountId: string; currency: string; onClose: () => void }) {
+  const { slug, context } = useWorkspace();
+  const [f, setF] = useState({ on: todayIso(), rate: "" });
+  const save = useMutation({
+    mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/bank-accounts/{id}/revalue/", {
+      params: { path: { workspace: slug, id: accountId } }, body: { on: f.on, rate: f.rate || null },
+    })),
+    onSuccess: (r) => {
+      const d = Number(r.difference);
+      toast.success(d === 0 ? "Already at that rate: nothing to post" : `${d > 0 ? "Gain" : "Loss"} of ${context.workspace.currency} ${fmt(Math.abs(d))} posted`);
+      onClose();
+    },
+  });
+  return (
+    <Modal open title={`Revalue the ${currency} balance`} onClose={onClose}>
+      <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+        <p className="text-sm text-stone-600">The books hold this account at the rates of each payment. Revaluing sets it to what the {currency} balance is worth on a date, usually the month&apos;s last day; the difference goes to Exchange gains and losses. Doing it again for the same date replaces it.</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="On"><Input type="date" required value={f.on} onChange={(e) => setF({ ...f, on: e.target.value })} /></Field>
+          <Field label={`Rate: 1 ${currency} in ${context.workspace.currency}`} hint="Blank: the rate recorded for the date"><Input type="number" inputMode="decimal" min="0" step="any" value={f.rate} onChange={(e) => setF({ ...f, rate: e.target.value })} /></Field>
+        </div>
+        <FormError error={save.error} />
+        <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={onClose}>Cancel</Button><Button type="submit" loading={save.isPending}>Revalue</Button></div>
+      </form>
+    </Modal>
   );
 }

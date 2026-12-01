@@ -31,5 +31,6 @@ Nobody approves their own document. If a level finds nobody (for example the pre
 - **Don't approve** needs a reason, which the person who sent it sees. They fix the document and **Send again**.
 - When the last level approves, the document is approved: an order can be received, a voucher paid, payroll posted, a budget used.
 - The person who sent it can **Withdraw** a request still waiting.
+- Waiting too long? The person who sent it can **Remind** the approvers, on the document or under **Approvals > I asked**. They get a notice in MannaBooks and an email. A reminder can be sent once an hour.
 
 If a document's amount goes up after it was approved, it has to go round again. So does a budget that is reopened after it was approved: the Approval box starts afresh, ready to **Send for approval** again.

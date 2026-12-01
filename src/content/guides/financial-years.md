@@ -4,12 +4,13 @@ Your books are divided into **financial years**, each with 12 monthly **periods*
 
 ## A month's page
 
-Click a month's name to open its page:
+**Accounting > Months** lists the months of the year chosen at the top, open or closed. Click one (or a month's name on Financial years) to open its page:
 
 - **Its figures:** income, costs, profit, money in and out, and how many entries.
 - **Before closing:** drafts dated in the month (each opens to finish), bank statement lines not yet matched, whether the month's payroll has been run, and earlier months still open.
 - **Everything recorded in it:** every posted document, newest first, each opening the bill, invoice, expense or payment it came from. Search by supplier, number or description.
-- **Record into it:** while the month is open, **Enter bill**, **Record expense**, **New invoice** and **Journal entry** start dated in that month, so catching up on last month's paperwork is one click.
+- **Its reports:** profit and loss, balance sheet, trial balance, VAT, aged receivables and payables, profit by department, spending by category and revenue streams. Each opens with the period at the top set to that month, ready to print or download.
+- **Record into it:** while the month is open, the menu has money in, money out, moving money between accounts, a new invoice, a customer payment, a bill and a journal entry, all dated in that month, so catching up on last month's paperwork is one click. **Close** and **Reopen** are in the same menu.
 
 ## Closing a month
 

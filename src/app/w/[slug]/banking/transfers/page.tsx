@@ -18,9 +18,9 @@ export default function TransfersPage() {
   const active = (accounts.data?.results ?? []).filter((a) => a.is_active);
   const list = useQuery({ queryKey: ["bank-transfers", slug], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/bank-transfers/", { params: { path: { workspace: slug }, query: { page_size: 100 } } })) });
   const [open, setOpen] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("form") === "new");  // from a month page
-  const [form, setForm] = useState({ transfer_date: startDate(), from_account_id: "", to_account_id: "", amount: "", fee: "0", reference: "" });
+  const [form, setForm] = useState({ transfer_date: startDate(), from_account_id: "", to_account_id: "", amount: "", fee: "0", reference: "", to_amount: "" });
   const save = useMutation({
-    mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/bank-transfers/", { ...wsPath(slug), body: form as never })),
+    mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/bank-transfers/", { ...wsPath(slug), body: { ...form, to_amount: form.to_amount || undefined } as never })),
     onSuccess: (t) => { toast.success(`${t.number} saved`); setOpen(false); },
   });
   const voidIt = useMutation({
@@ -29,6 +29,9 @@ export default function TransfersPage() {
   });
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm((p) => ({ ...p, [key]: e.target.value }));
   const rows = list.data?.results ?? [];
+  const src = active.find((x) => x.id === form.from_account_id);
+  const dst = active.find((x) => x.id === form.to_account_id);
+  const between = Boolean(src && dst && (src.currency || "") !== (dst.currency || ""));
   return (
     <div className="w-full">
       <PageHeader title="Transfers" description="Money moved between your own accounts: banking the day's cash, M-Pesa to bank, topping up petty cash." guide="banking"
@@ -51,10 +54,11 @@ export default function TransfersPage() {
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="From"><Select required value={form.from_account_id} onChange={set("from_account_id")}><option value="">Choose</option>{active.map((a) => <option key={a.id} value={a.id}>{a.name} ({fmt(a.balance)})</option>)}</Select></Field>
             <Field label="To"><Select required value={form.to_account_id} onChange={set("to_account_id")}><option value="">Choose</option>{active.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</Select></Field>
-            <Field label="Amount"><Input required inputMode="decimal" value={form.amount} onChange={set("amount")} /></Field>
+            <Field label={`Amount${src?.currency ? ` (${src.currency})` : ""}`}><Input required inputMode="decimal" value={form.amount} onChange={set("amount")} /></Field>
+            {between && <Field label={`What arrived${dst?.currency ? ` (${dst.currency})` : ""}`} hint="After the bank's conversion"><Input required inputMode="decimal" value={form.to_amount} onChange={set("to_amount")} /></Field>}
             <Field label="Charge" hint="Bank or M-Pesa fee, if any."><Input inputMode="decimal" value={form.fee} onChange={set("fee")} /></Field>
             <Field label="Date"><Input type="date" value={form.transfer_date} onChange={set("transfer_date")} /></Field>
-            <Field label="Reference"><Input value={form.reference} onChange={set("reference")} /></Field>
+            {!between && <Field label="Reference"><Input value={form.reference} onChange={set("reference")} /></Field>}
           </div>
           <FormError error={save.error} />
           <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={() => setOpen(false)}>Cancel</Button><Button type="submit" loading={save.isPending}>Save</Button></div>
