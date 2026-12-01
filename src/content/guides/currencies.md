@@ -34,4 +34,8 @@ A bank account can be in another currency: choose its **Currency** when you add 
 - **Statements and reconciliation** use the account's own currency, so the statement lines match the amounts the bank shows.
 - **Revalue:** the books hold the balance at the rates of each payment. At a month's end, open the account and choose **Revalue at today's rate**: the balance is valued at the rate for that date and the difference goes to Exchange gains and losses. Doing it again for the same date replaces it.
 
-Not yet covered: revaluing invoices and bills still open in another currency at month end, and credit notes or card payments in another currency.
+## Revaluing open invoices and bills
+
+Invoices customers still owe and bills you still owe in another currency are held at the rate each was booked at. At a month's end, choose **Revalue open invoices and bills** (on this page, or in the month's menu under Accounting > Months). Pick the date, usually the month's last day, and MannaBooks shows, per currency, what is still open, what it was booked at, what it is worth at the rate on the date, and the gain or loss. **Post the revaluation** puts the difference in Exchange gains and losses on that date, so the balance sheet shows today's value, and reverses it the next day: when the invoice or bill is paid, the real gain or loss is worked out against its own rate, counted once. Doing it again for the same date replaces it.
+
+Not yet covered: credit notes and card payments in another currency.

@@ -94,6 +94,7 @@ export default function MonthPage() {
         actions={<ActionMenu actions={[
           ...actions.map(([label, href, allowed]) => ({ label, onClick: () => router.push(w(href)), hidden: !open || !allowed })),
           { label: "Reports for this month", onClick: () => document.getElementById("month-reports")?.scrollIntoView({ behavior: "smooth" }) },
+          { label: "Revalue foreign-currency invoices and bills", onClick: () => router.push(w(`accounting/currencies?revalue=${m.end_date}`)), hidden: !open || !can("journals.create") },
           { label: `Close ${m.name}`, hidden: !open || !can("periods.manage"),
             onClick: () => void ask(`Close ${m.name}? Nothing can be recorded in it until it is reopened.`).then((ok) => ok && act.mutate("close")) },
           { label: `Reopen ${m.name}`, hidden: open || !can("periods.manage"), onClick: () => act.mutate("reopen") },

@@ -2926,6 +2926,24 @@ export interface paths {
         patch: operations["w_currencies_partial_update"];
         trace?: never;
     };
+    "/api/v1/w/{workspace}/currencies/revalue/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Open foreign-currency invoices and bills at the rate of a date. GET: what it would post. POST: post it (reversed the next day). */
+        get: operations["w_currencies_revalue_retrieve"];
+        put?: never;
+        /** @description Open foreign-currency invoices and bills at the rate of a date. GET: what it would post. POST: post it (reversed the next day). */
+        post: operations["w_currencies_revalue_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/customers/": {
         parameters: {
             query?: never;
@@ -23735,6 +23753,52 @@ export interface components {
             /** @description Also goes to these team members */
             copy_to_membership_ids?: string[];
         };
+        Revaluation: {
+            /** Format: date */
+            on: string;
+            rows: components["schemas"]["RevaluationRow"][];
+            /** Format: decimal */
+            gain: string;
+            posted?: boolean;
+        };
+        RevaluationInRequest: {
+            /**
+             * Format: date
+             * @description Usually the last day of a month
+             */
+            on: string;
+            /** @description {code: rate} to use instead of the recorded rates */
+            rates?: {
+                [key: string]: string;
+            };
+        };
+        RevaluationRow: {
+            currency: string;
+            side: components["schemas"]["SideEnum"];
+            documents: number;
+            /**
+             * Format: decimal
+             * @description Still open on the date, in the currency
+             */
+            owed: string;
+            /**
+             * Format: decimal
+             * @description Base currency, at the rates they were booked at
+             */
+            booked: string;
+            /**
+             * Format: decimal
+             * @description Base currency, at the rate on the date
+             */
+            now: string;
+            /** Format: decimal */
+            rate: string;
+            /**
+             * Format: decimal
+             * @description Positive: a gain; negative: a loss
+             */
+            gain: string;
+        };
         RevalueInRequest: {
             /**
              * Format: date
@@ -24400,6 +24464,12 @@ export interface components {
             /** Format: decimal */
             total: string;
         };
+        /**
+         * @description * `receivable` - receivable
+         *     * `payable` - payable
+         * @enum {string}
+         */
+        SideEnum: "receivable" | "payable";
         Skipped: {
             id: string;
             reason: string;
@@ -31784,6 +31854,56 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Currency"];
+                };
+            };
+        };
+    };
+    w_currencies_revalue_retrieve: {
+        parameters: {
+            query: {
+                on: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Revaluation"];
+                };
+            };
+        };
+    };
+    w_currencies_revalue_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevaluationInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RevaluationInRequest"];
+                "multipart/form-data": components["schemas"]["RevaluationInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Revaluation"];
                 };
             };
         };

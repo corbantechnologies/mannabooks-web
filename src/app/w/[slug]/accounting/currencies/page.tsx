@@ -4,9 +4,10 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
+import { ActionMenu } from "@/components/action-menu";
 import { Badge, Button, Card, ErrorState, Field, FormError, Input, Modal, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
 import { api, fieldError, unwrap } from "@/lib/api/client";
-import { fmtDate, todayIso } from "@/lib/format";
+import { fmt, fmtDate, todayIso } from "@/lib/format";
 import { useWorkspace, wsPath } from "@/lib/workspace";
 
 export default function CurrenciesPage() {
@@ -17,6 +18,7 @@ export default function CurrenciesPage() {
   const [rate, setRate] = useState({ currency_id: "", rate_date: todayIso(), rate: "" });
   const [newCode, setNewCode] = useState({ code: "", name: "", symbol: "" });
   const [adding, setAdding] = useState(false);
+  const [revaluing, setRevaluing] = useState(() => typeof window !== "undefined" && Boolean(new URLSearchParams(window.location.search).get("revalue")));
 
   const currencies = useQuery({ queryKey: ["currencies", slug], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/currencies/", p)) });
   const rates = useQuery({ queryKey: ["exchange-rates", slug], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/exchange-rates/", p)) });
@@ -45,12 +47,11 @@ export default function CurrenciesPage() {
         title="Currencies and exchange rates"
         description={`Your books are kept in ${context.workspace.currency}. Switch on the other currencies you trade in and record their rates; documents in those currencies are converted at the rate for their date.`}
         guide="currencies"
-        actions={manage && (
-          <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" onClick={() => { addCurrency.reset(); setAdding(true); }}>Add currency</Button>
-            <Button onClick={() => { addRate.reset(); setRateOpen(true); }}>Record a rate</Button>
-          </div>
-        )}
+        actions={<ActionMenu actions={[
+          { label: "Record a rate", onClick: () => { addRate.reset(); setRateOpen(true); }, hidden: !manage },
+          { label: "Add currency", onClick: () => { addCurrency.reset(); setAdding(true); }, hidden: !manage },
+          { label: "Revalue open invoices and bills", onClick: () => setRevaluing(true), hidden: !can("journals.create") || list.filter((c) => c.is_active).length < 2 },
+        ]} />}
       />
       {currencies.isLoading ? <Spinner /> : currencies.error ? <ErrorState error={currencies.error} /> : (
         <Card>
@@ -109,6 +110,55 @@ export default function CurrenciesPage() {
           <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={() => setAdding(false)}>Cancel</Button><Button type="submit" loading={addCurrency.isPending}>Add</Button></div>
         </form>
       </Modal>
+      {revaluing && <RevalueOpen onClose={() => setRevaluing(false)} />}
     </div>
+  );
+}
+
+/**
+ * Month end: what customers owe and you owe in other currencies, at the rate of a date instead of the rate each was booked at.
+ * The difference is an unrealised gain or loss, posted on the date and reversed the next day.
+ */
+function RevalueOpen({ onClose }: { onClose: () => void }) {
+  const { slug, context } = useWorkspace();
+  const asked = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("revalue") : null;
+  const [on, setOn] = useState(asked && /^\d{4}-\d{2}-\d{2}$/.test(asked) ? asked : todayIso());
+  const preview = useQuery({
+    queryKey: ["fx-revaluation", slug, on], enabled: Boolean(on), retry: false,
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/currencies/revalue/", { params: { path: { workspace: slug }, query: { on } } })),
+  });
+  const post = useMutation({
+    mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/currencies/revalue/", { params: { path: { workspace: slug } }, body: { on } })),
+    onSuccess: (r) => { toast.success(r.posted ? `Posted: ${Number(r.gain) >= 0 ? "gain" : "loss"} of ${context.workspace.currency} ${fmt(Math.abs(Number(r.gain)))}, reversed the next day` : "Nothing to post"); onClose(); },
+  });
+  const rows = preview.data?.rows ?? [];
+  return (
+    <Modal open title="Revalue open invoices and bills" onClose={onClose} size="lg">
+      <div className="space-y-3">
+        <p className="text-sm text-stone-600">Invoices and bills still open in another currency are held at the rate they were booked at. Revaluing values them at the rate on a date, usually the month&apos;s last day, so the balance sheet is right. The difference is posted to Exchange gains and losses on that date and reversed the next day; when they are paid, the real gain or loss is worked out as usual. Doing it again for the same date replaces it. Revalue foreign bank accounts from each account&apos;s page.</p>
+        <Field label="On"><Input type="date" className="w-48" value={on} onChange={(e) => setOn(e.target.value)} /></Field>
+        <FormError error={preview.error} />
+        {preview.data && (rows.length === 0 ? <p className="text-sm text-stone-500">Nothing open in another currency on that date.</p> : (
+          <Table head={["Currency", "What", "Still open", "Booked at", `At the rate (${context.workspace.currency})`, "Gain or loss"]}>
+            {rows.map((r) => (
+              <tr key={`${r.currency}-${r.side}`}>
+                <Td className="font-mono">{r.currency}<span className="block text-xs text-stone-500">at {Number(r.rate)}</span></Td>
+                <Td>{r.side === "receivable" ? "Invoices (owed to you)" : "Bills (you owe)"}<span className="block text-xs text-stone-500">{r.documents}</span></Td>
+                <Td className="text-right font-mono">{fmt(r.owed)}</Td>
+                <Td className="text-right font-mono">{fmt(r.booked)}</Td>
+                <Td className="text-right font-mono">{fmt(r.now)}</Td>
+                <Td className={`text-right font-mono ${Number(r.gain) < 0 ? "text-red-700" : "text-emerald-700"}`}>{fmt(r.gain)}</Td>
+              </tr>
+            ))}
+            <tr className="font-semibold"><Td colSpan={5}>Total</Td><Td className={`text-right font-mono ${Number(preview.data.gain) < 0 ? "text-red-700" : "text-emerald-700"}`}>{fmt(preview.data.gain)}</Td></tr>
+          </Table>
+        ))}
+        <FormError error={post.error} />
+        <div className="flex justify-end gap-2">
+          <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
+          <Button disabled={!rows.length} loading={post.isPending} onClick={() => post.mutate()}>Post the revaluation</Button>
+        </div>
+      </div>
+    </Modal>
   );
 }
