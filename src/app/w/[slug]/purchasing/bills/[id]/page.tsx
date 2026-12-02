@@ -14,7 +14,7 @@ import { TagsMeta } from "@/components/tag-pickers";
 import { PurchaseDocForm } from "@/components/purchase-doc-form";
 import { PurchaseLinesView } from "@/components/purchase-lines";
 import { DetailsToAdd } from "@/components/details-to-add";
-import { Badge, Button, Card, ErrorState, Field, FormError, Input, Modal, PageHeader, Spinner } from "@/components/ui";
+import { Badge, Button, Card, ErrorState, Field, FormError, Input, Modal, PageHeader, Spinner, Table, Td } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { BILL_STATUS } from "@/lib/api/purchasing";
 import { fmt, fmtDate } from "@/lib/format";
@@ -80,6 +80,24 @@ export default function BillPage() {
         {b.void_reason && <Meta label="Void because">{b.void_reason}</Meta>}
       </Card>
       <PurchaseLinesView lines={b.lines ?? []} subtotal={b.subtotal} tax={b.tax_total} total={b.total} />
+      {((b.payments ?? []) as unknown as { id: string; number: string; date: string; amount: string; method: string; reference: string; paid_from: string }[]).length > 0 && (
+        <div className="mt-6">
+          <h2 className="mb-2 text-sm font-semibold">Payments made{b.status === "partially_paid" ? ` (${fmt(b.balance_due)} still to pay)` : ""}</h2>
+          <Card>
+            <Table head={["Date", "Payment", "How", "From", "Amount"]}>
+              {(b.payments as unknown as { id: string; number: string; date: string; amount: string; method: string; reference: string; paid_from: string }[]).map((p) => (
+                <tr key={p.id}>
+                  <Td>{fmtDate(p.date)}</Td>
+                  <Td><Link href={`/w/${slug}/purchasing/payments/${p.id}`} className="hover:underline"><span className="font-mono text-xs">{p.number}</span></Link>{p.reference && <span className="block text-xs text-stone-500">{p.reference}</span>}</Td>
+                  <Td>{p.method}</Td>
+                  <Td>{p.paid_from}</Td>
+                  <Td className="text-right font-mono">{fmt(p.amount)}</Td>
+                </tr>
+              ))}
+            </Table>
+          </Card>
+        </div>
+      )}
       {b.notes && <p className="mt-4 whitespace-pre-line text-sm text-stone-600">{b.notes}</p>}
       <Modal open={voiding} title="Void this bill" onClose={() => setVoiding(false)}>
         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); voidIt.mutate(); }}>

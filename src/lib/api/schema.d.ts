@@ -1748,6 +1748,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/attendance/rota/day/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put one person on a shift for one day, or back to their usual hours (HR, or the head of their department). */
+        post: operations["w_attendance_rota_day_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/attendance/rota/week/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Copy last week into a week, or clear a week, for the people whose shifts you plan. */
+        post: operations["w_attendance_rota_week_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/attendance/settings/": {
         parameters: {
             query?: never;
@@ -6833,6 +6867,23 @@ export interface paths {
          *     and which statutory deductions apply; everything else is recalculated. DELETE: take the person out of this draft payroll.
          */
         patch: operations["w_payslips_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/payslips/{id}/pdf/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The payslip as a PDF: payroll staff, or the employee themselves (approved or paid payrolls). */
+        get: operations["w_payslips_pdf_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/w/{workspace}/periods/": {
@@ -12340,6 +12391,10 @@ export interface components {
             readonly balance_due: string;
             readonly is_overdue: boolean;
             readonly void_reason: string;
+            /** @description Payments applied to this bill, and withholding tax kept back with them */
+            readonly payments: {
+                [key: string]: unknown;
+            }[];
         };
         BillDetails: {
             /** @description The customer's order or LPO number */
@@ -15956,9 +16011,10 @@ export interface components {
          *     * `quotation` - Quotation
          *     * `purchase_order` - Purchase order (LPO)
          *     * `remittance` - Remittance advice
+         *     * `payment_received` - Payment received
          * @enum {string}
          */
-        InboxKindEnum: "invoice" | "quotation" | "purchase_order" | "remittance";
+        InboxKindEnum: "invoice" | "quotation" | "purchase_order" | "remittance" | "payment_received";
         InboxLine: {
             description: string;
             quantity: string;
@@ -17465,6 +17521,13 @@ export interface components {
             show_presence?: components["schemas"]["ShowPresenceEnum"];
             /** @description When a payroll is paid, email each person their payslip (personal email first), unless already sent */
             email_payslips?: boolean;
+            /**
+             * @description What a stand-in takes over: the absent person's role and everything they own, or only their team and approvals
+             *
+             *     * `everything` - Everything they do
+             *     * `team` - Only their team and approvals
+             */
+            stand_in_scope?: components["schemas"]["StandInScopeEnum"];
             /** @description Show the online shop at /shop/<slug> */
             store_enabled?: boolean;
             /** @description A few words at the top of the shop */
@@ -21040,6 +21103,13 @@ export interface components {
             show_presence?: components["schemas"]["ShowPresenceEnum"];
             /** @description When a payroll is paid, email each person their payslip (personal email first), unless already sent */
             email_payslips?: boolean;
+            /**
+             * @description What a stand-in takes over: the absent person's role and everything they own, or only their team and approvals
+             *
+             *     * `everything` - Everything they do
+             *     * `team` - Only their team and approvals
+             */
+            stand_in_scope?: components["schemas"]["StandInScopeEnum"];
             /** @description Show the online shop at /shop/<slug> */
             store_enabled?: boolean;
             /** @description A few words at the top of the shop */
@@ -24760,6 +24830,41 @@ export interface components {
             description?: string;
             permissions?: unknown;
         };
+        RotaDayRequest: {
+            /** Format: uuid */
+            employee_id: string;
+            /** Format: date */
+            day: string;
+            /**
+             * Format: uuid
+             * @description Blank: their usual hours that day
+             */
+            shift_id?: string | null;
+        };
+        RotaDone: {
+            days: number;
+        };
+        /**
+         * @description * `copy_last_week` - copy_last_week
+         *     * `clear` - clear
+         * @enum {string}
+         */
+        RotaWeekActionEnum: "copy_last_week" | "clear";
+        RotaWeekRequest: {
+            action: components["schemas"]["RotaWeekActionEnum"];
+            /**
+             * Format: date
+             * @description The week to fill (copy) or clear
+             */
+            monday: string;
+            /** Format: uuid */
+            department?: string | null;
+            /**
+             * @description Copy over days already planned
+             * @default false
+             */
+            overwrite: boolean;
+        };
         RunRequestRequest: {
             /**
              * Format: date
@@ -25382,6 +25487,12 @@ export interface components {
             end_date: string;
             reason?: string;
         };
+        /**
+         * @description * `everything` - Everything they do
+         *     * `team` - Only their team and approvals
+         * @enum {string}
+         */
+        StandInScopeEnum: "everything" | "team";
         /**
          * @description * `requested` - Waiting for approval
          *     * `approved` - Approved
@@ -26882,6 +26993,13 @@ export interface components {
             show_presence?: components["schemas"]["ShowPresenceEnum"];
             /** @description When a payroll is paid, email each person their payslip (personal email first), unless already sent */
             email_payslips?: boolean;
+            /**
+             * @description What a stand-in takes over: the absent person's role and everything they own, or only their team and approvals
+             *
+             *     * `everything` - Everything they do
+             *     * `team` - Only their team and approvals
+             */
+            stand_in_scope?: components["schemas"]["StandInScopeEnum"];
             /** @description Show the online shop at /shop/<slug> */
             store_enabled?: boolean;
             /** @description A few words at the top of the shop */
@@ -26998,6 +27116,13 @@ export interface components {
             show_presence?: components["schemas"]["ShowPresenceEnum"];
             /** @description When a payroll is paid, email each person their payslip (personal email first), unless already sent */
             email_payslips?: boolean;
+            /**
+             * @description What a stand-in takes over: the absent person's role and everything they own, or only their team and approvals
+             *
+             *     * `everything` - Everything they do
+             *     * `team` - Only their team and approvals
+             */
+            stand_in_scope?: components["schemas"]["StandInScopeEnum"];
             /** @description Show the online shop at /shop/<slug> */
             store_enabled?: boolean;
             /** @description A few words at the top of the shop */
@@ -30469,6 +30594,60 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AttendanceRota"];
+                };
+            };
+        };
+    };
+    w_attendance_rota_day_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RotaDayRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RotaDayRequest"];
+                "multipart/form-data": components["schemas"]["RotaDayRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RotaDone"];
+                };
+            };
+        };
+    };
+    w_attendance_rota_week_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RotaWeekRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RotaWeekRequest"];
+                "multipart/form-data": components["schemas"]["RotaWeekRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RotaDone"];
                 };
             };
         };
@@ -36762,8 +36941,9 @@ export interface operations {
                  *     * `quotation` - Quotation
                  *     * `purchase_order` - Purchase order (LPO)
                  *     * `remittance` - Remittance advice
+                 *     * `payment_received` - Payment received
                  */
-                kind?: "invoice" | "purchase_order" | "quotation" | "remittance";
+                kind?: "invoice" | "payment_received" | "purchase_order" | "quotation" | "remittance";
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
@@ -36984,8 +37164,9 @@ export interface operations {
                  *     * `quotation` - Quotation
                  *     * `purchase_order` - Purchase order (LPO)
                  *     * `remittance` - Remittance advice
+                 *     * `payment_received` - Payment received
                  */
-                kind?: "invoice" | "purchase_order" | "quotation" | "remittance";
+                kind?: "invoice" | "payment_received" | "purchase_order" | "quotation" | "remittance";
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
@@ -40447,6 +40628,28 @@ export interface operations {
                 "multipart/form-data": components["schemas"]["PatchedPayslipRequest"];
             };
         };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payslip"];
+                };
+            };
+        };
+    };
+    w_payslips_pdf_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {

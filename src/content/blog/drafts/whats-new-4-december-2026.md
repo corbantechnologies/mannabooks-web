@@ -35,14 +35,20 @@ A big week. Here's what's new in MannaBooks.
 - **A page for every month:** its figures, what's left before closing, its reports in one click, and a menu to record money in and out, transfers, invoices, bills and payments into that month.
 - **Revenue streams:** tag sales and costs with the product or platform that earned them (a SaaS product, an app, a licence) and see each one's income and profit.
 - **Detail pages for cost centres and revenue streams**, month by month, with every tagged document.
+- **Payments both ways in the Business inbox:** when your supplier records your payment, you get a one-click note to record it; when you pay a bill that came through the inbox, your supplier gets a remittance.
+- **Bills list their payments**, so a partly paid bill shows what was paid, when and from where.
+- **Safer bills:** a bill or expense can no longer be recorded against a bank or cash account by mistake.
 - **Downloads** of supplier statements, bank statement lines and bank reconciliations.
 
 ## People and organisation
 
 - **Department groups:** departments under an executive head (a Finance director over Accounts, Purchasing and Costing), with a new Executive role and a "group head" approval level.
 - **Stand-ins:** going on leave? Name someone to be in charge for you: your department, your team and your approvals, for those dates.
+- **Stand-ins take over everything:** the absent person's permissions, departments, team, approvals, portfolios, registers, tasks and alerts, marked "acting for" in the audit log. Their own payslips, leave, profile and personal goals stay private. Nobody can stand in for two people at once or pass duties along.
 - **Remind** someone about an approval waiting on them.
 - **Attendance:** days are no longer cut short when someone works outside MannaBooks, people are told if a clock-out was missing, and only HR, admins and owners see the settings.
+- **Shift planner:** pick a shift on any day of the rota, copy last week forward, or clear a week. **Who's in** can be filtered by day, department, status and person.
+- **Payslips arrive as a PDF** attached to the payslip email, and can be downloaded.
 - **Goals** as cards or a list, with a "Done" bar and a "Time" bar to see at a glance which need a push.
 
 ## For production and trading businesses

@@ -28,7 +28,8 @@ export default function PayslipPage() {
     <div className="mx-auto max-w-md print:max-w-none">
       <div className="mb-3 flex justify-end gap-2 print:hidden">
         <Button variant="secondary" onClick={() => history.back()}>Back</Button>
-        <Button onClick={() => window.print()}><Printer className="h-4 w-4" /> Print or save PDF</Button>
+        {context.pdf_enabled && <Button variant="secondary" onClick={() => window.open(`/api/backend/api/v1/w/${slug}/payslips/${id}/pdf/`, "_blank")}>Download PDF</Button>}
+        <Button onClick={() => window.print()}><Printer className="h-4 w-4" /> Print</Button>
       </div>
       <article className="rounded-lg border border-stone-200 bg-white p-5 text-sm shadow-sm print:border-0 print:shadow-none">
         <header className="border-b border-stone-200 pb-3">

@@ -134,16 +134,31 @@ function AskFix({ onClose }: { onClose: () => void }) {
 
 function People() {
   const { slug } = useWorkspace();
+  const [f, setF] = useState({ day: "", department: "", status: "", who: "" });
+  const departments = useQuery({ queryKey: ["departments", slug], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/departments/", wsPath(slug))) });
   const q = useQuery({
-    queryKey: ["attendance-people", slug, "now"], refetchInterval: 60000,
-    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/attendance/people/", wsPath(slug))),
+    queryKey: ["attendance-people", slug, f.day || "now", f.department], refetchInterval: f.day ? false : 60000,
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/attendance/people/", { params: { path: { workspace: slug }, query: { ...(f.day ? { day: f.day } : {}), ...(f.department ? { department: f.department } : {}) } } })),
   });
-  const rows = q.data ?? [];
+  const all = q.data ?? [];
+  const groupOf: Record<string, string[]> = { in: ["in", "present", "on_break"], late: [], not_in: ["not_in_yet", "expected"], absent: ["absent"], leave: ["on_leave"], home: ["gone_home", "half_day"], no_out: ["no_clock_out"] };
+  const rows = all.filter((r) => (!f.status || (f.status === "late" ? r.late_minutes > 0 : (groupOf[f.status] ?? []).includes(r.status)))
+    && (!f.who.trim() || `${r.name} ${r.job_title ?? ""}`.toLowerCase().includes(f.who.trim().toLowerCase())));
   const count = (k: string[]) => rows.filter((r) => k.includes(r.status)).length;
   if (q.isLoading) return <Spinner />;
   if (q.error) return <ErrorState error={q.error} />;
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap items-end gap-3">
+        <Field label="Day"><Input type="date" value={f.day} onChange={(e) => setF({ ...f, day: e.target.value })} /></Field>
+        <Field label="Department"><Select value={f.department} onChange={(e) => setF({ ...f, department: e.target.value })}>
+          <option value="">All</option>{(departments.data?.results ?? []).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</Select></Field>
+        <Field label="Status"><Select value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })}>
+          <option value="">Everyone</option><option value="in">In</option><option value="late">Late</option><option value="not_in">Not in yet</option>
+          <option value="absent">Absent</option><option value="leave">On leave</option><option value="home">Gone home</option><option value="no_out">No clock-out</option></Select></Field>
+        <Field label="Person"><Input placeholder="Name or job" value={f.who} onChange={(e) => setF({ ...f, who: e.target.value })} /></Field>
+        {(f.day || f.department || f.status || f.who) && <button type="button" className="pb-2 text-sm text-brand-700 hover:underline" onClick={() => setF({ day: "", department: "", status: "", who: "" })}>Clear</button>}
+      </div>
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-stone-600">
         <span><b className="text-emerald-700">{count(["in", "present"])}</b> in</span>
         <span><b className="text-sky-700">{count(["on_break"])}</b> on a break</span>

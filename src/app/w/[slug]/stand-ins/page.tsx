@@ -22,6 +22,7 @@ export default function StandInsPage() {
   const hr = can("employees.manage") || can("leave.manage");
   const list = useQuery({ queryKey: ["stand-ins", slug], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/departments/stand-ins/", wsPath(slug))) });
   const [asking, setAsking] = useState(false);
+  const [scopeOpen, setScopeOpen] = useState(false);
   const [declining, setDeclining] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const act = useMutation({
@@ -38,7 +39,10 @@ export default function StandInsPage() {
     <div className="w-full">
       <PageHeader title="Stand-ins" guide="departments"
         description="Going on leave or travelling? Name someone to be in charge for you: your department, your team and the approvals waiting on you, for the dates you set. It's approved by your supervisor, department or group head, or HR, and ends by itself."
-        actions={<ActionMenu actions={[{ label: hr ? "Set a stand-in" : "Ask for a stand-in", onClick: () => setAsking(true), hidden: !me && !hr }]} />} />
+        actions={<ActionMenu actions={[
+          { label: hr ? "Set a stand-in" : "Ask for a stand-in", onClick: () => setAsking(true), hidden: !me && !hr },
+          { label: "What a stand-in takes over", onClick: () => setScopeOpen(true), hidden: !can("workspace.manage") && !hr },
+        ]} />} />
       {waiting.length > 0 && <p className="mb-2 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">{waiting.length} waiting for your approval: Approve or Decline below.</p>}
       <Card>
         {list.isLoading ? <div className="p-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
@@ -67,6 +71,7 @@ export default function StandInsPage() {
         )}
       </Card>
       {asking && <AskStandIn hr={hr} onClose={() => setAsking(false)} />}
+      {scopeOpen && <ScopeSetting onClose={() => setScopeOpen(false)} />}
       <Modal open={declining !== null} title="Decline the stand-in" onClose={() => setDeclining(null)}>
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (declining) act.mutate({ id: declining, action: "decide", body: { approve: false, note } }); }}>
           <Field label="Why"><Input required value={note} onChange={(e) => setNote(e.target.value)} /></Field>
@@ -101,6 +106,31 @@ function AskStandIn({ hr, onClose }: { hr: boolean; onClose: () => void }) {
         <Field label="Reason (optional)"><Input maxLength={255} value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} placeholder="e.g. Annual leave" /></Field>
         <FormError error={save.error} />
         <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={onClose}>Cancel</Button><Button type="submit" loading={save.isPending}>{hr ? "Set it" : "Send for approval"}</Button></div>
+      </form>
+    </Modal>
+  );
+}
+
+/** Admins choose what a stand-in takes over: everything the absent person does (the default), or only their team and approvals. */
+function ScopeSetting({ onClose }: { onClose: () => void }) {
+  const { slug, context } = useWorkspace();
+  const [scope, setScope] = useState(String((context.workspace as { stand_in_scope?: string }).stand_in_scope ?? "everything"));
+  const save = useMutation({
+    mutationFn: async () => unwrap(await api.PATCH("/api/v1/w/{workspace}/", { ...wsPath(slug), body: { stand_in_scope: scope } as never })),
+    onSuccess: () => { toast.success("Saved"); onClose(); },
+  });
+  return (
+    <Modal open title="What a stand-in takes over" onClose={onClose}>
+      <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+        {[["everything", "Everything they do (recommended)", "The absent person's role and permissions, their departments and team, their approvals, and what they own: portfolios, registers, tasks and alerts. Never their own payslips, leave, profile or personal goals."],
+          ["team", "Only their team and approvals", "Leading their departments and direct reports, and approvals waiting on them. Their role's permissions are not handed over."]].map(([v, l, h]) => (
+          <label key={v} className="flex items-start gap-2 text-sm">
+            <input type="radio" name="scope" className="mt-1" checked={scope === v} onChange={() => setScope(v)} />
+            <span><span className="font-medium">{l}</span><span className="block text-xs text-stone-500">{h}</span></span>
+          </label>
+        ))}
+        <FormError error={save.error} />
+        <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={onClose}>Cancel</Button><Button type="submit" loading={save.isPending}>Save</Button></div>
       </form>
     </Modal>
   );

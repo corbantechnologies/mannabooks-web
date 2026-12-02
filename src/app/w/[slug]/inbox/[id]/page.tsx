@@ -21,6 +21,7 @@ const CREATES: Record<string, [string, string, string]> = {
   quotation: ["a draft purchase order", "purchasing/orders", "purchaseorders.create"],
   purchase_order: ["a draft invoice", "sales/invoices", "invoices.create"],
   remittance: ["a payment received", "sales/payments", "payments.create"],
+  payment_received: ["a supplier payment", "purchasing/payments", "supplierpayments.create"],
 };
 
 export default function InboxMessagePage() {
@@ -41,7 +42,7 @@ export default function InboxMessagePage() {
   const [declining, setDeclining] = useState(false);
   const [reason, setReason] = useState("");
   const accept = useMutation({
-    mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/inbox/{id}/accept/", { ...path, body: { account_id: account || null, paid_from_id: recordPaid || m?.kind === "remittance" ? paidFrom : null } })),
+    mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/inbox/{id}/accept/", { ...path, body: { account_id: account || null, paid_from_id: recordPaid || m?.kind === "remittance" || m?.kind === "payment_received" ? paidFrom : null } })),
     onSuccess: (m) => { recount(); toast.success((m.payment_ids ?? []).length ? `Accepted: the bill is posted and ${(m.payment_ids ?? []).length === 1 ? "the payment is" : "the payments are"} recorded` : m.kind === "invoice" ? "Accepted: the bill is in Bills, to pay" : `Accepted: ${CREATES[m.kind][0]} is ready to check`); },
   });
   const decline = useMutation({
@@ -105,6 +106,16 @@ export default function InboxMessagePage() {
                 </Select>
               </Field>
             </>
+          ) : m.kind === "payment_received" ? (
+            <>
+              <p className="text-sm text-stone-700">{m.sender_name} confirms they received your payment. Accepting records it as paid against the bill made from their invoice (or as an advance to them if that bill is gone).</p>
+              <Field label="Paid from" hint="The bank, M-Pesa or cash account the money left.">
+                <Select value={paidFrom} onChange={(e) => setPaidFrom(e.target.value)}>
+                  <option value="">Choose an account</option>
+                  {(banks.data?.results ?? []).filter((b) => b.is_active).map((b) => <option key={b.id} value={b.ledger_account_id}>{b.name}</option>)}
+                </Select>
+              </Field>
+            </>
           ) : <p className="text-sm text-stone-700">Accepting makes {makes} in your books with these lines{m.kind === "invoice" ? ` and ${m.sender_name} as the supplier` : m.kind === "purchase_order" ? ` and ${m.sender_name} as the customer` : ""}{m.kind === "invoice" ? ". It is posted straight away, so it shows under Bills to pay and Coming up." : ". Check it, then post or issue it as usual."}</p>}
           {m.kind === "invoice" && (
             <Field label="Record the bill in" hint="Stock items: Cost of goods sold or Inventory; otherwise the expense it is for.">
@@ -127,7 +138,7 @@ export default function InboxMessagePage() {
           )}
           <FormError error={accept.error} />
           <div className="flex flex-wrap gap-2">
-            <Button loading={accept.isPending} disabled={(m.kind === "invoice" && !account) || ((recordPaid || m.kind === "remittance") && !paidFrom)} onClick={() => accept.mutate()}>{recordPaid ? "Accept and record as paid" : "Accept"}</Button>
+            <Button loading={accept.isPending} disabled={(m.kind === "invoice" && !account) || ((recordPaid || m.kind === "remittance" || m.kind === "payment_received") && !paidFrom)} onClick={() => accept.mutate()}>{recordPaid ? "Accept and record as paid" : "Accept"}</Button>
             <Button variant="secondary" onClick={() => { decline.reset(); setDeclining(true); }}>Decline</Button>
           </div>
         </Card>

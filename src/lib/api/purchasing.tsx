@@ -29,7 +29,10 @@ export function useStockProducts(slug: string) {
 /** Expense and asset accounts a purchase line can be charged to. */
 export function usePurchaseAccounts(slug: string) {
   const accounts = useAccounts(slug);
-  return { ...accounts, data: (accounts.data ?? []).filter((a) => a.is_active && (a.account_type === "expense" || a.account_type === "asset")) };
+  // expenses and assets, never money (cash, bank, M-Pesa) or a control account: those are chosen on the payment
+  const control = ["receivable", "payable", "vat_input", "vat_output", "wht_payable", "opening_balance_equity", "gift_vouchers"];
+  return { ...accounts, data: (accounts.data ?? []).filter((a) => a.is_active && (a.account_type === "expense" || a.account_type === "asset")
+    && !["cash", "bank", "receivable", "payable"].includes(a.subtype ?? "") && !control.includes((a as { system_key?: string }).system_key ?? "")) };
 }
 
 /** Cash, bank and M-Pesa accounts a supplier can be paid from. */

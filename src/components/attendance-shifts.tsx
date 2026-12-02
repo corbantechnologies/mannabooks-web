@@ -10,6 +10,7 @@ import { AsPage, Badge, Button, Card, EmptyState, Field, FormError, Input, Modal
 import { api, unwrap } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { fmtDate, todayIso } from "@/lib/format";
+import { ActionMenu } from "@/components/action-menu";
 import { useWorkspace, wsPath } from "@/lib/workspace";
 import { useFormItem } from "@/lib/page-form";
 
@@ -57,6 +58,17 @@ export function AttendanceShifts() {
     })),
     onSuccess: () => { toast.success("Ends today"); refresh(); }, onError: (e) => toast.error(e.message),
   });
+  const setDay = useMutation({
+    mutationFn: async (b: { employee_id: string; day: string; shift_id: string | null }) =>
+      unwrap(await api.POST("/api/v1/w/{workspace}/attendance/rota/day/", { ...wsPath(slug), body: b as never })),
+    onSuccess: () => refresh(), onError: (e) => toast.error(e.message),
+  });
+  const week = useMutation({
+    mutationFn: async (b: { action: "copy_last_week" | "clear"; monday: string; overwrite?: boolean }) =>
+      unwrap(await api.POST("/api/v1/w/{workspace}/attendance/rota/week/", { ...wsPath(slug), body: b as never })),
+    onSuccess: (r, b) => { toast.success(r.days ? `${r.days} ${r.days === 1 ? "day" : "days"} ${b.action === "clear" ? "cleared" : "copied"}` : "Nothing to change"); refresh(); },
+    onError: (e) => toast.error(e.message),
+  });
   const list = shifts.data ?? [];
   const canSet = can("attendance.manage") || list.some((s) => s.can_manage) || (rota.data?.rows ?? []).some((r) => r.can_manage);
   const days = rota.data?.days ?? [];
@@ -74,7 +86,12 @@ export function AttendanceShifts() {
             <Button variant="secondary" aria-label="Later" onClick={() => setFrom(addDays(from, 14))}><ChevronRight className="h-4 w-4" /></Button>
             {from !== monday(today) && <button type="button" className="text-sm text-brand-700 hover:underline" onClick={() => setFrom(monday(today))}>This week</button>}
           </div>
-          {canSet && list.some((s) => s.is_active) && <Button onClick={() => setPlacing(true)}><Plus className="h-4 w-4" /> Put people on a shift</Button>}
+          {canSet && list.some((s) => s.is_active) && <ActionMenu actions={[
+            { label: "Put people on a shift (date range)", onClick: () => setPlacing(true) },
+            { label: `Copy last week into the week of ${fmtDate(from)}`, onClick: () => week.mutate({ action: "copy_last_week", monday: from }) },
+            { label: `Copy last week into the week of ${fmtDate(addDays(from, 7))}`, onClick: () => week.mutate({ action: "copy_last_week", monday: addDays(from, 7) }) },
+            { label: `Clear the week of ${fmtDate(from)}`, danger: true, onClick: () => void ask(`Clear the shifts planned for the week of ${fmtDate(from)}? People go back to their usual hours.`).then((ok) => ok && week.mutate({ action: "clear", monday: from })) },
+          ]} />}
         </div>
         <Card>
           {rota.isLoading ? <div className="p-4"><Spinner /></div> : (rota.data?.rows ?? []).length === 0 ? <EmptyState title="Nobody to show">People on your team, or in departments you head, show here.</EmptyState> : (
@@ -94,7 +111,14 @@ export function AttendanceShifts() {
                       <td className="sticky left-0 z-10 whitespace-nowrap bg-white px-3 py-2"><span className="font-medium">{r.name}</span><span className="block text-xs text-stone-500">{r.department}</span></td>
                       {r.cells.map((c) => (
                         <td key={c.day} className={`border-l border-stone-100 px-1 py-2 text-center text-xs ${c.day === today ? "bg-brand-50/50" : ""}`}>
-                          {c.off ? <span className="text-stone-400" title={`${c.shift_name}: day off`}>Off</span> : c.shift_name ? <span className="inline-block max-w-20 truncate rounded bg-sky-100 px-1.5 py-0.5 text-sky-900" title={c.shift_name}>{c.shift_name}</span> : <span className="text-stone-300">-</span>}
+                          {r.can_manage && list.some((s) => s.is_active) ? (
+                            <select aria-label={`${r.name}, ${c.day}`} value={c.shift_id ?? ""} disabled={setDay.isPending}
+                              onChange={(e) => setDay.mutate({ employee_id: r.employee_id, day: c.day, shift_id: e.target.value || null })}
+                              className={`w-24 truncate rounded border px-1 py-0.5 text-xs ${c.shift_id ? (c.off ? "border-stone-200 bg-stone-50 text-stone-400" : "border-sky-200 bg-sky-50 text-sky-900") : "border-stone-200 bg-white text-stone-400"}`}>
+                              <option value="">Usual</option>
+                              {list.filter((s) => s.is_active || s.id === c.shift_id).map((s) => <option key={s.id} value={s.id}>{s.name}{c.off && s.id === c.shift_id ? " (off)" : ""}</option>)}
+                            </select>
+                          ) : c.off ? <span className="text-stone-400" title={`${c.shift_name}: day off`}>Off</span> : c.shift_name ? <span className="inline-block max-w-20 truncate rounded bg-sky-100 px-1.5 py-0.5 text-sky-900" title={c.shift_name}>{c.shift_name}</span> : <span className="text-stone-300">-</span>}
                         </td>
                       ))}
                     </tr>
@@ -104,7 +128,7 @@ export function AttendanceShifts() {
             </div>
           )}
         </Card>
-        <p className="text-xs text-stone-500">A blank day follows the person&apos;s usual hours. While someone is on a shift, its hours, days, grace and break replace their usual ones.</p>
+        <p className="text-xs text-stone-500">Pick a shift in any day to plan it; &ldquo;Usual&rdquo; puts them back on their usual hours. Copy last week from the menu to roll the rota on. A blank day follows the person&apos;s usual hours. While someone is on a shift, its hours, days, grace and break replace their usual ones.</p>
         {(rota.data?.assignments ?? []).length > 0 && (
           <Card>
             <Table head={["Person", "Shift", "From", "To", ""]}>
