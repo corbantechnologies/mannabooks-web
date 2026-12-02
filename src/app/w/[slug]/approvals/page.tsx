@@ -41,6 +41,7 @@ export default function ApprovalsPage() {
         ))}
       </div>
       {box === "waiting" && <TasksToCheck />}
+      {box === "waiting" && <StandInsToDecide />}
       {list.isLoading ? <Spinner /> : list.error ? <ErrorState error={list.error} /> : rows.length === 0 ? (
         <Card><EmptyState title={box === "waiting" ? "Nothing is waiting for you" : "No requests"}>{box === "waiting" ? "When something needs your approval it shows here, and you get an email." : null}</EmptyState></Card>
       ) : (
@@ -98,6 +99,28 @@ function TasksToCheck() {
             <span className="text-stone-500">{t.assigned_to_name ?? t.department_name}{t.done_at ? `, done ${fmtDate(t.done_at)}` : ""}</span>
             {t.done_late && <Badge tone="amber">Late</Badge>}
             <span className="text-brand-700">Check &rarr;</span>
+          </Link>
+        ))}
+      </Card>
+    </section>
+  );
+}
+
+/** Stand-ins asking for your approval: someone going away, and who they want in charge. */
+function StandInsToDecide() {
+  const { slug } = useWorkspace();
+  const q = useQuery({ queryKey: ["stand-ins", slug], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/departments/stand-ins/", { params: { path: { workspace: slug } } })) });
+  const rows = (q.data ?? []).filter((s) => s.can_decide);
+  if (!rows.length) return null;
+  return (
+    <section className="mb-5">
+      <h2 className="mb-2 text-sm font-semibold">Stand-ins waiting for your approval ({rows.length})</h2>
+      <Card className="divide-y divide-stone-100">
+        {rows.map((s) => (
+          <Link key={s.id} href={`/w/${slug}/stand-ins`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-sm hover:bg-stone-50">
+            <span className="min-w-0 flex-1 font-medium text-stone-900">{s.stand_in_name} for {s.absent_name}</span>
+            <span className="text-stone-500">{fmtDate(s.start_date)} to {fmtDate(s.end_date)}</span>
+            <span className="text-brand-700">Decide &rarr;</span>
           </Link>
         ))}
       </Card>

@@ -49,7 +49,13 @@ export function CameFrom() {
       const last = trail[trail.length - 1];
       if (last?.path === full) last.title = h1;
     }, 800);
-    const look = window.setTimeout(() => setFallback(below(pathname) && !hasOwnBack() ? pathname : ""), 600);  // once the page has drawn
+    // the page can change without a new address (a record switching to its edit form): keep checking whether it has its own way back
+    let pending = 0;
+    const check = () => setFallback(below(pathname) && !hasOwnBack() ? pathname : "");
+    const look = window.setTimeout(check, 600);  // once the page has drawn
+    const main = document.querySelector("main");
+    const watch = main ? new MutationObserver(() => { window.clearTimeout(pending); pending = window.setTimeout(check, 250); }) : null;
+    watch?.observe(main!, { childList: true, subtree: true });
     const list = pathname.replace(/\/[^/]+$/, "");  // the record's or form's own list, which its page already links to
     let show: Visit | null = null;
     if (deep(pathname)) {
@@ -62,7 +68,7 @@ export function CameFrom() {
       }
     }
     setBack(show);  // eslint-disable-line react-hooks/set-state-in-effect -- follows the route, set once per page change
-    return () => { window.clearTimeout(read); window.clearTimeout(look); };
+    return () => { window.clearTimeout(read); window.clearTimeout(look); window.clearTimeout(pending); watch?.disconnect(); };
   }, [pathname]);
 
   if (!back && fallback === pathname) {

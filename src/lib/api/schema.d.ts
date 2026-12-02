@@ -3698,6 +3698,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/departments/stand-ins/people/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Colleagues anyone may name as their stand-in: everyone on the staff list, whatever their department. */
+        get: operations["w_departments_stand_ins_people_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/depreciation/": {
         parameters: {
             query?: never;
@@ -25343,6 +25360,14 @@ export interface components {
             approve: boolean;
             note?: string;
         };
+        StandInPerson: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            department: string;
+            job_title: string;
+            is_me: boolean;
+        };
         StandInRequest: {
             /**
              * Format: uuid
@@ -34337,6 +34362,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StandIn"];
+                };
+            };
+        };
+    };
+    w_departments_stand_ins_people_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandInPerson"][];
                 };
             };
         };

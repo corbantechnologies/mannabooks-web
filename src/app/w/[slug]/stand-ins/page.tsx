@@ -8,7 +8,6 @@ import { ActionMenu } from "@/components/action-menu";
 import { ask } from "@/components/confirm";
 import { Badge, Button, Card, EmptyState, ErrorState, Field, FormError, Input, Modal, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
-import { usePeoplePicker } from "@/lib/api/people";
 import { fmtDate, todayIso } from "@/lib/format";
 import { useWorkspace, wsPath } from "@/lib/workspace";
 
@@ -31,13 +30,16 @@ export default function StandInsPage() {
     onSuccess: (s) => { toast.success(s.status_label); setDeclining(null); setNote(""); },
     onError: (e) => toast.error(e.message),
   });
-  const rows = list.data ?? [];
+  const all = list.data ?? [];
+  const waiting = all.filter((s) => s.can_decide);
+  const rows = [...waiting, ...all.filter((s) => !s.can_decide)];  // the ones waiting for you first
   const me = context.employee_id;
   return (
     <div className="w-full">
       <PageHeader title="Stand-ins" guide="departments"
         description="Going on leave or travelling? Name someone to be in charge for you: your department, your team and the approvals waiting on you, for the dates you set. It's approved by your supervisor, department or group head, or HR, and ends by itself."
         actions={<ActionMenu actions={[{ label: hr ? "Set a stand-in" : "Ask for a stand-in", onClick: () => setAsking(true), hidden: !me && !hr }]} />} />
+      {waiting.length > 0 && <p className="mb-2 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">{waiting.length} waiting for your approval: Approve or Decline below.</p>}
       <Card>
         {list.isLoading ? <div className="p-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
           <EmptyState title="No stand-ins yet">Ask for one before you go away; whoever you name is told once it&apos;s approved.</EmptyState>
@@ -77,7 +79,9 @@ export default function StandInsPage() {
 
 function AskStandIn({ hr, onClose }: { hr: boolean; onClose: () => void }) {
   const { slug } = useWorkspace();
-  const people = usePeoplePicker(slug);
+  // everyone on the staff list, whatever their department: anyone may stand in
+  const colleagues = useQuery({ queryKey: ["stand-in-people", slug], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/departments/stand-ins/people/", wsPath(slug))) });
+  const people = { employees: (colleagues.data ?? []).map((p) => ({ value: p.id, label: `${p.name}${p.department ? `, ${p.department}` : ""}${p.job_title ? ` (${p.job_title})` : ""}`, me: p.is_me })) };
   const [f, setF] = useState({ absent_id: "", stand_in_id: "", start_date: todayIso(), end_date: todayIso(), reason: "" });
   const save = useMutation({
     mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/departments/stand-ins/", { ...wsPath(slug), body: { ...f, absent_id: f.absent_id || undefined } as never })),
@@ -89,7 +93,7 @@ function AskStandIn({ hr, onClose }: { hr: boolean; onClose: () => void }) {
         {hr && <Field label="Who is away" hint="Blank: you"><Select value={f.absent_id} onChange={(e) => setF({ ...f, absent_id: e.target.value })}>
           <option value="">Me</option>{people.employees.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</Select></Field>}
         <Field label="Who stands in" hint="They act for the person away: department, team and approvals"><Select required value={f.stand_in_id} onChange={(e) => setF({ ...f, stand_in_id: e.target.value })}>
-          <option value="">Choose</option>{people.employees.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</Select></Field>
+          <option value="">Choose</option>{people.employees.filter((o) => !o.me || hr).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</Select></Field>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="From"><Input type="date" required value={f.start_date} onChange={(e) => setF({ ...f, start_date: e.target.value })} /></Field>
           <Field label="To"><Input type="date" required value={f.end_date} onChange={(e) => setF({ ...f, end_date: e.target.value })} /></Field>
