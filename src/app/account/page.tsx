@@ -15,6 +15,8 @@ export default function AccountPage() {
     <>
       <TopBar />
       <main className="mx-auto max-w-2xl px-4 py-8">
+        <button type="button" onClick={() => (window.history.length > 1 ? window.history.back() : window.location.assign("/workspaces"))}
+          className="mb-2 inline-flex items-center gap-1 text-sm text-brand-700 hover:underline">&larr; Back</button>
         <PageHeader title="My account" description="Your sign-in details apply to every workspace you belong to." />
         {me.isLoading ? <Spinner /> : me.error ? <ErrorState error={me.error} /> : <AccountForms user={me.data!} />}
       </main>

@@ -15,9 +15,9 @@ const FORM = /\/(new|edit)$/;
 /** A record's page or a form: the places where "back to the list" is often not where you came from. */
 const deep = (path: string) => ID.test(path) || FORM.test(path);
 
-/** Below the sidebar's own pages: a record, a form, a print view, bulk entry or a report. These always need a way back,
- * above all in the installed app, which has no browser back button. */
-const below = (path: string) => deep(path) || /\/(print|bulk)$/.test(path) || path.split("/").filter(Boolean).length >= 5;
+/** Every page of a workspace except its Overview gets a way back, above all in the installed app, which has no browser back
+ * button. (Pages with their own back link keep theirs; see hasOwnBack.) */
+const below = (path: string) => path.split("/").filter(Boolean).length >= 3;
 
 /** Does the page already have its own back link (an arrow or "←" at its top)? */
 function hasOwnBack(): boolean {
