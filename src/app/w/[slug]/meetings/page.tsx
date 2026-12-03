@@ -25,7 +25,7 @@ export default function MeetingsPage() {
   const sorted = [...rows].sort((a, b) => Number(needsMe(b)) - Number(needsMe(a)));
   return (
     <div className="w-full">
-      <PageHeader title="Meetings" guide="tasks"
+      <PageHeader title="Meetings" guide="meetings"
         description="Call a meeting for a week and offer a few times. The people invited tick the times they can make, and you pick the one that suits most."
         actions={<Link href={`/w/${slug}/meetings/new`}><Button>New meeting</Button></Link>} />
       <div className="mb-3 w-56">

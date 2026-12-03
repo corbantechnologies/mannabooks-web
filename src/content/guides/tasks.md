@@ -156,16 +156,6 @@ What lands there: every email MannaBooks sends you about this business, for exam
 
 Opening the bell counts what it shows as read once you close it, so the number goes down without marking each one. Clicking a message opens what it is about. **Mark all read** clears everything at once, and **Work > Messages** keeps the full list.
 
-## Meetings
-
-Anyone in the business can call a meeting. **Work > Meetings > New meeting**: give it a **title** and its **purpose** (what it should decide or achieve), list the **core agenda points**, offer up to 12 times in a week, pick who comes, and add a place or video link.
-
-- Everyone invited is told, and ticks the times they can make.
-- You see how many can make each time, and who hasn't answered. When everyone has, you are told.
-- **Pick this time** sets the meeting, and everyone is told. You can move it to another of the times, or cancel it.
-- Offer only one time and the meeting is set straight away.
-- **The agenda:** everyone invited can add their own points to discuss until the meeting starts, and the organiser is told. The organiser's core points come first; anyone can take off a point they added, and the organiser any point.
-
 ## Giving a department's task to someone
 
 A department's head can give its task to anyone in the department. Owners and anyone with **Tasks: manage** can give it to anyone in the business.

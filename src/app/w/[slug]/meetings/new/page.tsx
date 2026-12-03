@@ -44,7 +44,7 @@ export default function NewMeetingPage() {
   return (
     <div className="w-full">
       <Link href={`/w/${slug}/meetings`} className="text-sm text-stone-500 hover:underline">&larr; Meetings</Link>
-      <PageHeader title="New meeting" description="Offer one time to set it straight away, or several for them to choose from." />
+      <PageHeader title="New meeting" guide="meetings" description="Offer one time to set it straight away, or several for them to choose from." />
       <form className="grid gap-4 lg:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         <Card className="space-y-3 p-4">
           <Field label="Title" error={fieldError(save.error, "title")}><Input required maxLength={200} value={f.title} onChange={set("title")} placeholder="e.g. Weekly sales review" /></Field>

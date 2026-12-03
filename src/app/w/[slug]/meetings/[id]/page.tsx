@@ -41,7 +41,7 @@ export default function MeetingPage() {
   return (
     <div className="w-full space-y-4">
       <Link href={`/w/${slug}/meetings`} className="text-sm text-stone-500 hover:underline">&larr; Meetings</Link>
-      <PageHeader title={m.title}
+      <PageHeader title={m.title} guide="meetings"
         description={`Called by ${m.is_organiser ? "you" : m.organiser_name} · ${m.duration_minutes} minutes${m.location ? ` · ${m.location}` : ""}${m.respond_by && m.status === "open" ? ` · answers by ${fmtDate(m.respond_by)}` : ""}`}
         actions={m.is_organiser && m.status !== "cancelled" ? <Button variant="secondary" className="text-red-600" loading={act.isPending && act.variables?.action === "cancel"}
           onClick={() => void ask(`Cancel ${m.title}? Everyone invited is told.`, { confirmLabel: "Cancel the meeting", danger: true }).then((ok) => ok && act.mutate({ action: "cancel" }))}>Cancel meeting</Button> : undefined} />
