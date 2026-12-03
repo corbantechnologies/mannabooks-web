@@ -25,3 +25,20 @@ Suppliers apply from the link: their company, KRA PIN, contact and the products 
 **Send to suppliers** emails each a private link to bid; send with none picked to invite every supplier approved for the product. Suppliers enter a price a unit, delivery time and a note, and can change it until bids close. A quote that came by email or phone can be **typed in**.
 
 The bids show side by side, cheapest first, with any supplier not approved for the product marked. **Award** the best one: a draft purchase order to that supplier is made (approve it as usual), and the other bidders are thanked by email. You can also close bidding, reopen it, or cancel the request.
+
+## Supplier documents
+
+**Purchasing > Supplier documents** keeps each supplier's papers: tax compliance certificate, business permit, KEBS and other certificates, contracts. Add one with its number, issue and expiry dates and a scan or PDF.
+
+Papers that have expired or run out within 30 days are marked. Purchasing is told 30 days before one runs out, and again when it has.
+
+## Supplier scorecard
+
+**Purchasing > Supplier scorecard** shows how each supplier has done over the last 3, 6, 12 or 24 months, worked out from your records with nothing to fill in:
+
+- **On time:** orders delivered by the order's expected date.
+- **In full:** the quantity received against the quantity ordered.
+- **Bids** sent and won, and requests for quotation **answered**.
+- **Papers** in date.
+
+The score out of 100 weighs them 40, 30, 20 and 10.

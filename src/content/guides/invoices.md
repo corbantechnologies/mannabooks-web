@@ -43,3 +43,15 @@ Many customers won't pay until the eTIMS invoice comes with your invoice. While 
 Other files you can keep on an invoice: the customer's **LPO**, a signed **proof of delivery**, the **contract**, and their **withholding certificate** (withholding VAT or income tax they deducted: keep it, it's what you offset with KRA). Attachments are always optional; files over 15 MB in total aren't added to an email.
 
 While a VAT-registered business's invoice has neither an eTIMS number nor an eTIMS file, it shows a reminder. It never stops you.
+
+## Invoice groups
+
+Put a customer's invoices for one job, LPO, month or stay together under **Sales > Invoice groups**, or from an invoice's **Actions > Add to a group**. Nothing is merged: each invoice keeps its own number, eTIMS record and balance.
+
+A group shows the total, what has been paid and what is still owed. From its **Actions** menu:
+
+- **Record a payment:** one payment is spread over the open invoices, oldest first. Anything over what they owe stays as their credit.
+- **Send by email:** one email listing the invoices and the total still to pay, with every invoice's PDF attached and the link to pay online.
+- **Add invoices** or **Take out** an invoice; **Close** the group when the job is finished.
+
+A group is for one customer and one currency.

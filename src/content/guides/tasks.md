@@ -155,3 +155,20 @@ Everything MannaBooks emails you about the business (a task given, a report due,
 What lands there: every email MannaBooks sends you about this business, for example a task given to you, done or sent back, a comment or file on a task, a deadline coming or passed, a work report due, an approval or expense claim waiting for you, leave to approve, a document in your Business inbox, and client portfolio reminders.
 
 Opening the bell counts what it shows as read once you close it, so the number goes down without marking each one. Clicking a message opens what it is about. **Mark all read** clears everything at once, and **Work > Messages** keeps the full list.
+
+## Meetings
+
+**Work > Meetings > New meeting** calls a meeting for a week. Offer up to 12 times, pick who comes, and add an agenda and a place or video link.
+
+- Everyone invited is told, and ticks the times they can make.
+- You see how many can make each time, and who hasn't answered. When everyone has, you are told.
+- **Pick this time** sets the meeting, and everyone is told. You can move it to another of the times, or cancel it.
+- Offer only one time and the meeting is set straight away.
+
+## Giving a department's task to someone
+
+A department's head can give its task to anyone in the department. Owners and anyone with **Tasks: manage** can give it to anyone in the business.
+
+## Word limits
+
+A box with a limit says so (for example **Up to 200 characters**) and counts down as you get near it. If something can't be saved, the message names the exact field, and the row for lists such as several tasks at once.

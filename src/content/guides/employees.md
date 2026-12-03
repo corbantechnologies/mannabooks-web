@@ -78,3 +78,17 @@ Only HR (anyone who can see payroll) and the person can see a personal email. St
 ## Downloading the list for PAYE
 
 On **Employees**, choose **Actions > Download list (Excel)**. The workbook has each person's name, national ID, KRA PIN, salary or wage and its period (monthly, daily or hourly), plus their staff number, employment type and dates. ID numbers keep their leading zeros. **Download list with past staff** adds people who have left. It holds pay, so only people who can see payroll can download it.
+
+## Employee summary
+
+**Organisation > Employee summary** shows everyone you look after side by side for a month, so you don't need to open each profile:
+
+- **Attendance:** days worked, hours, days late and minutes late, days absent, and days with no clock-out.
+- **Leave:** annual leave left, and who is on leave today.
+- **Work reports** and **tasks:** the on-time rate, missed reports and open tasks.
+- **Goals:** average progress and how many are behind.
+- **Advance owed**, for those allowed to see advances.
+
+Sort by any column, filter by department or search for a person, and click a name for the full profile. HR sees everyone, heads their departments and managers their reporting line.
+
+The profile itself now shows the person's **pay and statutory details** (paid by, bank and account, M-Pesa number, KRA PIN, ID, NSSF and SHIF) to those who manage employees.

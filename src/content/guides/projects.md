@@ -26,3 +26,11 @@ The project page shows:
 - the figures by account, and the latest transactions.
 
 When the job is done, set its status to **Completed**. Cancelled projects are no longer offered on documents.
+
+## Adding documents that already exist
+
+To organise past work, open the project and choose **Actions > Add existing documents**. Pick the kind (invoices, quotations, credit notes, cash sales, bills, purchase orders, service orders, expenses or other income), find them by number, customer, supplier or dates, tick and add.
+
+Only the label changes: the document and its income and expense lines are tagged with the project, so its income, costs and profit include them. No amount moves. One already in another project is marked, and adding it moves it.
+
+**Documents in this project** on the project's page lists them by kind, with **Take out**.

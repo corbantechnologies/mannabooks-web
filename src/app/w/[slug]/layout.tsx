@@ -371,10 +371,13 @@ export default function WorkspaceLayout({ children }: { children: React.ReactNod
   // the first block (Overview...) stays on top; starred sections come next, in the order they were starred
   const sections = NAV.map((s) => ({ ...s, items: s.items.filter(allowed) })).filter((s) => s.items.length > 0)
     .map((s, i) => ({ s, i })).sort((a, b) => (a.s.section ? 1 : 0) - (b.s.section ? 1 : 0) || rank(a.s.section) - rank(b.s.section) || a.i - b.i).map(({ s }) => s);
-  const isActive = (href: string) => {
+  const matches = (href: string) => {
     const target = base + href;
-    return href === "" || href === "/pos" || href === "/inventory" || href === "/banking" || href === "/crm" ? pathname === target || (href === "/inventory" && pathname.startsWith(`${target}/products`)) || (href === "/banking" && /^\/w\/[^/]+\/banking\/(accounts|reconciliations)/.test(pathname)) : pathname.startsWith(target);
+    return href === "" || href === "/pos" || href === "/inventory" || href === "/banking" || href === "/crm" ? pathname === target || (href === "/inventory" && pathname.startsWith(`${target}/products`)) || (href === "/banking" && /^\/w\/[^/]+\/banking\/(accounts|reconciliations)/.test(pathname)) : pathname === target || pathname.startsWith(`${target}/`);
   };
+  // Only one item lights up: the most specific match (Employee summary, not Employees as well; Approval rules, not Approvals too).
+  const activeHref = sections.flatMap((s) => s.items.map((i) => i.href)).filter(matches).sort((a, b) => b.length - a.length)[0];
+  const isActive = (href: string) => href === activeHref;
   const everyItem = sections.flatMap((sec) => sec.items.map((item) => ({ ...item, section: sec.section })));
   const pinned = prefs.pinned.filter((h) => h.startsWith("/")).map((h) => everyItem.find((i) => i.href === h)).filter((i): i is (typeof everyItem)[number] => Boolean(i));
   const jumpItems: JumpItem[] = everyItem.map((i) => ({ href: base + i.href, label: i.label, section: i.section ?? undefined, icon: i.icon, pinned: prefs.pinned.includes(i.href) }));
