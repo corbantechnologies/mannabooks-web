@@ -252,6 +252,7 @@ const NAV: { section: string | null; items: NavItem[] }[] = [
     section: "Organisation",
     items: [
       { href: "/employees", label: "Employees", icon: Users, perm: ["employees.view", "employees.view_own"] },
+      { href: "/employees/summary", label: "Employee summary", icon: FileBarChart, perm: null },
       { href: "/departments", label: "Departments", icon: Network, perm: ["departments.view"] },
       { href: "/branches", label: "Branches", icon: Building, perm: ["branches.view"] },
       { href: "/registers", label: "Registers", icon: ClipboardList, perm: null },

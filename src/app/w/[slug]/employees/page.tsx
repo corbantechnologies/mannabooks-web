@@ -34,6 +34,7 @@ export default function EmployeesPage() {
         guide="employees"
         actions={(manage || can("payroll.view")) && <ActionMenu label="Actions" primary actions={[
           { label: "New employee", href: `/w/${slug}/employees/new`, hidden: !manage },
+          { label: "Employee summary (everyone side by side)", href: `/w/${slug}/employees/summary` },
           { label: "Download list (Excel): for PAYE", onClick: () => { window.location.href = `/api/backend/api/v1/w/${slug}/employees/export/`; }, hidden: !can("payroll.view") },
           { label: "Download list with past staff (Excel)", onClick: () => { window.location.href = `/api/backend/api/v1/w/${slug}/employees/export/?include_exited=true`; }, hidden: !can("payroll.view") },
         ]} />}

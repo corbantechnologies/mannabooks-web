@@ -4049,6 +4049,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/employees/summary/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description One row per person you may see, for a month (?month=YYYY-MM-01, default this month); ?department= narrows it. */
+        get: operations["w_employees_summary_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/employees/team/": {
         parameters: {
             query?: never;
@@ -8171,6 +8188,30 @@ export interface paths {
         head?: never;
         /** @description Anyone in the workspace can list projects (documents pick them); projects.manage changes them. */
         patch: operations["w_projects_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/projects/{id}/documents/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description GET: documents of one ?kind= to choose from: ?in=project (already in it) or the others (?search=, ?from=, ?to=).
+         *     POST: add or take out documents of that kind. Changing which project a document is in changes no amounts.
+         */
+        get: operations["w_projects_documents_list"];
+        put?: never;
+        /**
+         * @description GET: documents of one ?kind= to choose from: ?in=project (already in it) or the others (?search=, ?from=, ?to=).
+         *     POST: add or take out documents of that kind. Changing which project a document is in changes no amounts.
+         */
+        post: operations["w_projects_documents_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/w/{workspace}/projects/{id}/summary/": {
@@ -14841,6 +14882,22 @@ export interface components {
          * @enum {string}
          */
         DirectionE5aEnum: "out" | "in";
+        DocRow: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            number: string;
+            /** Format: date */
+            date: string;
+            party: string;
+            /** Format: decimal */
+            total: string;
+            status: string;
+            /** Format: uuid */
+            project_id: string | null;
+            project_name: string | null;
+            link: string;
+        };
         DocumentEmail: {
             /** Format: uuid */
             readonly id: string;
@@ -25786,6 +25843,24 @@ export interface components {
          * @enum {string}
          */
         ServiceOrderStatusEnum: "draft" | "approved" | "completed" | "cancelled";
+        /**
+         * @description * `invoice` - invoice
+         *     * `quotation` - quotation
+         *     * `credit_note` - credit_note
+         *     * `receipt` - receipt
+         *     * `bill` - bill
+         *     * `purchase_order` - purchase_order
+         *     * `service_order` - service_order
+         *     * `expense` - expense
+         *     * `other_income` - other_income
+         * @enum {string}
+         */
+        SetDocsKindEnum: "invoice" | "quotation" | "credit_note" | "receipt" | "bill" | "purchase_order" | "service_order" | "expense" | "other_income";
+        SetDocsRequest: {
+            kind: components["schemas"]["SetDocsKindEnum"];
+            add?: string[];
+            remove?: string[];
+        };
         SetOff: {
             /** Format: uuid */
             readonly id: string;
@@ -26522,6 +26597,36 @@ export interface components {
             reference: string;
             readonly amount: string;
             source: string;
+        };
+        SummaryRow: {
+            /** Format: uuid */
+            id: string;
+            full_name: string;
+            staff_number: string;
+            job_title: string;
+            department: string | null;
+            /** Format: uuid */
+            department_id: string | null;
+            status: string;
+            on_leave_today: boolean;
+            days_worked: number | null;
+            absent: number | null;
+            late_days: number | null;
+            late_minutes: number | null;
+            /** Format: double */
+            hours: number | null;
+            no_clock_out: number | null;
+            reports_on_time_percent: number | null;
+            reports_missed: number;
+            tasks_on_time_percent: number | null;
+            tasks_open: number;
+            /** Format: decimal */
+            leave_left: string;
+            goals: number;
+            goals_behind: number;
+            goals_percent: number | null;
+            /** Format: decimal */
+            advance_owed: string | null;
         };
         Supplier: {
             /** Format: uuid */
@@ -35702,6 +35807,34 @@ export interface operations {
             };
         };
     };
+    w_employees_summary_list: {
+        parameters: {
+            query?: {
+                department?: string;
+                month?: string;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SummaryRow"][];
+                };
+            };
+        };
+    };
     w_employees_team_list: {
         parameters: {
             query?: {
@@ -43617,6 +43750,60 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Project"];
                 };
+            };
+        };
+    };
+    w_projects_documents_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocRow"][];
+                };
+            };
+        };
+    };
+    w_projects_documents_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetDocsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SetDocsRequest"];
+                "multipart/form-data": components["schemas"]["SetDocsRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

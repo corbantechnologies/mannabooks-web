@@ -9,7 +9,9 @@ import toast from "react-hot-toast";
 
 import { Meta } from "@/components/document-view";
 import { ProjectForm } from "@/components/project-form";
-import { Badge, Button, Card, EmptyState, ErrorState, Modal, PageHeader, Spinner, Table, Td } from "@/components/ui";
+import { ActionMenu } from "@/components/action-menu";
+import { ProjectDocuments } from "@/components/project-documents";
+import { Badge, Card, EmptyState, ErrorState, Modal, PageHeader, Spinner, Table, Td } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { PROJECT_STATUS } from "@/lib/api/control";
 import { fmt, fmtDate } from "@/lib/format";
@@ -48,10 +50,11 @@ export default function ProjectPage() {
     <div className="w-full">
       <Link href={`/w/${slug}/projects`} className="text-sm text-stone-500 hover:underline">&larr; Projects</Link>
       <PageHeader title={`${p.code} ${p.name}`} description={p.description || undefined} guide="projects"
-        actions={can("projects.manage") && <div className="flex flex-wrap gap-2">
-          <Button variant="ghost" className="text-red-600" onClick={() => void ask("Delete this project?").then((ok) => ok && remove.mutate())}>Delete</Button>
-          <Button variant="secondary" onClick={() => setEditing(true)}>Edit</Button>
-        </div>} />
+        actions={can("projects.manage") && <ActionMenu label="Actions" primary actions={[
+          { label: "Add existing documents", href: `/w/${slug}/projects/${id}/add-documents` },
+          { label: "Edit", onClick: () => setEditing(true) },
+          { label: "Delete", danger: true, onClick: () => void ask("Delete this project?").then((ok) => ok && remove.mutate()) },
+        ]} />} />
       <Card className="mb-4 grid gap-4 p-4 sm:grid-cols-5">
         <Meta label="Status"><Badge tone={PROJECT_STATUS[p.status ?? "active"].tone}>{PROJECT_STATUS[p.status ?? "active"].label}</Badge></Meta>
         <Meta label="Customer">{p.customer_name ?? "Internal"}</Meta>
@@ -76,7 +79,7 @@ export default function ProjectPage() {
           <div className="grid gap-4 lg:grid-cols-2">
             <Card>
               <h2 className="border-b border-stone-200 px-4 py-2.5 text-sm font-semibold">By account</h2>
-              {s.by_account.length === 0 ? <EmptyState title="Nothing tagged yet">Choose this project on invoices, bills and expenses.</EmptyState> : (
+              {s.by_account.length === 0 ? <EmptyState title="Nothing tagged yet">Choose this project on new invoices, bills and expenses, or use Add existing documents for past ones.</EmptyState> : (
                 <Table head={["Account", "Income", "Cost"]}>
                   {s.by_account.map((r) => (
                     <tr key={r.account_id}><Td><Link className="hover:underline" href={`/w/${slug}/accounting/accounts/${r.account_id}`}><span className="mr-2 font-mono text-xs text-stone-400">{r.code}</span>{r.name}</Link></Td>
@@ -101,6 +104,7 @@ export default function ProjectPage() {
           </div>
         </>
       )}
+      {can("projects.view") && <ProjectDocuments projectId={id} />}
       <Modal size="lg" open={editing} title="Edit project" onClose={() => setEditing(false)}><ProjectForm existing={p} onDone={() => setEditing(false)} /></Modal>
     </div>
   );
