@@ -51,6 +51,12 @@ export default function PortfolioPage() {
     onSuccess: (r) => { saved(r as PortfolioDetail); toast.success("Removed. The bill dates are back, so you can make the month's invoice."); },
     onError: (e) => toast.error(e.message),
   });
+  const setBilling = useMutation({
+    mutationFn: async (body: { bill_in_arrears?: boolean; track_supplier_payments?: boolean }) =>
+      unwrap(await api.PATCH("/api/v1/w/{workspace}/portfolios/{id}/", { params: { path: { workspace: slug, id } }, body: body as never })),
+    onSuccess: (p) => { saved(p as PortfolioDetail); toast.success("Saved"); },
+    onError: (e) => toast.error(e.message),
+  });
   const remove = useMutation({
     mutationFn: async () => unwrap(await api.DELETE("/api/v1/w/{workspace}/portfolios/{id}/", { params: { path: { workspace: slug, id } } })),
     onSuccess: () => router.push(`/w/${slug}/portfolios`),
@@ -80,6 +86,16 @@ export default function PortfolioPage() {
               { label: "Internal review (costs and margins)", href: `/w/${slug}/portfolios/${id}/report` },
               { label: "Reports for this client", href: `/w/${slug}/portfolios/reports?portfolio=${id}` },
               { label: "Client details: since, contract, lead", onClick: () => setSettings(true), hidden: !d.can_manage },
+              { label: d.bill_in_arrears ? "Bill in advance instead" : "Bill for the month just ended", hidden: !d.can_manage,
+                onClick: () => void ask(d.bill_in_arrears
+                  ? "Bill this client in advance? December is then billed on 1 December, before it is used. Prepaid services are always billed in advance."
+                  : "Bill this client for the month just ended? November is then billed on 1 December.",
+                  { confirmLabel: "Change it" }).then((ok) => ok && setBilling.mutate({ bill_in_arrears: !d.bill_in_arrears })) },
+              { label: d.track_supplier_payments ? "Stop supplier payment reminders" : "Remind me to pay suppliers", hidden: !d.can_manage,
+                onClick: () => void ask(d.track_supplier_payments
+                  ? "Stop reminding about paying or renewing with the services' suppliers? Their costs stay on the services and in the margins; they just won't show on Coming up, the calendar or reminders."
+                  : "Remind about paying or renewing with the services' suppliers, and show them on Coming up?", { confirmLabel: "Yes" })
+                  .then((ok) => ok && setBilling.mutate({ track_supplier_payments: !d.track_supplier_payments })) },
               { label: "Delete the portfolio", danger: true, hidden: !can("portfolios.manage"),
                 onClick: () => void ask("Delete this portfolio with its services, documents and history? The customer and their invoices stay.").then((ok) => ok && remove.mutate()) },
           ]} />

@@ -172,7 +172,7 @@ export function ServiceEditor({ d, service, groupId = "", back }: { d: Portfolio
                 <Field label="Own contract starts" hint="Only if this service has its own contract. Usually the client's account contract covers it."><Input type="date" value={f.contract_start} onChange={set("contract_start")} /></Field>
                 <Field label="Own contract ends"><Input type="date" value={f.contract_end} onChange={set("contract_end")} /></Field>
                 <Field label="Remind (days before)" hint="Before its bill date"><Input type="number" inputMode="numeric" min="0" max="365" value={f.remind_days} onChange={set("remind_days")} /></Field>
-                {hasSupplier && (
+                {hasSupplier && d.track_supplier_payments && (
                   <Field label="Supplier renewal date" hint="Clear it to stop the supplier reminders for this service"><Input type="date" value={f.supplier_renewal_date} onChange={set("supplier_renewal_date")} /></Field>
                 )}
               </div>

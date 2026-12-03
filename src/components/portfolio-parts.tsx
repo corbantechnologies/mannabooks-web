@@ -265,7 +265,10 @@ export function PortfolioDocuments({ data, onSaved }: { data: PortfolioDetail; o
 export function MakeInvoice({ data, open, onClose, initialMonth }: { data: PortfolioDetail; open: boolean; onClose: () => void; initialMonth?: string }) {
   const { slug } = useWorkspace();
   const router = useRouter();
-  const [month, setMonth] = useState(initialMonth && /^\d{4}-\d{2}$/.test(initialMonth) ? initialMonth : data.today.slice(0, 7));
+  // billed after the month: the month offered is the one just ended (November, on 1 December)
+  const lastMonth = (() => { const [y, m] = data.today.slice(0, 7).split("-").map(Number); return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, "0")}`; })();
+  const [month, setMonth] = useState(initialMonth && /^\d{4}-\d{2}$/.test(initialMonth) ? initialMonth : data.bill_in_arrears ? lastMonth : data.today.slice(0, 7));
+  const notEnded = data.bill_in_arrears && month >= data.today.slice(0, 7);
   const byGroup = true;  // portfolio invoices always come group by group
   const [amounts, setAmounts] = useState<Record<string, string>>({});  // this bill's amounts, by service
   const preview = useQuery({
@@ -283,7 +286,12 @@ export function MakeInvoice({ data, open, onClose, initialMonth }: { data: Portf
   return (
     <Modal open={open} title="Make the month's invoice" onClose={onClose} size="lg">
       <div className="space-y-3">
-        <Field label="Month" hint="Everything due by the end of this month and not billed yet, whatever its date: one billing cycle per service. A service added later can go on a second invoice."><Input type="month" value={month} onChange={(e) => setMonth(e.target.value)} /></Field>
+        <Field label={data.bill_in_arrears ? "Month to bill (the month the services were used)" : "Month"}
+          hint={data.bill_in_arrears
+            ? "This client is billed after the month. Everything for this month (and any earlier month not billed yet) goes on one invoice. A service added later can go on a second invoice."
+            : "This client is billed at the start of the month. Everything due by the end of this month and not billed yet goes on one invoice, one billing cycle per service."}>
+          <Input type="month" value={month} onChange={(e) => setMonth(e.target.value)} /></Field>
+        {notEnded && <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">This month hasn&apos;t ended yet. You bill this client after the month, so you would normally bill it once it is over.</p>}
         {pv?.already && <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">Everything due this month is billed: <Link className="font-mono underline" href={`/w/${slug}/sales/invoices/${pv.already.invoice_id}`}>{pv.already.number}</Link>.</p>}
         {pv?.warning && <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">{pv.warning}</p>}
         {pv && (pv.lines.length === 0 ? <p className="text-sm text-stone-500">Nothing is due to bill by the end of this month.</p> : (

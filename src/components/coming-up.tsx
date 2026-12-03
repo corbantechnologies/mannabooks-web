@@ -57,7 +57,8 @@ export function ComingUp({ compact }: { compact?: boolean }) {
         <div className="rounded-lg bg-red-50 p-3"><p className="text-xs text-red-700">To pay</p><p className="font-mono text-lg font-semibold text-stone-900">{fmt(d.to_pay)}</p>
           {Number(d.overdue_to_pay) > 0 && <p className="text-xs text-red-700">{fmt(d.overdue_to_pay)} overdue</p>}</div>
         <div className="rounded-lg bg-emerald-50 p-3"><p className="text-xs text-emerald-700">To collect</p><p className="font-mono text-lg font-semibold text-stone-900">{fmt(d.to_collect)}</p>
-          {Number(d.overdue_to_collect) > 0 && <p className="text-xs text-emerald-800">{fmt(d.overdue_to_collect)} overdue</p>}</div>
+          {Number(d.overdue_to_collect) > 0 && <p className="text-xs text-emerald-800">{fmt(d.overdue_to_collect)} overdue</p>}
+          {Number(d.to_bill ?? 0) > 0 && <p className="text-xs text-stone-600">Plus {fmt(d.to_bill)} to bill from client portfolios (not invoiced yet)</p>}</div>
       </div>
       {rows.length === 0 ? <p className="mt-4 text-sm text-stone-500">Nothing due in the next {days} days.</p> : (
         <div className="mt-4 space-y-4">

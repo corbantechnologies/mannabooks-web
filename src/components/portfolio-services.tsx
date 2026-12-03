@@ -33,8 +33,8 @@ export function ServiceRows({ rows, d, indent = false, onEdit, onSaved }: {
         <Td className="text-right font-mono">{fmt(s.monthly_cost)}{s.monthly_cost_actual != null && <span className="block text-xs text-stone-500">from bills</span>}</Td>
         <Td className={clsx("text-right font-mono", s.loses_money && "text-red-700")}>{s.billing_cycle === "one_off" ? "-" : fmt(s.monthly_margin)}{s.margin_percent != null && <span className="block text-xs">{Number(s.margin_percent).toFixed(0)}%</span>}</Td>
         <Td className="text-xs">
-          {s.next_bill_date && <span className="block">Bill {fmtDate(s.next_bill_date)}</span>}
-          {s.supplier_renewal_date && <span className="block text-amber-800">Renew {fmtDate(s.supplier_renewal_date)}</span>}
+          {s.bill_due && <span className="block">Bill {fmtDate(s.bill_due)}{s.bill_for && <span className="text-stone-500"> for {s.bill_for}</span>}</span>}
+          {d.track_supplier_payments && s.supplier_renewal_date && <span className="block text-amber-800">Renew {fmtDate(s.supplier_renewal_date)}</span>}
           {s.contract_end && <span className="block text-stone-500">Ends {fmtDate(s.contract_end)}</span>}
         </Td>
         <Td className="text-right">{s.loses_money && <Badge tone="red">Loses money</Badge>}</Td>

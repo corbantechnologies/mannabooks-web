@@ -59,11 +59,15 @@ Typed costs are estimates. For real figures, open a service and click **Link a b
 
 ## Dates and reminders
 
-Each service keeps its dates: when to bill the client, when to pay or renew with the supplier, and when the contract ends. They show in the **Next dates** column on **Services**.
+Each service shows when its next bill goes out, and which month it is for (**Bill 01 Jan 2027 for December 2026**), in the **Next dates** column on **Services**.
+
+**Billing for the month just ended** is how portfolios work: November is billed on 1 December. If a client pays in advance instead, choose **More > Bill in advance instead** on their portfolio; December is then billed on 1 December. Prepaid services are always billed in advance.
 
 Bill dates move on when you make the invoice from the portfolio (**Make the month's invoice**). An invoice made the ordinary way doesn't move them.
 
-The lead gets an in-app message before each one. Billing and renewal dates also show on **Coming up** and the Overview's Coming up card.
+The lead gets an in-app message before each bill is due. Bills still to make also show on **Coming up** and the Overview as **to bill**: they aren't counted in money to collect or as overdue, because they aren't invoiced yet.
+
+**Supplier payments:** a service's cost is what it costs you to provide, whoever you buy from, and it is what the margins use. Reminders to pay or renew with a supplier are off. If you want them for a client, choose **More > Remind me to pay suppliers** on their portfolio.
 
 ## Documents
 
@@ -75,11 +79,13 @@ The lead gets an in-app message before each one. Billing and renewal dates also 
 
 ## The month's invoice
 
-Under **More**, choose **Make the month's invoice**, then pick the month. The preview lists everything due by the end of that month:
+Under **More**, choose **Make the month's invoice**, then pick the month the services were used: last month is filled in. The preview lists:
 
-- one billing cycle for each service whose next bill date has come;
+- that month for each service (and any earlier month not billed yet);
 - a line per app for hosting;
-- renewals in the month they fall.
+- prepaid services and renewals whose next period starts by the end of that month.
+
+The invoice is filed under the month it bills, and its reference names it (*Services November 2026*), whatever month you picked.
 
 **Make the draft invoice** creates it. Check it, then issue it as usual. Each billed service moves on to its next bill date, so nothing is billed twice or forgotten. A month can be invoiced once; void that invoice to make it again.
 

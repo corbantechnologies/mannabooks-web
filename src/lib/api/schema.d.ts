@@ -13890,6 +13890,11 @@ export interface components {
             overdue_to_pay: string;
             /** Format: decimal */
             overdue_to_collect: string;
+            /**
+             * Format: decimal
+             * @description Client portfolio bills not made yet: work to do, not money owed
+             */
+            to_bill: string;
         };
         ComingUpItem: {
             kind: components["schemas"]["ComingUpItemKindEnum"];
@@ -21108,6 +21113,10 @@ export interface components {
             target_margin?: string;
             /** Format: date */
             client_since?: string | null;
+            /** @description Bill after the month is used, not at its start */
+            bill_in_arrears?: boolean;
+            /** @description Remind about paying or renewing with the services' suppliers */
+            track_supplier_payments?: boolean;
             /** Format: date */
             contract_start?: string | null;
             /** Format: date */
@@ -22794,6 +22803,8 @@ export interface components {
             target_margin: string;
             /** Format: date */
             client_since: string | null;
+            bill_in_arrears: boolean;
+            track_supplier_payments: boolean;
             /** Format: date */
             contract_start: string | null;
             /** Format: date */
@@ -22895,6 +22906,10 @@ export interface components {
             target_margin?: string;
             /** Format: date */
             client_since?: string | null;
+            /** @description Bill after the month is used, not at its start */
+            bill_in_arrears?: boolean;
+            /** @description Remind about paying or renewing with the services' suppliers */
+            track_supplier_payments?: boolean;
             /** Format: date */
             contract_start?: string | null;
             /** Format: date */
@@ -23220,8 +23235,18 @@ export interface components {
             contract_start: string | null;
             /** Format: date */
             contract_end: string | null;
-            /** Format: date */
+            /**
+             * Format: date
+             * @description The start of the next period to bill
+             */
             next_bill_date: string | null;
+            /**
+             * Format: date
+             * @description When that bill goes out: the next period's start, or after it when billed after the month
+             */
+            bill_due: string | null;
+            /** @description The period that bill is for, e.g. December 2026 */
+            bill_for: string;
             /** Format: date */
             prepaid_from: string | null;
             /** Format: date */
