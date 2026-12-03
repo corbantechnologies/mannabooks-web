@@ -1,6 +1,7 @@
 export type MeetingSlot = { id: string; starts_at: string; yes: string[]; no: string[]; mine: boolean | null };
+export type AgendaItem = { id: string; text: string; notes: string; is_core: boolean; added_by_name: string; can_remove: boolean; created_at: string };
 export type Meeting = {
-  id: string; title: string; agenda: string; week_of: string; duration_minutes: number; location: string; respond_by: string | null;
+  id: string; title: string; purpose: string; agenda: string; agenda_items: AgendaItem[]; week_of: string; duration_minutes: number; location: string; respond_by: string | null;
   status: "open" | "scheduled" | "cancelled"; status_label: string; organiser_name: string; invitees: { id: string; full_name: string }[];
   slots: MeetingSlot[]; chosen_slot: string | null; chosen_at: string | null; is_organiser: boolean; waiting_on: string[]; created_at: string;
 };

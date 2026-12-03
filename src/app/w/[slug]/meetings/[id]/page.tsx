@@ -8,7 +8,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 
 import { ask } from "@/components/confirm";
-import { Badge, Button, Card, ErrorState, FormError, PageHeader, Spinner } from "@/components/ui";
+import { Badge, Button, Card, ErrorState, FormError, Input, PageHeader, Spinner } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { fmtWhen, type Meeting } from "@/lib/api/meetings";
 import { fmtDate } from "@/lib/format";
@@ -23,10 +23,14 @@ export default function MeetingPage() {
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/tasks/meetings/{id}/", { params: { path: { workspace: slug, id } } })) as unknown as Meeting,
   });
   const [picked, setPicked] = useState<string[] | null>(null);
+  const [point, setPoint] = useState("");
   const act = useMutation({
-    mutationFn: async (body: { action: "answer" | "schedule" | "cancel"; available_slot_ids?: string[]; slot_id?: string; reason?: string }) =>
+    mutationFn: async (body: { action: "answer" | "schedule" | "cancel" | "add_point" | "remove_point"; available_slot_ids?: string[]; slot_id?: string; reason?: string; text?: string; item_id?: string }) =>
       unwrap(await api.POST("/api/v1/w/{workspace}/tasks/meetings/{id}/action/", { params: { path: { workspace: slug, id } }, body: body as never })),
-    onSuccess: (_r, v) => { toast.success(v.action === "answer" ? "Answer sent" : v.action === "schedule" ? "Time set. Everyone has been told." : "Meeting cancelled"); setPicked(null); void q.refetch(); },
+    onSuccess: (_r, v) => {
+      toast.success({ answer: "Answer sent", schedule: "Time set. Everyone has been told.", cancel: "Meeting cancelled", add_point: "Added to the agenda", remove_point: "Taken off the agenda" }[v.action]);
+      setPicked(null); if (v.action === "add_point") setPoint(""); void q.refetch();
+    },
   });
   if (q.isLoading) return <Spinner />;
   if (q.error || !q.data) return <ErrorState error={q.error} />;
@@ -82,7 +86,29 @@ export default function MeetingPage() {
             <p className="text-sm text-stone-700">{m.invitees.map((p) => p.full_name).join(", ")}</p>
             {m.status === "open" && m.waiting_on.length > 0 && <p className="mt-1 text-xs text-amber-700">Yet to answer: {m.waiting_on.join(", ")}</p>}
           </div>
-          {m.agenda && <div><h2 className="text-sm font-semibold">Agenda</h2><p className="whitespace-pre-wrap text-sm text-stone-700">{m.agenda}</p></div>}
+          {m.purpose && <div><h2 className="text-sm font-semibold">Purpose</h2><p className="whitespace-pre-wrap text-sm text-stone-700">{m.purpose}</p></div>}
+          <div>
+            <h2 className="text-sm font-semibold">Agenda</h2>
+            {m.agenda && !m.agenda_items.length && <p className="whitespace-pre-wrap text-sm text-stone-700">{m.agenda}</p>}
+            {m.agenda_items.length === 0 && !m.agenda ? <p className="text-sm text-stone-500">No points yet.</p> : (
+              <ol className="mt-1 list-decimal space-y-1 pl-5 text-sm text-stone-800">
+                {m.agenda_items.map((x) => (
+                  <li key={x.id}>
+                    <span>{x.text}</span>
+                    {!x.is_core && <span className="ml-1 text-xs text-stone-500">added by {x.added_by_name}</span>}
+                    {x.can_remove && m.status !== "cancelled" && <button type="button" className="ml-2 text-xs text-stone-400 hover:text-red-600" disabled={act.isPending}
+                      onClick={() => act.mutate({ action: "remove_point", item_id: x.id })}>Remove</button>}
+                  </li>
+                ))}
+              </ol>
+            )}
+            {m.status !== "cancelled" && !(m.chosen_at && new Date(m.chosen_at) <= new Date()) && (
+              <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (point.trim()) act.mutate({ action: "add_point", text: point }); }}>
+                <Input maxLength={300} value={point} onChange={(e) => setPoint(e.target.value)} placeholder={m.is_organiser ? "Add a core point" : "Add a point to discuss"} />
+                <Button type="submit" variant="secondary" disabled={!point.trim()} loading={act.isPending && act.variables?.action === "add_point"}>Add</Button>
+              </form>
+            )}
+          </div>
           <p className="text-xs text-stone-500">Week of {fmtDate(m.week_of)}</p>
         </Card>
       </div>

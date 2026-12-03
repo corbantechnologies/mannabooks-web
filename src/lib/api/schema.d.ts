@@ -11545,6 +11545,20 @@ export interface components {
             name: string;
             documents: components["schemas"]["AgedDocument"][];
         };
+        AgendaItem: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly text: string;
+            /** @description Optional: background, what is needed from the meeting */
+            readonly notes: string;
+            /** @description Set by the organiser */
+            readonly is_core: boolean;
+            /** @default  */
+            readonly added_by_name: string;
+            readonly can_remove: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
         AllocateRequest: {
             allocations: components["schemas"]["AllocationRequest"][];
         };
@@ -17510,7 +17524,11 @@ export interface components {
             /** Format: uuid */
             readonly id: string;
             readonly title: string;
+            /** @description Why the meeting is called: what it should decide or achieve */
+            readonly purpose: string;
+            /** @description Older meetings: the agenda as one text. New ones use agenda items */
             readonly agenda: string;
+            readonly agenda_items: components["schemas"]["AgendaItem"][];
             /**
              * Format: date
              * @description The Monday of the week it is for
@@ -17545,11 +17563,19 @@ export interface components {
          * @description * `answer` - answer
          *     * `schedule` - schedule
          *     * `cancel` - cancel
+         *     * `add_point` - add_point
+         *     * `remove_point` - remove_point
          * @enum {string}
          */
-        MeetingActionActionEnum: "answer" | "schedule" | "cancel";
+        MeetingActionActionEnum: "answer" | "schedule" | "cancel" | "add_point" | "remove_point";
         MeetingActionRequest: {
             action: components["schemas"]["MeetingActionActionEnum"];
+            /** @default  */
+            text: string;
+            /** @default  */
+            notes: string;
+            /** Format: uuid */
+            item_id?: string | null;
             available_slot_ids?: string[];
             /** Format: uuid */
             slot_id?: string | null;
@@ -17558,8 +17584,13 @@ export interface components {
         };
         MeetingCreateRequest: {
             title: string;
-            /** @default  */
-            agenda: string;
+            /**
+             * @description Why the meeting is called
+             * @default
+             */
+            purpose: string;
+            /** @description The core points, in order; the people invited can add their own */
+            agenda_items?: string[];
             /** Format: date */
             week_of: string;
             /** @default 60 */

@@ -158,12 +158,13 @@ Opening the bell counts what it shows as read once you close it, so the number g
 
 ## Meetings
 
-**Work > Meetings > New meeting** calls a meeting for a week. Offer up to 12 times, pick who comes, and add an agenda and a place or video link.
+Anyone in the business can call a meeting. **Work > Meetings > New meeting**: give it a **title** and its **purpose** (what it should decide or achieve), list the **core agenda points**, offer up to 12 times in a week, pick who comes, and add a place or video link.
 
 - Everyone invited is told, and ticks the times they can make.
 - You see how many can make each time, and who hasn't answered. When everyone has, you are told.
 - **Pick this time** sets the meeting, and everyone is told. You can move it to another of the times, or cancel it.
 - Offer only one time and the meeting is set straight away.
+- **The agenda:** everyone invited can add their own points to discuss until the meeting starts, and the organiser is told. The organiser's core points come first; anyone can take off a point they added, and the organiser any point.
 
 ## Giving a department's task to someone
 

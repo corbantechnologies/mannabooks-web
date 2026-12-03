@@ -17,7 +17,8 @@ const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 export default function NewMeetingPage() {
   const { slug } = useWorkspace();
   const router = useRouter();
-  const [f, setF] = useState({ title: "", agenda: "", week_of: mondayOf(), duration_minutes: "60", location: "", respond_by: "" });
+  const [f, setF] = useState({ title: "", purpose: "", week_of: mondayOf(), duration_minutes: "60", location: "", respond_by: "" });
+  const [points, setPoints] = useState<string[]>([""]);
   const [times, setTimes] = useState<{ day: number; time: string }[]>([{ day: 0, time: "10:00" }]);
   const [who, setWho] = useState<string[]>([]);
   const [find, setFind] = useState("");
@@ -35,7 +36,7 @@ export default function NewMeetingPage() {
     mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/tasks/meetings/", {
       params: { path: { workspace: slug } },
       body: { ...f, duration_minutes: Number(f.duration_minutes) || 60, respond_by: f.respond_by || null, week_of: mondayOf(new Date(`${f.week_of}T00:00`)),
-              times: times.filter((t) => t.time).map((t) => isoAt(t.day, t.time)), invitee_ids: who } as never,
+              times: times.filter((t) => t.time).map((t) => isoAt(t.day, t.time)), invitee_ids: who, agenda_items: points.filter((x) => x.trim()) } as never,
     })) as unknown as Meeting,
     onSuccess: (m) => { toast.success(m.status === "scheduled" ? "Meeting set. Everyone has been told." : "Meeting sent. They'll tick the times they can make."); router.push(`/w/${slug}/meetings/${m.id}`); },
   });
@@ -46,14 +47,28 @@ export default function NewMeetingPage() {
       <PageHeader title="New meeting" description="Offer one time to set it straight away, or several for them to choose from." />
       <form className="grid gap-4 lg:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         <Card className="space-y-3 p-4">
-          <Field label="What it's about" error={fieldError(save.error, "title")}><Input required maxLength={200} value={f.title} onChange={set("title")} placeholder="e.g. Weekly sales review" /></Field>
+          <Field label="Title" error={fieldError(save.error, "title")}><Input required maxLength={200} value={f.title} onChange={set("title")} placeholder="e.g. Weekly sales review" /></Field>
+          <Field label="Purpose" hint="What the meeting should decide or achieve."><Textarea rows={2} value={f.purpose} onChange={set("purpose")} placeholder="e.g. Agree the January targets for each branch" /></Field>
           <div className="grid gap-3 sm:grid-cols-3">
             <Field label="Week of" hint="Any day in the week"><Input type="date" required value={f.week_of} onChange={set("week_of")} /></Field>
             <Field label="Minutes"><Input type="number" min={5} max={600} value={f.duration_minutes} onChange={set("duration_minutes")} /></Field>
             <Field label="Answer by (optional)"><Input type="date" value={f.respond_by} onChange={set("respond_by")} /></Field>
           </div>
           <Field label="Where (optional)"><Input maxLength={200} value={f.location} onChange={set("location")} placeholder="Boardroom, or the video link" /></Field>
-          <Field label="Agenda (optional)"><Textarea rows={4} value={f.agenda} onChange={set("agenda")} /></Field>
+          <div className="space-y-2">
+            <p className="text-sm font-medium text-stone-700">Agenda: the core points</p>
+            <p className="text-xs text-stone-500">The people invited can add their own points before the meeting.</p>
+            {points.map((x, i) => (
+              <div key={i} className="flex items-center gap-2">
+                <span className="w-5 text-right text-xs text-stone-500">{i + 1}.</span>
+                <Input maxLength={300} value={x} placeholder={i === 0 ? "e.g. Last month's figures" : "Another point"}
+                  onChange={(e) => setPoints((ps) => ps.map((p, j) => (j === i ? e.target.value : p)))}
+                  onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); setPoints((ps) => [...ps.slice(0, i + 1), "", ...ps.slice(i + 1)]); } }} />
+                {points.length > 1 && <button type="button" className="text-xs text-red-600 hover:underline" onClick={() => setPoints((ps) => ps.filter((_, j) => j !== i))}>Remove</button>}
+              </div>
+            ))}
+            <Button type="button" variant="secondary" onClick={() => setPoints((ps) => [...ps, ""])}>Add a point</Button>
+          </div>
           <div className="space-y-2">
             <p className="text-sm font-medium text-stone-700">Times on offer</p>
             {times.map((t, i) => (
