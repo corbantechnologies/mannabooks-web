@@ -26947,6 +26947,8 @@ export interface components {
             readonly taken_at: string | null;
             readonly can_take: boolean;
             readonly can_hand_out: boolean;
+            /** @description Who it can be given to: the department's people, or null for anyone (owners and Tasks: manage) */
+            readonly hand_out_to: string[] | null;
             readonly events: components["schemas"]["TaskEvent"][];
             /** Format: uuid */
             readonly project_id: string | null;

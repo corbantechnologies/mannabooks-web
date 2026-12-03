@@ -91,11 +91,11 @@ export default function TaskPage() {
 
       {t.can_hand_out && (
         <Card className="space-y-2 p-4">
-          <h2 className="text-sm font-semibold">{t.assigned_to_name ? "Give it to someone else" : "Give it to someone in the department"}</h2>
+          <h2 className="text-sm font-semibold">{t.assigned_to_name ? "Give it to someone else" : t.hand_out_to ? "Give it to someone in the department" : "Give it to someone"}</h2>
           <div className="flex flex-wrap gap-2">
             <Select value={to} onChange={(e) => setTo(e.target.value)} className="min-w-56">
               <option value="">Choose</option>
-              {(people.data?.people ?? []).filter((p) => p.id !== t.assigned_to_id).map((p) => <option key={p.id} value={p.id}>{p.is_me ? `Me (${p.full_name})` : p.full_name}</option>)}
+              {(people.data?.people ?? []).filter((p) => p.id !== t.assigned_to_id && (!t.hand_out_to || t.hand_out_to.includes(String(p.id)))).map((p) => <option key={p.id} value={p.id}>{p.is_me ? `Me (${p.full_name})` : p.full_name}</option>)}
             </Select>
             <Button variant="secondary" disabled={!to} loading={act.isPending && act.variables === "assign"} onClick={() => act.mutate("assign")}>Give it to them</Button>
           </div>
