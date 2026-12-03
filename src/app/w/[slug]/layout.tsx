@@ -139,6 +139,7 @@ const NAV: { section: string | null; items: NavItem[] }[] = [
       { href: "/sales/quotations", label: "Quotations", icon: ScrollText, perm: ["quotations.view"] },
       { href: "/sales/catalogues", label: "Catalogues", icon: BookImage, perm: ["quotations.view"] },
       { href: "/sales/invoices", label: "Invoices", icon: FileText, perm: ["invoices.view"] },
+      { href: "/sales/invoice-groups", label: "Invoice groups", icon: FileText, perm: ["invoices.view"] },
       { href: "/sales/payments", label: "Customer payments", icon: Banknote, perm: ["payments.view"] },
       { href: "/sales/cash-sales", label: "Cash sales", icon: ReceiptText, perm: ["receipts.view"] },
       { href: "/sales/credit-notes", label: "Credit notes", icon: FileMinus, perm: ["creditnotes.view"] },

@@ -5218,6 +5218,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/invoice-groups/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        get: operations["w_invoice_groups_list"];
+        put?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        post: operations["w_invoice_groups_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/invoice-groups/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        get: operations["w_invoice_groups_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        delete: operations["w_invoice_groups_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        patch: operations["w_invoice_groups_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/invoice-groups/{id}/invoices/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        post: operations["w_invoice_groups_invoices_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/invoice-groups/{id}/pay/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        post: operations["w_invoice_groups_pay_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/invoice-groups/{id}/send/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        post: operations["w_invoice_groups_send_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/invoices/": {
         parameters: {
             query?: never;
@@ -16077,6 +16205,33 @@ export interface components {
             kra_pin: string;
             currency: string;
         };
+        GroupInvoicesRequest: {
+            add?: string[];
+            remove?: string[];
+        };
+        GroupPayRequest: {
+            /** Format: decimal */
+            amount: string;
+            /** Format: date */
+            payment_date?: string;
+            method: string;
+            /** Format: uuid */
+            deposit_account_id: string;
+            /** @default  */
+            reference: string;
+            /** @default  */
+            notes: string;
+            /** Format: decimal */
+            exchange_rate?: string | null;
+        };
+        GroupSendRequest: {
+            to: string;
+            /** @default  */
+            cc: string;
+            subject: string;
+            /** @default  */
+            message: string;
+        };
         HistoryMonth: {
             /** Format: date */
             month: string;
@@ -16451,6 +16606,9 @@ export interface components {
             readonly payments: {
                 [key: string]: unknown;
             }[];
+            /** Format: uuid */
+            readonly group_id: string | null;
+            readonly group_name: string;
         };
         InvoiceDetails: {
             /** @description The customer's order or LPO number */
@@ -16460,6 +16618,75 @@ export interface components {
             lines?: components["schemas"]["DetailLine"][];
             /** @description True: the details are complete (it leaves the to-add list) */
             done?: boolean;
+        };
+        InvoiceGroup: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            /** @description Their LPO, contract or booking number */
+            reference?: string;
+            notes?: string;
+            /** Format: uuid */
+            customer_id: string;
+            readonly customer_name: string;
+            /** @description Finished: hidden from the pickers, kept for the record */
+            is_closed?: boolean;
+            /** @default 0 */
+            readonly invoice_count: number;
+            /**
+             * Format: decimal
+             * @default 0.00
+             */
+            readonly total: string;
+            /**
+             * Format: decimal
+             * @default 0.00
+             */
+            readonly balance_due: string;
+            readonly currency: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        InvoiceGroupDetail: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            /** @description Their LPO, contract or booking number */
+            reference?: string;
+            notes?: string;
+            /** Format: uuid */
+            customer_id: string;
+            readonly customer_name: string;
+            /** @description Finished: hidden from the pickers, kept for the record */
+            is_closed?: boolean;
+            /** @default 0 */
+            readonly invoice_count: number;
+            /**
+             * Format: decimal
+             * @default 0.00
+             */
+            readonly total: string;
+            /**
+             * Format: decimal
+             * @default 0.00
+             */
+            readonly balance_due: string;
+            readonly currency: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly invoices: {
+                [key: string]: unknown;
+            }[];
+        };
+        InvoiceGroupRequest: {
+            name: string;
+            /** @description Their LPO, contract or booking number */
+            reference?: string;
+            notes?: string;
+            /** Format: uuid */
+            customer_id: string;
+            /** @description Finished: hidden from the pickers, kept for the record */
+            is_closed?: boolean;
         };
         /**
          * @description * `invoice` - Invoice
@@ -18852,6 +19079,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Invitation"][];
         };
+        PaginatedInvoiceGroupList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["InvoiceGroup"][];
+        };
         PaginatedInvoiceList: {
             /** @example 123 */
             count: number;
@@ -20492,6 +20734,16 @@ export interface components {
             lines?: components["schemas"]["DetailLineRequest"][];
             /** @description True: the details are complete (it leaves the to-add list) */
             done?: boolean;
+        };
+        PatchedInvoiceGroupDetailRequest: {
+            name?: string;
+            /** @description Their LPO, contract or booking number */
+            reference?: string;
+            notes?: string;
+            /** Format: uuid */
+            customer_id?: string;
+            /** @description Finished: hidden from the pickers, kept for the record */
+            is_closed?: boolean;
         };
         /** @description A discount on the whole document, applied once when the lines are saved (spread over them as line discounts). */
         PatchedInvoiceRequest: {
@@ -37660,11 +37912,223 @@ export interface operations {
             };
         };
     };
+    w_invoice_groups_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedInvoiceGroupList"];
+                };
+            };
+        };
+    };
+    w_invoice_groups_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoiceGroupRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["InvoiceGroupRequest"];
+                "multipart/form-data": components["schemas"]["InvoiceGroupRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceGroup"];
+                };
+            };
+        };
+    };
+    w_invoice_groups_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceGroupDetail"];
+                };
+            };
+        };
+    };
+    w_invoice_groups_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_invoice_groups_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedInvoiceGroupDetailRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedInvoiceGroupDetailRequest"];
+                "multipart/form-data": components["schemas"]["PatchedInvoiceGroupDetailRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceGroupDetail"];
+                };
+            };
+        };
+    };
+    w_invoice_groups_invoices_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GroupInvoicesRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["GroupInvoicesRequest"];
+                "multipart/form-data": components["schemas"]["GroupInvoicesRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceGroupDetail"];
+                };
+            };
+        };
+    };
+    w_invoice_groups_pay_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GroupPayRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["GroupPayRequest"];
+                "multipart/form-data": components["schemas"]["GroupPayRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceGroupDetail"];
+                };
+            };
+        };
+    };
+    w_invoice_groups_send_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GroupSendRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["GroupSendRequest"];
+                "multipart/form-data": components["schemas"]["GroupSendRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     w_invoices_list: {
         parameters: {
             query?: {
                 customer?: string;
                 due_date__lte?: string;
+                group?: string;
                 issue_date__gte?: string;
                 issue_date__lte?: string;
                 /**

@@ -23,6 +23,7 @@ import { INVOICE_STATUS, METHODS, useDepositAccounts } from "@/lib/api/sales";
 import { fmt, fmtDate, todayIso } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
 import { ask } from "@/components/confirm";
+import { AddToGroup } from "@/components/invoice-group-form";
 import { PartyLink } from "@/components/party-link";
 import { Attachments } from "@/components/attachments";
 import { EtimsNumber } from "@/components/etims-number";
@@ -41,6 +42,7 @@ export default function InvoicePage() {
   const [prompting, setPrompting] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [emailing, setEmailing] = useState(false);
+  const [grouping, setGrouping] = useState(false);
   const deposits = useDepositAccounts(slug);
   const [pay, setPay] = useState({ amount: "", method: "mpesa", reference: "", deposit_account_id: "", payment_date: todayIso() });
 
@@ -106,7 +108,8 @@ export default function InvoicePage() {
       <Link href={`/w/${slug}/sales/${debit ? "debit-notes" : "invoices"}`} className="text-sm text-stone-500 hover:underline">&larr; {debit ? "Debit notes" : "Invoices"}</Link>
       <PageHeader
         title={inv.number ? `${label} ${inv.number}` : `Draft ${label.toLowerCase()}`}
-        description={<><PartyLink kind="customer" id={inv.customer_id} name={inv.customer_name} />{debit && inv.original_invoice_number ? ` · adds to invoice ${inv.original_invoice_number}` : ""}</>}
+        description={<><PartyLink kind="customer" id={inv.customer_id} name={inv.customer_name} />{debit && inv.original_invoice_number ? ` · adds to invoice ${inv.original_invoice_number}` : ""}
+          {inv.group_id && <> · in <Link href={`/w/${slug}/sales/invoice-groups/${inv.group_id}`} className="text-brand-700 hover:underline">{inv.group_name}</Link></>}</>}
         guide="invoices"
         actions={
           <div className="flex flex-wrap gap-2">
@@ -117,6 +120,7 @@ export default function InvoicePage() {
               { label: "Download PDF", onClick: () => openPdf(slug, "invoice", inv.id), hidden: !context.pdf_enabled || inv.status === "draft" },
               { label: "Edit", onClick: () => setEditing(true), hidden: !(inv.status === "draft" && can("invoices.create")) },
               { label: "Send by email", onClick: () => setEmailing(true), hidden: !(issued && can("invoices.create")) },
+              { label: inv.group_id ? "Move to another group" : "Add to a group", onClick: () => setGrouping(true), hidden: !(inv.status !== "void" && can("invoices.create")) },
               { label: "Print or save as PDF", href: `/w/${slug}/sales/invoices/${inv.id}/print`, hidden: inv.status === "draft" },
               { label: "M-Pesa payment prompt", onClick: () => setPrompting(true), hidden: !(open && can("receipts.create")) },
               { label: "Share link with customer", onClick: () => setSharing(true), hidden: !(issued && can("customers.manage")) },
@@ -136,6 +140,7 @@ export default function InvoicePage() {
       {inv.status !== "draft" && <Attachments docType="invoice" id={inv.id} side="sales" canAdd={can("invoices.create")}
         missingEtims={!inv.etims_cu_invoice_number && (context.workspace.vat_registered ?? false)} />}
       <SendEmailDialog docType="invoice" id={inv.id} open={emailing} onClose={() => setEmailing(false)} />
+      {grouping && <AddToGroup invoiceId={inv.id} customerId={inv.customer_id} currentGroupId={inv.group_id} onClose={() => setGrouping(false)} onDone={() => void invoice.refetch()} />}
       <Card className="mb-4 grid gap-4 p-4 sm:grid-cols-5">
         <Meta label="Status">
           <Badge tone={INVOICE_STATUS[inv.status].tone}>{INVOICE_STATUS[inv.status].label}</Badge>
