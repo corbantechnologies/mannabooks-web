@@ -41,6 +41,8 @@ export default function ApprovedSuppliersPage() {
           { label: "Approve a supplier for a product", onClick: () => setEditing("new"), hidden: !manage },
           { label: "Supplier applications", href: `/w/${slug}/purchasing/supplier-applications` },
           { label: "Requests for quotation", href: `/w/${slug}/purchasing/rfqs` },
+          { label: "Supplier documents", href: `/w/${slug}/purchasing/supplier-documents` },
+          { label: "Supplier scorecard", href: `/w/${slug}/purchasing/supplier-scorecard` },
           { label: "Settings and the apply link", onClick: () => setSettings(true), hidden: !manage },
         ]} />} />
       <div className="mb-3 max-w-sm">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Paperclip, Trash2, Upload } from "lucide-react";
+import { Paperclip, Trash2, Upload, Loader2 } from "lucide-react";
 import { useRef, useState } from "react";
 import toast from "react-hot-toast";
 
@@ -47,8 +47,9 @@ export function TaskChecklist({ task, onChange }: { task: Task; onChange: () => 
       <ul className="space-y-1">
         {items.map((i) => (
           <li key={i.id} className="group flex items-start gap-2 text-sm">
+            {tick.isPending && tick.variables?.cid === i.id ? <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-brand-600" aria-label="Saving" /> : (
             <input type="checkbox" className="mt-0.5" checked={i.done} disabled={!task.can_edit_checklist || tick.isPending}
-              onChange={(e) => tick.mutate({ cid: i.id, done: e.target.checked })} aria-label={i.text} />
+              onChange={(e) => tick.mutate({ cid: i.id, done: e.target.checked })} aria-label={i.text} />)}
             <span className={i.done ? "flex-1 text-stone-400 line-through" : "flex-1 text-stone-800"}>{i.text}
               {i.done && i.done_by_name && <span className="ml-1 text-xs no-underline">({i.done_by_name})</span>}</span>
             {task.can_edit_checklist && (

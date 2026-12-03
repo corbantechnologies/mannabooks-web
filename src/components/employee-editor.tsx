@@ -152,6 +152,7 @@ export function EmployeeEditor({ employee, onClose, onSaved }: { employee: Emplo
 
   return (
   <div className="w-full">
+    <button type="button" onClick={onClose} className="mb-2 inline-flex items-center gap-1 text-sm text-stone-500 hover:text-stone-800">← {current ? current.full_name : "Employees"}</button>
     <PageHeader title={current ? `Change ${current.full_name}` : "New employee"} description={current ? `Staff number ${current.staff_number}` : "Their details, where they work, and how they are paid."} />
     <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
       <Section title="Personal details">

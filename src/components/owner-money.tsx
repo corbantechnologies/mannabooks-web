@@ -7,6 +7,7 @@ import toast from "react-hot-toast";
 import { Button, Field, FormError, Input, Modal, Select, Textarea } from "@/components/ui";
 import { useBankAccounts } from "@/lib/api/banking";
 import { api, fieldError, unwrap } from "@/lib/api/client";
+import { RateField } from "@/lib/api/currency";
 import { OWNER_BALANCES, OWNER_KINDS, OWNER_ROLES, useOwners } from "@/lib/api/owners";
 import type { components } from "@/lib/api/schema";
 import { todayIso } from "@/lib/format";
@@ -22,15 +23,17 @@ export function OwnerMoneyModal({ ownerId, onClose }: { ownerId?: string; onClos
   const banks = useBankAccounts(slug);
   const [form, setForm] = useState({
     owner_id: ownerId ?? "", kind: "loan_in", opening_balance: "owed_to", transaction_date: todayIso(), bank_account_id: "", amount: "",
-    share_count: "", share_premium: "", repay_by: "", reference: "", notes: "", allow_over: false,
+    share_count: "", share_premium: "", repay_by: "", reference: "", notes: "", allow_over: false, exchange_rate: "",
   });
+  const chosen = (banks.data?.results ?? []).find((b) => b.id === form.bank_account_id);
+  const foreign = form.kind !== "opening" && chosen?.currency ? chosen.currency.toUpperCase() : "";
   const save = useMutation({
     mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/owners/transactions/", {
       ...wsPath(slug),
       body: {
         ...form, bank_account_id: form.kind === "opening" ? null : form.bank_account_id || null, opening_balance: form.kind === "opening" ? form.opening_balance : "",
         share_count: form.kind === "shares" && form.share_count ? Number(form.share_count) : null, share_premium: form.kind === "shares" ? form.share_premium || "0" : "0",
-        repay_by: form.kind === "loan_in" || form.kind === "loan_out" ? form.repay_by || null : null,
+        repay_by: form.kind === "loan_in" || form.kind === "loan_out" ? form.repay_by || null : null, exchange_rate: foreign ? form.exchange_rate || null : null,
       } as never,
     })),
     onSuccess: (t) => {
@@ -73,7 +76,8 @@ export function OwnerMoneyModal({ ownerId, onClose }: { ownerId?: string; onClos
               </Select>
             </Field>
           )}
-          <Field label="Amount" error={fieldError(save.error, "amount")}><Input required inputMode="decimal" value={form.amount} onChange={set("amount")} /></Field>
+          <Field label={foreign ? `Amount (${foreign})` : "Amount"} error={fieldError(save.error, "amount")}><Input required inputMode="decimal" value={form.amount} onChange={set("amount")} /></Field>
+          <RateField currency={foreign} rate={form.exchange_rate} onRate={(v) => setForm((p) => ({ ...p, exchange_rate: v }))} />
           <Field label="Date"><Input type="date" value={form.transaction_date} onChange={set("transaction_date")} /></Field>
           <Field label="Reference" hint="Bank or M-Pesa reference, resolution number..."><Input value={form.reference} onChange={set("reference")} /></Field>
           {form.kind === "shares" && <>

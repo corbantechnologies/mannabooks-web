@@ -12,6 +12,7 @@ import { Button, Card, Field, FormError, Input, PageHeader, Select, Table, Td, T
 import { AccountOptions, useAccounts } from "@/lib/api/accounting";
 import { useBankAccounts } from "@/lib/api/banking";
 import { api, unwrap } from "@/lib/api/client";
+import { RateField } from "@/lib/api/currency";
 import { useVatRates } from "@/lib/api/sales";
 import { fmt, todayIso } from "@/lib/format";
 import { useWorkspace, wsPath } from "@/lib/workspace";
@@ -25,11 +26,12 @@ export default function NewIncomePage() {
   const [head, setHead] = useState({ income_date: todayIso(), received_into_id: "", payer: "", reference: "", notes: "" });
   const [tags, setTags] = useState({ cost_center_id: "", project_id: "" });
   const [includeTax, setIncludeTax] = useState(true);
+  const [rate, setRate] = useState("");
   const [lines, setLines] = useState([{ description: "", account_id: "", tax_rate_id: "", amount: "" }]);
   const active = (accounts.data?.results ?? []).filter((a) => a.is_active);
   const save = useMutation({
     mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/other-income/", {
-      ...wsPath(slug), body: { ...head, received_into_id: head.received_into_id || active[0]?.id, prices_include_tax: includeTax, ...tagsBody(tags),
+      ...wsPath(slug), body: { ...head, received_into_id: head.received_into_id || active[0]?.id, prices_include_tax: includeTax, ...tagsBody(tags), exchange_rate: rate || undefined,
         lines: lines.filter((l) => Number(l.amount)).map((l) => ({ description: l.description, account_id: l.account_id || null, tax_rate_id: l.tax_rate_id || null, amount: l.amount })) } as never,
     })),
     onSuccess: (x) => { toast.success(`${x.number} saved`); router.push(`/w/${slug}/banking/income/${x.id}`); },
@@ -44,6 +46,7 @@ export default function NewIncomePage() {
         <Card className="grid gap-3 p-4 sm:grid-cols-4">
           <Field label="Date"><Input type="date" required value={head.income_date} onChange={set("income_date")} /></Field>
           <Field label="Received into"><Select value={head.received_into_id || active[0]?.id || ""} onChange={set("received_into_id")}>{active.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</Select></Field>
+          <RateField currency={active.find((a) => a.id === (head.received_into_id || active[0]?.id))?.currency} rate={rate} onRate={setRate} />
           <Field label="From"><Input value={head.payer} onChange={set("payer")} /></Field>
           <Field label="Reference"><Input value={head.reference} onChange={set("reference")} /></Field>
           <TagPickers value={tags} onChange={setTags} />

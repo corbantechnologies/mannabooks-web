@@ -67,7 +67,7 @@ export default function TaskChainPage() {
               )}
               <div className="grid grid-cols-1 gap-2 rounded-md border border-stone-200 p-2 sm:grid-cols-3 md:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
                 <div className="sm:col-span-3 md:col-span-4">
-                  <Field label={`Task ${i + 1}`}><Input value={s.title} onChange={(e) => set(i, { title: e.target.value })} placeholder={i === 0 ? "e.g. Sign the contract" : ""} /></Field>
+                  <Field label={`Task ${i + 1}`}><Input maxLength={200} value={s.title} onChange={(e) => set(i, { title: e.target.value })} placeholder={i === 0 ? "e.g. Sign the contract" : ""} /></Field>
                 </div>
                 <Field label="Opens on"><Input type="date" value={s.opens_on} onChange={(e) => set(i, { opens_on: e.target.value })} /></Field>
                 <Field label="Due on"><Input type="date" value={s.due_date} onChange={(e) => set(i, { due_date: e.target.value })} /></Field>

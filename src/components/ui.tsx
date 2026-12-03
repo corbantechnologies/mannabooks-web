@@ -47,9 +47,17 @@ export function Field({
   hint?: string;
   children: React.ReactNode;
 }) {
+  // A box with a limit (maxLength) says so, and counts once they get close, so nobody finds out from an error.
+  const props = React.isValidElement(children) ? (children.props as { maxLength?: number; value?: unknown }) : {};
+  const max = typeof props.maxLength === "number" ? props.maxLength : 0;
+  const used = typeof props.value === "string" ? props.value.length : 0;
   return (
     <label className="block space-y-1.5">
-      <span className="text-sm font-medium text-stone-700">{label}</span>
+      <span className="flex items-baseline justify-between gap-2 text-sm font-medium text-stone-700">
+        <span>{label}</span>
+        {max > 0 && <span className={clsx("text-xs font-normal tabular-nums", used >= max ? "text-red-600" : used >= max * 0.8 ? "text-amber-700" : "text-stone-400")}>
+          {used >= max * 0.8 ? `${used}/${max}` : `Up to ${max} characters`}</span>}
+      </span>
       {children}
       {error ? <span className="block text-xs text-red-600">{error}</span> : hint ? <span className="block text-xs text-stone-500">{hint}</span> : null}
     </label>

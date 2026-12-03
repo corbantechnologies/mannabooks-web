@@ -6300,6 +6300,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/other-income/bulk/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Record several incomes at once (a month of rent received, interest, refunds). All or nothing: a problem names its row. */
+        post: operations["w_other_income_bulk_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/owners/": {
         parameters: {
             query?: never;
@@ -9671,6 +9688,58 @@ export interface paths {
         patch: operations["w_sourcing_approved_partial_update"];
         trace?: never;
     };
+    "/api/v1/w/{workspace}/sourcing/documents/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description A supplier's papers on file. Filter by supplier; ?state=expiring lists what runs out within 30 days (or has). */
+        get: operations["w_sourcing_documents_list"];
+        put?: never;
+        /** @description A supplier's papers on file. Filter by supplier; ?state=expiring lists what runs out within 30 days (or has). */
+        post: operations["w_sourcing_documents_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/sourcing/documents/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        get: operations["w_sourcing_documents_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        delete: operations["w_sourcing_documents_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        patch: operations["w_sourcing_documents_partial_update"];
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/sourcing/rfqs/": {
         parameters: {
             query?: never;
@@ -9738,6 +9807,23 @@ export interface paths {
         put?: never;
         /** @description invite suppliers, type in a bid, award a bid (makes a draft purchase order), close, reopen or cancel. */
         post: operations["w_sourcing_rfqs_action_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/sourcing/scorecard/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Each supplier over the last ?days= (default 365): on time, in full, bids answered, papers in date, and a score. */
+        get: operations["w_sourcing_scorecard_list"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -10665,6 +10751,58 @@ export interface paths {
         get: operations["w_tasks_insights_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/tasks/meetings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Everyone can call a meeting. You see the ones you called or are invited to. */
+        get: operations["w_tasks_meetings_list"];
+        put?: never;
+        /** @description Everyone can call a meeting. You see the ones you called or are invited to. */
+        post: operations["w_tasks_meetings_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/tasks/meetings/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Everyone can call a meeting. You see the ones you called or are invited to. */
+        get: operations["w_tasks_meetings_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/tasks/meetings/{id}/action/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Everyone can call a meeting. You see the ones you called or are invited to. */
+        post: operations["w_tasks_meetings_action_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -17079,6 +17217,78 @@ export interface components {
          * @enum {string}
          */
         MeasureEnum: "revenue" | "costs" | "profit" | "cash_collected" | "new_customers" | "deals_won" | "invoices_issued" | "tasks_on_time" | "milestones" | "manual";
+        Meeting: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly title: string;
+            readonly agenda: string;
+            /**
+             * Format: date
+             * @description The Monday of the week it is for
+             */
+            readonly week_of: string;
+            readonly duration_minutes: number;
+            /** @description A room, or the video link */
+            readonly location: string;
+            /**
+             * Format: date
+             * @description Answers wanted by this day
+             */
+            readonly respond_by: string | null;
+            readonly status: components["schemas"]["MeetingStatusEnum"];
+            readonly status_label: string;
+            readonly organiser_name: string;
+            readonly invitees: {
+                [key: string]: unknown;
+            }[];
+            readonly slots: components["schemas"]["Slot"][];
+            /** Format: uuid */
+            readonly chosen_slot: string | null;
+            /** Format: date-time */
+            readonly chosen_at: string;
+            readonly is_organiser: boolean;
+            /** @description Invitees who haven't answered yet */
+            readonly waiting_on: string[];
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `answer` - answer
+         *     * `schedule` - schedule
+         *     * `cancel` - cancel
+         * @enum {string}
+         */
+        MeetingActionActionEnum: "answer" | "schedule" | "cancel";
+        MeetingActionRequest: {
+            action: components["schemas"]["MeetingActionActionEnum"];
+            available_slot_ids?: string[];
+            /** Format: uuid */
+            slot_id?: string | null;
+            /** @default  */
+            reason: string;
+        };
+        MeetingCreateRequest: {
+            title: string;
+            /** @default  */
+            agenda: string;
+            /** Format: date */
+            week_of: string;
+            /** @default 60 */
+            duration_minutes: number;
+            /** @default  */
+            location: string;
+            /** Format: date */
+            respond_by?: string | null;
+            times: string[];
+            invitee_ids: string[];
+        };
+        /**
+         * @description * `open` - Choosing a time
+         *     * `scheduled` - Scheduled
+         *     * `cancelled` - Cancelled
+         * @enum {string}
+         */
+        MeetingStatusEnum: "open" | "scheduled" | "cancelled";
         Member: {
             /** Format: uuid */
             user_id: string;
@@ -17824,6 +18034,10 @@ export interface components {
             revenue_stream_id?: string | null;
             readonly revenue_stream_name: string;
         };
+        OtherIncomeBulkRequest: {
+            /** @description Each an income, as for one; all are saved or none */
+            rows: components["schemas"]["OtherIncomeRequest"][];
+        };
         OtherIncomeRequest: {
             /** Format: date */
             income_date?: string;
@@ -18013,7 +18227,10 @@ export interface components {
             /** Format: uuid */
             bank_account_id?: string | null;
             readonly bank_account_name: string;
-            /** Format: decimal */
+            /**
+             * Format: decimal
+             * @description In the base currency (owner balances are kept in it)
+             */
             amount: string;
             /** @description Shares issued: how many */
             share_count?: number | null;
@@ -18030,6 +18247,18 @@ export interface components {
             reference?: string;
             notes?: string;
             readonly money_in: boolean;
+            /** @description A foreign bank account: its currency; blank for the base currency */
+            readonly currency: string;
+            /**
+             * Format: decimal
+             * @description A foreign bank account: the amount in its currency
+             */
+            readonly amount_currency: string | null;
+            /**
+             * Format: decimal
+             * @description A foreign bank account: the rate the bank gave; blank uses the day's rate
+             */
+            exchange_rate?: string | null;
             readonly status: components["schemas"]["PaymentStatusEnum"];
             /** Format: date-time */
             readonly created_at: string;
@@ -18068,7 +18297,10 @@ export interface components {
             transaction_date?: string;
             /** Format: uuid */
             bank_account_id?: string | null;
-            /** Format: decimal */
+            /**
+             * Format: decimal
+             * @description In the base currency (owner balances are kept in it)
+             */
             amount: string;
             /** @description Shares issued: how many */
             share_count?: number | null;
@@ -18084,6 +18316,11 @@ export interface components {
             repay_by?: string | null;
             reference?: string;
             notes?: string;
+            /**
+             * Format: decimal
+             * @description A foreign bank account: the rate the bank gave; blank uses the day's rate
+             */
+            exchange_rate?: string | null;
             /**
              * @description Record a repayment even though it is more than the balance
              * @default false
@@ -18734,6 +18971,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["LoyaltyTransaction"][];
+        };
+        PaginatedMeetingList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Meeting"][];
         };
         PaginatedMembershipList: {
             /** @example 123 */
@@ -20660,6 +20912,8 @@ export interface components {
             kind?: components["schemas"]["ProductKindEnum"];
             /** Format: uuid */
             category_id?: string | null;
+            /** Format: uuid */
+            revenue_stream_id?: string | null;
             description?: string;
             /** @description Abbreviation of a unit, e.g. pcs or kg */
             unit?: string;
@@ -20971,6 +21225,23 @@ export interface components {
             housing_levy_rate?: string;
             /** @description SHIF and the Housing Levy reduce taxable pay (since Dec 2024) */
             deductions_before_paye?: boolean;
+            notes?: string;
+        };
+        PatchedSupplierDocumentRequest: {
+            /** Format: uuid */
+            supplier_id?: string;
+            /** @description e.g. Tax compliance certificate, KEBS certificate, Business permit */
+            name?: string;
+            number?: string;
+            /** Format: date */
+            issued_on?: string | null;
+            /**
+             * Format: date
+             * @description Blank: it doesn't expire
+             */
+            expires_on?: string | null;
+            /** Format: binary */
+            file?: string | null;
             notes?: string;
         };
         PatchedSupplierRequest: {
@@ -22892,6 +23163,9 @@ export interface components {
             /** Format: uuid */
             category_id?: string | null;
             readonly category_name: string;
+            /** Format: uuid */
+            revenue_stream_id?: string | null;
+            readonly revenue_stream_name: string;
             description?: string;
             /** @description Abbreviation of a unit, e.g. pcs or kg */
             unit?: string;
@@ -23001,6 +23275,8 @@ export interface components {
             kind?: components["schemas"]["ProductKindEnum"];
             /** Format: uuid */
             category_id?: string | null;
+            /** Format: uuid */
+            revenue_stream_id?: string | null;
             description?: string;
             /** @description Abbreviation of a unit, e.g. pcs or kg */
             unit?: string;
@@ -25042,6 +25318,28 @@ export interface components {
             /** Format: decimal */
             closing: string;
         };
+        ScorecardRow: {
+            /** Format: uuid */
+            supplier_id: string;
+            supplier_name: string;
+            /** @description Purchase orders sent in the period */
+            orders: number;
+            /** Format: decimal */
+            ordered_value: string;
+            /** @description Orders delivered by the expected date */
+            on_time_percent: number | null;
+            /** @description Quantity received of quantity ordered */
+            fill_percent: number | null;
+            /** @description Bids sent on your requests for quotation */
+            bids: number;
+            bids_won: number;
+            /** @description Requests for quotation they answered */
+            response_percent: number | null;
+            documents_expired: number;
+            documents_expiring: number;
+            /** @description 0 to 100: delivery on time 40%, quantity 30%, bids answered 20%, papers valid 10% */
+            score: number | null;
+        };
         SendCatalogueRequest: {
             to: string[];
             message: string;
@@ -25395,6 +25693,16 @@ export interface components {
             id: string;
             reason: string;
         };
+        Slot: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: date-time */
+            starts_at: string;
+            readonly yes: string[];
+            readonly no: string[];
+            /** @description My answer: true, false, or null for not answered */
+            readonly mine: boolean | null;
+        };
         SourcingSettings: {
             supplier_applications_open?: boolean;
             approved_suppliers_only?: boolean;
@@ -25738,6 +26046,9 @@ export interface components {
             /** Format: uuid */
             category_id?: string | null;
             readonly category_name: string;
+            /** Format: uuid */
+            cost_center_id?: string | null;
+            readonly cost_center_name: string;
             /** Format: date */
             count_date?: string;
             readonly status: components["schemas"]["StockTakeStatusEnum"];
@@ -25763,6 +26074,8 @@ export interface components {
             warehouse_id: string;
             /** Format: uuid */
             category_id?: string | null;
+            /** Format: uuid */
+            cost_center_id?: string | null;
             /** Format: date */
             count_date?: string;
             notes?: string;
@@ -26038,6 +26351,47 @@ export interface components {
         SupplierDecideRequest: {
             approve: boolean;
             note?: string;
+        };
+        SupplierDocument: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            supplier_id: string;
+            readonly supplier_name: string;
+            /** @description e.g. Tax compliance certificate, KEBS certificate, Business permit */
+            name: string;
+            number?: string;
+            /** Format: date */
+            issued_on?: string | null;
+            /**
+             * Format: date
+             * @description Blank: it doesn't expire
+             */
+            expires_on?: string | null;
+            readonly file_url: string;
+            notes?: string;
+            /** @description valid, expiring (within the warning days), expired, or no_expiry. */
+            readonly state: string;
+            readonly days_left: number | null;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        SupplierDocumentRequest: {
+            /** Format: uuid */
+            supplier_id: string;
+            /** @description e.g. Tax compliance certificate, KEBS certificate, Business permit */
+            name: string;
+            number?: string;
+            /** Format: date */
+            issued_on?: string | null;
+            /**
+             * Format: date
+             * @description Blank: it doesn't expire
+             */
+            expires_on?: string | null;
+            /** Format: binary */
+            file?: string | null;
+            notes?: string;
         };
         SupplierPayment: {
             /** Format: uuid */
@@ -39402,6 +39756,38 @@ export interface operations {
             };
         };
     };
+    w_other_income_bulk_create: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OtherIncomeBulkRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["OtherIncomeBulkRequest"];
+                "multipart/form-data": components["schemas"]["OtherIncomeBulkRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OtherIncome"][];
+                };
+            };
+        };
+    };
     w_owners_list: {
         parameters: {
             query?: {
@@ -45918,6 +46304,130 @@ export interface operations {
             };
         };
     };
+    w_sourcing_documents_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierDocument"][];
+                };
+            };
+        };
+    };
+    w_sourcing_documents_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierDocumentRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SupplierDocumentRequest"];
+                "multipart/form-data": components["schemas"]["SupplierDocumentRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierDocument"];
+                };
+            };
+        };
+    };
+    w_sourcing_documents_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierDocument"];
+                };
+            };
+        };
+    };
+    w_sourcing_documents_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_sourcing_documents_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedSupplierDocumentRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedSupplierDocumentRequest"];
+                "multipart/form-data": components["schemas"]["PatchedSupplierDocumentRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierDocument"];
+                };
+            };
+        };
+    };
     w_sourcing_rfqs_list: {
         parameters: {
             query?: {
@@ -46058,6 +46568,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Rfq"];
+                };
+            };
+        };
+    };
+    w_sourcing_scorecard_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScorecardRow"][];
                 };
             };
         };
@@ -47899,6 +48435,113 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TaskInsights"];
+                };
+            };
+        };
+    };
+    w_tasks_meetings_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedMeetingList"];
+                };
+            };
+        };
+    };
+    w_tasks_meetings_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeetingCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["MeetingCreateRequest"];
+                "multipart/form-data": components["schemas"]["MeetingCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Meeting"];
+                };
+            };
+        };
+    };
+    w_tasks_meetings_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Meeting"];
+                };
+            };
+        };
+    };
+    w_tasks_meetings_action_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeetingActionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["MeetingActionRequest"];
+                "multipart/form-data": components["schemas"]["MeetingActionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Meeting"];
                 };
             };
         };

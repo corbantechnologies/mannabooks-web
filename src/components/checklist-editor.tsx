@@ -21,6 +21,7 @@ export function ChecklistEditor({ value, onChange, placeholder = ["Draft", "Revi
           <Square className="h-4 w-4 shrink-0 text-stone-400" aria-hidden />
           <input
             ref={(el) => { refs.current[i] = el; }}
+            maxLength={255}
             value={row}
             placeholder={i < placeholder.length && rows.length === 1 ? placeholder[i] : i === rows.length - 1 ? "Add a step" : ""}
             aria-label={`Step ${i + 1}`}

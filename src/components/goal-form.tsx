@@ -71,7 +71,7 @@ export function GoalForm({ goal, parentId }: { goal?: GoalDetail; parentId?: str
         description="What you mean to reach, by when, and how MannaBooks measures it as the period goes." />
       <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         <Card className="space-y-3 p-4 sm:p-5">
-          <Field label="Goal" error={fieldError(save.error, "title")}><Input required value={f.title} onChange={set("title")} placeholder="e.g. Grow sales to KES 12 million this year" /></Field>
+          <Field label="Goal" error={fieldError(save.error, "title")}><Input required maxLength={200} value={f.title} onChange={set("title")} placeholder="e.g. Grow sales to KES 12 million this year" /></Field>
           <Field label="Why it matters (optional)"><Textarea rows={2} value={f.description} onChange={set("description")} /></Field>
         </Card>
         <Card className="space-y-3 p-4 sm:p-5">

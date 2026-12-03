@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, Pencil, Plus, Trash2, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -114,7 +114,8 @@ export default function GoalPage() {
             <ul className="mt-2 divide-y divide-stone-100">
               {g.milestones.map((m) => (
                 <li key={m.id} className="flex items-start gap-2 py-2 text-sm">
-                  <input type="checkbox" className="mt-1" checked={m.done} disabled={!onIt} onChange={(e) => tick.mutate({ id: m.id, done: e.target.checked })} />
+                  {tick.isPending && tick.variables?.id === m.id ? <Loader2 className="mt-1 h-4 w-4 shrink-0 animate-spin text-brand-600" aria-label="Saving" /> : (
+                    <input type="checkbox" className="mt-1" checked={m.done} disabled={!onIt || tick.isPending} onChange={(e) => tick.mutate({ id: m.id, done: e.target.checked })} />)}
                   <span className={`min-w-0 flex-1 break-words ${m.done ? "text-stone-400 line-through" : ""}`}>
                     {m.text}{m.done && m.done_by_name ? <span className="block text-xs no-underline text-stone-400">{m.done_by_name}</span> : null}
                   </span>

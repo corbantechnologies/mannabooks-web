@@ -12,6 +12,8 @@ export type JumpItem = { href: string; label: string; section?: string; icon: Re
 const WORDS: Record<string, string> = {
   "/stand-ins": "stand in standin acting cover delegate leave away in charge while away",
   "/purchasing/approved-suppliers": "approved suppliers vendor approval sourcing production supplier per product preferred",
+  "/purchasing/supplier-documents": "supplier documents papers tax compliance certificate permit kebs expiry expired renew contract",
+  "/purchasing/supplier-scorecard": "supplier scorecard rating performance on time delivery in full score vendor evaluation",
   "/purchasing/rfqs": "rfq request for quotation bids bidding tender procurement sourcing",
   "/accounting/months": "month monthly close period end month end reports closing",
   "/accounting/currencies": "currency currencies fx exchange rate usd dollar forex revalue revaluation multicurrency",
@@ -54,6 +56,9 @@ const NEW: { href: string; label: string }[] = [
   { href: "/purchasing/approved-suppliers", label: "Approved suppliers" },
   { href: "/purchasing/rfqs", label: "Requests for quotation" },
   { href: "/purchasing/supplier-applications", label: "Supplier applications" },
+  { href: "/purchasing/supplier-documents", label: "Supplier documents" },
+  { href: "/meetings", label: "Meetings" },
+  { href: "/purchasing/supplier-scorecard", label: "Supplier scorecard" },
   { href: "/accounting/months", label: "Months: reports and actions per month" },
   { href: "/accounting/revenue-streams", label: "Revenue streams" },
   { href: "/accounting/currencies", label: "Currencies, exchange gains and revaluation" },

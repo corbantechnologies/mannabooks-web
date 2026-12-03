@@ -61,6 +61,22 @@ export default function EmployeeProfilePage() {
         {p.advances && <Tile label="Advance still owed" value={fmt(p.advances.reduce((s, a) => s + Number(a.outstanding), 0))} note={`${p.advances.length} advance${p.advances.length === 1 ? "" : "s"}`} />}
       </div>
 
+      {record.data && (
+        <Card className="p-4">
+          <h2 className="mb-3 text-sm font-semibold text-stone-900">Pay and statutory details</h2>
+          <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2 xl:grid-cols-4">
+            <Detail label="Paid by" value={record.data.pay_method === "mpesa" ? "M-Pesa" : record.data.pay_method === "bank" ? "Bank transfer" : record.data.pay_method === "cash" ? "Cash" : record.data.pay_method} />
+            <Detail label="Bank" value={record.data.bank_name} />
+            <Detail label="Bank account number" value={record.data.bank_account_number} />
+            <Detail label="M-Pesa number" value={record.data.mpesa_phone} />
+            <Detail label="KRA PIN" value={record.data.kra_pin} />
+            <Detail label="National ID" value={record.data.national_id} />
+            <Detail label="NSSF number" value={record.data.nssf_number} />
+            <Detail label="SHIF number" value={record.data.shif_number} />
+          </dl>
+        </Card>
+      )}
+
       <AttendanceProfile employeeId={id} />
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -144,4 +160,8 @@ function Section({ title, empty, children }: { title: string; empty?: string | f
       <Card>{empty ? <p className="p-4 text-sm text-stone-500">{empty}</p> : children}</Card>
     </section>
   );
+}
+
+function Detail({ label, value }: { label: string; value?: string | null }) {
+  return <div><dt className="text-xs text-stone-500">{label}</dt><dd className="break-words text-stone-900">{value || "-"}</dd></div>;
 }

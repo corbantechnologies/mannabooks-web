@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { Plus, Copy } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
@@ -40,6 +40,11 @@ export default function RolesPage() {
     setForm(role === "new" ? { name: "", description: "", permissions: [] } : { name: role.name, description: role.description ?? "", permissions: (role.permissions as string[]) ?? [] });
   }
   const open = (x: Role | "new") => setEditing(x);
+  /** A new role starting with this one's permissions, to change from there. */
+  function duplicate(r: Role) {
+    setEditing("new");
+    setForm({ name: `Copy of ${r.name}`.slice(0, 80), description: r.description ?? "", permissions: ((r.permissions as string[]) ?? []).filter((c) => r.slug !== "owner" || c !== "*") });
+  }
   function toggle(code: string, on: boolean) {
     setForm((prev) => ({ ...prev, permissions: on ? [...prev.permissions, code] : prev.permissions.filter((c) => c !== code) }));
   }
@@ -95,6 +100,7 @@ export default function RolesPage() {
               ) : <span />}
               <div className="flex flex-wrap gap-2">
                 <Button type="button" variant="secondary" onClick={() => setEditing(null)}>Cancel</Button>
+                {current && <Button type="button" variant="secondary" onClick={() => duplicate(current)}><Copy className="h-4 w-4" /> Duplicate</Button>}
                 <Button type="submit" loading={save.isPending}>Save</Button>
               </div>
             </div>
@@ -120,7 +126,13 @@ export default function RolesPage() {
                 <Td className="font-medium">{r.name}</Td>
                 <Td className="text-stone-600">{r.description}</Td>
                 <Td>{r.member_count}</Td>
-                <Td>{r.is_preset ? <Badge>Preset</Badge> : <Badge tone="blue">Custom</Badge>}</Td>
+                <Td>
+                  <span className="flex items-center justify-end gap-2">
+                    {r.is_preset ? <Badge>Preset</Badge> : <Badge tone="blue">Custom</Badge>}
+                    {manage && <button type="button" title="Duplicate: a new role with the same permissions" aria-label={`Duplicate ${r.name}`}
+                      className="rounded p-1 text-stone-500 hover:bg-stone-100 hover:text-stone-800" onClick={(e) => { e.stopPropagation(); duplicate(r); }}><Copy className="h-4 w-4" /></button>}
+                  </span>
+                </Td>
               </tr>
             ))}
           </Table>

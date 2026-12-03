@@ -42,3 +42,16 @@ export function CurrencyFields({ currency, rate, onCurrency, onRate, withRate = 
     </>
   );
 }
+
+/** A foreign bank account was picked: the rate the bank gave (blank uses the one recorded for the date). Nothing for the base currency. */
+export function RateField({ currency, rate, onRate }: { currency?: string | null; rate: string; onRate: (v: string) => void }) {
+  const { base, list } = useActiveCurrencies();
+  const code = (currency || "").toUpperCase();
+  if (!code || code === base) return null;
+  const latest = list.find((c) => c.code === code)?.latest_rate;
+  return (
+    <Field label={`Rate: 1 ${code} in ${base}`} hint={latest ? `Blank: the rate recorded for the date (latest ${Number(latest)})` : "Blank: the rate recorded for the date"}>
+      <Input type="number" inputMode="decimal" min="0" step="any" value={rate} onChange={(e) => onRate(e.target.value)} />
+    </Field>
+  );
+}

@@ -9,6 +9,7 @@ import toast from "react-hot-toast";
 import { Button, Card, Field, FormError, Input, PageHeader, Select } from "@/components/ui";
 import { AccountOptions, useAccounts } from "@/lib/api/accounting";
 import { useBankAccounts } from "@/lib/api/banking";
+import { useCostCenters } from "@/lib/api/control";
 import { api, unwrap } from "@/lib/api/client";
 import { useVatRates } from "@/lib/api/sales";
 import { fmt, fmtDate, startDate } from "@/lib/format";
@@ -16,7 +17,7 @@ import { useWorkspace, wsPath } from "@/lib/workspace";
 
 type Row = {
   key: number; open: boolean; expense_date: string; paid_from_id: string; payee: string; account_id: string; amount: string;
-  tax_rate_id: string; reference: string; description: string;
+  tax_rate_id: string; reference: string; description: string; cost_center_id: string;
 };
 
 const METHOD: Record<string, string> = { mobile: "mpesa", cash: "cash", card: "card" };
@@ -28,12 +29,13 @@ export default function BulkExpensesPage() {
   const banks = useBankAccounts(slug);
   const chart = useAccounts(slug);
   const rates = useVatRates(slug);
+  const centres = (useCostCenters(slug).data ?? []).filter((c) => c.is_active);
   const active = (banks.data?.results ?? []).filter((a) => a.is_active);
   const expenseAccounts = (chart.data ?? []).filter((a) => a.is_active && a.account_type === "expense");
   const [next, setNext] = useState(1);
   const blank = (key: number, from?: Row): Row => ({
     key, open: true, expense_date: from?.expense_date ?? startDate(), paid_from_id: from?.paid_from_id ?? "", payee: "", account_id: "",
-    amount: "", tax_rate_id: from?.tax_rate_id ?? "", reference: "", description: "",
+    amount: "", tax_rate_id: from?.tax_rate_id ?? "", reference: "", description: "", cost_center_id: from?.cost_center_id ?? "",
   });
   const [rows, setRows] = useState<Row[]>(() => [blank(0)]);
   const patch = (key: number, p: Partial<Row>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...p } : r)));
@@ -53,7 +55,7 @@ export default function BulkExpensesPage() {
           const from = active.find((a) => a.id === fromId(r));
           return {
             expense_date: r.expense_date, paid_from_id: fromId(r), payee: r.payee, reference: r.reference, method: METHOD[from?.kind ?? ""] ?? "bank",
-            prices_include_tax: true,
+            prices_include_tax: true, cost_center_id: r.cost_center_id || null,
             lines: [{ description: r.description || r.payee, quantity: "1", unit_cost: r.amount, account_id: r.account_id, tax_rate_id: r.tax_rate_id || null }],
           };
         }),
@@ -102,6 +104,7 @@ export default function BulkExpensesPage() {
                 </Field>
                 <Field label="Reference"><Input value={r.reference} onChange={set("reference")} placeholder="M-Pesa code, receipt no." /></Field>
                 <Field label="Description"><Input value={r.description} onChange={set("description")} placeholder="e.g. Tokens for the shop" /></Field>
+                {centres.length > 0 && <Field label="Cost centre (optional)"><Select value={r.cost_center_id} onChange={set("cost_center_id")}><option value="">None</option>{centres.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field>}
               </div>
               <div className="flex flex-wrap justify-end gap-2">
                 {rows.length > 1 && <Button type="button" variant="ghost" className="text-red-600" onClick={() => remove(r.key)}>Remove</Button>}

@@ -100,7 +100,7 @@ export function TaskForm({ task, onClose }: { task?: Task; onClose: () => void }
   return (
     <Modal open title={task ? "Change the task" : "New task"} onClose={onClose}>
       <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); submit(); }}>
-        <Field label="Task" error={fieldError(save.error, "title")}><Input required autoFocus value={f.title} onChange={set("title")} placeholder="Collect the signed lease from the landlord" /></Field>
+        <Field label="Task" error={fieldError(save.error, "title")}><Input required autoFocus maxLength={200} value={f.title} onChange={set("title")} placeholder="Collect the signed lease from the landlord" /></Field>
         <Field label="Details"><Textarea rows={3} value={f.details} onChange={set("details")} placeholder="Where, who to see, what done looks like." /></Field>
         {!task && <Field label="Checklist (optional)" hint="Press Enter for the next step. Each becomes a box they tick off as they go."><ChecklistEditor value={f.steps} onChange={(v) => setF((p) => ({ ...p, steps: v }))} /></Field>}
         <div className="grid gap-3 sm:grid-cols-2">

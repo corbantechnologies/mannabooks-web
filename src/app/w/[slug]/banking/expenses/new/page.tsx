@@ -12,6 +12,7 @@ import { TagPickers, tagsBody } from "@/components/tag-pickers";
 import { Button, Card, Field, FormError, Input, PageHeader, Select, Textarea } from "@/components/ui";
 import { useBankAccounts } from "@/lib/api/banking";
 import { api, unwrap } from "@/lib/api/client";
+import { RateField } from "@/lib/api/currency";
 import { PAY_METHODS, useSuppliers } from "@/lib/api/purchasing";
 import { startDate } from "@/lib/format";
 import { useWorkspace, wsPath } from "@/lib/workspace";
@@ -25,6 +26,7 @@ export default function NewExpensePage() {
   const [head, setHead] = useState({ expense_date: startDate(), paid_from_id: "", payee: "", supplier_id: "", method: "mpesa", reference: "", supplier_etims_number: "", notes: "" });
   const [tags, setTags] = useState({ cost_center_id: "", project_id: "" });
   const [includeTax, setIncludeTax] = useState(true);
+  const [rate, setRate] = useState("");
   const [stored, setStored] = useState<BuyLine[] | null>(null);
   const lines = stored ?? [blankBuyLine(defaultVat)];
   const setLines = (u: (p: BuyLine[]) => BuyLine[]) => setStored((p) => u(p ?? [blankBuyLine(defaultVat)]));
@@ -32,7 +34,7 @@ export default function NewExpensePage() {
   const fallback = active.find((a) => a.kind === (head.method === "mpesa" ? "mobile" : head.method === "cash" ? "cash" : "bank"))?.id ?? active[0]?.id ?? "";
   const save = useMutation({
     mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/expenses/", {
-      ...wsPath(slug), body: { ...head, paid_from_id: head.paid_from_id || fallback, supplier_id: head.supplier_id || null, prices_include_tax: includeTax, lines: buyLinesToRequest(lines), ...tagsBody(tags) } as never,
+      ...wsPath(slug), body: { ...head, paid_from_id: head.paid_from_id || fallback, supplier_id: head.supplier_id || null, prices_include_tax: includeTax, lines: buyLinesToRequest(lines), ...tagsBody(tags), exchange_rate: rate || undefined } as never,
     })),
     onSuccess: (x) => { toast.success(`${x.number} saved`); router.push(`/w/${slug}/banking/expenses/${x.id}`); },
   });
@@ -46,6 +48,7 @@ export default function NewExpensePage() {
           <Field label="Date"><Input type="date" required value={head.expense_date} onChange={set("expense_date")} /></Field>
           <Field label="Paid by"><Select value={head.method} onChange={(e) => setHead((p) => ({ ...p, method: e.target.value, paid_from_id: "" }))}>{[...PAY_METHODS, { value: "card", label: "Card" }].map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}</Select></Field>
           <Field label="Paid from"><Select value={head.paid_from_id || fallback} onChange={set("paid_from_id")}>{active.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</Select></Field>
+          <RateField currency={active.find((a) => a.id === (head.paid_from_id || fallback))?.currency} rate={rate} onRate={setRate} />
           <Field label={head.method === "mpesa" ? "M-Pesa code" : "Reference"}><Input value={head.reference} onChange={set("reference")} /></Field>
           <Field label="Paid to"><Input value={head.payee} onChange={set("payee")} placeholder="Rubis Thika Road" /></Field>
           <Field label="Or a supplier"><Select value={head.supplier_id} onChange={set("supplier_id")}><option value="">None</option>{(suppliers.data?.results ?? []).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</Select></Field>

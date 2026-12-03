@@ -9,17 +9,18 @@ import { ask } from "@/components/confirm";
 import { Button, Field, FormError, Input, Modal, Select, Textarea } from "@/components/ui";
 import { AccountOptions, useAccounts } from "@/lib/api/accounting";
 import { api, fieldError, unwrap } from "@/lib/api/client";
+import { useRevenueStreams } from "@/lib/api/control";
 import { useCategories, useUnits, useVatRates } from "@/lib/api/sales";
 import type { Product } from "@/lib/api/types";
 import { useWorkspace, wsPath } from "@/lib/workspace";
 
 type Kind = "goods" | "service";
-const EMPTY = { code: "", name: "", kind: "goods" as Kind, category_id: "", track_inventory: true, made_to_order: false, online: false, image_url: "", reorder_level: "0", description: "", unit: "pcs", sale_price: "", cost_price: "0", tax_rate_id: "", income_account_id: "", is_active: true, opening_quantity: "", opening_unit_cost: "",
+const EMPTY = { code: "", name: "", kind: "goods" as Kind, category_id: "", revenue_stream_id: "", track_inventory: true, made_to_order: false, online: false, image_url: "", reorder_level: "0", description: "", unit: "pcs", sale_price: "", cost_price: "0", tax_rate_id: "", income_account_id: "", is_active: true, opening_quantity: "", opening_unit_cost: "",
   units: [] as { unit: string; factor: string; sale_price: string }[] };
 
 function formOf(p: Product) {
   return {
-    code: p.code ?? "", name: p.name, kind: (p.kind ?? "goods") as Kind, category_id: p.category_id ?? "", track_inventory: p.track_inventory ?? false, made_to_order: p.made_to_order ?? false, online: p.online ?? false, image_url: p.image_url ?? "", reorder_level: String(Number(p.reorder_level ?? 0)), description: p.description ?? "", unit: p.unit ?? "pcs",
+    code: p.code ?? "", name: p.name, kind: (p.kind ?? "goods") as Kind, category_id: p.category_id ?? "", revenue_stream_id: p.revenue_stream_id ?? "", track_inventory: p.track_inventory ?? false, made_to_order: p.made_to_order ?? false, online: p.online ?? false, image_url: p.image_url ?? "", reorder_level: String(Number(p.reorder_level ?? 0)), description: p.description ?? "", unit: p.unit ?? "pcs",
     sale_price: String(Number(p.sale_price ?? 0)), cost_price: String(Number(p.cost_price ?? 0)), tax_rate_id: p.tax_rate_id ?? "",
     income_account_id: p.income_account_id ?? "", is_active: p.is_active ?? true, opening_quantity: "", opening_unit_cost: "",
     units: (p.units ?? []).map((u) => ({ unit: u.unit, factor: String(Number(u.factor)), sale_price: u.sale_price != null ? String(Number(u.sale_price)) : "" })),
@@ -37,10 +38,11 @@ export function ProductForm({ product, onDone }: { product?: Product; onDone: ()
   const rates = useVatRates(slug);
   const accounts = useAccounts(slug);
   const categories = useCategories(slug);
+  const streams = (useRevenueStreams(slug).data ?? []).filter((s) => s.is_active);
   const units = useUnits(slug);
   const save = useMutation({
     mutationFn: async () => {
-      const body = { ...form, track_inventory: form.kind === "goods" && form.track_inventory && !form.made_to_order, made_to_order: form.kind === "goods" && form.made_to_order, category_id: form.category_id || null, sale_price: form.sale_price || "0", tax_rate_id: form.tax_rate_id || null, income_account_id: form.income_account_id || null,
+      const body = { ...form, track_inventory: form.kind === "goods" && form.track_inventory && !form.made_to_order, made_to_order: form.kind === "goods" && form.made_to_order, category_id: form.category_id || null, revenue_stream_id: form.revenue_stream_id || null, sale_price: form.sale_price || "0", tax_rate_id: form.tax_rate_id || null, income_account_id: form.income_account_id || null,
         opening_quantity: form.track_inventory && form.opening_quantity ? form.opening_quantity : undefined,
         opening_unit_cost: form.track_inventory && form.opening_quantity && form.opening_unit_cost ? form.opening_unit_cost : undefined,
         units: form.kind === "goods" ? form.units.filter((u) => u.unit && u.factor).map((u) => ({ unit: u.unit, factor: u.factor, sale_price: u.sale_price || null })) : [] };
@@ -128,6 +130,14 @@ export function ProductForm({ product, onDone }: { product?: Product; onDone: ()
             {(categories.data?.results ?? []).filter((c) => c.is_active).map((c) => <option key={c.id} value={c.id}>{c.parent_name ? `${c.parent_name} › ` : ""}{c.name}</option>)}
           </Select>
         </Field>
+        {streams.length > 0 && (
+          <Field label="Revenue stream (optional)" hint="Its sales count towards this stream when the invoice or sale doesn't name one.">
+            <Select value={form.revenue_stream_id} onChange={set("revenue_stream_id")}>
+              <option value="">None</option>
+              {streams.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </Select>
+          </Field>
+        )}
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="VAT" error={fieldError(save.error, "tax_rate_id")}>
             <Select value={form.tax_rate_id} onChange={set("tax_rate_id")}>

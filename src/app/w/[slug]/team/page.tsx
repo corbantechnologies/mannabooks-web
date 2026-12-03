@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Copy, UserPlus } from "lucide-react";
+import { Copy, UserPlus, Loader2 } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
@@ -77,9 +77,13 @@ export default function TeamPage() {
                 <Td>{m.user.email}</Td>
                 <Td>
                   {manage && roleList.length ? (
-                    <Select className="max-w-44 py-1" value={m.role_id} onChange={(e) => update.mutate({ id: m.id, body: { role_id: e.target.value } })}>
-                      {roleList.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
-                    </Select>
+                    <span className="flex items-center gap-2">
+                      <Select className="max-w-44 py-1" value={update.isPending && update.variables?.id === m.id && update.variables.body.role_id ? update.variables.body.role_id : m.role_id}
+                        disabled={update.isPending && update.variables?.id === m.id} onChange={(e) => update.mutate({ id: m.id, body: { role_id: e.target.value } })}>
+                        {roleList.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+                      </Select>
+                      {update.isPending && update.variables?.id === m.id && <Loader2 className="h-4 w-4 animate-spin text-stone-500" aria-label="Saving" />}
+                    </span>
                   ) : m.role_name}
                 </Td>
                 <Td>
