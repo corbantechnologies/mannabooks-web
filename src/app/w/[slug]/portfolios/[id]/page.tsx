@@ -18,10 +18,10 @@ import { Badge, Button, Card, EmptyState, ErrorState, Field, FormError, Input, M
 import { api, unwrap } from "@/lib/api/client";
 import { useAssignees } from "@/lib/api/crm";
 import { fmt, fmtDate } from "@/lib/format";
-import { DATE_KIND, type PortfolioDetail, type PortfolioGroup, type PortfolioService } from "@/lib/portfolios";
+import { type PortfolioDetail, type PortfolioGroup, type PortfolioService } from "@/lib/portfolios";
 import { useWorkspace } from "@/lib/workspace";
 
-const TABS = [["groups", "Groups"], ["services", "Services"], ["dates", "Dates ahead"], ["repricing", "What if"], ["documents", "Documents"], ["work", "Tasks and notes"], ["history", "History"], ["invoices", "Invoices"]] as const;
+const TABS = [["groups", "Groups"], ["services", "Services"], ["repricing", "What if"], ["documents", "Documents"], ["work", "Tasks and notes"], ["history", "History"], ["invoices", "Invoices"]] as const;
 
 /** One client's account: every service, what it earns and costs, the dates that matter, documents, work and history. */
 export default function PortfolioPage() {
@@ -103,7 +103,7 @@ export default function PortfolioPage() {
         {TABS.map(([k, l]) => (
           <button key={k} onClick={() => setTab(k)}
             className={clsx("shrink-0 whitespace-nowrap border-b-2 px-3 py-2 text-sm", tab === k ? "border-brand-700 font-medium text-brand-800" : "border-transparent text-stone-500 hover:text-stone-800")}>
-            {l}{k === "dates" && d.dates.length > 0 && <span className="ml-1 rounded-full bg-amber-100 px-1.5 text-xs text-amber-900">{d.dates.length}</span>}
+            {l}
           </button>
         ))}
       </div>
@@ -209,23 +209,6 @@ export default function PortfolioPage() {
               <span className="self-center text-xs text-stone-500">A group is a folder for some of the client&apos;s services, such as an app with its hosting and support.</span>
             </div>
           )}
-        </Card>
-      )}
-
-      {tab === "dates" && (
-        <Card>
-          {d.dates.length === 0 ? <EmptyState title="Nothing in the next 90 days" /> : (
-            <Table head={["Date", "What", "Amount"]}>
-              {d.dates.map((x, i) => (
-                <tr key={i}>
-                  <Td className={clsx(x.overdue && "text-red-700")}>{fmtDate(x.date)}{x.overdue && <span className="block text-xs">Overdue</span>}</Td>
-                  <Td><Badge tone={DATE_KIND[x.kind].tone}>{DATE_KIND[x.kind].label}</Badge> <span className="ml-1">{x.label}</span></Td>
-                  <Td className="text-right font-mono">{x.amount != null ? fmt(x.amount) : ""}</Td>
-                </tr>
-              ))}
-            </Table>
-          )}
-          <p className="p-3 text-xs text-stone-500">The lead is reminded before each date (Remind days on the service) and they also show on Coming up and the Overview.</p>
         </Card>
       )}
 

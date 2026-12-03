@@ -59,12 +59,9 @@ Typed costs are estimates. For real figures, open a service and click **Link a b
 
 ## Dates and reminders
 
-**Dates ahead** lists the next 90 days:
+Each service keeps its dates: when to bill the client, when to pay or renew with the supplier, and when the contract ends. They show in the **Next dates** column on **Services**.
 
-- when to bill the client;
-- when to pay or renew with each supplier;
-- contracts ending;
-- documents expiring.
+Bill dates move on when you make the invoice from the portfolio (**Make the month's invoice**). An invoice made the ordinary way doesn't move them.
 
 The lead gets an in-app message before each one. Billing and renewal dates also show on **Coming up** and the Overview's Coming up card.
 
