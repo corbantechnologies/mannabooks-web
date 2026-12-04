@@ -1,11 +1,12 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { Copy, Mail, Printer } from "lucide-react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { Copy, Download, Mail } from "lucide-react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 
-import { Button } from "@/components/ui";
+import { Button, Field, FormError, Input, Modal, Textarea } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { useWorkspace } from "@/lib/workspace";
 
@@ -40,18 +41,33 @@ export default function CompanyCardPage() {
     ...(bankRows.length ? ["", "Bank details", ...bankRows.map(([k, v]) => `${k}: ${v}`)] : []),
     ...(others.length ? ["", "Other ways to pay", ...others.flatMap((o) => o.lines)] : [])].join("\n");
   const copy = async () => { try { await navigator.clipboard.writeText(text); toast.success("Copied"); } catch { toast.error("Couldn't copy: select the text instead."); } };
-  const email = () => { window.location.href = `mailto:?subject=${encodeURIComponent(`${name}: company details`)}&body=${encodeURIComponent(text)}`; };
+  const [sending, setSending] = useState(false);
+  const [mail, setMail] = useState({ to: "", message: "" });
+  const send = useMutation({
+    mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/company-card/send/", { params: { path: { workspace: slug } }, body: mail as never })),
+    onSuccess: () => { toast.success("Sending: the PDF is attached"); setSending(false); setMail({ to: "", message: "" }); },
+  });
   return (
     <div className="w-full">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 print:hidden">
         <Link href={`/w/${slug}/settings`} className="text-sm text-stone-500 hover:underline">&larr; Settings</Link>
+        {sending && (
+          <Modal open title="Send the company profile" onClose={() => setSending(false)}>
+            <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); send.mutate(); }}>
+              <Field label="To" hint="Separate several with commas"><Input required value={mail.to} onChange={(e) => setMail({ ...mail, to: e.target.value })} placeholder="accounts@customer.co.ke" /></Field>
+              <Field label="Message (optional)" hint="Above a short note; the company profile PDF is attached."><Textarea rows={3} value={mail.message} onChange={(e) => setMail({ ...mail, message: e.target.value })} /></Field>
+              <FormError error={send.error} />
+              <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={() => setSending(false)}>Cancel</Button><Button type="submit" loading={send.isPending}>Send</Button></div>
+            </form>
+          </Modal>
+        )}
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" onClick={copy}><Copy className="h-4 w-4" /> Copy the details</Button>
-          <Button variant="secondary" onClick={email}><Mail className="h-4 w-4" /> Email it</Button>
-          <Button onClick={() => window.print()}><Printer className="h-4 w-4" /> Print or save as PDF</Button>
+          <Button variant="secondary" onClick={() => setSending(true)}><Mail className="h-4 w-4" /> Send by email</Button>
+          <Button onClick={() => { window.location.href = `/api/backend/api/v1/w/${slug}/company-card/pdf/?download=1`; }}><Download className="h-4 w-4" /> Download PDF</Button>
         </div>
       </div>
-      <p className="mb-4 text-sm text-stone-600 print:hidden">Your company profile, for customers and suppliers who ask for your details. It is filled from <Link className="text-brand-700 hover:underline" href={`/w/${slug}/settings`}>Settings</Link>: the business details, logo and payment options (the first bank account is the main one). Add the registration number there if it is missing.</p>
+      <p className="mb-4 text-sm text-stone-600 print:hidden">Your company profile, for customers and suppliers who ask for your details. The PDF is a full A4 page with your logo; send it straight from MannaBooks, or download it. It is filled from <Link className="text-brand-700 hover:underline" href={`/w/${slug}/settings`}>Settings</Link>: the business details, logo and payment options (the first bank account is the main one). Add the registration number there if it is missing.</p>
       <article className="mx-auto max-w-2xl rounded-xl border border-stone-200 bg-white p-8 shadow-sm print:max-w-none print:border-0 print:shadow-none">
         <header className="flex items-center gap-4 border-b border-stone-200 pb-5">
           {ws.logo_url && (

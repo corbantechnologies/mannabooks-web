@@ -2850,6 +2850,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/company-card/pdf/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The card as a PDF (?download=1 to save it). */
+        get: operations["w_company_card_pdf_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/company-card/send/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Email the card from MannaBooks, the PDF attached, to the addresses given (comma separated). */
+        post: operations["w_company_card_send_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/context/": {
         parameters: {
             query?: never;
@@ -11477,6 +11511,209 @@ export interface paths {
         patch: operations["w_tax_rates_partial_update"];
         trace?: never;
     };
+    "/api/v1/w/{workspace}/tax/files/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        get: operations["w_tax_files_list"];
+        put?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        post: operations["w_tax_files_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/tax/files/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        get: operations["w_tax_files_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        delete: operations["w_tax_files_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        patch: operations["w_tax_files_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/tax/files/{id}/documents/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        post: operations["w_tax_files_documents_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/tax/files/{id}/documents/{fid}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        get: operations["w_tax_files_documents_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        delete: operations["w_tax_files_documents_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/tax/files/{id}/payments/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        post: operations["w_tax_files_payments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/tax/files/{id}/payments/{pid}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        delete: operations["w_tax_files_payments_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/tax/income-tax/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description GET ?fiscal_year=: the year's income tax from the books. PATCH: the adjustments. POST {action: post | make_file}. */
+        get: operations["w_tax_income_tax_retrieve"];
+        put?: never;
+        /** @description GET ?fiscal_year=: the year's income tax from the books. PATCH: the adjustments. POST {action: post | make_file}. */
+        post: operations["w_tax_income_tax_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description GET ?fiscal_year=: the year's income tax from the books. PATCH: the adjustments. POST {action: post | make_file}. */
+        patch: operations["w_tax_income_tax_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/tax/settings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        get: operations["w_tax_settings_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        patch: operations["w_tax_settings_partial_update"];
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/units/": {
         parameters: {
             query?: never;
@@ -15970,6 +16207,73 @@ export interface components {
             readonly created_at: string;
             /** Format: date-time */
             readonly updated_at: string;
+        };
+        /**
+         * @description * `return` - Filed return
+         *     * `acknowledgement` - KRA acknowledgement
+         *     * `receipt` - Payment receipt
+         *     * `certificate` - Tax compliance certificate
+         *     * `assessment` - Assessment or notice
+         *     * `other` - Other
+         * @enum {string}
+         */
+        FileUploadKindEnum: "return" | "acknowledgement" | "receipt" | "certificate" | "assessment" | "other";
+        FileUploadRequest: {
+            /** Format: binary */
+            file: string;
+            /** @default other */
+            kind: components["schemas"]["FileUploadKindEnum"];
+            name?: string;
+        };
+        Filing: {
+            /** Format: uuid */
+            readonly id: string;
+            tax_type: components["schemas"]["TaxTypeEnum"];
+            readonly tax_type_label: string;
+            title: string;
+            /** Format: date */
+            period_start?: string | null;
+            /** Format: date */
+            period_end?: string | null;
+            /** Format: uuid */
+            fiscal_year_id?: string | null;
+            /**
+             * Format: decimal
+             * @description As assessed or on the return
+             */
+            amount_due?: string;
+            /** Format: date */
+            due_date?: string | null;
+            /** Format: date */
+            filed_on?: string | null;
+            notes?: string;
+            readonly paid: string;
+            readonly balance: string;
+            readonly status: string;
+            readonly payments: components["schemas"]["Payment"][];
+            readonly files: components["schemas"]["File"][];
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        FilingRequest: {
+            tax_type: components["schemas"]["TaxTypeEnum"];
+            title: string;
+            /** Format: date */
+            period_start?: string | null;
+            /** Format: date */
+            period_end?: string | null;
+            /** Format: uuid */
+            fiscal_year_id?: string | null;
+            /**
+             * Format: decimal
+             * @description As assessed or on the return
+             */
+            amount_due?: string;
+            /** Format: date */
+            due_date?: string | null;
+            /** Format: date */
+            filed_on?: string | null;
+            notes?: string;
         };
         FiscalYear: {
             /** Format: uuid */
@@ -20824,6 +21128,23 @@ export interface components {
             /** Format: uuid */
             customer_id?: string | null;
         };
+        PatchedAdjustRequest: {
+            /**
+             * Format: decimal
+             * @description Wear and tear and other allowances KRA gives, in place of depreciation
+             */
+            capital_allowances?: string;
+            /** Format: decimal */
+            other_additions?: string;
+            /** Format: decimal */
+            other_deductions?: string;
+            /**
+             * Format: decimal
+             * @description Income tax customers withheld (blank: from the books)
+             */
+            withholding_credits?: string | null;
+            notes?: string;
+        };
         PatchedApplicationRequest: {
             status?: components["schemas"]["ApplicationStatusEnum"];
             /** @description For MannaBooks staff only */
@@ -21393,6 +21714,26 @@ export interface components {
              */
             expires_on?: string | null;
             tags?: string;
+            notes?: string;
+        };
+        PatchedFilingRequest: {
+            tax_type?: components["schemas"]["TaxTypeEnum"];
+            title?: string;
+            /** Format: date */
+            period_start?: string | null;
+            /** Format: date */
+            period_end?: string | null;
+            /** Format: uuid */
+            fiscal_year_id?: string | null;
+            /**
+             * Format: decimal
+             * @description As assessed or on the return
+             */
+            amount_due?: string;
+            /** Format: date */
+            due_date?: string | null;
+            /** Format: date */
+            filed_on?: string | null;
             notes?: string;
         };
         PatchedFixedAssetRequest: {
@@ -22226,6 +22567,23 @@ export interface components {
             required_by?: string | null;
             /** @description What the supplier must do */
             scope?: string;
+        };
+        PatchedSettingsRequest: {
+            regime?: components["schemas"]["RegimeEnum"];
+            /**
+             * Format: decimal
+             * @description % of taxable profit
+             */
+            corporation_rate?: string;
+            /**
+             * Format: decimal
+             * @description % of gross sales
+             */
+            turnover_rate?: string;
+            /** @description Pay income tax in four instalments during the year */
+            instalments?: boolean;
+            /** @description Expense accounts KRA doesn't allow: added back to profit */
+            non_deductible_account_ids?: unknown;
         };
         PatchedSignatoryRequest: {
             /** Format: uuid */
@@ -25371,6 +25729,13 @@ export interface components {
             /** Format: uuid */
             tax_rate_id?: string | null;
         };
+        /**
+         * @description * `corporation` - Corporation tax on taxable profit
+         *     * `turnover` - Turnover tax on sales
+         *     * `none` - No income tax worked out here
+         * @enum {string}
+         */
+        RegimeEnum: "corporation" | "turnover" | "none";
         RegisterCreateRequest: {
             preset?: components["schemas"]["PresetEnum"] | components["schemas"]["BlankEnum"];
             /** @description Blank with a preset: the preset's name */
@@ -26418,19 +26783,6 @@ export interface components {
             to: string[];
             message: string;
         };
-        /**
-         * @description * `invoice` - invoice
-         *     * `quotation` - quotation
-         *     * `credit_note` - credit_note
-         *     * `cash_sale` - cash_sale
-         *     * `payment` - payment
-         *     * `delivery_note` - delivery_note
-         *     * `purchase_order` - purchase_order
-         *     * `service_order` - service_order
-         *     * `supplier_payment` - supplier_payment
-         * @enum {string}
-         */
-        SendDocumentTypeEnum: "invoice" | "quotation" | "credit_note" | "cash_sale" | "payment" | "delivery_note" | "purchase_order" | "service_order" | "supplier_payment";
         SendManyRequest: {
             invoice_ids: string[];
             message?: string;
@@ -26446,13 +26798,7 @@ export interface components {
             invoice_id: string;
         };
         SendRequest: {
-            document_type: components["schemas"]["SendDocumentTypeEnum"];
-            /** Format: uuid */
-            object_id: string;
             to: string;
-            /** @default  */
-            cc: string;
-            subject: string;
             /** @default  */
             message: string;
         };
@@ -26655,6 +27001,23 @@ export interface components {
         };
         SetOffVoidRequest: {
             reason: string;
+        };
+        Settings: {
+            regime?: components["schemas"]["RegimeEnum"];
+            /**
+             * Format: decimal
+             * @description % of taxable profit
+             */
+            corporation_rate?: string;
+            /**
+             * Format: decimal
+             * @description % of gross sales
+             */
+            turnover_rate?: string;
+            /** @description Pay income tax in four instalments during the year */
+            instalments?: boolean;
+            /** @description Expense accounts KRA doesn't allow: added back to profit */
+            non_deductible_account_ids?: unknown;
         };
         ShareLink: {
             url: string;
@@ -28087,6 +28450,17 @@ export interface components {
             is_default?: boolean;
             is_active?: boolean;
         };
+        /**
+         * @description * `income_tax` - Income tax (annual return)
+         *     * `instalment` - Income tax instalment
+         *     * `turnover` - Turnover tax
+         *     * `vat` - VAT
+         *     * `paye` - PAYE
+         *     * `withholding` - Withholding tax
+         *     * `other` - Other
+         * @enum {string}
+         */
+        TaxTypeEnum: "income_tax" | "instalment" | "turnover" | "vat" | "paye" | "withholding" | "other";
         TeamMember: {
             /** Format: uuid */
             id: string;
@@ -34300,6 +34674,52 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CatalogueAnalytics"];
                 };
+            };
+        };
+    };
+    w_company_card_pdf_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_company_card_send_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SendRequest"];
+                "multipart/form-data": components["schemas"]["SendRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -51003,6 +51423,366 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TaxRate"];
+                };
+            };
+        };
+    };
+    w_tax_files_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Filing"][];
+                };
+            };
+        };
+    };
+    w_tax_files_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FilingRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["FilingRequest"];
+                "multipart/form-data": components["schemas"]["FilingRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Filing"];
+                };
+            };
+        };
+    };
+    w_tax_files_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Filing"];
+                };
+            };
+        };
+    };
+    w_tax_files_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_tax_files_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedFilingRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedFilingRequest"];
+                "multipart/form-data": components["schemas"]["PatchedFilingRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Filing"];
+                };
+            };
+        };
+    };
+    w_tax_files_documents_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FileUploadRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["FileUploadRequest"];
+                "multipart/form-data": components["schemas"]["FileUploadRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["File"];
+                };
+            };
+        };
+    };
+    w_tax_files_documents_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fid: string;
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_tax_files_documents_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fid: string;
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_tax_files_payments_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PaymentRequest"];
+                "multipart/form-data": components["schemas"]["PaymentRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+        };
+    };
+    w_tax_files_payments_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                pid: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_tax_income_tax_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_tax_income_tax_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_tax_income_tax_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAdjustRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAdjustRequest"];
+                "multipart/form-data": components["schemas"]["PatchedAdjustRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_tax_settings_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Settings"];
+                };
+            };
+        };
+    };
+    w_tax_settings_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedSettingsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedSettingsRequest"];
+                "multipart/form-data": components["schemas"]["PatchedSettingsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Settings"];
                 };
             };
         };

@@ -220,6 +220,7 @@ const NAV: { section: string | null; items: NavItem[] }[] = [
       { href: "/accounting/years", label: "Financial years", icon: CalendarRange, perm: ["fiscalyears.view", "periods.view"] },
       { href: "/accounting/currencies", label: "Currencies", icon: Coins, perm: ["currencies.view"] },
       { href: "/accounting/tax-rates", label: "Tax rates", icon: Percent, perm: ["taxrates.view"] },
+      { href: "/accounting/tax", label: "Tax", icon: Percent, perm: ["tax.view", "tax.manage"] },
       { href: "/accounting/tax-certification", label: "Tax certification", icon: BadgeCheck, perm: ["reports.view"] },
     ],
   },

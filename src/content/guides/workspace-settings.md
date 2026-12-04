@@ -18,7 +18,7 @@ Under the details, **Show the setup checklist on the overview until it's done** 
 
 ## Company profile card
 
-**Settings > Company profile card** puts the business on one page: logo, name, registration number, KRA PIN, VAT number, email, phone, address, the main bank account (the first bank in your payment options) and the other ways to pay. **Print or save as PDF**, **Copy the details**, or **Email it** to a customer or supplier who asks for them. Add the **Registration number** under Business details.
+**Settings > Company profile card** puts the business on one page: logo, name, registration number, KRA PIN, VAT number, email, phone, address, the main bank account (the first bank in your payment options) and the other ways to pay. **Download PDF** (a full A4 page with your logo), **Send by email** straight from MannaBooks with the PDF attached, or **Copy the details**. Add the **Registration number** under Business details.
 
 ## Who's active
 
