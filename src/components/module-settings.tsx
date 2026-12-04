@@ -64,3 +64,39 @@ export function ModuleSettings() {
     </Card>
   );
 }
+
+interface Addon { key: string; label: string; description: string; free_until?: string }
+
+/** Paid add-ons the business switches on for itself, each free until its date. */
+export function AddonSettings() {
+  const { slug, context, can } = useWorkspace();
+  const catalog = (context.addon_catalog ?? []) as unknown as Addon[];
+  const on = (context.workspace.addons ?? []) as string[];
+  const save = useMutation({
+    mutationFn: async (next: string[]) => unwrap(await api.PATCH("/api/v1/w/{workspace}/", { params: { path: { workspace: slug } }, body: { addons: next } as never })),
+    onSuccess: () => { toast.success("Saved"); window.location.reload(); },
+  });
+  if (!can("workspace.manage") || !catalog.length) return null;
+  const free = (d?: string) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "");
+  return (
+    <Card className="p-5">
+      <h2 className="font-semibold">Add-ons</h2>
+      <p className="mt-1 text-sm text-stone-600">Extra parts of MannaBooks you switch on when you need them. Switching one off hides it; your records stay.</p>
+      <div className="mt-3 space-y-2">
+        {catalog.map((a) => {
+          const active = on.includes(a.key);
+          return (
+            <div key={a.key} className="flex flex-wrap items-start justify-between gap-3 rounded-md border border-stone-200 p-3 text-sm">
+              <span className="min-w-0 flex-1"><span className="font-medium text-stone-900">{a.label}</span>
+                {a.free_until && <span className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 text-xs text-emerald-800">Free until {free(a.free_until)}</span>}
+                <span className="block text-xs text-stone-600">{a.description}</span></span>
+              <Button variant={active ? "secondary" : "primary"} loading={save.isPending && save.variables?.includes(a.key) !== active}
+                onClick={() => save.mutate(active ? on.filter((x) => x !== a.key) : [...on, a.key])}>{active ? "Switch off" : "Switch on"}</Button>
+            </div>
+          );
+        })}
+      </div>
+      <FormError error={save.error} />
+    </Card>
+  );
+}

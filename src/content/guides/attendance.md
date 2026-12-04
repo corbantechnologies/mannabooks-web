@@ -15,6 +15,12 @@ Your login must be linked to your employee record. If Attendance says it isn't, 
 
 You can also clock in, take a break and clock out from the dot on your initial at the top right, on any page.
 
+## Your days, by period
+
+**My days** shows the last two weeks. Pick another period: this or last week, this or last month, this or last quarter, this year, or dates of your choice (a year at most). The totals above the list add up the period: days worked, hours (and the average a day), days late and the minutes, days absent, and days with no clock-out. The same picker is on each person's attendance on their employee page.
+
+Attendance emails name the business they are about, for people who work in more than one. The weekly hours email gives the week's dates, what you have worked and what is left: the same figure as **This week** on the page.
+
 ## Asking for a fix
 
 On **My days**, click **Ask for a fix**: the day, what to fix (clock-in, clock-out or a break), the right time and why. Your supervisor (the person you report to) or your department head approves or declines. The original time stays on record, marked as replaced.

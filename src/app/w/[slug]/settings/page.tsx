@@ -7,7 +7,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 
 import { LogoSettings } from "@/components/logo-settings";
-import { ModuleSettings } from "@/components/module-settings";
+import { AddonSettings, ModuleSettings } from "@/components/module-settings";
 import { PaymentOptions } from "@/components/payment-options";
 import { StoreSettings } from "@/components/store-settings";
 import { TermsSettings } from "@/components/terms-settings";
@@ -103,6 +103,8 @@ export default function SettingsPage() {
       <PaymentOptions />
 
       <ModuleSettings />
+
+      <AddonSettings />
 
       <WorkingWeekCard />
 

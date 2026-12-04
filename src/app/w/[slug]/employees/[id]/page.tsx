@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 
 import { AttendanceProfile } from "@/components/attendance-profile";
+import { DocumentsCard } from "@/components/documents-card";
 import { Badge, Button, Card, ErrorState, Spinner, Table, Td } from "@/components/ui";
 import { REPORT_STATUS } from "@/lib/api/assets";
 import { api, unwrap } from "@/lib/api/client";
@@ -78,6 +79,8 @@ export default function EmployeeProfilePage() {
       )}
 
       <AttendanceProfile employeeId={id} />
+
+      <DocumentsCard employeeId={id} title="Documents: letters and contracts" />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Section title="Work reports" empty={!p.work_reports.recent.length && "No reports asked of them yet"}>

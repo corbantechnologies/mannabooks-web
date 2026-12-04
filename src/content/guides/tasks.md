@@ -74,7 +74,7 @@ Open a task to see everything about it:
 
 Choose **List** or **Board** above the tasks. The board shows the same tasks in columns: **To do**, **In progress**, **Done, to check** and **Done**. Drag a card to another column to move it, where you're allowed to (start it, mark it done, accept it). Each card shows its due date, priority, checklist progress, comments and files. MannaBooks remembers your choice.
 
-In the list, open tasks come first, overdue and soonest due at the top, then higher priority. Tick **Show done and cancelled** to see finished ones in a **Finished** section underneath, latest first.
+In the list, open tasks come first, overdue and soonest due at the top, then higher priority. Next to **List | Board**, choose **Open** (the default), **Done and cancelled** (only finished tasks, latest first) or **All** (open first, then finished). A finished task's page says who marked it done and when.
 
 To see only one kind, choose it in **Status**: Not started, In progress, Done to check, Done or Cancelled. Choosing **Done** lists every done task, without scrolling past the open ones.
 

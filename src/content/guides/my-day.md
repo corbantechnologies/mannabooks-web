@@ -44,4 +44,4 @@ Owners and admins (Workspace settings: manage) choose the lines everyone starts 
 
 The built-in lines (approvals, tasks to check, reports, goal reviews, inbox, balances, today's tasks) can be switched off or given to some people, but not deleted.
 
-To take the card off your Overview, or move it, use **Customise** on the Overview.
+To take the card off your Overview, point at it and click the **×** in its top corner (on a phone it is always showing). **Customise** brings it back, and moves cards up or down.

@@ -18565,6 +18565,8 @@ export interface components {
             public_holidays?: unknown;
             /** @description Switched-on modules (keys of APP_MODULES); empty means all */
             modules?: unknown;
+            /** @description Switched-on add-ons (keys of ADDONS) */
+            addons?: unknown;
             /** @description What the business chose to do first */
             business_goal?: string;
             /** @description The setup checklist on the overview was dismissed */
@@ -22336,6 +22338,8 @@ export interface components {
             public_holidays?: unknown;
             /** @description Switched-on modules (keys of APP_MODULES); empty means all */
             modules?: unknown;
+            /** @description Switched-on add-ons (keys of ADDONS) */
+            addons?: unknown;
             /** @description What the business chose to do first */
             business_goal?: string;
             /** @description The setup checklist on the overview was dismissed */
@@ -28467,6 +28471,8 @@ export interface components {
             public_holidays?: unknown;
             /** @description Switched-on modules (keys of APP_MODULES); empty means all */
             modules?: unknown;
+            /** @description Switched-on add-ons (keys of ADDONS) */
+            addons?: unknown;
             /** @description What the business chose to do first */
             business_goal?: string;
             /** @description The setup checklist on the overview was dismissed */
@@ -28555,6 +28561,10 @@ export interface components {
             goal_catalog: {
                 [key: string]: unknown;
             }[];
+            /** @description Add-ons that can be switched on: key, label, description, free_until */
+            addon_catalog: {
+                [key: string]: unknown;
+            }[];
             /** @description Documents can be downloaded as PDF (the PDF service is set up) */
             pdf_enabled: boolean;
             /** @description Your own status, for the dot on your avatar */
@@ -28590,6 +28600,8 @@ export interface components {
             public_holidays?: unknown;
             /** @description Switched-on modules (keys of APP_MODULES); empty means all */
             modules?: unknown;
+            /** @description Switched-on add-ons (keys of ADDONS) */
+            addons?: unknown;
             /** @description What the business chose to do first */
             business_goal?: string;
             /** @description The setup checklist on the overview was dismissed */

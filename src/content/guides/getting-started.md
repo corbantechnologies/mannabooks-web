@@ -36,7 +36,7 @@ The **Overview** then shows a short checklist for your goal, for example *Add yo
 
 ## Your Overview
 
-The **Overview** is yours to arrange. Choose **Customise** to add, remove and reorder what you see: **Coming up**, this period's figures, **Cash and bank** (what's in each account), **Money in and out**, **Tasks**, the **Business inbox** and your role. It changes only your Overview, not anyone else's, and shows only what your role can see.
+The **Overview** is yours to arrange. Choose **Customise** to add, remove and reorder what you see: **Coming up**, this period's figures, **Cash and bank** (what's in each account), **Money in and out**, **Tasks**, the **Business inbox** and your role. It changes only your Overview, not anyone else's, and shows only what your role can see. To hide one card quickly, click the **×** in its top corner; Customise brings it back.
 
 **Coming up** (also in the menu) lists everything with a due date, soonest first: suppliers' bills, approved payment vouchers, salaries, PAYE, SHIF, NSSF and the Housing Levy (due by the 9th), VAT (by the 20th, if you're registered), and what customers owe you. It's grouped into overdue, the next 7 days and later, with totals to pay and to collect. Choose how far ahead to look, from 7 to 90 days, and open any line to pay or chase it.
 

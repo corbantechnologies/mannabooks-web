@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, SlidersHorizontal } from "lucide-react";
+import { ArrowDown, ArrowUp, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import toast from "react-hot-toast";
@@ -41,6 +41,14 @@ export default function OverviewPage() {
     return perm === null || perm === undefined || can(perm);
   };
   const cards = (layout.data?.cards ?? []).filter(allowed);
+  const qc = useQueryClient();
+  // hide one card from the Overview in one click; Customise brings it back
+  const hide = useMutation({
+    mutationFn: async (key: string) => unwrap(await api.PUT("/api/v1/w/{workspace}/dashboard/layout/", { params: { path: { workspace: slug } },
+      body: { cards: (layout.data?.cards ?? []).filter((c) => c !== key) } as never })),
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: ["dashboard-layout", slug] }); toast.success("Hidden. Bring it back with Customise."); },
+    onError: (e) => toast.error(e.message),
+  });
 
   if (formOpen === "my-list") return <MyDayCard />;  // Edit my list, as a page
   return (
@@ -61,7 +69,16 @@ export default function OverviewPage() {
 
       {layout.isLoading ? <Spinner /> : (
         <div className="space-y-8">
-          {cards.map((key) => <OverviewCard key={key} card={key} />)}
+          {cards.map((key) => (
+            <div key={key} className="group relative">
+              <button type="button" title="Hide this from my Overview" aria-label="Hide this from my Overview" disabled={hide.isPending}
+                onClick={() => hide.mutate(key)}
+                className="absolute -right-2 -top-2 z-10 flex h-6 w-6 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-500 shadow-sm hover:text-stone-900 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100">
+                <X className="h-3.5 w-3.5" aria-hidden />
+              </button>
+              <OverviewCard card={key} />
+            </div>
+          ))}
           {cards.length === 0 && (
             <Card className="p-6 text-center text-sm text-stone-600">Your Overview is empty. Choose <b>Customise</b> to add what you want to see here.</Card>
           )}

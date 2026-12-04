@@ -1,5 +1,7 @@
 # Documents
 
+**An add-on, free until 31 January 2027:** an admin switches it on in **Settings > Add-ons**.
+
 Your own document templates, filled in as numbered documents: meeting minutes, weekly ledgers, cue sheets, contracts, offer letters, whatever your business writes. Signatories sign with their uploaded signature, and each document downloads as a PDF or a Word file.
 
 ## Templates
@@ -39,3 +41,10 @@ When everyone has signed, the document is **final**: numbered and locked. To cha
 - **Search** by name, tag or note. **Deleted** files are kept 30 days.
 - **Storage:** the page shows what you use of your plan's storage.
 
+## On customers and employees
+
+A customer's page has **Documents: contracts and letters**, and an employee's page **Documents: letters and contracts**: the documents linked to them, and **Start a document** with a client or HR template, already linked.
+
+## Documents to sign on Approvals
+
+A document waiting for your signature also shows on **Approvals > Waiting for me**, under **Also waiting for you**, and you are told in the bell.

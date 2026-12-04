@@ -6,6 +6,8 @@ Some documents need someone's go-ahead before they count: purchase and service o
 
 With no rules, anyone whose role has the **approve** permission (for example *Purchase orders: approve*) approves a document with its **Approve** button.
 
+Everything waiting for you shows on **Approvals > Waiting for me**, rule or no rule: requests in an approval chain, and under **Also waiting for you** the payment vouchers sent for approval, expense claims, leave, salary advances and documents waiting for your signature. Each opens where you decide it.
+
 **Approval limits.** On **Team and access** you can give a member an approval limit. When they approve something above their limit, it goes to the **module in-charge** instead: the head of the department that runs purchasing, finance or HR (set on **Departments**). If there is no in-charge, it goes to the owner.
 
 ## Setting up approval rules

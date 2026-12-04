@@ -3,6 +3,8 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
+
+import { DocumentsCard } from "@/components/documents-card";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
@@ -83,6 +85,7 @@ export default function CustomerPage() {
         {member && <Meta label="Loyalty"><Link className="hover:underline" href={`/w/${slug}/sales/loyalty/${member.id}`}>{member.points_balance} points{member.tier_name ? ` · ${member.tier_name}` : ""}</Link></Meta>}
       </Card>
       <BothSides side="customer" id={c.id} />
+      <div className="mb-6"><DocumentsCard customerId={id} title="Documents: contracts and letters" /></div>
       <div className="mb-3 flex items-end justify-between">
         <h2 className="text-sm font-semibold">Statement</h2>
         <Field label="From"><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
