@@ -69,6 +69,11 @@ const inputClass =
 
 const NUMERIC = new Set(["number", "decimal", "numeric"]);
 
+/** The box's classes: full width unless the caller gives its own width (w-36, w-auto), which would otherwise lose to w-full. */
+function boxClass(extra?: string) {
+  return clsx(/(^|\s)(sm:|md:|lg:)?w-/.test(extra ?? "") ? inputClass.replace("w-full ", "") : inputClass, extra);
+}
+
 export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
   const numeric = NUMERIC.has(String(props.type ?? "")) || NUMERIC.has(String(props.inputMode ?? ""));
   // While someone types in a number box, show what they typed. Forms often turn "" into 0 straight away, which made
@@ -92,7 +97,7 @@ export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
         if (numeric && e.currentTarget.value !== "" && Number(e.currentTarget.value) === 0) e.currentTarget.select();
         props.onFocus?.(e);
       }}
-      className={clsx(inputClass, props.className)}
+      className={boxClass(props.className)}
     />
   );
 }
@@ -112,11 +117,11 @@ export function PasswordInput(props: Omit<React.InputHTMLAttributes<HTMLInputEle
 }
 
 export function Textarea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea rows={3} {...props} className={clsx(inputClass, props.className)} />;
+  return <textarea rows={3} {...props} className={boxClass(props.className)} />;
 }
 
 export function Select(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select {...props} className={clsx(inputClass, props.className)} />;
+  return <select {...props} className={boxClass(props.className)} />;
 }
 
 export function Card({ className, children }: { className?: string; children: React.ReactNode }) {

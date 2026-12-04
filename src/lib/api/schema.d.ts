@@ -1435,6 +1435,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/approvals/elsewhere/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Everything else waiting for this person's go-ahead that isn't in an approval chain (no rule applies): payment vouchers
+         *     sent for approval, expense claims, leave, salary advances and stand-ins. So the Approvals page shows all of it.
+         */
+        get: operations["w_approvals_elsewhere_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/approvals/status/": {
         parameters: {
             query?: never;
@@ -3882,6 +3902,231 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/documents/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        get: operations["w_documents_list"];
+        put?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        post: operations["w_documents_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/documents/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        get: operations["w_documents_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        delete: operations["w_documents_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        patch: operations["w_documents_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/documents/{id}/action/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        post: operations["w_documents_action_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/documents/{id}/file/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The document as a PDF (?as=pdf, the default) or a Word file (?as=word). */
+        get: operations["w_documents_file_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/documents/signatories/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        get: operations["w_documents_signatories_list"];
+        put?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        post: operations["w_documents_signatories_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/documents/signatories/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        get: operations["w_documents_signatories_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        delete: operations["w_documents_signatories_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        patch: operations["w_documents_signatories_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/documents/templates/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        get: operations["w_documents_templates_list"];
+        put?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        post: operations["w_documents_templates_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/documents/templates/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        get: operations["w_documents_templates_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        delete: operations["w_documents_templates_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        patch: operations["w_documents_templates_partial_update"];
         trace?: never;
     };
     "/api/v1/w/{workspace}/employees/": {
@@ -11320,6 +11565,20 @@ export interface components {
          * @enum {string}
          */
         AcquisitionEnum: "recorded" | "existing";
+        /**
+         * @description * `finish` - finish
+         *     * `sign` - sign
+         *     * `send_back` - send_back
+         *     * `new_version` - new_version
+         *     * `cancel` - cancel
+         * @enum {string}
+         */
+        ActionActionEnum: "finish" | "sign" | "send_back" | "new_version" | "cancel";
+        ActionRequest: {
+            action: components["schemas"]["ActionActionEnum"];
+            /** @default  */
+            note: string;
+        };
         Activity: {
             /** Format: uuid */
             readonly id: string;
@@ -14917,6 +15176,46 @@ export interface components {
             project_name: string | null;
             link: string;
         };
+        Document: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            template_id: string;
+            readonly template_name: string;
+            readonly fields_spec: unknown;
+            /** @description Given when it becomes final */
+            readonly number: string;
+            title: string;
+            values?: unknown;
+            readonly status: components["schemas"]["DocumentStatusEnum"];
+            readonly status_label: string;
+            /** Format: uuid */
+            department_id?: string | null;
+            /** Format: uuid */
+            customer_id?: string | null;
+            /** Format: uuid */
+            supplier_id?: string | null;
+            /** Format: uuid */
+            employee_id?: string | null;
+            /** Format: uuid */
+            project_id?: string | null;
+            readonly linked_to: string;
+            readonly version: number;
+            /** Format: uuid */
+            readonly previous: string | null;
+            /** Format: date-time */
+            readonly finalised_at: string | null;
+            /** @default  */
+            readonly created_by_name: string;
+            readonly signatures: {
+                [key: string]: unknown;
+            }[];
+            readonly can_sign: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
         DocumentEmail: {
             /** Format: uuid */
             readonly id: string;
@@ -14950,6 +15249,30 @@ export interface components {
          * @enum {string}
          */
         DocumentEmailStatusEnum: "queued" | "sent" | "failed";
+        DocumentRequest: {
+            /** Format: uuid */
+            template_id: string;
+            title: string;
+            values?: unknown;
+            /** Format: uuid */
+            department_id?: string | null;
+            /** Format: uuid */
+            customer_id?: string | null;
+            /** Format: uuid */
+            supplier_id?: string | null;
+            /** Format: uuid */
+            employee_id?: string | null;
+            /** Format: uuid */
+            project_id?: string | null;
+        };
+        /**
+         * @description * `draft` - Draft
+         *     * `signing` - Waiting for signatures
+         *     * `final` - Final
+         *     * `cancelled` - Cancelled
+         * @enum {string}
+         */
+        DocumentStatusEnum: "draft" | "signing" | "final" | "cancelled";
         Draft: {
             to: string;
             cc: string;
@@ -18992,6 +19315,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Department"][];
         };
+        PaginatedDocumentList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Document"][];
+        };
         PaginatedEmployeeList: {
             /** @example 123 */
             count: number;
@@ -20624,6 +20962,22 @@ export interface components {
             /** @description The people employed in it. Sent: exactly these are in it (others leave it) */
             employee_ids?: string[];
         };
+        PatchedDocumentRequest: {
+            /** Format: uuid */
+            template_id?: string;
+            title?: string;
+            values?: unknown;
+            /** Format: uuid */
+            department_id?: string | null;
+            /** Format: uuid */
+            customer_id?: string | null;
+            /** Format: uuid */
+            supplier_id?: string | null;
+            /** Format: uuid */
+            employee_id?: string | null;
+            /** Format: uuid */
+            project_id?: string | null;
+        };
         PatchedEmployeeRequest: {
             first_name?: string;
             last_name?: string;
@@ -21543,6 +21897,15 @@ export interface components {
             /** @description What the supplier must do */
             scope?: string;
         };
+        PatchedSignatoryRequest: {
+            /** Format: uuid */
+            membership_id?: string;
+            /** @description As printed under the signature, e.g. Managing Director */
+            title?: string;
+            /** Format: binary */
+            signature?: string | null;
+            is_active?: boolean;
+        };
         PatchedSourcingSettingsRequest: {
             supplier_applications_open?: boolean;
             approved_suppliers_only?: boolean;
@@ -21658,6 +22021,18 @@ export interface components {
             purchases_account_id?: string | null;
             /** @description Used on new lines unless another rate is chosen */
             is_default?: boolean;
+            is_active?: boolean;
+        };
+        PatchedTemplateRequest: {
+            name?: string;
+            category?: components["schemas"]["TemplateCategoryEnum"];
+            description?: string;
+            /** @description Numbering, e.g. MIN gives MIN-2026-0001 */
+            prefix?: string;
+            fields?: unknown;
+            body?: string;
+            department_ids?: string[];
+            signatory_ids?: string[];
             is_active?: boolean;
         };
         PatchedTicketUpdateRequest: {
@@ -26072,6 +26447,26 @@ export interface components {
          * @enum {string}
          */
         SideEnum: "receivable" | "payable";
+        Signatory: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            membership_id: string;
+            readonly full_name: string;
+            /** @description As printed under the signature, e.g. Managing Director */
+            title: string;
+            readonly has_signature: boolean;
+            is_active?: boolean;
+        };
+        SignatoryRequest: {
+            /** Format: uuid */
+            membership_id: string;
+            /** @description As printed under the signature, e.g. Managing Director */
+            title: string;
+            /** Format: binary */
+            signature?: string | null;
+            is_active?: boolean;
+        };
         Skipped: {
             id: string;
             reason: string;
@@ -27038,6 +27433,8 @@ export interface components {
             readonly started_at: string | null;
             /** Format: date-time */
             readonly done_at: string | null;
+            /** @description Who marked it done (before this was kept: whoever had the task) */
+            readonly done_by_name: string | null;
             readonly done_note: string;
             /** @description Marked done after its due time (kept if it is sent back and done again) */
             readonly done_late: boolean;
@@ -27370,6 +27767,47 @@ export interface components {
             /** @description Work reports on time over the last year */
             on_time_percent: number | null;
         };
+        Template: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            category?: components["schemas"]["TemplateCategoryEnum"];
+            readonly category_label: string;
+            description?: string;
+            /** @description Numbering, e.g. MIN gives MIN-2026-0001 */
+            prefix: string;
+            fields?: unknown;
+            body?: string;
+            department_ids?: string[];
+            signatory_ids?: string[];
+            readonly signatory_names: string[];
+            is_active?: boolean;
+            readonly used: number;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `meetings` - Meetings
+         *     * `reports` - Reports
+         *     * `client` - Client documents
+         *     * `hr` - HR letters
+         *     * `operations` - Operations
+         *     * `other` - Other
+         * @enum {string}
+         */
+        TemplateCategoryEnum: "meetings" | "reports" | "client" | "hr" | "operations" | "other";
+        TemplateRequest: {
+            name: string;
+            category?: components["schemas"]["TemplateCategoryEnum"];
+            description?: string;
+            /** @description Numbering, e.g. MIN gives MIN-2026-0001 */
+            prefix: string;
+            fields?: unknown;
+            body?: string;
+            department_ids?: string[];
+            signatory_ids?: string[];
+            is_active?: boolean;
+        };
         TickRequest: {
             journal_line_ids: string[];
             cleared: boolean;
@@ -27692,6 +28130,17 @@ export interface components {
             id: string;
             full_name: string;
             job_title: string;
+        };
+        WaitingItem: {
+            kind: string;
+            label: string;
+            number: string;
+            summary: string;
+            /** Format: decimal */
+            amount: string | null;
+            /** Format: date-time */
+            since: string | null;
+            link: string;
         };
         /** @description For a ModelSerializer with a `code` field: a blank code gets the next one from the `code_key` sequence. */
         Warehouse: {
@@ -30768,6 +31217,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Nudged"];
+                };
+            };
+        };
+    };
+    w_approvals_elsewhere_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WaitingItem"][];
                 };
             };
         };
@@ -35546,6 +36021,431 @@ export interface operations {
                 };
                 content: {
                     "application/pdf": string;
+                };
+            };
+        };
+    };
+    w_documents_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedDocumentList"];
+                };
+            };
+        };
+    };
+    w_documents_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DocumentRequest"];
+                "multipart/form-data": components["schemas"]["DocumentRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Document"];
+                };
+            };
+        };
+    };
+    w_documents_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Document"];
+                };
+            };
+        };
+    };
+    w_documents_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_documents_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedDocumentRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedDocumentRequest"];
+                "multipart/form-data": components["schemas"]["PatchedDocumentRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Document"];
+                };
+            };
+        };
+    };
+    w_documents_action_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ActionRequest"];
+                "multipart/form-data": components["schemas"]["ActionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Document"];
+                };
+            };
+        };
+    };
+    w_documents_file_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_documents_signatories_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Signatory"][];
+                };
+            };
+        };
+    };
+    w_documents_signatories_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignatoryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SignatoryRequest"];
+                "multipart/form-data": components["schemas"]["SignatoryRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Signatory"];
+                };
+            };
+        };
+    };
+    w_documents_signatories_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Signatory"];
+                };
+            };
+        };
+    };
+    w_documents_signatories_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_documents_signatories_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedSignatoryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedSignatoryRequest"];
+                "multipart/form-data": components["schemas"]["PatchedSignatoryRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Signatory"];
+                };
+            };
+        };
+    };
+    w_documents_templates_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Template"][];
+                };
+            };
+        };
+    };
+    w_documents_templates_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TemplateRequest"];
+                "multipart/form-data": components["schemas"]["TemplateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Template"];
+                };
+            };
+        };
+    };
+    w_documents_templates_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Template"];
+                };
+            };
+        };
+    };
+    w_documents_templates_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_documents_templates_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedTemplateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedTemplateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedTemplateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Template"];
                 };
             };
         };

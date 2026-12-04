@@ -42,6 +42,7 @@ export default function ApprovalsPage() {
       </div>
       {box === "waiting" && <TasksToCheck />}
       {box === "waiting" && <StandInsToDecide />}
+      {box === "waiting" && <WaitingElsewhere />}
       {list.isLoading ? <Spinner /> : list.error ? <ErrorState error={list.error} /> : rows.length === 0 ? (
         <Card><EmptyState title={box === "waiting" ? "Nothing is waiting for you" : "No requests"}>{box === "waiting" ? "When something needs your approval it shows here, and you get an email." : null}</EmptyState></Card>
       ) : (
@@ -125,5 +126,36 @@ function StandInsToDecide() {
         ))}
       </Card>
     </section>
+  );
+}
+
+type Elsewhere = { kind: string; label: string; number: string; summary: string; amount: string | null; since: string | null; link: string };
+
+/** Vouchers, claims, leave and advances waiting for you with no approval rule behind them: they wait here too. */
+function WaitingElsewhere() {
+  const { slug } = useWorkspace();
+  const q = useQuery({
+    queryKey: ["approvals-elsewhere", slug],
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/approvals/elsewhere/", { params: { path: { workspace: slug } } })) as unknown as Elsewhere[],
+  });
+  const rows = q.data ?? [];
+  if (!rows.length) return null;
+  return (
+    <Card className="mb-4">
+      <h2 className="border-b border-stone-200 px-4 py-2.5 text-sm font-semibold">Also waiting for you ({rows.length})</h2>
+      <ul className="divide-y divide-stone-100">
+        {rows.map((r, i) => (
+          <li key={i}>
+            <Link href={`/w/${slug}${r.link}`} className="flex flex-wrap items-center gap-3 px-4 py-2.5 text-sm hover:bg-stone-50">
+              <Badge>{r.label}</Badge>
+              {r.number && <span className="font-mono text-xs">{r.number}</span>}
+              <span className="min-w-0 flex-1 text-stone-700">{r.summary}</span>
+              {r.amount != null && <span className="font-mono">{Number(r.amount).toLocaleString("en-KE", { minimumFractionDigits: 2 })}</span>}
+              {r.since && <span className="text-xs text-stone-500">{new Date(r.since).toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}</span>}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Card>
   );
 }

@@ -12,6 +12,7 @@ export type JumpItem = { href: string; label: string; section?: string; icon: Re
 const WORDS: Record<string, string> = {
   "/stand-ins": "stand in standin acting cover delegate leave away in charge while away",
   "/purchasing/approved-suppliers": "approved suppliers vendor approval sourcing production supplier per product preferred",
+  "/documents": "documents templates minutes ledger cue sheet contract letter offer letter sign signature signatory word pdf",
   "/employees/summary": "employee summary analytics staff performance attendance clock ins late absent leave tasks work reports goals compare team",
   "/sales/invoice-groups": "invoice groups group invoices together job lpo project month stay one payment one email combine batch",
   "/purchasing/supplier-documents": "supplier documents papers tax compliance certificate permit kebs expiry expired renew contract",
@@ -62,6 +63,8 @@ const NEW: { href: string; label: string }[] = [
   { href: "/meetings", label: "Meetings" },
   { href: "/sales/invoice-groups", label: "Invoice groups" },
   { href: "/employees/summary", label: "Employee summary" },
+  { href: "/documents", label: "Documents" },
+  { href: "/documents/templates", label: "Document templates" },
   { href: "/purchasing/supplier-scorecard", label: "Supplier scorecard" },
   { href: "/accounting/months", label: "Months: reports and actions per month" },
   { href: "/accounting/revenue-streams", label: "Revenue streams" },

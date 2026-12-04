@@ -29,7 +29,8 @@ export default function TasksPage() {
     const v = sp?.get("view") ?? (sp?.get("tab") === "waiting" ? "waiting" : null);
     return v === "insights" || v === "to_check" || v === "waiting" ? v : "mine";
   });
-  const [open, setOpen] = useState(true);
+  const [show, setShow] = useState<"open" | "finished" | "all">("open");
+  const open = show === "open";
   const [filters, setFilters] = useState<Filters>(readFilters);
   // picking Done, or grouping by status, brings in the finished ones too
   const openOnly = open && filters.status !== "done" && filters.status !== "cancelled" && filters.group !== "status";
@@ -61,8 +62,9 @@ export default function TasksPage() {
   const finished = sorted.filter((t) => t.status === "done" || t.status === "cancelled")
     .sort((a, b) => (b.done_at ?? b.created_at ?? "").localeCompare(a.done_at ?? a.created_at ?? ""));  // latest finished first
   const active = sorted.filter((t) => t.status !== "done" && t.status !== "cancelled");
-  const pool = box === "mine" ? active.filter((t) => t.in_pool) : [];
-  const listed = box === "mine" ? active.filter((t) => !t.in_pool) : active;
+  const onlyFinished = show === "finished";  // Done and cancelled: those alone, latest first
+  const pool = box === "mine" && !onlyFinished ? active.filter((t) => t.in_pool) : [];
+  const listed = onlyFinished ? [] : box === "mine" ? active.filter((t) => !t.in_pool) : active;
   return (
     <div className="w-full">
       <PageHeader title="Tasks" guide="tasks"
@@ -85,7 +87,12 @@ export default function TasksPage() {
                   className={clsx("rounded px-2 py-1", view === v ? "bg-stone-800 text-white" : "text-stone-600 hover:bg-stone-100")}>{v === "list" ? "List" : "Board"}</button>
               ))}
             </div>
-            <label className="flex items-center gap-2 text-sm text-stone-600"><input type="checkbox" checked={!open} onChange={(e) => setOpen(!e.target.checked)} /> Show done and cancelled</label>
+            <div className="flex rounded-md border border-stone-200 p-0.5 text-xs" role="group" aria-label="Which tasks">
+              {([["open", "Open"], ["finished", "Done and cancelled"], ["all", "All"]] as const).map(([v, label]) => (
+                <button key={v} type="button" onClick={() => setShow(v)} aria-pressed={show === v}
+                  className={clsx("rounded px-2 py-1", show === v ? "bg-stone-800 text-white" : "text-stone-600 hover:bg-stone-100")}>{label}</button>
+              ))}
+            </div>
           </div>
         )}
       </div>
@@ -131,7 +138,7 @@ export default function TasksPage() {
       ) : view === "board" ? (
         <div className="space-y-5">
           {box === "department" && <DepartmentRecord />}
-          <TaskBoard rows={sorted} box={box} showFinished={!openOnly} />
+          <TaskBoard rows={onlyFinished ? finished : sorted} box={box} showFinished={!openOnly} />
         </div>
       ) : (
         <div className="space-y-5">
@@ -148,11 +155,12 @@ export default function TasksPage() {
               {filters.group ? <Grouped rows={filters.group === "status" ? [...listed, ...finished] : listed} group={filters.group} box={box} /> : <div className="space-y-2">{listed.map((t) => <TaskRow key={t.id} t={t} box={box} />)}</div>}
             </section>
           )}
-          {!open && !filters.status && active.length === 0 && <p className="text-sm text-stone-500">Nothing open.</p>}
+          {show === "all" && !filters.status && active.length === 0 && <p className="text-sm text-stone-500">Nothing open.</p>}
+          {onlyFinished && finished.length === 0 && <Card><EmptyState title="Nothing done or cancelled yet" /></Card>}
           {finished.length > 0 && filters.group !== "status" && (
             <section>
-              <h2 className="mb-2 text-sm font-semibold text-stone-500">Finished</h2>
-              <div className="space-y-2 opacity-80">{finished.map((t) => <TaskRow key={t.id} t={t} box={box} />)}</div>
+              {!onlyFinished && <h2 className="mb-2 text-sm font-semibold text-stone-500">Done and cancelled</h2>}
+              <div className={clsx("space-y-2", !onlyFinished && "opacity-80")}>{finished.map((t) => <TaskRow key={t.id} t={t} box={box} />)}</div>
             </section>
           )}
         </div>

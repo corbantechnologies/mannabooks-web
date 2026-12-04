@@ -76,7 +76,7 @@ export default function TaskPage() {
       )}
       {t.done_at && (
         <Card className="space-y-1 p-4 text-sm">
-          <p className="text-stone-500">Marked done {fmtDate(t.done_at)}{t.done_late ? " (after its due time)" : ""}{t.started_at ? `, started ${fmtDate(t.started_at)}` : ""}</p>
+          <p className="text-stone-500">Marked done{t.done_by_name ? ` by ${t.done_by_name}` : ""} {fmtDate(t.done_at)}{t.done_late ? " (after its due time)" : ""}{t.started_at ? `, started ${fmtDate(t.started_at)}` : ""}</p>
           {t.done_note && <p className="whitespace-pre-line text-stone-800">{t.done_note}</p>}
           {t.status === "done" && t.checked_by_name && <p className="text-emerald-700">Accepted by {t.checked_by_name}{t.check_comment ? `: ${t.check_comment}` : ""}</p>}
         </Card>

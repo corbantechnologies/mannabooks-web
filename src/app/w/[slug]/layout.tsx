@@ -233,6 +233,7 @@ const NAV: { section: string | null; items: NavItem[] }[] = [
       { href: "/goals", label: "Goals", icon: Target, perm: null },
       { href: "/work-reports", label: "Work reports", icon: FileBarChart, perm: null },
       { href: "/meetings", label: "Meetings", icon: CalendarClock, perm: null },
+      { href: "/documents", label: "Documents", icon: FileText, perm: null },
       { href: "/calendar", label: "Calendar", icon: CalendarDays, perm: null },
       { href: "/messages", label: "Messages", icon: Bell, perm: null },
     ],

@@ -90,7 +90,8 @@ export function TaskForm({ task, onClose }: { task?: Task; onClose: () => void }
       return unwrap(await api.POST("/api/v1/w/{workspace}/tasks/", { ...wsPath(slug), body: { ...body, assignee_ids: picked?.people ?? who, department_ids: picked?.departments ?? chosenDeps, employee_ids: chosenWaiting } as never })) as unknown as Task[];
     },
     onSuccess: (made) => {
-      toast.success(task ? "Task changed" : made.length > 1 ? `${made.length} tasks given` : onlyMe ? "Added to your tasks" : "Task given");
+      const to = made.map((x) => x.assigned_to_name || x.department_name || "").filter(Boolean);
+      toast.success(task ? "Task changed" : onlyMe ? "Added to your tasks" : to.length ? `Task given to ${to.join(", ")}` : "Task given");
       void qc.invalidateQueries({ queryKey: ["tasks", slug] });
       void qc.invalidateQueries({ queryKey: ["task", slug] });
       onClose();
