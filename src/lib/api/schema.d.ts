@@ -4005,6 +4005,159 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/documents/library/files/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        post: operations["w_documents_library_files_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/documents/library/files/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        get: operations["w_documents_library_files_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        delete: operations["w_documents_library_files_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        patch: operations["w_documents_library_files_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/documents/library/files/{id}/download/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        get: operations["w_documents_library_files_download_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/documents/library/folders/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description The top folders you may see (Company, departments, projects, your own file, and employees' files for HR), with how many
+         *     files each holds, and the storage used.
+         */
+        get: operations["w_documents_library_folders_list"];
+        put?: never;
+        /**
+         * @description The top folders you may see (Company, departments, projects, your own file, and employees' files for HR), with how many
+         *     files each holds, and the storage used.
+         */
+        post: operations["w_documents_library_folders_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/documents/library/folders/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        get: operations["w_documents_library_folders_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        delete: operations["w_documents_library_folders_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        patch: operations["w_documents_library_folders_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/documents/library/search/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Files you may see whose name, tags or notes match ?q=, or (?expiring=true) that run out within 30 days. */
+        get: operations["w_documents_library_search_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/documents/signatories/": {
         parameters: {
             query?: never;
@@ -15758,6 +15911,31 @@ export interface components {
         ExpenseVoidRequest: {
             reason: string;
         };
+        File: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            folder_id: string;
+            readonly folder_name: string;
+            name: string;
+            readonly size: number;
+            readonly content_type: string;
+            readonly version: number;
+            /**
+             * Format: date
+             * @description A permit, certificate or policy that runs out: reminded 30 days before
+             */
+            expires_on?: string | null;
+            tags?: string;
+            notes?: string;
+            /** @default  */
+            readonly uploaded_by: string;
+            readonly state: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
         FiscalYear: {
             /** Format: uuid */
             readonly id: string;
@@ -15942,6 +16120,33 @@ export interface components {
          * @enum {string}
          */
         FixedAssetStatusEnum: "active" | "fully_depreciated" | "disposed";
+        Folder: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            readonly kind: components["schemas"]["FolderKindEnum"];
+            readonly kind_label: string;
+            /** Format: uuid */
+            parent_id?: string | null;
+            /** @default 0 */
+            readonly files: number;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `company` - Company
+         *     * `department` - Department
+         *     * `project` - Project
+         *     * `employee` - Employee file
+         *     * `folder` - Folder
+         * @enum {string}
+         */
+        FolderKindEnum: "company" | "department" | "project" | "employee" | "folder";
+        FolderRequest: {
+            name: string;
+            /** Format: uuid */
+            parent_id?: string | null;
+        };
         Forecast: {
             /** Format: date */
             today: string;
@@ -19405,6 +19610,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Expense"][];
         };
+        PaginatedFileList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["File"][];
+        };
         PaginatedFixedAssetList: {
             /** @example 123 */
             count: number;
@@ -19419,6 +19639,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["FixedAsset"][];
+        };
+        PaginatedFolderList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Folder"][];
         };
         PaginatedGiftVoucherList: {
             /** @example 123 */
@@ -21070,6 +21305,18 @@ export interface components {
             /** @description What it was for, e.g. Field visit to Nakuru */
             title?: string;
         };
+        PatchedFileRequest: {
+            /** Format: uuid */
+            folder_id?: string;
+            name?: string;
+            /**
+             * Format: date
+             * @description A permit, certificate or policy that runs out: reminded 30 days before
+             */
+            expires_on?: string | null;
+            tags?: string;
+            notes?: string;
+        };
         PatchedFixedAssetRequest: {
             name?: string;
             description?: string;
@@ -21125,6 +21372,11 @@ export interface components {
              */
             depreciated_to?: string | null;
             notes?: string;
+        };
+        PatchedFolderRequest: {
+            name?: string;
+            /** Format: uuid */
+            parent_id?: string | null;
         };
         PatchedGoalInRequest: {
             title?: string;
@@ -27985,6 +28237,24 @@ export interface components {
             /** KRA eTIMS unit code */
             etims_code?: string;
             is_active?: boolean;
+        };
+        UploadRequest: {
+            /** Format: uuid */
+            folder_id: string;
+            /** Format: binary */
+            file: string;
+            name?: string;
+            /** Format: date */
+            expires_on?: string | null;
+            /** @default  */
+            tags: string;
+            /** @default  */
+            notes: string;
+            /**
+             * Format: uuid
+             * @description Upload a new version of this file; the old one is kept
+             */
+            replaces?: string | null;
         };
         Usage: {
             /** Format: uuid */
@@ -36199,6 +36469,281 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    w_documents_library_files_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UploadRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["UploadRequest"];
+                "multipart/form-data": components["schemas"]["UploadRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["File"];
+                };
+            };
+        };
+    };
+    w_documents_library_files_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_documents_library_files_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_documents_library_files_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedFileRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedFileRequest"];
+                "multipart/form-data": components["schemas"]["PatchedFileRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["File"];
+                };
+            };
+        };
+    };
+    w_documents_library_files_download_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_documents_library_folders_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedFolderList"];
+                };
+            };
+        };
+    };
+    w_documents_library_folders_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FolderRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["FolderRequest"];
+                "multipart/form-data": components["schemas"]["FolderRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Folder"];
+                };
+            };
+        };
+    };
+    w_documents_library_folders_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_documents_library_folders_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_documents_library_folders_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedFolderRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedFolderRequest"];
+                "multipart/form-data": components["schemas"]["PatchedFolderRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Folder"];
+                };
+            };
+        };
+    };
+    w_documents_library_search_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedFileList"];
+                };
             };
         };
     };

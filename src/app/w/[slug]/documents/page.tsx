@@ -36,6 +36,7 @@ export default function DocumentsPage() {
         description="Your own templates, filled in as numbered documents: minutes, reports, contracts, letters. Signatories sign with their uploaded signature, then download it as a PDF or a Word file."
         actions={<ActionMenu primary label="Actions" actions={[
           { label: "New document", href: `/w/${slug}/documents/new` },
+          { label: "Library: files and folders", href: `/w/${slug}/documents/library` },
           { label: "Templates", href: `/w/${slug}/documents/templates` },
           { label: "Signatories", href: `/w/${slug}/documents/signatories` },
         ]} />} />

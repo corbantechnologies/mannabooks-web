@@ -65,6 +65,7 @@ const NEW: { href: string; label: string }[] = [
   { href: "/employees/summary", label: "Employee summary" },
   { href: "/documents", label: "Documents" },
   { href: "/documents/templates", label: "Document templates" },
+  { href: "/documents/library", label: "Document library" },
   { href: "/purchasing/supplier-scorecard", label: "Supplier scorecard" },
   { href: "/accounting/months", label: "Months: reports and actions per month" },
   { href: "/accounting/revenue-streams", label: "Revenue streams" },

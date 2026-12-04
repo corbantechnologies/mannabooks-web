@@ -27,3 +27,15 @@ When everyone has signed, the document is **final**: numbered and locked. To cha
 ## Downloading
 
 **Actions > Download PDF** or **Download Word**. A draft prints marked DRAFT.
+
+## The library
+
+**Documents > Actions > Library** keeps files that aren't filled-in templates: policies, contracts, certificates, permits, scanned forms.
+
+- **Folders:** Company, one for each department and project (made for you), and a private file for each employee (seen by HR and the person only). Make folders inside any of them.
+- **Who sees what:** a department's folder, its people and head; a project's, those who see projects; Company, everyone (adding there needs Documents: create). Documents: view sees every folder but employee files.
+- **New version:** upload over a file and the old one is kept.
+- **Expiry:** give a permit or certificate its expiry date; it is flagged and the person who added it, and Documents: manage, are told 30 days before and on the day.
+- **Search** by name, tag or note. **Deleted** files are kept 30 days.
+- **Storage:** the page shows what you use of your plan's storage.
+

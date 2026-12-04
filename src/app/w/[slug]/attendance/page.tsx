@@ -10,6 +10,7 @@ import toast from "react-hot-toast";
 
 import { AttendanceHoursVsPay } from "@/components/attendance-hours";
 import { AttendanceMonths } from "@/components/attendance-months";
+import { PeriodPicker, PeriodTotals, periodLabel, rangeOf, type Period } from "@/components/attendance-period";
 import { AttendanceShifts } from "@/components/attendance-shifts";
 import { Sessions } from "@/components/attendance-sessions";
 import { ClockCard } from "@/components/clock-card";
@@ -68,23 +69,30 @@ export default function AttendancePage() {
 function MyDays({ employeeId, tracked }: { employeeId: string | null; tracked: boolean }) {
   const { slug } = useWorkspace();
   const [asking, setAsking] = useState(false);
+  const [per, setPer] = useState<{ period: Period; from: string; to: string }>({ period: "two_weeks", from: "", to: "" });
+  const range = rangeOf(per.period, per.from, per.to);
   const days = useQuery({
-    queryKey: ["attendance-days", slug, employeeId], enabled: Boolean(employeeId && tracked),
-    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/attendance/people/{employee_id}/days/", { params: { path: { workspace: slug, employee_id: employeeId! } } })),
+    queryKey: ["attendance-days", slug, employeeId, range.from, range.to], enabled: Boolean(employeeId && tracked),
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/attendance/people/{employee_id}/days/", { params: { path: { workspace: slug, employee_id: employeeId! }, query: { from: range.from, to: range.to } as never } })),
   });
+  const shown = (days.data ?? []).filter((d) => d.status !== "not_tracked");
   if (!employeeId) return <Card><EmptyState title="Your login isn't linked to an employee record">Ask HR to link it on your employee record, then you can clock in.</EmptyState></Card>;
   if (!tracked) return <Card><EmptyState title="Your time isn't tracked">Ask HR if it should be.</EmptyState></Card>;
   return (
     <div className="space-y-5">
       <ClockCard />
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold">The last two weeks</h2>
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="text-sm font-semibold">{periodLabel(per.period)}</h2>
+          <PeriodPicker period={per.period} from={per.from} to={per.to} onChange={setPer} />
+        </div>
         <Button variant="secondary" onClick={() => setAsking(true)}>Ask for a fix</Button>
       </div>
+      {shown.length > 0 && <PeriodTotals days={shown} />}
       <Card>
         {days.isLoading ? <div className="p-4"><Spinner /></div> : (
           <Table head={["Day", "Status", "In and out", "Worked", "Late", ""]}>
-            {(days.data ?? []).filter((d) => d.status !== "not_tracked").map((d) => (
+            {shown.map((d) => (
               <tr key={d.day}>
                 <Td className="whitespace-nowrap">{fmtDate(d.day)}</Td>
                 <Td><Badge tone={DAY_STATUS[d.status]?.[1] ?? "stone"}>{DAY_STATUS[d.status]?.[0] ?? d.status}</Badge>{d.shift_name && <span className="ml-1 text-xs text-sky-800">{d.shift_name}</span>}</Td>
