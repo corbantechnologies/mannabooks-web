@@ -1,12 +1,13 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import toast from "react-hot-toast";
 import clsx from "clsx";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { ActionMenu } from "@/components/action-menu";
-import { Badge, Card, EmptyState, ErrorState, Input, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
+import { Badge, Button, Card, EmptyState, ErrorState, Input, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { DOC_STATUS, type Doc, type DocTemplate } from "@/lib/api/documents";
 import { fmtDate } from "@/lib/format";
@@ -14,7 +15,7 @@ import { useWorkspace } from "@/lib/workspace";
 
 /** Documents made from the business's own templates: minutes, ledgers, contracts, letters. */
 export default function DocumentsPage() {
-  const { slug, can } = useWorkspace();
+  const { slug, can, context } = useWorkspace();
   const router = useRouter();
   const [box, setBox] = useState<"all" | "to_sign">("all");
   const [status, setStatus] = useState("");
@@ -30,6 +31,8 @@ export default function DocumentsPage() {
       ...(box === "to_sign" ? { to_sign: true } : {}), ...(status ? { status } : {}), ...(template ? { template } : {}), ...(search ? { search } : {}), page_size: 100 } as never } })),
   });
   const rows = ((q.data as unknown as { results?: Doc[] })?.results ?? (q.data as unknown as Doc[]) ?? []) as Doc[];
+  const on = ((context.workspace.addons ?? []) as string[]).includes("documents");
+  if (!on) return <SwitchOn />;
   return (
     <div className="w-full">
       <PageHeader title="Documents" guide="documents"
@@ -72,6 +75,27 @@ export default function DocumentsPage() {
             ))}
           </Table>
         )}
+      </Card>
+    </div>
+  );
+}
+
+/** The add-on is off: say what it is, and let an admin switch it on here. */
+function SwitchOn() {
+  const { slug, can, context } = useWorkspace();
+  const on = useMutation({
+    mutationFn: async () => unwrap(await api.PATCH("/api/v1/w/{workspace}/", { params: { path: { workspace: slug } },
+      body: { addons: [...((context.workspace.addons ?? []) as string[]), "documents"] } as never })),
+    onSuccess: () => { toast.success("Documents switched on"); window.location.reload(); },
+  });
+  return (
+    <div className="w-full">
+      <PageHeader title="Documents" guide="documents" description="An add-on, free until 31 January 2027." />
+      <Card className="space-y-3 p-6">
+        <p className="text-sm text-stone-700">Your own document templates (minutes, ledgers, contracts, letters) filled in as numbered documents, signed by your signatories and downloaded as PDF or Word, plus a document library with folders for the company, departments, projects and employees.</p>
+        {can("workspace.manage") ? (
+          <Button loading={on.isPending} onClick={() => on.mutate()}>Switch on Documents</Button>
+        ) : <p className="text-sm text-stone-500">Ask an admin to switch it on in Settings &gt; Add-ons.</p>}
       </Card>
     </div>
   );

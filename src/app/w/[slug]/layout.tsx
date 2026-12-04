@@ -362,7 +362,7 @@ export default function WorkspaceLayout({ children }: { children: React.ReactNod
   const switchedOn = (context.workspace.modules ?? []) as string[];  // empty: every module is on
   const allowed = (item: NavItem) =>
     (item.href !== "/etims" || context.etims_enabled) &&
-    (item.href !== "/documents" || ((context.workspace.addons ?? []) as string[]).includes("documents")) &&  // the Documents add-on
+    (item.href !== "/documents" || ((context.workspace.addons ?? []) as string[]).includes("documents") || grants(context.permissions, "workspace.manage")) &&  // the Documents add-on: admins see it to switch it on
     (item.href !== "/my-department" || (context.headed_departments ?? []).length > 0) && // only for department heads
     (item.href !== "/all-departments" || !context.limited_department) && // the whole business: not for someone limited to one department
     (item.href !== "/my-team" || (context.team_size ?? 0) > 0) && // only for people others report to
