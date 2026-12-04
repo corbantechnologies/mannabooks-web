@@ -10,10 +10,10 @@ import { api, unwrap } from "@/lib/api/client";
 import { fmtDate } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
 
-export type TaxDoc = "invoice" | "receipt" | "credit_note" | "bill" | "expense";
+export type TaxDoc = "invoice" | "receipt" | "credit_note" | "other_income" | "bill" | "expense";
 type Status = { certified: boolean; number: string; kind: string; kind_label: string; marked_by: string; marked_at: string | null; signed_by_etims: boolean };
 
-const PERM: Record<TaxDoc, string> = { invoice: "invoices.create", receipt: "receipts.create", credit_note: "creditnotes.create", bill: "bills.create", expense: "banking.spend" };
+const PERM: Record<TaxDoc, string> = { invoice: "invoices.create", receipt: "receipts.create", credit_note: "creditnotes.create", other_income: "banking.receive", bill: "bills.create", expense: "banking.spend" };
 
 /**
  * Tax certified: a sale has its eTIMS or ETR receipt, or a purchase has the supplier's. Shows the number and who recorded it,
@@ -45,7 +45,7 @@ export function TaxCertified({ docType, id, side }: { docType: TaxDoc; id: strin
         </p>
       ) : (
         <p className="text-sm text-amber-900">
-          <strong>Not tax certified yet.</strong> {side === "sales" ? "Generate its eTIMS invoice or ETR receipt and record the number." : "Ask the supplier for their eTIMS invoice or ETR receipt, then record the number to claim the VAT."}
+          <strong>Not tax certified yet.</strong> {side === "sales" ? "Generate its eTIMS invoice or ETR receipt and record the number, if it is income KRA expects one for." : "Ask the supplier for their eTIMS invoice or ETR receipt, then record the number to claim the VAT."}
         </p>
       )}
       {manage && !s.signed_by_etims && (s.certified ? (

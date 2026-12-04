@@ -18067,11 +18067,12 @@ export interface components {
          * @description * `invoice` - invoice
          *     * `receipt` - receipt
          *     * `credit_note` - credit_note
+         *     * `other_income` - other_income
          *     * `bill` - bill
          *     * `expense` - expense
          * @enum {string}
          */
-        MarkDocumentTypeEnum: "invoice" | "receipt" | "credit_note" | "bill" | "expense";
+        MarkDocumentTypeEnum: "invoice" | "receipt" | "credit_note" | "other_income" | "bill" | "expense";
         /**
          * @description * `present` - Present
          *     * `half_day` - Half day
@@ -18925,6 +18926,8 @@ export interface components {
             readonly received_into_name: string;
             payer?: string;
             reference?: string;
+            /** @description The eTIMS CU invoice or ETR receipt number issued for it: tax certified */
+            etims_number?: string;
             prices_include_tax?: boolean;
             /** @description Blank: the base currency (set from a foreign account) */
             readonly currency: string;
@@ -18966,6 +18969,8 @@ export interface components {
             received_into_id: string;
             payer?: string;
             reference?: string;
+            /** @description The eTIMS CU invoice or ETR receipt number issued for it: tax certified */
+            etims_number?: string;
             prices_include_tax?: boolean;
             /**
              * Format: decimal

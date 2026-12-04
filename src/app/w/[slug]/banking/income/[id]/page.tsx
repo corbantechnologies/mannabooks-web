@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
+import { TaxCertified } from "@/components/tax-certified";
 import { Meta } from "@/components/document-view";
 import { TagsMeta } from "@/components/tag-pickers";
 import { Badge, Button, Card, ErrorState, Field, FormError, Input, Modal, PageHeader, Spinner, Table, Td } from "@/components/ui";
@@ -32,6 +33,7 @@ export default function IncomePage() {
       <Link href={`/w/${slug}/banking/income`} className="text-sm text-stone-500 hover:underline">&larr; Other income</Link>
       <PageHeader title={`Income ${r.number}`} description={r.payer} guide="other-income"
         actions={r.status === "posted" && can("banking.receive") && <Button variant="secondary" onClick={() => { voidIt.reset(); setVoiding(true); }}>Void</Button>} />
+      {r.status === "posted" && <div className="mb-4"><TaxCertified docType="other_income" id={id} side="sales" /></div>}
       <Card className="mb-4 grid gap-4 p-4 sm:grid-cols-4">
         <Meta label="Date">{fmtDate(r.income_date)}</Meta><Meta label="Into">{r.received_into_name}</Meta><Meta label="Total">{fmt(r.total)}</Meta>
         <Meta label="Status">{r.status === "void" ? <Badge>Void: {r.void_reason}</Badge> : <Badge tone="green">Posted</Badge>}</Meta>
