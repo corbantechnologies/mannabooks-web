@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
+import { TaxCertified } from "@/components/tax-certified";
 import { SupplierAdvances } from "@/components/supplier-advance";
 import { RelatedDocuments } from "@/components/related-documents";
 import { VoidLinks } from "@/components/void-links";
@@ -62,6 +63,7 @@ export default function BillPage() {
           </div>
         } />
       {b.needs_details && b.status !== "void" && <DetailsToAdd kind="bill" doc={b as never} canEdit={can("bills.create")} />}
+      {b.status !== "draft" && b.status !== "void" && <TaxCertified docType="bill" id={id} side="purchases" />}
       <RelatedDocuments kind="bill" id={id} />
       <VoidLinks kind="bill" id={id} voided={b.status === "void"} />
       <Attachments docType="bill" id={id} side="purchase" canAdd={can("bills.create")} missingEtims={b.status !== "draft" && !b.supplier_etims_number} />

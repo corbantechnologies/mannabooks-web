@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
+import { TaxCertified } from "@/components/tax-certified";
 import { Meta } from "@/components/document-view";
 import { TagsMeta } from "@/components/tag-pickers";
 import { PurchaseLinesView } from "@/components/purchase-lines";
@@ -34,6 +35,7 @@ export default function ExpensePage() {
       <Link href={`/w/${slug}/banking/expenses`} className="text-sm text-stone-500 hover:underline">&larr; Expenses</Link>
       <PageHeader title={`Expense ${e.number}`} description={e.payee || e.supplier_name || ""} guide="expenses"
         actions={e.status === "posted" && can("banking.spend") && <Button variant="secondary" onClick={() => { voidIt.reset(); setVoiding(true); }}>Void</Button>} />
+      {e.status === "posted" && <TaxCertified docType="expense" id={id} side="purchases" />}
       <Attachments docType="expense" id={id} side="purchase" canAdd={can("banking.spend")} missingEtims={e.status === "posted" && !e.supplier_etims_number && Number(e.tax_total ?? 0) > 0} />
       <Card className="mb-4 grid gap-4 p-4 sm:grid-cols-4">
         <Meta label="Date">{fmtDate(e.expense_date)}</Meta>

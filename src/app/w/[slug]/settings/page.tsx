@@ -27,7 +27,7 @@ export default function SettingsPage() {
   const p = wsPath(slug);
   const ws = context.workspace;
   const [form, setForm] = useState({
-    name: ws.name, legal_name: ws.legal_name ?? "", kra_pin: ws.kra_pin ?? "", vat_registered: !!ws.vat_registered,
+    name: ws.name, legal_name: ws.legal_name ?? "", kra_pin: ws.kra_pin ?? "", registration_number: ws.registration_number ?? "", vat_registered: !!ws.vat_registered,
     vat_number: ws.vat_number ?? "", currency: ws.currency ?? "KES", phone: ws.phone ?? "", email: ws.email ?? "",
     address: ws.address ?? "", fiscal_year_start_month: ws.fiscal_year_start_month ?? 1, timezone: ws.timezone ?? "Africa/Nairobi",
     setup_hidden: Boolean(ws.setup_hidden), email_payslips: ws.email_payslips ?? true, show_presence: (ws.show_presence ?? "supervisors") as "everyone" | "supervisors" | "off",
@@ -57,7 +57,8 @@ export default function SettingsPage() {
   if (paymentOption) return <PaymentOptions />;  // its form, as a page
   return (
     <div className="space-y-6">
-      <PageHeader title="Settings" description="Your business details appear on documents and KRA submissions." guide="workspace-settings" />
+      <PageHeader title="Settings" description="Your business details appear on documents and KRA submissions." guide="workspace-settings"
+        actions={<Link href={`/w/${slug}/settings/company-card`}><Button variant="secondary">Company profile card</Button></Link>} />
       <Card className="p-5">
         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
           <h2 className="font-semibold">Business details</h2>
@@ -65,6 +66,7 @@ export default function SettingsPage() {
             <Field label="Business name" error={fieldError(save.error, "name")}><Input required value={form.name} onChange={set("name")} /></Field>
             <Field label="Registered (legal) name" error={fieldError(save.error, "legal_name")}><Input value={form.legal_name} onChange={set("legal_name")} /></Field>
             <Field label="KRA PIN" error={fieldError(save.error, "kra_pin")}><Input value={form.kra_pin} onChange={set("kra_pin")} placeholder="P051234567X" maxLength={11} autoCapitalize="characters" className="uppercase" /></Field>
+            <Field label="Registration number" hint="Company or business registration number" error={fieldError(save.error, "registration_number")}><Input value={form.registration_number} onChange={set("registration_number")} maxLength={40} placeholder="PVT-..." /></Field>
             <Field label="Currency" error={fieldError(save.error, "currency")}><Input value={form.currency} onChange={set("currency")} maxLength={3} /></Field>
             <Field label="Phone" error={fieldError(save.error, "phone")}><Input value={form.phone} onChange={set("phone")} /></Field>
             <Field label="Email" error={fieldError(save.error, "email")}><Input type="email" value={form.email} onChange={set("email")} /></Field>

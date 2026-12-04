@@ -11396,6 +11396,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/tax-certified/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description GET ?document_type=&object_id=: whether it is tax certified. POST: mark it (with the eTIMS or ETR number) or take it off. */
+        get: operations["w_tax_certified_retrieve"];
+        put?: never;
+        /** @description GET ?document_type=&object_id=: whether it is tax certified. POST: mark it (with the eTIMS or ETR number) or take it off. */
+        post: operations["w_tax_certified_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/tax-certified/report/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description What isn't tax certified between ?from= and ?to= (default: this year so far). */
+        get: operations["w_tax_certified_report_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/tax-rates/": {
         parameters: {
             query?: never;
@@ -18023,6 +18058,21 @@ export interface components {
          */
         LoyaltyTransactionKindEnum: "earn" | "redeem" | "expire" | "adjust" | "reverse";
         /**
+         * @description * `mark` - mark
+         *     * `unmark` - unmark
+         * @enum {string}
+         */
+        MarkActionEnum: "mark" | "unmark";
+        /**
+         * @description * `invoice` - invoice
+         *     * `receipt` - receipt
+         *     * `credit_note` - credit_note
+         *     * `bill` - bill
+         *     * `expense` - expense
+         * @enum {string}
+         */
+        MarkDocumentTypeEnum: "invoice" | "receipt" | "credit_note" | "bill" | "expense";
+        /**
          * @description * `present` - Present
          *     * `half_day` - Half day
          *     * `absent` - Absent
@@ -18030,9 +18080,28 @@ export interface components {
          * @enum {string}
          */
         MarkEnum: "present" | "half_day" | "absent";
+        /**
+         * @description * `etims` - eTIMS invoice
+         *     * `etr` - ETR receipt
+         * @enum {string}
+         */
+        MarkKindEnum: "etims" | "etr";
         MarkReadRequest: {
             /** @description Blank: all of mine */
             ids?: string[];
+        };
+        MarkRequest: {
+            document_type: components["schemas"]["MarkDocumentTypeEnum"];
+            /** Format: uuid */
+            object_id: string;
+            /** @default mark */
+            action: components["schemas"]["MarkActionEnum"];
+            /** @default etims */
+            kind: components["schemas"]["MarkKindEnum"];
+            /** @default  */
+            number: string;
+            /** @default  */
+            reason: string;
         };
         /**
          * @description * `revenue` - Revenue (sales before VAT)
@@ -18547,6 +18616,8 @@ export interface components {
             readonly slug: string;
             legal_name?: string;
             kra_pin?: string;
+            /** @description Company or business registration number (e.g. PVT-...) */
+            registration_number?: string;
             vat_registered?: boolean;
             vat_number?: string;
             currency?: string;
@@ -22320,6 +22391,8 @@ export interface components {
             name?: string;
             legal_name?: string;
             kra_pin?: string;
+            /** @description Company or business registration number (e.g. PVT-...) */
+            registration_number?: string;
             vat_registered?: boolean;
             vat_number?: string;
             currency?: string;
@@ -26903,6 +26976,16 @@ export interface components {
             open_tickets: number;
             urgent_tickets: number;
         };
+        Status: {
+            certified: boolean;
+            number: string;
+            kind: string;
+            kind_label: string;
+            marked_by: string;
+            /** Format: date-time */
+            marked_at: string | null;
+            signed_by_etims: boolean;
+        };
         /**
          * @description * `active` - Active
          *     * `paused` - Paused
@@ -28453,6 +28536,8 @@ export interface components {
             readonly slug: string;
             legal_name?: string;
             kra_pin?: string;
+            /** @description Company or business registration number (e.g. PVT-...) */
+            registration_number?: string;
             vat_registered?: boolean;
             vat_number?: string;
             currency?: string;
@@ -28582,6 +28667,8 @@ export interface components {
             name: string;
             legal_name?: string;
             kra_pin?: string;
+            /** @description Company or business registration number (e.g. PVT-...) */
+            registration_number?: string;
             vat_registered?: boolean;
             vat_number?: string;
             currency?: string;
@@ -50730,6 +50817,74 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TaskPeople"];
                 };
+            };
+        };
+    };
+    w_tax_certified_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
+    w_tax_certified_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarkRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["MarkRequest"];
+                "multipart/form-data": components["schemas"]["MarkRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
+    w_tax_certified_report_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -7,6 +7,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
+import { TaxCertified } from "@/components/tax-certified";
 import { RelatedDocuments } from "@/components/related-documents";
 import { SendEmailButton } from "@/components/send-email";
 import { DocumentLines, EtimsMeta, Meta } from "@/components/document-view";
@@ -45,6 +46,7 @@ export default function CreditNotePage() {
           </div>
         }
       />
+      {c.status !== "void" && <TaxCertified docType="credit_note" id={id} side="sales" />}
       <RelatedDocuments kind="credit_note" id={id} />
       <Card className="mb-4 grid gap-4 p-4 sm:grid-cols-5">
         <Meta label="Date">{fmtDate(c.issue_date)}</Meta>

@@ -16,6 +16,10 @@
 
 Under the details, **Show the setup checklist on the overview until it's done** brings back the setup list if someone hid it.
 
+## Company profile card
+
+**Settings > Company profile card** puts the business on one page: logo, name, registration number, KRA PIN, VAT number, email, phone, address, the main bank account (the first bank in your payment options) and the other ways to pay. **Print or save as PDF**, **Copy the details**, or **Email it** to a customer or supplier who asks for them. Add the **Registration number** under Business details.
+
 ## Who's active
 
 A small dot beside your initial at the top right shows your status: **green** while you're using MannaBooks, or, with Attendance on and your time tracked, green when clocked in, **amber** on a break and **grey** when clocked out or not in yet. Click it to clock in, start or end a break, or clock out, from any page.

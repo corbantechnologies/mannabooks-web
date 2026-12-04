@@ -88,6 +88,7 @@ export const GUIDES: Guide[] = [
   { slug: "opening-balances", title: "Opening balances", summary: "Start MannaBooks with the balances you already have.", section: "Accounting", app: "/accounting/opening-balances" },
   { slug: "financial-years", title: "Financial years and months", summary: "Each month's page with its reports and actions; lock finished months and close the year.", section: "Accounting", app: "/accounting/years" },
   { slug: "currencies", title: "Currencies and exchange rates", summary: "Documents, payments and bank accounts in other currencies, rates, and exchange gains and losses.", section: "Accounting", app: "/accounting/currencies" },
+  { slug: "tax-certification", title: "Tax certification", summary: "Mark sales and purchases tax certified (eTIMS or ETR) and see who to follow up before filing.", section: "Accounting", app: "/accounting/tax-certification" },
   { slug: "tax-rates", title: "Tax rates", summary: "VAT, withholding taxes and KRA eTIMS codes.", section: "Accounting", app: "/accounting/tax-rates" },
   { slug: "trial-balance", title: "Trial balance", summary: "Every balance on a date, and proof the books balance.", section: "Accounting", app: "/accounting/trial-balance" },
   { slug: "approvals", title: "Approvals", summary: "Approval chains for orders, vouchers, payroll and budgets.", section: "Control", app: "/approvals" },

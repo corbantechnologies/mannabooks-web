@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Printer } from "lucide-react";
 import { useParams } from "next/navigation";
 
+import { TaxCertified } from "@/components/tax-certified";
 import { Button, ErrorState, Spinner } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { METHODS, etimsVisible } from "@/lib/api/sales";
@@ -26,6 +27,7 @@ export default function SlipPage() {
         <Button variant="secondary" onClick={() => history.back()}>Back</Button>
         <Button onClick={() => window.print()}><Printer className="h-4 w-4" /> Print</Button>
       </div>
+      {r.status !== "void" && <div className="mx-auto mb-4 max-w-md print:hidden"><TaxCertified docType="receipt" id={id} side="sales" /></div>}
       <article className="mx-auto w-[80mm] bg-white p-3 font-mono text-[11px] leading-snug text-black shadow print:shadow-none">
         <div className="text-center">
           <p className="text-sm font-bold">{ws.legal_name || ws.name}</p>
