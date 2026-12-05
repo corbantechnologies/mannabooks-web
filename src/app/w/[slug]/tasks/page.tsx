@@ -1,11 +1,11 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import { ChevronRight, Plus, Rows3 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 
 import { ask } from "@/components/confirm";
@@ -39,9 +39,21 @@ export default function TasksPage() {
     try { return localStorage.getItem("mannabooks.tasks-view") === "board" ? "board" : "list"; } catch { return "list"; }
   });
   const chooseView = (v: "list" | "board") => { setView(v); try { localStorage.setItem("mannabooks.tasks-view", v); } catch { /* just for now */ } };
+  // a search looks through every task on the server (open and finished, of any date), not just the ones already loaded
+  const [search, setSearch] = useState(filters.q.trim());
+  useEffect(() => { const id = setTimeout(() => setSearch(filters.q.trim()), 350); return () => clearTimeout(id); }, [filters.q]);
   const q = useQuery({
-    queryKey: ["tasks", slug, box, openOnly], enabled: box !== "insights" && box !== "waiting",
-    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/tasks/", { params: { path: { workspace: slug }, query: { box, open: openOnly, page_size: 200 } as never } })),
+    queryKey: ["tasks", slug, box, openOnly, search], enabled: box !== "insights" && box !== "waiting", placeholderData: keepPreviousData,
+    queryFn: async () => {
+      const results: Task[] = [];
+      for (let page = 1; page <= 25; page++) {  // every page, up to 5,000 tasks
+        const r = unwrap(await api.GET("/api/v1/w/{workspace}/tasks/", { params: { path: { workspace: slug },
+          query: { box, open: openOnly && !search, page_size: 200, page, ...(search ? { search } : {}) } as never } }));
+        results.push(...(r.results as Task[]));
+        if (!r.next) break;
+      }
+      return { results };
+    },
   });
   const toCheck = useQuery({
     queryKey: ["tasks", slug, "to_check", true],
