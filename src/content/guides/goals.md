@@ -31,8 +31,11 @@ Who can set what:
 | Tasks done on time | The share of finished tasks done by their deadline |
 | Milestones | A checklist: reached when every step is ticked |
 | A number you update | Anything else. Check in with the new figure |
+| An amount you update | Money the books can't measure, such as saving for a purchase or paying off a bill. Check in with the amount so far |
 
-Money goals can be narrowed to one **project** or **cost centre**. A department's money goal counts that department's documents (and its cost centres'). Personal goals can't be measured from the books; use deals won, invoices issued, tasks on time, milestones or a number.
+Money goals can be narrowed to one **project** or **cost centre**. A department's money goal counts that department's documents (and its cost centres'). Personal goals can't be measured from the books; use deals won, invoices issued, tasks on time, milestones, a number or an amount you update.
+
+Revenue, profit, costs and cash collected come from the books by themselves: you can't type their figure. For money you track yourself, such as putting money aside for new equipment, choose **An amount you update**.
 
 People without access to reports see how far along a money goal is (as a percentage) but not the figures.
 
@@ -46,11 +49,11 @@ Each goal has two bars: **Done**, how far along it is (coloured by how it's goin
 
 For a limit, such as costs, it is **behind** once it goes over and **at risk** when spending runs ahead of the time gone. Tasks done on time is judged against its target directly.
 
-When the period ends, a goal shows as **Achieved** or **Missed**. A goal that no longer matters can be **dropped**, with a reason; it can be opened again.
+When the period ends, a goal shows as **Achieved** or **Missed** by itself. You don't have to wait: from **Actions** on the goal, choose **Mark achieved** or **Mark missed** at any time, for example once the fridge is bought. A goal that no longer matters can be **dropped**, with a reason. Any of these can be undone with **Open again**.
 
 ## Check-ins and milestones
 
-**Check in** on a goal to say how it is going. For a number you update, give the new figure there. For milestones, tick each step as it is done; whoever looks after the goal can add, change or remove steps.
+**Check in** on a goal to say how it is going. For a number or an amount you update, give the new figure there. For milestones, tick each step as it is done; whoever looks after the goal can add, change or remove steps.
 
 The goals that help reach a bigger goal are listed on it, so you can see the company goal and every department and personal goal under it.
 

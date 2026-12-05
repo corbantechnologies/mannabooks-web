@@ -1,12 +1,13 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Pencil, Plus, Trash2, Loader2 } from "lucide-react";
+import { ArrowLeft, Plus, Trash2, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
+import { ActionMenu } from "@/components/action-menu";
 import { ask } from "@/components/confirm";
 import { GoalCard } from "@/components/goal-card";
 import { GoalReviewCard } from "@/components/goal-review";
@@ -48,8 +49,9 @@ export default function GoalPage() {
     onSuccess: (g) => { saved(g); setNote(""); setValue(""); toast.success("Checked in"); },
   });
   const close = useMutation({
-    mutationFn: async (outcome: "dropped" | "") => unwrap(await api.POST("/api/v1/w/{workspace}/goals/{id}/close/", { ...path, body: { outcome, reason } })),
-    onSuccess: (g) => { saved(g); setDropping(false); setReason(""); },
+    mutationFn: async (outcome: "achieved" | "missed" | "dropped" | "") => unwrap(await api.POST("/api/v1/w/{workspace}/goals/{id}/close/", { ...path, body: { outcome, reason } })),
+    onSuccess: (g, outcome) => { saved(g); setDropping(false); setReason(""); toast.success(outcome === "achieved" ? "Marked achieved" : outcome === "missed" ? "Marked missed" : outcome === "dropped" ? "Dropped" : "Open again"); },
+    onError: (e) => toast.error(e.message),
   });
   const remove = useMutation({
     mutationFn: async () => { await api.DELETE("/api/v1/w/{workspace}/goals/{id}/", path); },
@@ -75,16 +77,15 @@ export default function GoalPage() {
           {g.parent_id && <p className="mt-1 text-sm">Helps reach <Link className="text-brand-700 hover:underline" href={`/w/${slug}/goals/${g.parent_id}`}>{g.parent_title}</Link></p>}
         </div>
         {g.can_manage && (
-          <div className="flex flex-wrap gap-2">
-            <Link href={`/w/${slug}/goals/${g.id}/edit`}><Button variant="secondary"><Pencil className="h-4 w-4" /> Change</Button></Link>
-            {g.outcome === "dropped"
-              ? <Button variant="secondary" loading={close.isPending} onClick={() => close.mutate("")}>Open again</Button>
-              : <Button variant="secondary" onClick={() => setDropping(true)}>Drop</Button>}
-            <Button variant="ghost" className="text-red-600" loading={remove.isPending}
-              onClick={() => void ask(`Delete the goal ${g.title}? Its milestones and check-ins go too.`, { confirmLabel: "Delete goal", danger: true }).then((ok) => ok && remove.mutate())}>
-              <Trash2 className="h-4 w-4" />
-            </Button>
-          </div>
+          <ActionMenu primary label="Actions" actions={[
+            { label: "Change", href: `/w/${slug}/goals/${g.id}/edit` },
+            ...(g.outcome ? [{ label: "Open again", onClick: () => close.mutate("") }] : [
+              { label: "Mark achieved", onClick: () => close.mutate("achieved") },
+              { label: "Mark missed", onClick: () => close.mutate("missed") },
+              { label: "Drop", onClick: () => setDropping(true) },
+            ]),
+            { label: "Delete", danger: true, onClick: () => void ask(`Delete the goal ${g.title}? Its milestones and check-ins go too.`, { confirmLabel: "Delete goal", danger: true }).then((ok) => ok && remove.mutate()) },
+          ]} />
         )}
       </div>
 
@@ -136,8 +137,8 @@ export default function GoalPage() {
           <h2 className="text-sm font-semibold">Check-ins</h2>
           {onIt && g.outcome !== "dropped" && (
             <form className="mt-2 space-y-2" onSubmit={(e) => { e.preventDefault(); checkIn.mutate(); }}>
-              {g.measure === "manual" && (
-                <Field label={`New figure${g.unit ? ` (${g.unit})` : ""}`}><Input type="number" inputMode="decimal" step="any" value={value} onChange={(e) => setValue(e.target.value)} /></Field>
+              {(g.measure === "manual" || g.measure === "amount") && (
+                <Field label={g.measure === "amount" ? `Amount so far (${context.workspace.currency})` : `New figure${g.unit ? ` (${g.unit})` : ""}`}><Input type="number" inputMode="decimal" step="any" value={value} onChange={(e) => setValue(e.target.value)} /></Field>
               )}
               <Textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="How it is going, what is in the way" />
               <FormError error={checkIn.error} />

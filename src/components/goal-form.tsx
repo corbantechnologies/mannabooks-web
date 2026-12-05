@@ -46,6 +46,7 @@ export function GoalForm({ goal, parentId }: { goal?: GoalDetail; parentId?: str
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/goals/", { params: { path: { workspace: slug }, query: { when: "now" } } })),
   });
   const measure = MEASURES.find((m) => m.value === f.measure) ?? MEASURES[0];
+  const books = !!measure.money && f.measure !== "amount";  // measured from the books, so it can be narrowed to a project or cost centre
   const allowed = MEASURES.filter((m) => f.level !== "person" || m.person);
   const save = useMutation({
     mutationFn: async () => {
@@ -56,7 +57,7 @@ export function GoalForm({ goal, parentId }: { goal?: GoalDetail; parentId?: str
         department_id: f.level === "department" ? f.department_id || null : null,
         owner_id: f.level === "person" ? f.owner_id || null : f.owner_id || null,
         parent_id: f.parent_id || null,
-        project_id: measure.money ? f.project_id || null : null, cost_center_id: measure.money ? f.cost_center_id || null : null,
+        project_id: books ? f.project_id || null : null, cost_center_id: books ? f.cost_center_id || null : null,
         ...(goal ? {} : { milestones: f.measure === "milestones" ? f.milestones.split("\n") : [] }),
       };
       return goal
@@ -143,12 +144,12 @@ export function GoalForm({ goal, parentId }: { goal?: GoalDetail; parentId?: str
                 {f.measure === "manual" && <Field label="Unit" hint="clients, units, %..."><Input value={f.unit} onChange={set("unit")} /></Field>}
               </>
             )}
-            {measure.money && f.level !== "person" && projects.length > 0 && (
+            {books && f.level !== "person" && projects.length > 0 && (
               <Field label="Only this project" hint="Optional"><Select value={f.project_id} onChange={set("project_id")}>
                 <option value="">All</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </Select></Field>
             )}
-            {measure.money && f.level !== "person" && centres.length > 0 && (
+            {books && f.level !== "person" && centres.length > 0 && (
               <Field label="Only this cost centre" hint="Optional"><Select value={f.cost_center_id} onChange={set("cost_center_id")}>
                 <option value="">All</option>{centres.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </Select></Field>
@@ -159,7 +160,7 @@ export function GoalForm({ goal, parentId }: { goal?: GoalDetail; parentId?: str
               <Textarea rows={4} value={f.milestones} onChange={set("milestones")} placeholder={"Choose the venue\nSend the invitations\nRun the event"} />
             </Field>
           )}
-          {f.level === "department" && measure.money && <p className="text-xs text-stone-500">Measured from the books for the department&apos;s documents (and its cost centres).</p>}
+          {f.level === "department" && books && <p className="text-xs text-stone-500">Measured from the books for the department&apos;s documents (and its cost centres).</p>}
         </Card>
         <FormError error={save.error} />
         <div className="sticky bottom-0 z-10 flex justify-end gap-2 rounded-lg border border-stone-200 bg-white/95 px-4 py-3 backdrop-blur">

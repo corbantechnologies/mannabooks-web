@@ -15,6 +15,7 @@ export const MEASURES: { value: string; label: string; hint: string; money?: boo
   { value: "tasks_on_time", label: "Tasks done on time (%)", hint: "Share of finished tasks done by their deadline", person: true },
   { value: "milestones", label: "Milestones", hint: "A checklist: reached when every step is ticked", person: true },
   { value: "manual", label: "A number you update", hint: "Anything else: check in with the new figure", person: true },
+  { value: "amount", label: "An amount you update", hint: "Money the books can't measure, such as saving for a purchase or paying off a bill: check in with the amount so far", money: true, person: true },
 ];
 
 export const STATUS_TONE: Record<string, "green" | "amber" | "red" | "stone" | "blue"> = {

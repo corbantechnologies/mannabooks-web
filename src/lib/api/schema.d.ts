@@ -5239,7 +5239,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Drop a goal that no longer matters (with a reason), or open it again. Achieved or missed is worked out at the end. */
+        /**
+         * @description Mark a goal achieved or missed now, drop one that no longer matters (with a reason), or open it again. Left open,
+         *     achieved or missed is worked out at the end of its period.
+         */
         post: operations["w_goals_close_create"];
         delete?: never;
         options?: never;
@@ -18588,9 +18591,10 @@ export interface components {
          *     * `tasks_on_time` - Tasks done on time (%)
          *     * `milestones` - Milestones (a checklist)
          *     * `manual` - A number you update
+         *     * `amount` - An amount you update
          * @enum {string}
          */
-        MeasureEnum: "revenue" | "costs" | "profit" | "cash_collected" | "new_customers" | "deals_won" | "invoices_issued" | "tasks_on_time" | "milestones" | "manual";
+        MeasureEnum: "revenue" | "costs" | "profit" | "cash_collected" | "new_customers" | "deals_won" | "invoices_issued" | "tasks_on_time" | "milestones" | "manual" | "amount";
         Meeting: {
             /** Format: uuid */
             readonly id: string;
@@ -19460,11 +19464,13 @@ export interface components {
             revenue_stream_id?: string | null;
         };
         /**
-         * @description * `dropped` - Dropped
+         * @description * `achieved` - Achieved
+         *     * `missed` - Missed
+         *     * `dropped` - Dropped
          *     * `` - Open again
          * @enum {string}
          */
-        OutcomeEnum: "dropped";
+        OutcomeEnum: "achieved" | "missed" | "dropped";
         Owner: {
             /** Format: uuid */
             readonly id: string;
