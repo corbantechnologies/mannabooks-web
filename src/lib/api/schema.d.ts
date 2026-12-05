@@ -6501,6 +6501,24 @@ export interface paths {
         patch: operations["w_members_partial_update"];
         trace?: never;
     };
+    "/api/v1/w/{workspace}/members/me/preferences/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Your own preferences in this business. */
+        get: operations["w_members_me_preferences_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Your own preferences in this business. */
+        patch: operations["w_members_me_preferences_partial_update"];
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/menu-pins/": {
         parameters: {
             query?: never;
@@ -9378,6 +9396,151 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/report-center/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Every report this person may see, by module, with saved views and schedules. */
+        get: operations["w_report_center_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/report-center/custom/run/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description A custom report: POST {source, columns, group_by, conditions} with ?from=&to= (and ?format=pdf|xlsx). */
+        post: operations["w_report_center_custom_run_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/report-center/run/{key}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description One ready-made report: ?from=&to=&compare=previous|last_year and its filters; ?format=pdf|xlsx to download. */
+        get: operations["w_report_center_run_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/report-center/saved/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        post: operations["w_report_center_saved_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/report-center/saved/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        delete: operations["w_report_center_saved_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/report-center/schedules/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        post: operations["w_report_center_schedules_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/report-center/schedules/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        delete: operations["w_report_center_schedules_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         */
+        patch: operations["w_report_center_schedules_partial_update"];
         trace?: never;
     };
     "/api/v1/w/{workspace}/report-requests/": {
@@ -16209,6 +16372,12 @@ export interface components {
             readonly updated_at: string;
         };
         /**
+         * @description * `pdf` - pdf
+         *     * `xlsx` - xlsx
+         * @enum {string}
+         */
+        FileFormatEnum: "pdf" | "xlsx";
+        /**
          * @description * `return` - Filed return
          *     * `acknowledgement` - KRA acknowledgement
          *     * `receipt` - Payment receipt
@@ -22251,6 +22420,10 @@ export interface components {
             receipt_footer?: string;
             is_active?: boolean;
         };
+        PatchedPrefsRequest: {
+            /** @description Reminders and alerts by email too (the bell always shows them) */
+            email_alerts?: boolean;
+        };
         PatchedPriceListRequest: {
             name?: string;
             description?: string;
@@ -24476,6 +24649,10 @@ export interface components {
          * @enum {string}
          */
         PositionEnum: "next" | "previous";
+        Prefs: {
+            /** @description Reminders and alerts by email too (the bell always shows them) */
+            email_alerts: boolean;
+        };
         Presence: {
             /** @description Used MannaBooks in the last five minutes */
             active: boolean;
@@ -26747,6 +26924,49 @@ export interface components {
             tax_rate_id?: string | null;
             /** Format: uuid */
             account_id?: string;
+        };
+        Saved: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            /** @description A ready-made report's key, or custom */
+            report_key: string;
+            /** @description filters, period, compare; custom: source, columns, group_by, conditions */
+            params?: unknown;
+            /** @description Everyone who may see the report sees this saved view */
+            shared?: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        SavedRequest: {
+            name: string;
+            /** @description A ready-made report's key, or custom */
+            report_key: string;
+            /** @description filters, period, compare; custom: source, columns, group_by, conditions */
+            params?: unknown;
+            /** @description Everyone who may see the report sees this saved view */
+            shared?: boolean;
+        };
+        /**
+         * @description * `daily` - Every day (yesterday)
+         *     * `weekly` - Every Monday (last week)
+         *     * `monthly` - On the 1st (last month)
+         *     * `quarterly` - After each quarter
+         *     * `yearly` - After each year
+         * @enum {string}
+         */
+        ScheduleFrequencyEnum: "daily" | "weekly" | "monthly" | "quarterly" | "yearly";
+        ScheduleRequest: {
+            report_key: string;
+            /** Format: uuid */
+            saved_id?: string | null;
+            params?: unknown;
+            frequency: components["schemas"]["ScheduleFrequencyEnum"];
+            recipient_ids?: string[];
+            /** @default  */
+            extra_emails: string;
+            /** @default pdf */
+            file_format: components["schemas"]["FileFormatEnum"];
         };
         ScheduleRow: {
             year: number;
@@ -41772,6 +41992,54 @@ export interface operations {
             };
         };
     };
+    w_members_me_preferences_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Prefs"];
+                };
+            };
+        };
+    };
+    w_members_me_preferences_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPrefsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPrefsRequest"];
+                "multipart/form-data": components["schemas"]["PatchedPrefsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Prefs"];
+                };
+            };
+        };
+    };
     w_menu_pins_update: {
         parameters: {
             query?: never;
@@ -47318,6 +47586,183 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PaginatedReminderLogList"];
                 };
+            };
+        };
+    };
+    w_report_center_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_report_center_custom_run_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_report_center_run_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_report_center_saved_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavedRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SavedRequest"];
+                "multipart/form-data": components["schemas"]["SavedRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Saved"];
+                };
+            };
+        };
+    };
+    w_report_center_saved_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_report_center_schedules_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ScheduleRequest"];
+                "multipart/form-data": components["schemas"]["ScheduleRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_report_center_schedules_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_report_center_schedules_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

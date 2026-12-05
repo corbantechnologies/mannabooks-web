@@ -24,6 +24,7 @@ export const GUIDES: Guide[] = [
   { slug: "bulk-money", title: "Catch up in bulk", summary: "Record months of past money in and out in one sitting: paid invoices and bills made for you, details added later.", section: "Start here", app: "/sales/payments/bulk" },
   { slug: "my-day", title: "My day", summary: "Your daily checklist on the Overview: what's waiting, the tasks you take for today, and lines of your own.", section: "Start here" },
   { slug: "analytics", title: "Analytics", summary: "What needs attention this month, next month or any dates: sales, quotes waiting, money owed both ways, cash.", section: "Start here", app: "/analytics" },
+  { slug: "reports", title: "Reports", summary: "Every report by module: any period, compare, filter, drill down, PDF and Excel, saved views, schedules and custom reports.", section: "Start here", app: "/reports" },
   { slug: "help-and-feedback", title: "Help and feedback", summary: "Ask MannaBooks a question, report a problem or send an idea.", section: "Start here", app: "/help" },
   { slug: "import-and-export", title: "Import and export", summary: "Bring in customers, suppliers, products and opening balances from a spreadsheet; export any list.", section: "Organisation", app: "/data" },
   { slug: "company-groups", title: "Company groups", summary: "Several businesses reported together, with sales and loans between them taken out.", section: "Accounting" },

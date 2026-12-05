@@ -111,3 +111,7 @@ Everything is set by the business, under **Attendance > Settings** (needs *Atten
 - **Extra hours** and **Alerts**, as above.
 - **Office networks:** the office's internet addresses. Open the page on the office Wi-Fi and click **Add this network**, or type an address or range. If your internet provider changes the office's address, add the new one.
 - **Departments and people with their own hours:** a department or one person can have their own pattern, hours, grace or break, and a person can be tracked or not whatever their type. Blank boxes follow the level above.
+
+## Leave and stand-ins
+
+Nobody on leave during the week, or away with an approved stand-in, gets the weekly hours email.

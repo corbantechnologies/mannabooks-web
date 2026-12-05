@@ -50,7 +50,12 @@ Workspaces created before modules existed have everything switched on.
 
 ## Add-ons
 
-**Add-ons** are extra parts of MannaBooks you switch on when you need them. **Documents** (your own templates, signatories, PDF and Word downloads, and the document library) is free until **31 January 2027**. **Switch on** adds it to the menu for everyone; **Switch off** hides it, and its documents and files stay.
+**Organisation > Add-ons** lists the extra parts of MannaBooks you switch on when you need them, each free until **31 January 2027**:
+
+- **People:** attendance (clocking in and out, who's in, the day register, shifts and rotas, corrections, alerts, timesheets and pay from attendance). Businesses already using attendance have it switched on.
+- **Documents:** your own templates, signatories, PDF and Word downloads, and the document library.
+
+**Switch on** adds it to the menu for everyone; **Switch off** hides it, and its records stay.
 
 ## Numbering
 

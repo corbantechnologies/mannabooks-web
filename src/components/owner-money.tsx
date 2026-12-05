@@ -76,6 +76,19 @@ export function OwnerMoneyModal({ ownerId, onClose }: { ownerId?: string; onClos
               </Select>
             </Field>
           )}
+          {(() => {
+            // repaying a loan: show what is still owed on it, so the repayment is checked against the loan
+            const o = (owners.data?.results ?? []).find((x) => x.id === form.owner_id);
+            const which = form.kind === "loan_in_repaid" ? "owed_to" : form.kind === "loan_out_repaid" ? "owed_by" : null;
+            const left = which && o ? Number((o.balances as Record<string, string>)[which] ?? 0) : null;
+            return left !== null && (
+              <p className="rounded-md bg-stone-50 px-3 py-2 text-sm text-stone-700">
+                {which === "owed_to" ? "The business still owes them" : "They still owe the business"} <strong className="font-mono">{left.toLocaleString("en-KE", { minimumFractionDigits: 2 })}</strong> on loans.
+                {left > 0 && <button type="button" className="ml-2 text-brand-700 hover:underline" onClick={() => setForm((p) => ({ ...p, amount: String(left) }))}>Repay it all</button>}
+                {Number(form.amount) > left && left >= 0 && <span className="block text-xs text-amber-700">That is more than the loan balance.</span>}
+              </p>
+            );
+          })()}
           <Field label={foreign ? `Amount (${foreign})` : "Amount"} error={fieldError(save.error, "amount")}><Input required inputMode="decimal" value={form.amount} onChange={set("amount")} /></Field>
           <RateField currency={foreign} rate={form.exchange_rate} onRate={(v) => setForm((p) => ({ ...p, exchange_rate: v }))} />
           <Field label="Date"><Input type="date" value={form.transaction_date} onChange={set("transaction_date")} /></Field>

@@ -50,3 +50,7 @@ The **Overview** is yours to arrange. Choose **Customise** to add, remove and re
 - The **Guide** button on each page opens the guide for that page.
 - **Switch workspace** at the top takes you back to your list of businesses.
 - Under your name (top right): **My account** to change your password or your sign-in email (a link goes to the new address, and the email changes only once you open it), and **Sign out**.
+
+## Alert emails
+
+Reminders and alerts (approvals, attendance, leave, advances, meetings) show in the bell and also come by email. To stop the emails from one business, open your name at the top right and untick **Email me reminders and alerts**. The bell keeps showing them. Each business remembers its own choice.

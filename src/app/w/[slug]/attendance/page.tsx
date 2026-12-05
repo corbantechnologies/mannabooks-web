@@ -26,13 +26,20 @@ type Tab = "mine" | "now" | "register" | "corrections" | "months" | "hours" | "s
 /** Attendance: your own days, Who's in now and the day register for your team, and corrections to decide. */
 export default function AttendancePage() {
   const [shiftForm] = useFormParam("shift");
-  const { slug, can } = useWorkspace();
+  const { slug, can, context } = useWorkspace();
   const params = useSearchParams();
-  const me = useQuery({ queryKey: ["attendance-me", slug], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/attendance/me/", wsPath(slug))) });
+  const me = useQuery({ queryKey: ["attendance-me", slug], enabled: ((context.workspace.addons ?? []) as string[]).includes("people"), queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/attendance/me/", wsPath(slug))) });
   const lead = me.data?.can_approve ?? false;
   const [tab, setTab] = useState<Tab>(() => (params.get("tab") as Tab) || "mine");
   const tabs: [Tab, string][] = [["mine", "My days"], ...(lead ? [["now", "Who's in now"], ["register", "Day register"], ["corrections", "Corrections"]] as [Tab, string][] : []),
     ["months", lead ? "Months" : "My months"], ["hours", "Hours vs pay"], ...((lead || can("attendance.manage")) ? [["shifts", "Shifts"]] as [Tab, string][] : [])];
+  const peopleOn = ((context.workspace.addons ?? []) as string[]).includes("people");
+  if (!peopleOn) return (
+    <div className="w-full">
+      <PageHeader title="Attendance" guide="attendance" description="Part of the People add-on, free until 31 January 2027." />
+      <Card><EmptyState title="The People add-on is off">{can("workspace.manage") ? <Link className="text-brand-700 hover:underline" href={`/w/${slug}/add-ons`}>Switch it on in Add-ons</Link> : "Ask an admin to switch it on in Add-ons."}</EmptyState></Card>
+    </div>
+  );
   if (shiftForm) return <AttendanceShifts />;  // a shift, as a page
   if (me.isLoading) return <Spinner />;
   if (me.error) return <ErrorState error={me.error} />;

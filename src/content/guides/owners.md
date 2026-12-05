@@ -67,3 +67,7 @@ Added to your chart of accounts the first time they are needed:
 The balance sheet shows the totals. Each person's page shows their share, and **Print** gives you their statement.
 
 Recording needs the **Owners and directors** permission, which accountants and admins have.
+
+## Repaying a loan
+
+When you record **Loan repaid to them** or **Loan repaid by them**, the form shows what is still owed on that person's loans, with **Repay it all**, and warns if the amount is more than the balance.

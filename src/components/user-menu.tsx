@@ -85,6 +85,7 @@ export function UserMenu() {
           <Link href="/account" onClick={() => setOpen(false)} className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-stone-50">
             <UserRound className="h-4 w-4" /> My account
           </Link>
+          {slug && <EmailToggle slug={slug} />}
           {installer.can && (
             <button type="button" onClick={() => { setOpen(false); void installer.install(); }} className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-stone-50">
               <Download className="h-4 w-4" /> Install the app
@@ -107,5 +108,24 @@ export function UserMenu() {
         </div>
       )}
     </div>
+  );
+}
+
+/** In a business: whether its reminders and alerts also come by email (the bell always shows them). */
+function EmailToggle({ slug }: { slug: string }) {
+  const q = useQuery({
+    queryKey: ["my-preferences", slug],
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/members/me/preferences/", { params: { path: { workspace: slug } } })) as unknown as { email_alerts: boolean },
+  });
+  const save = useMutation({
+    mutationFn: async (on: boolean) => unwrap(await api.PATCH("/api/v1/w/{workspace}/members/me/preferences/", { params: { path: { workspace: slug } }, body: { email_alerts: on } as never })),
+    onSuccess: (_r, on) => { void q.refetch(); toast.success(on ? "Alerts will come by email too" : "No more alert emails from this business; the bell still shows them"); },
+  });
+  if (!q.data) return null;
+  return (
+    <label className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm hover:bg-stone-50">
+      <input type="checkbox" checked={q.data.email_alerts} disabled={save.isPending} onChange={(e) => save.mutate(e.target.checked)} />
+      Email me reminders and alerts
+    </label>
   );
 }

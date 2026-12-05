@@ -77,10 +77,10 @@ export default function SubmissionPage() {
       )}
       {s.can_review && (
         <Card className="mt-4 space-y-3 p-4">
-          <h2 className="text-sm font-semibold">Review</h2>
-          <Field label="Comment" hint="Needed if you send it back."><Textarea rows={3} value={comment} onChange={(e) => setComment(e.target.value)} /></Field>
+          <h2 className="text-sm font-semibold">{s.status === "accepted" ? "Found something after accepting it?" : "Review"}</h2>
+          <Field label="Comment" hint={s.status === "accepted" ? "Say what needs to change: it goes back to them, like a task." : "Needed if you send it back."}><Textarea rows={3} value={comment} onChange={(e) => setComment(e.target.value)} /></Field>
           <FormError error={review.error} />
-          <div className="flex justify-end gap-2"><Button variant="secondary" loading={review.isPending} onClick={() => review.mutate("returned")}>Send back</Button><Button loading={review.isPending} onClick={() => review.mutate("accepted")}>Accept</Button></div>
+          <div className="flex justify-end gap-2"><Button variant="secondary" loading={review.isPending} onClick={() => review.mutate("returned")}>Send back</Button>{s.status !== "accepted" && <Button loading={review.isPending} onClick={() => review.mutate("accepted")}>Accept</Button>}</div>
         </Card>
       )}
     </div>

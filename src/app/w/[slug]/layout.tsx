@@ -24,6 +24,7 @@ import {
   Tags,
   Target,
   BadgeCheck,
+  Puzzle,
   CalendarDays,
   Wallet as WalletIcon,
   UserRound,
@@ -114,6 +115,7 @@ const NAV: { section: string | null; items: NavItem[] }[] = [
     { href: "", label: "Overview", icon: LayoutDashboard, perm: null },
     { href: "/coming-up", label: "Coming up", icon: CalendarClock, perm: null },
     { href: "/analytics", label: "Analytics", icon: ChartNoAxesCombined, perm: null },
+      { href: "/reports", label: "Reports", icon: FileBarChart, perm: null },
     { href: "/my-department", label: "My department", icon: Network, perm: null },
     { href: "/all-departments", label: "All departments", icon: Network, perm: ["reports.view"] },
     { href: "/my-team", label: "My team", icon: UsersRound, perm: null },
@@ -259,6 +261,7 @@ const NAV: { section: string | null; items: NavItem[] }[] = [
       { href: "/departments", label: "Departments", icon: Network, perm: ["departments.view"] },
       { href: "/branches", label: "Branches", icon: Building, perm: ["branches.view"] },
       { href: "/registers", label: "Registers", icon: ClipboardList, perm: null },
+      { href: "/add-ons", label: "Add-ons", icon: Puzzle, perm: null },
       { href: "/team", label: "Team and access", icon: UserCog, perm: ["members.view"] },
       { href: "/roles", label: "Roles", icon: ShieldCheck, perm: ["roles.view"] },
       { href: "/approvals/rules", label: "Approval rules", icon: ListChecks, perm: ["approvals.view"] },
@@ -362,6 +365,7 @@ export default function WorkspaceLayout({ children }: { children: React.ReactNod
   const switchedOn = (context.workspace.modules ?? []) as string[];  // empty: every module is on
   const allowed = (item: NavItem) =>
     (item.href !== "/etims" || context.etims_enabled) &&
+    (item.href !== "/attendance" || ((context.workspace.addons ?? []) as string[]).includes("people") || grants(context.permissions, "workspace.manage")) &&  // the People add-on
     (item.href !== "/documents" || ((context.workspace.addons ?? []) as string[]).includes("documents") || grants(context.permissions, "workspace.manage")) &&  // the Documents add-on: admins see it to switch it on
     (item.href !== "/my-department" || (context.headed_departments ?? []).length > 0) && // only for department heads
     (item.href !== "/all-departments" || !context.limited_department) && // the whole business: not for someone limited to one department
