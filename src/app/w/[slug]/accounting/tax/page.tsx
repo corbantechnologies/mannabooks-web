@@ -15,15 +15,23 @@ import { api, unwrap } from "@/lib/api/client";
 import { useFiscalYears } from "@/lib/api/control";
 import { FILING_STATUS, TAX_TYPES, type Filing } from "@/lib/api/tax";
 import { fmt, fmtDate } from "@/lib/format";
+import { monthName } from "@/lib/period";
 import { useWorkspace } from "@/lib/workspace";
 
 type Computation = {
   fiscal_year_id: string; fiscal_year: string; from: string; to: string; regime: string; regime_label: string; rate: string; revenue: string; sales: string;
   net_profit: string; tax_in_books: string; profit_before_tax: string; depreciation: string; non_deductible: { account_id: string; name: string; code: string; amount: string }[];
   other_additions: string; capital_allowances: string; other_deductions: string; taxable_profit: string; tax: string; withholding_credits: string;
-  withholding_from_books: boolean; paid: string; balance: string; posted_amount: string | null; notes: string; instalments: { due: string; amount: string }[];
+  withholding_from_books: boolean; paid: string; balance: string; posted_amount: string | null; notes: string;
+  instalments: { number: number; due: string; amount: string; file_id: string | null; paid: string; left: string }[];
   balance_due: string; return_due: string;
 };
+type DueNow = { tax_type: string; label: string; period_start: string; period_end: string; estimate: string | null; how: string; due_date: string | null; file_id: string | null };
+type Estimate = { amount: string | null; how: string; due_date: string | null; fiscal_year_id: string | null };
+type Settings = { regime: string; corporation_rate: string; turnover_rate: string; instalments: boolean; non_deductible_account_ids: string[]; obligations: string[]; due_days: Record<string, number> };
+const OBLIGATIONS: [string, string, string][] = [["income_tax", "Income tax", "Corporation or turnover tax, as chosen above"], ["vat", "VAT", "Monthly return"],
+  ["paye", "PAYE", "Monthly, from the payroll"], ["withholding", "Withholding tax", "Monthly, on supplier payments"]];
+
 /** Tax: income tax from the books, its instalments, and a tax file for every return with payments, balance and documents. */
 export default function TaxPage() {
   const { slug, can } = useWorkspace();
@@ -67,8 +75,8 @@ function IncomeTax({ manage }: { manage: boolean }) {
     onSuccess: () => { toast.success("Adjustments saved"); setAdj(null); void q.refetch(); },
   });
   const act = useMutation({
-    mutationFn: async (action: "post" | "make_file") => unwrap(await api.POST("/api/v1/w/{workspace}/tax/income-tax/", { params: { path: { workspace: slug }, query: (fy ? { fiscal_year: fy } : {}) as never }, body: { action } as never })),
-    onSuccess: (r, a) => { if (a === "make_file") router.push(`/w/${slug}/accounting/tax/files/${(r as unknown as { id: string }).id}`); else { toast.success("Tax charge posted to the books"); void q.refetch(); } },
+    mutationFn: async (action: "post" | "make_file" | "instalment_files") => unwrap(await api.POST("/api/v1/w/{workspace}/tax/income-tax/", { params: { path: { workspace: slug }, query: (fy ? { fiscal_year: fy } : {}) as never }, body: { action } as never })),
+    onSuccess: (r, a) => { if (a === "make_file") router.push(`/w/${slug}/accounting/tax/files/${(r as unknown as { id: string }).id}`); else { toast.success(a === "post" ? "Tax charge posted to the books" : "Instalment tax files opened"); void q.refetch(); } },
     onError: (e) => toast.error(e.message),
   });
   if (q.isLoading) return <Spinner />;
@@ -117,11 +125,27 @@ function IncomeTax({ manage }: { manage: boolean }) {
         <div className="space-y-4">
           {c.instalments.length > 0 && (
             <Card>
-              <h2 className="border-b border-stone-200 px-4 py-2.5 text-sm font-semibold">Instalments (a quarter of this year&apos;s estimate each)</h2>
-              <Table head={["Due", "Amount"]}>{c.instalments.map((i) => <tr key={i.due}><Td>{fmtDate(i.due)}</Td><Td className="text-right font-mono">{fmt(i.amount)}</Td></tr>)}</Table>
-              <p className="px-4 py-2 text-xs text-stone-500">Record each instalment paid on a tax file of the kind <em>Income tax instalment</em> for this year.</p>
+              <h2 className="border-b border-stone-200 px-4 py-2.5 text-sm font-semibold">Instalments: a quarter of this year&apos;s estimate each</h2>
+              <Table head={["", "Due", "Amount", "Paid", "Left", ""]}>
+                {c.instalments.map((i) => (
+                  <tr key={i.due}>
+                    <Td className="text-stone-500">{i.number}</Td>
+                    <Td className="whitespace-nowrap">{fmtDate(i.due)}</Td>
+                    <Td className="text-right font-mono">{fmt(i.amount)}</Td>
+                    <Td className="text-right font-mono">{i.file_id ? fmt(i.paid) : "-"}</Td>
+                    <Td className="text-right font-mono font-medium">{fmt(i.left)}</Td>
+                    <Td>{i.file_id ? <Link className="text-xs text-brand-700 hover:underline" href={`/w/${slug}/accounting/tax/files/${i.file_id}`}>Its tax file</Link> : <span className="text-xs text-stone-400">No file yet</span>}</Td>
+                  </tr>
+                ))}
+              </Table>
+              <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2">
+                <p className="text-xs text-stone-500">The estimate grows as the year&apos;s books fill in. Opening the files sets each one&apos;s amount; a file with payments keeps its amount. Record each payment on its file.</p>
+                {manage && <Button variant="secondary" loading={act.isPending && act.variables === "instalment_files"} onClick={() => act.mutate("instalment_files")}>
+                  {c.instalments.every((i) => i.file_id) ? "Update the instalment files" : "Open the four instalment files"}</Button>}
+              </div>
             </Card>
           )}
+          {!c.instalments.length && c.regime === "corporation" && <p className="text-xs text-stone-500">Paying in four instalments is off. Turn it on under Settings to see each instalment and its due date.</p>}
           {manage && !turnover && (
             <Card className="space-y-3 p-4">
               <h2 className="text-sm font-semibold">Adjustments for this year</h2>
@@ -162,6 +186,17 @@ function Files({ adding, setAdding, manage }: { adding: boolean; setAdding: (v: 
     queryKey: ["tax-files", slug],
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/tax/files/", { params: { path: { workspace: slug } } })) as unknown as Filing[],
   });
+  const due = useQuery({
+    queryKey: ["tax-due-now", slug],
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/tax/due-now/", { params: { path: { workspace: slug } } })) as unknown as DueNow[],
+  });
+  const open = useMutation({
+    mutationFn: async (d: DueNow) => unwrap(await api.POST("/api/v1/w/{workspace}/tax/files/", { params: { path: { workspace: slug } }, body: {
+      tax_type: d.tax_type, title: `${d.label} ${monthName(d.period_start.slice(0, 7), true)}`, period_start: d.period_start, period_end: d.period_end,
+      amount_due: d.estimate ?? "0", due_date: d.due_date } as never })) as unknown as Filing,
+    onSuccess: (r) => { toast.success("Tax file opened"); router.push(`/w/${slug}/accounting/tax/files/${r.id}`); },
+    onError: (e) => toast.error(e.message),
+  });
   const rows = q.data ?? [];
   const owed = rows.reduce((s, f) => s + Math.max(0, Number(f.balance)), 0);
   return (
@@ -170,6 +205,24 @@ function Files({ adding, setAdding, manage }: { adding: boolean; setAdding: (v: 
         <p className="text-sm text-stone-600">Still owed to KRA across all tax files: <strong className="font-mono">{fmt(owed)}</strong></p>
         {manage && <Button onClick={() => setAdding(true)}>New tax file</Button>}
       </div>
+      {(due.data ?? []).length > 0 && (
+        <Card>
+          <h2 className="border-b border-stone-200 px-4 py-2.5 text-sm font-semibold">Last month&apos;s returns, from your books</h2>
+          <Table head={["Tax", "Period", "From the books", "Due", ""]}>
+            {(due.data ?? []).map((d) => (
+              <tr key={d.tax_type}>
+                <Td className="font-medium">{d.label}<span className="block text-xs font-normal text-stone-500">{d.how}</span></Td>
+                <Td className="whitespace-nowrap">{monthName(d.period_start.slice(0, 7), true)}</Td>
+                <Td className="text-right font-mono">{d.estimate === null ? "-" : fmt(d.estimate)}</Td>
+                <Td className="whitespace-nowrap">{d.due_date ? fmtDate(d.due_date) : "-"}</Td>
+                <Td className="text-right">{d.file_id ? <Link className="text-xs text-brand-700 hover:underline" href={`/w/${slug}/accounting/tax/files/${d.file_id}`}>Its tax file</Link>
+                  : manage && <Button variant="secondary" loading={open.isPending && open.variables?.tax_type === d.tax_type} onClick={() => open.mutate(d)}>Open its tax file</Button>}</Td>
+              </tr>
+            ))}
+          </Table>
+          <p className="px-4 py-2 text-xs text-stone-500">For the taxes ticked under Settings. The figures are as complete as the books: check them against the return before filing.</p>
+        </Card>
+      )}
       <Card>
         {q.isLoading ? <div className="p-4"><Spinner /></div> : rows.length === 0 ? (
           <EmptyState title="No tax files yet">Open one for each return: this year&apos;s income tax, a month&apos;s VAT, or a past year&apos;s tax you are still paying off.</EmptyState>
@@ -197,10 +250,17 @@ function Files({ adding, setAdding, manage }: { adding: boolean; setAdding: (v: 
 function NewFiling({ onClose, onMade }: { onClose: () => void; onMade: (id: string) => void }) {
   const { slug } = useWorkspace();
   const [f, setF] = useState({ tax_type: "income_tax", title: "", period_start: "", period_end: "", amount_due: "", due_date: "" });
+  const est = useQuery({
+    queryKey: ["tax-estimate", slug, f.tax_type, f.period_start, f.period_end],
+    enabled: f.tax_type !== "other",
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/tax/estimate/", { params: { path: { workspace: slug },
+      query: { tax_type: f.tax_type, from: f.period_start || undefined, to: f.period_end || undefined } as never } })) as unknown as Estimate,
+  });
+  const e = est.data;
   const save = useMutation({
     mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/tax/files/", { params: { path: { workspace: slug } }, body: {
       ...f, title: f.title || TAX_TYPES.find(([k]) => k === f.tax_type)?.[1], period_start: f.period_start || null, period_end: f.period_end || null,
-      due_date: f.due_date || null, amount_due: f.amount_due || "0" } as never })) as unknown as Filing,
+      due_date: f.due_date || null, amount_due: f.amount_due || "0", fiscal_year_id: e?.fiscal_year_id ?? null } as never })) as unknown as Filing,
     onSuccess: (r) => { toast.success("Tax file opened"); onMade(r.id); },
   });
   return (
@@ -214,6 +274,12 @@ function NewFiling({ onClose, onMade }: { onClose: () => void; onMade: (id: stri
           <Field label="Amount due" hint="As on the return or KRA's assessment"><Input inputMode="decimal" value={f.amount_due} onChange={(e) => setF({ ...f, amount_due: e.target.value })} /></Field>
           <Field label="Due by (optional)"><Input type="date" value={f.due_date} onChange={(e) => setF({ ...f, due_date: e.target.value })} /></Field>
         </div>
+        {e && (e.amount !== null ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-brand-100 bg-brand-50/60 px-3 py-2 text-sm">
+            <span>From your books: <strong className="font-mono">{fmt(e.amount)}</strong>{e.due_date ? `, usually due ${fmtDate(e.due_date)}` : ""}<span className="block text-xs text-stone-600">{e.how}</span></span>
+            <Button type="button" variant="secondary" onClick={() => setF({ ...f, amount_due: String(e.amount), due_date: f.due_date || e.due_date || "" })}>Use it</Button>
+          </div>
+        ) : e.how && <p className="text-xs text-stone-500">{e.how}</p>)}
         <p className="text-xs text-stone-500">Past years work too, from before MannaBooks: open the file, then record each payment as you make it.</p>
         <FormError error={save.error} />
         <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={onClose}>Cancel</Button><Button type="submit" loading={save.isPending}>Open it</Button></div>
@@ -227,9 +293,9 @@ function TaxSettings() {
   const chart = useAccounts(slug);
   const q = useQuery({
     queryKey: ["tax-settings", slug],
-    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/tax/settings/", { params: { path: { workspace: slug } } })) as unknown as { regime: string; corporation_rate: string; turnover_rate: string; instalments: boolean; non_deductible_account_ids: string[] },
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/tax/settings/", { params: { path: { workspace: slug } } })) as unknown as Settings,
   });
-  const [edit, setEdit] = useState<null | { regime: string; corporation_rate: string; turnover_rate: string; instalments: boolean; non_deductible_account_ids: string[] }>(null);
+  const [edit, setEdit] = useState<Settings | null>(null);
   const s = edit ?? q.data;
   const save = useMutation({
     mutationFn: async () => unwrap(await api.PATCH("/api/v1/w/{workspace}/tax/settings/", { params: { path: { workspace: slug } }, body: s as never })),
@@ -245,7 +311,30 @@ function TaxSettings() {
         <Field label="Corporation tax rate (%)"><Input inputMode="decimal" value={s.corporation_rate} onChange={(e) => setEdit({ ...s, corporation_rate: e.target.value })} /></Field>
         <Field label="Turnover tax rate (%)"><Input inputMode="decimal" value={s.turnover_rate} onChange={(e) => setEdit({ ...s, turnover_rate: e.target.value })} /></Field>
       </div>
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={s.instalments} onChange={(e) => setEdit({ ...s, instalments: e.target.checked })} /> Pay income tax in four instalments during the year</label>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={s.instalments} onChange={(e) => setEdit({ ...s, instalments: e.target.checked })} /> Pay income tax in four instalments during the year
+        <span className="text-xs text-stone-500">(the Income tax tab then shows each one, its due date and amount)</span></label>
+      <div>
+        <p className="text-sm font-medium text-stone-700">Taxes the business is registered for</p>
+        <p className="mb-2 text-xs text-stone-500">As on your KRA PIN. Tick all that apply: each monthly one shows last month&apos;s figure from the books under Tax files, ready to open its tax file.</p>
+        <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+          {OBLIGATIONS.map(([k, l, hint]) => {
+            const on = (s.obligations ?? []).includes(k);
+            const dayKey = k === "income_tax" ? (s.regime === "turnover" ? "turnover" : "") : k;
+            return (
+              <div key={k} className={clsx("rounded-md border p-3", on ? "border-brand-600 bg-brand-50/40" : "border-stone-200")}>
+                <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={on}
+                  onChange={(e) => setEdit({ ...s, obligations: e.target.checked ? [...(s.obligations ?? []), k] : (s.obligations ?? []).filter((x) => x !== k) })} /> {l}</label>
+                <p className="mt-0.5 text-xs text-stone-500">{hint}</p>
+                {on && dayKey && (
+                  <label className="mt-2 flex items-center gap-2 text-xs text-stone-600">Due on day
+                    <Input className="w-16" inputMode="numeric" value={String(s.due_days?.[dayKey] ?? "")} onChange={(e) => setEdit({ ...s, due_days: { ...s.due_days, [dayKey]: Number(e.target.value.replace(/[^0-9]/g, "")) || 0 } })} />
+                    of the next month</label>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
       <div>
         <p className="text-sm font-medium text-stone-700">Expenses KRA doesn&apos;t allow</p>
         <p className="mb-2 text-xs text-stone-500">Tick expense accounts that are added back to profit (fines and penalties, private or personal costs, some entertainment). Depreciation is always added back.</p>

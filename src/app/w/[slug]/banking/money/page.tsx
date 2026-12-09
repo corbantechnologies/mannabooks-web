@@ -4,18 +4,20 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 
+import { ActionMenu } from "@/components/action-menu";
+import { RangePicker, useRange } from "@/components/range-picker";
 import { Card, EmptyState, ErrorState, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { fmt, fmtDate } from "@/lib/format";
-import { usePeriod } from "@/lib/period";
 import { useWorkspace } from "@/lib/workspace";
 
 const KIND: Record<string, string> = { bank: "Bank", mobile: "Mobile money", cash: "Cash" };
 
-/** The state of the money for the chosen year or month: each account, where money came from and went to, and every movement. */
+/** The state of the money for any period (a day, dates, a quarter, any financial year): each account, where money came from and went to, and every movement. */
 export default function MoneyPage() {
   const { slug, context } = useWorkspace();
-  const { from, to, label } = usePeriod();
+  const period = useRange();
+  const { from, to, label } = period;
   const [account, setAccount] = useState("");
   const [direction, setDirection] = useState("");
   const q = useQuery({
@@ -33,7 +35,9 @@ export default function MoneyPage() {
   return (
     <div className="w-full space-y-5">
       <PageHeader title="Money in and out" guide="banking"
-        description={`Every shilling into and out of your bank, M-Pesa and cash accounts in ${label}, however it was recorded. Change the year or month at the top.`} />
+        description={`Every shilling into and out of your bank, M-Pesa and cash accounts in ${label}, however it was recorded.`}
+        actions={<ActionMenu primary label="Actions" actions={[{ label: "Sales and purchases", href: `/w/${slug}/banking/sales-and-purchases` }]} />} />
+      <RangePicker r={period} />
       {q.isLoading ? <Spinner /> : q.error ? <ErrorState error={q.error} /> : d && (
         <>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -97,7 +101,7 @@ export default function MoneyPage() {
                   ))}
                 </Table>
               )}
-              {d.truncated && <p className="border-t border-stone-100 px-4 py-2 text-xs text-amber-700">Showing the latest 2,000. Choose a month at the top to see the rest.</p>}
+              {d.truncated && <p className="border-t border-stone-100 px-4 py-2 text-xs text-amber-700">Showing the latest 2,000. Choose a shorter period to see the rest.</p>}
             </Card>
           </section>
         </>

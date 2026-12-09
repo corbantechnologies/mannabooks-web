@@ -17,7 +17,7 @@ A bank account can be in another currency, such as a USD account: pick its **Cur
 
 ## Money in and out
 
-**Cash and banking > Money in and out** shows the state of your money for the year or month chosen at the top:
+**Cash and banking > Money in and out** shows the state of your money for any period: as chosen at the top, one day, dates of your choice, this or last month or quarter, a quarter of a financial year, any financial year (past ones too) or a calendar year:
 
 - what was in your accounts at the start and at the end, and what came in and went out;
 - each bank, M-Pesa and cash account with its own start, in, out and end;
@@ -26,6 +26,10 @@ A bank account can be in another currency, such as a USD account: pick its **Cur
 - every movement, which you can narrow to one account or to money in or out. Open one to see its entry.
 
 Transfers between your own accounts show on each account but are left out of the totals, since they don't change how much you have. The page needs the right to see banking, and it isn't available to someone whose access is limited to a department.
+
+## Sales and purchases
+
+Money in and out follows the cash, so it includes owners' loans, payroll and transfers. **Cash and banking > Sales and purchases** shows what you **sold and bought** instead, side by side for any period: invoices, cash sales, credit notes and other income against bills and expenses, with their VAT, what is still owed and whether each is **tax certified**. Narrow it to sales or purchases, one kind, a name or number, or what isn't certified yet. **Add** records a new invoice, cash sale, bill, expense or other income, one at a time or in bulk. Each kind shows only to people whose role can see it.
 
 ## Keeping the books right
 

@@ -83,7 +83,7 @@ export function PartyBulk({ kind }: { kind: "customers" | "suppliers" }) {
       <Card className="overflow-x-auto">
         <table className="w-full min-w-[56rem] border-collapse text-sm">
           <thead className="border-b border-stone-200 bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-500">
-            <tr>{["#", "Name *", "Phone", "Email", "KRA PIN", "Days to pay", ""].map((h) => <th key={h} className="whitespace-nowrap px-2 py-2 font-medium">{h}</th>)}</tr>
+            <tr>{["#", "Name *", "Phone", "Email", "KRA PIN", "Days to pay", ""].map((h) => <th key={h} className={clsx("whitespace-nowrap px-2 py-2 font-medium", h === "#" && "w-10 text-right", h === "" && "w-8")}>{h}</th>)}</tr>
           </thead>
           <tbody>
             {rows.map((r, i) => {
@@ -91,8 +91,8 @@ export function PartyBulk({ kind }: { kind: "customers" | "suppliers" }) {
               const bad = (f: string) => Boolean(err?.[f]);
               return (
                 <tr key={i} className={clsx("border-b border-stone-100 align-top", err && "bg-red-50/60")}>
-                  <td className="px-2 py-2 text-xs text-stone-400">{i + 1}</td>
-                  <td className="w-72 px-1 py-1">
+                  <td className="w-10 px-2 py-2 text-right text-xs tabular-nums text-stone-400">{i + 1}</td>
+                  <td className="min-w-[16rem] px-1 py-1">
                     <input className={clsx(cell, bad("name") && "border-red-500")} value={r.name} onChange={(e) => set(i, { name: e.target.value })} onPaste={(e) => paste(i, e)} aria-label={`Row ${i + 1} name`} />
                     {err && <p className="mt-1 text-xs text-red-700">{Object.entries(err).map(([f, m]) => `${label(f) ? `${label(f)}: ` : ""}${m.join(" ")}`).join(" · ")}</p>}
                   </td>
@@ -100,7 +100,7 @@ export function PartyBulk({ kind }: { kind: "customers" | "suppliers" }) {
                   <td className="w-56 px-1 py-1"><input className={clsx(cell, bad("email") && "border-red-500")} value={r.email} onChange={(e) => set(i, { email: e.target.value })} aria-label={`Row ${i + 1} email`} /></td>
                   <td className="w-36 px-1 py-1"><input className={clsx(cell, "uppercase", bad("kra_pin") && "border-red-500")} value={r.kra_pin} onChange={(e) => set(i, { kra_pin: e.target.value })} aria-label={`Row ${i + 1} KRA PIN`} /></td>
                   <td className="w-24 px-1 py-1"><input className={clsx(cell, "text-right", bad("payment_terms_days") && "border-red-500")} inputMode="numeric" placeholder="0" value={r.payment_terms_days} onChange={(e) => set(i, { payment_terms_days: e.target.value.replace(/[^0-9]/g, "") })} aria-label={`Row ${i + 1} days to pay`} /></td>
-                  <td className="px-1 py-2">
+                  <td className="w-8 px-1 py-2">
                     <button type="button" className="text-stone-400 hover:text-red-600" aria-label={`Remove row ${i + 1}`}
                       onClick={() => { setRows((rs) => (rs.length > 1 ? rs.filter((_, j) => j !== i) : [blank()])); setErrors({}); }}><X className="h-4 w-4" /></button>
                   </td>

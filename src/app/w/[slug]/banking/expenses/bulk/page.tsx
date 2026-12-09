@@ -11,13 +11,14 @@ import { AccountOptions, useAccounts } from "@/lib/api/accounting";
 import { useBankAccounts } from "@/lib/api/banking";
 import { useCostCenters } from "@/lib/api/control";
 import { api, unwrap } from "@/lib/api/client";
+import { useSuppliers } from "@/lib/api/purchasing";
 import { useVatRates } from "@/lib/api/sales";
 import { fmt, fmtDate, startDate } from "@/lib/format";
 import { useWorkspace, wsPath } from "@/lib/workspace";
 
 type Row = {
   key: number; open: boolean; expense_date: string; paid_from_id: string; payee: string; account_id: string; amount: string;
-  tax_rate_id: string; reference: string; description: string; cost_center_id: string;
+  tax_rate_id: string; reference: string; description: string; cost_center_id: string; supplier_id: string; etims: string;
 };
 
 const METHOD: Record<string, string> = { mobile: "mpesa", cash: "cash", card: "card" };
@@ -29,13 +30,14 @@ export default function BulkExpensesPage() {
   const banks = useBankAccounts(slug);
   const chart = useAccounts(slug);
   const rates = useVatRates(slug);
+  const suppliers = useSuppliers(slug).data?.results ?? [];
   const centres = (useCostCenters(slug).data ?? []).filter((c) => c.is_active);
   const active = (banks.data?.results ?? []).filter((a) => a.is_active);
   const expenseAccounts = (chart.data ?? []).filter((a) => a.is_active && a.account_type === "expense");
   const [next, setNext] = useState(1);
   const blank = (key: number, from?: Row): Row => ({
     key, open: true, expense_date: from?.expense_date ?? startDate(), paid_from_id: from?.paid_from_id ?? "", payee: "", account_id: "",
-    amount: "", tax_rate_id: from?.tax_rate_id ?? "", reference: "", description: "", cost_center_id: from?.cost_center_id ?? "",
+    amount: "", tax_rate_id: from?.tax_rate_id ?? "", reference: "", description: "", cost_center_id: from?.cost_center_id ?? "", supplier_id: "", etims: "",
   });
   const [rows, setRows] = useState<Row[]>(() => [blank(0)]);
   const patch = (key: number, p: Partial<Row>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...p } : r)));
@@ -47,6 +49,7 @@ export default function BulkExpensesPage() {
     setRows((rs) => [...rs.map((r) => (ready(r) ? { ...r, open: false } : r)), blank(next, last)]);
     setNext((n) => n + 1);
   };
+  const nameOf = (id: string, list: { id: string; name: string }[]) => list.find((x) => x.id === id)?.name ?? "";
   const save = useMutation({
     mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/expenses/bulk/", {
       ...wsPath(slug),
@@ -54,9 +57,9 @@ export default function BulkExpensesPage() {
         rows: rows.map((r) => {
           const from = active.find((a) => a.id === fromId(r));
           return {
-            expense_date: r.expense_date, paid_from_id: fromId(r), payee: r.payee, reference: r.reference, method: METHOD[from?.kind ?? ""] ?? "bank",
+            expense_date: r.expense_date, paid_from_id: fromId(r), payee: r.payee, supplier_id: r.supplier_id || null, supplier_etims_number: r.etims, reference: r.reference, method: METHOD[from?.kind ?? ""] ?? "bank",
             prices_include_tax: true, cost_center_id: r.cost_center_id || null,
-            lines: [{ description: r.description || r.payee, quantity: "1", unit_cost: r.amount, account_id: r.account_id, tax_rate_id: r.tax_rate_id || null }],
+            lines: [{ description: r.description || r.payee || nameOf(r.supplier_id, suppliers), quantity: "1", unit_cost: r.amount, account_id: r.account_id, tax_rate_id: r.tax_rate_id || null }],
           };
         }),
       } as never,
@@ -64,8 +67,7 @@ export default function BulkExpensesPage() {
     onSuccess: (made) => { toast.success(`${made.length} expense(s) saved`); router.push(`/w/${slug}/banking/expenses`); },
   });
   const total = rows.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-  const nameOf = (id: string, list: { id: string; name: string }[]) => list.find((x) => x.id === id)?.name ?? "";
-  return (
+    return (
     <div className="w-full">
       <Link href={`/w/${slug}/banking/expenses`} className="text-sm text-stone-500 hover:underline">&larr; Expenses</Link>
       <PageHeader title="Record expenses in bulk" guide="expenses"
@@ -77,7 +79,7 @@ export default function BulkExpensesPage() {
             return (
               <Card key={r.key} className="flex flex-wrap items-center justify-between gap-2 bg-stone-50 px-3 py-2 text-sm">
                 <button type="button" className="min-w-0 flex-1 text-left" onClick={() => patch(r.key, { open: true })}>
-                  <span className="font-medium">{i + 1}. {r.payee || nameOf(r.account_id, expenseAccounts)}</span>
+                  <span className="font-medium">{i + 1}. {r.payee || nameOf(r.supplier_id, suppliers) || nameOf(r.account_id, expenseAccounts)}</span>
                   <span className="ml-2 text-stone-600">{fmtDate(r.expense_date)} · {nameOf(r.account_id, expenseAccounts)} · {nameOf(fromId(r), active)}{r.reference ? ` · ${r.reference}` : ""}</span>
                 </button>
                 <span className="font-mono">{fmt(r.amount)}</span>
@@ -94,7 +96,8 @@ export default function BulkExpensesPage() {
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <Field label="Date"><Input type="date" required value={r.expense_date} onChange={set("expense_date")} /></Field>
                 <Field label="Paid from"><Select value={fromId(r)} onChange={set("paid_from_id")}>{active.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</Select></Field>
-                <Field label="Paid to"><Input value={r.payee} onChange={set("payee")} placeholder="e.g. KPLC, Rubis, Naivas" /></Field>
+                <Field label="Supplier (optional)"><Select value={r.supplier_id} onChange={set("supplier_id")}><option value="">Not one of my suppliers</option>{suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</Select></Field>
+                {!r.supplier_id && <Field label="Paid to"><Input value={r.payee} onChange={set("payee")} placeholder="e.g. KPLC, Rubis, Naivas" /></Field>}
                 <Field label="What it was for">
                   <Select required value={r.account_id} onChange={set("account_id")}><option value="">Choose</option><AccountOptions accounts={expenseAccounts} /></Select>
                 </Field>
@@ -104,6 +107,7 @@ export default function BulkExpensesPage() {
                 </Field>
                 <Field label="Reference"><Input value={r.reference} onChange={set("reference")} placeholder="M-Pesa code, receipt no." /></Field>
                 <Field label="Description"><Input value={r.description} onChange={set("description")} placeholder="e.g. Tokens for the shop" /></Field>
+                <Field label="eTIMS CU no. (optional)" hint="On the receipt, to claim the VAT"><Input maxLength={80} value={r.etims} onChange={set("etims")} /></Field>
                 {centres.length > 0 && <Field label="Cost centre (optional)"><Select value={r.cost_center_id} onChange={set("cost_center_id")}><option value="">None</option>{centres.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field>}
               </div>
               <div className="flex flex-wrap justify-end gap-2">
@@ -117,7 +121,7 @@ export default function BulkExpensesPage() {
         <div className="flex flex-wrap gap-x-6 gap-y-1 border-t border-stone-200 pt-3 text-sm text-stone-700">
           <span>{rows.length} expense(s)</span><span>Total {fmt(total)}</span>
         </div>
-        <p className="text-xs text-stone-500">Need a supplier, several lines or the eTIMS number? Use <Link className="text-brand-700 hover:underline" href={`/w/${slug}/banking/expenses/new`}>Spend money</Link> for that one.</p>
+        <p className="text-xs text-stone-500">Need several lines on one? Use <Link className="text-brand-700 hover:underline" href={`/w/${slug}/banking/expenses/new`}>Spend money</Link> for that one.</p>
         <FormError error={save.error} />
         <div className="flex justify-end gap-2">
           <Button type="button" variant="secondary" onClick={() => router.back()}>Cancel</Button>

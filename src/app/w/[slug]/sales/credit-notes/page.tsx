@@ -10,6 +10,7 @@ import { Badge, Button, Card, EmptyState, ErrorState, PageHeader, Spinner, Table
 import { api, unwrap } from "@/lib/api/client";
 import { fmt, fmtDate } from "@/lib/format";
 import { useDateQuery } from "@/lib/period";
+import { TaxBadge } from "@/components/tax-certified";
 import { useWorkspace } from "@/lib/workspace";
 
 export default function CreditNotesPage() {
@@ -20,7 +21,7 @@ export default function CreditNotesPage() {
   const list = useQuery({
     queryKey: [dates,"credit-notes", slug, search, status],
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/credit-notes/", {
-      params: { path: { workspace: slug }, query: { ...dates, search: search || undefined, status: (status || undefined) as "issued" | "void" | undefined, page_size: 100 } },
+      params: { path: { workspace: slug }, query: { ...dates, search: search || undefined, status: (["issued", "void"].includes(status) ? status : undefined) as "issued" | "void" | undefined, tax_certified: status === "not_certified" ? false : status === "certified" ? true : undefined, page_size: 100 } as never },
     })),
   });
   const rows = list.data?.results ?? [];
@@ -32,12 +33,12 @@ export default function CreditNotesPage() {
         guide="credit-notes"
         actions={can("creditnotes.create") && <Link href={`/w/${slug}/sales/credit-notes/new`}><Button><Plus className="h-4 w-4" /> New credit note</Button></Link>}
       />
-      <ListFilters dated count={{ path: "/api/v1/w/{workspace}/credit-notes/", query: { search: search || undefined, status: (status || undefined) }, shown: list.data?.count }} search={search} setSearch={setSearch} status={status} setStatus={setStatus} statuses={[["issued", "Issued"], ["void", "Void"]]} />
+      <ListFilters dated count={{ path: "/api/v1/w/{workspace}/credit-notes/", query: { search: search || undefined, status: (["issued", "void"].includes(status) ? status : undefined), tax_certified: status === "not_certified" ? false : status === "certified" ? true : undefined } as never, shown: list.data?.count }} search={search} setSearch={setSearch} status={status} setStatus={setStatus} statuses={[["issued", "Issued"], ["void", "Void"], ["not_certified", "Not tax certified (no eTIMS or ETR yet)"], ["certified", "Tax certified"]]} />
       <Card>
         {list.isLoading ? <div className="px-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
           <EmptyState title="No credit notes found" />
         ) : (
-          <Table head={["Date", "Number", "Customer", "Invoice", "Reason", "Total", ""]}>
+          <Table head={["Date", "Number", "Customer", "Invoice", "Reason", "Total", "Tax", ""]}>
             {rows.map((c) => (
               <tr key={c.id} className="hover:bg-stone-50">
                 <Td className="whitespace-nowrap">{fmtDate(c.issue_date)}</Td>
@@ -46,6 +47,7 @@ export default function CreditNotesPage() {
                 <Td className="font-mono text-xs">{c.invoice_number || "-"}</Td>
                 <Td className="text-stone-600">{c.reason}</Td>
                 <Td className="text-right font-mono">{fmt(c.total)}</Td>
+                <Td><TaxBadge number={c.etims_cu_invoice_number} status={c.status} /></Td>
                 <Td>{c.status === "void" && <Badge>Void</Badge>}</Td>
               </tr>
             ))}

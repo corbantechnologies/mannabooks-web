@@ -41,6 +41,7 @@ import {
   Layers,
   PackageCheck,
   ArrowLeftRight,
+  ArrowDownUp,
   Briefcase,
   SlidersHorizontal,
   Truck as TruckIcon,
@@ -198,6 +199,7 @@ const NAV: { section: string | null; items: NavItem[] }[] = [
     items: [
       { href: "/banking", label: "Accounts", icon: Landmark, perm: ["banking.view"] },
       { href: "/banking/money", label: "Money in and out", icon: ArrowLeftRight, perm: ["banking.view"] },
+      { href: "/banking/sales-and-purchases", label: "Sales and purchases", icon: ArrowDownUp, perm: ["invoices.view", "receipts.view", "bills.view", "banking.view"] },
       { href: "/banking/projection", label: "Cash projection", icon: TrendingUp, perm: ["reports.view"] },
       { href: "/banking/expenses", label: "Expenses", icon: ArrowUpFromLine, perm: ["banking.view"] },
       { href: "/banking/income", label: "Other income", icon: ArrowDownToLine, perm: ["banking.view"] },

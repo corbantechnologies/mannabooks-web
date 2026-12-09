@@ -35,7 +35,8 @@ export default function IncomePage() {
         actions={r.status === "posted" && can("banking.receive") && <Button variant="secondary" onClick={() => { voidIt.reset(); setVoiding(true); }}>Void</Button>} />
       {r.status === "posted" && <div className="mb-4"><TaxCertified docType="other_income" id={id} side="sales" /></div>}
       <Card className="mb-4 grid gap-4 p-4 sm:grid-cols-4">
-        <Meta label="Date">{fmtDate(r.income_date)}</Meta><Meta label="Into">{r.received_into_name}</Meta><Meta label="Total">{fmt(r.total)}</Meta>
+        <Meta label="Date">{fmtDate(r.income_date)}</Meta><Meta label="Into">{r.received_into_name}</Meta>
+        {r.customer_id && <Meta label="Customer"><Link className="text-brand-700 hover:underline" href={`/w/${slug}/sales/customers/${r.customer_id}`}>{r.customer_name}</Link></Meta>}<Meta label="Total">{fmt(r.total)}</Meta>
         <Meta label="Status">{r.status === "void" ? <Badge>Void: {r.void_reason}</Badge> : <Badge tone="green">Posted</Badge>}</Meta>
         <TagsMeta doc={r} />
       </Card>

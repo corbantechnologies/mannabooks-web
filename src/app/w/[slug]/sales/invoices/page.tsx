@@ -11,6 +11,7 @@ import { api, unwrap } from "@/lib/api/client";
 import { INVOICE_STATUS } from "@/lib/api/sales";
 import { fmt, fmtDate } from "@/lib/format";
 import { useDateQuery } from "@/lib/period";
+import { TaxBadge } from "@/components/tax-certified";
 import { useWorkspace } from "@/lib/workspace";
 
 type Status = keyof typeof INVOICE_STATUS;
@@ -44,7 +45,7 @@ export default function InvoicesPage() {
         {list.isLoading ? <div className="px-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
           <EmptyState title="No invoices found" />
         ) : (
-          <Table head={["Date", "Number", "Customer", "Due", "Total", "Balance", "Status"]}>
+          <Table head={["Date", "Number", "Customer", "Due", "Total", "Balance", "Status", "Tax"]}>
             {rows.map((i) => (
               <tr key={i.id} className="hover:bg-stone-50">
                 <Td className="whitespace-nowrap">{fmtDate(i.issue_date)}</Td>
@@ -57,6 +58,7 @@ export default function InvoicesPage() {
                   <Badge tone={INVOICE_STATUS[i.status].tone}>{INVOICE_STATUS[i.status].label}</Badge>
                   {i.is_overdue && <span className="ml-1"><Badge tone="red">Overdue</Badge></span>}
                 </Td>
+                <Td><TaxBadge number={i.etims_cu_invoice_number} status={i.status} /></Td>
               </tr>
             ))}
           </Table>

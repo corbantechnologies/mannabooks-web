@@ -11,6 +11,7 @@ import { api, unwrap } from "@/lib/api/client";
 import { METHODS } from "@/lib/api/sales";
 import { fmt, fmtDate } from "@/lib/format";
 import { useDateQuery } from "@/lib/period";
+import { TaxBadge } from "@/components/tax-certified";
 import { useWorkspace } from "@/lib/workspace";
 
 export default function CashSalesPage() {
@@ -21,7 +22,7 @@ export default function CashSalesPage() {
   const list = useQuery({
     queryKey: [dates,"receipts", slug, search, status],
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/receipts/", {
-      params: { path: { workspace: slug }, query: { ...dates, search: search || undefined, status: (status || undefined) as "issued" | "void" | undefined, page_size: 100 } },
+      params: { path: { workspace: slug }, query: { ...dates, search: search || undefined, status: (["issued", "void"].includes(status) ? status : undefined) as "issued" | "void" | undefined, tax_certified: status === "not_certified" ? false : status === "certified" ? true : undefined, page_size: 100 } as never },
     })),
   });
   const rows = list.data?.results ?? [];
@@ -33,12 +34,12 @@ export default function CashSalesPage() {
         guide="cash-sales"
         actions={can("receipts.create") && <Link href={`/w/${slug}/sales/cash-sales/new`}><Button><Plus className="h-4 w-4" /> New cash sale</Button></Link>}
       />
-      <ListFilters dated count={{ path: "/api/v1/w/{workspace}/receipts/", query: { search: search || undefined, status: (status || undefined) }, shown: list.data?.count }} search={search} setSearch={setSearch} status={status} setStatus={setStatus} statuses={[["issued", "Issued"], ["void", "Void"]]} placeholder="Search number, customer or M-Pesa code" />
+      <ListFilters dated count={{ path: "/api/v1/w/{workspace}/receipts/", query: { search: search || undefined, status: (["issued", "void"].includes(status) ? status : undefined), tax_certified: status === "not_certified" ? false : status === "certified" ? true : undefined } as never, shown: list.data?.count }} search={search} setSearch={setSearch} status={status} setStatus={setStatus} statuses={[["issued", "Issued"], ["void", "Void"], ["not_certified", "Not tax certified (no eTIMS or ETR yet)"], ["certified", "Tax certified"]]} placeholder="Search number, customer or M-Pesa code" />
       <Card>
         {list.isLoading ? <div className="px-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
           <EmptyState title="No cash sales found" />
         ) : (
-          <Table head={["Date", "Number", "Customer", "Paid by", "Total", ""]}>
+          <Table head={["Date", "Number", "Customer", "Paid by", "Total", "Tax", ""]}>
             {rows.map((r) => (
               <tr key={r.id} className="hover:bg-stone-50">
                 <Td className="whitespace-nowrap">{fmtDate(r.issue_date)}</Td>
@@ -46,6 +47,7 @@ export default function CashSalesPage() {
                 <Td>{r.customer_name || "Walk-in"}</Td>
                 <Td>{METHODS.find((m) => m.value === r.method)?.label} {r.payment_reference && <span className="font-mono text-xs">{r.payment_reference}</span>}</Td>
                 <Td className="text-right font-mono">{fmt(r.total)}</Td>
+                <Td><TaxBadge number={r.etims_cu_invoice_number} status={r.status} /></Td>
                 <Td>{r.status === "void" && <Badge>Void</Badge>}</Td>
               </tr>
             ))}

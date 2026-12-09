@@ -11,6 +11,7 @@ import { api, unwrap } from "@/lib/api/client";
 import { BILL_STATUS } from "@/lib/api/purchasing";
 import { fmt, fmtDate } from "@/lib/format";
 import { useDateQuery } from "@/lib/period";
+import { TaxBadge } from "@/components/tax-certified";
 import { useWorkspace } from "@/lib/workspace";
 
 const PSEUDO = ["", "details", "not_certified", "certified"];  // filters that aren't a status
@@ -37,7 +38,7 @@ export default function BillsPage() {
         {list.isLoading ? <div className="px-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
           <EmptyState title="Nothing here yet" />
         ) : (
-          <Table head={["Date", "Supplier", "Their invoice", "Due", "Total", "Balance", "Status"]}>
+          <Table head={["Date", "Supplier", "Their invoice", "Due", "Total", "Balance", "Status", "Tax"]}>
             {rows.map((r) => (
               <tr key={r.id} className="hover:bg-stone-50">
                 <Td className="whitespace-nowrap">{fmtDate(r.bill_date)}</Td>
@@ -47,6 +48,7 @@ export default function BillsPage() {
                 <Td className="text-right font-mono">{fmt(r.total)}</Td>
                 <Td className="text-right font-mono">{fmt(r.balance_due)}</Td>
                 <Td><Badge tone={BILL_STATUS[r.status ?? "draft"].tone}>{BILL_STATUS[r.status ?? "draft"].label}</Badge></Td>
+                <Td><TaxBadge number={r.supplier_etims_number} status={r.status} /></Td>
               </tr>
             ))}
           </Table>

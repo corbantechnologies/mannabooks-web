@@ -9974,6 +9974,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/reports/sales-and-purchases/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Sales and purchases together for ?from=&to=: invoices, cash sales, credit notes and other income against bills and expenses,
+         *     with what is still owed and each one's tax certification. ?side=sales|purchases, ?kind=, ?search=, ?tax_certified=true|false.
+         *     Each kind shows only to roles that can see it.
+         */
+        get: operations["w_reports_sales_and_purchases_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/reports/trial-balance/": {
         parameters: {
             query?: never;
@@ -11677,6 +11698,40 @@ export interface paths {
         patch: operations["w_tax_rates_partial_update"];
         trace?: never;
     };
+    "/api/v1/w/{workspace}/tax/due-now/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description GET: last month's figure for each monthly tax the business is registered for, and whether its tax file is open. */
+        get: operations["w_tax_due_now_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/tax/estimate/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description GET ?tax_type=&from=&to=: what the books say is due for that tax and period, how, and when it is usually due. */
+        get: operations["w_tax_estimate_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/tax/files/": {
         parameters: {
             query?: never;
@@ -11840,15 +11895,15 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description GET ?fiscal_year=: the year's income tax from the books. PATCH: the adjustments. POST {action: post | make_file}. */
+        /** @description GET ?fiscal_year=: the year's income tax from the books. PATCH: the adjustments. POST {action: post | make_file | instalment_files}. */
         get: operations["w_tax_income_tax_retrieve"];
         put?: never;
-        /** @description GET ?fiscal_year=: the year's income tax from the books. PATCH: the adjustments. POST {action: post | make_file}. */
+        /** @description GET ?fiscal_year=: the year's income tax from the books. PATCH: the adjustments. POST {action: post | make_file | instalment_files}. */
         post: operations["w_tax_income_tax_create"];
         delete?: never;
         options?: never;
         head?: never;
-        /** @description GET ?fiscal_year=: the year's income tax from the books. PATCH: the adjustments. POST {action: post | make_file}. */
+        /** @description GET ?fiscal_year=: the year's income tax from the books. PATCH: the adjustments. POST {action: post | make_file | instalment_files}. */
         patch: operations["w_tax_income_tax_partial_update"];
         trace?: never;
     };
@@ -19402,6 +19457,9 @@ export interface components {
             received_into_id: string;
             readonly received_into_name: string;
             payer?: string;
+            /** Format: uuid */
+            customer_id?: string | null;
+            readonly customer_name: string;
             reference?: string;
             /** @description The eTIMS CU invoice or ETR receipt number issued for it: tax certified */
             etims_number?: string;
@@ -19445,6 +19503,8 @@ export interface components {
             /** Format: uuid */
             received_into_id: string;
             payer?: string;
+            /** Format: uuid */
+            customer_id?: string | null;
             reference?: string;
             /** @description The eTIMS CU invoice or ETR receipt number issued for it: tax certified */
             etims_number?: string;
@@ -22763,6 +22823,10 @@ export interface components {
             instalments?: boolean;
             /** @description Expense accounts KRA doesn't allow: added back to profit */
             non_deductible_account_ids?: unknown;
+            /** @description The taxes the business is registered for on its KRA PIN: income_tax, vat, paye, withholding */
+            obligations?: unknown;
+            /** @description Day of the next month each monthly tax is due */
+            due_days?: unknown;
         };
         PatchedSignatoryRequest: {
             /** Format: uuid */
@@ -27244,6 +27308,10 @@ export interface components {
             instalments?: boolean;
             /** @description Expense accounts KRA doesn't allow: added back to profit */
             non_deductible_account_ids?: unknown;
+            /** @description The taxes the business is registered for on its KRA PIN: income_tax, vat, paye, withholding */
+            obligations?: unknown;
+            /** @description Day of the next month each monthly tax is due */
+            due_days?: unknown;
         };
         ShareLink: {
             url: string;
@@ -48507,6 +48575,26 @@ export interface operations {
             };
         };
     };
+    w_reports_sales_and_purchases_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     w_reports_trial_balance_retrieve: {
         parameters: {
             query?: {
@@ -51875,6 +51963,46 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TaxRate"];
                 };
+            };
+        };
+    };
+    w_tax_due_now_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_tax_estimate_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -15,6 +15,14 @@ type Status = { certified: boolean; number: string; kind: string; kind_label: st
 
 const PERM: Record<TaxDoc, string> = { invoice: "invoices.create", receipt: "receipts.create", credit_note: "creditnotes.create", other_income: "banking.receive", bill: "bills.create", expense: "banking.spend" };
 
+/** A list's Tax column: certified (with the eTIMS or ETR number on hover) or not yet. Nothing for drafts and void documents. */
+export function TaxBadge({ number, status }: { number?: string | null; status?: string | null }) {
+  if (status === "draft" || status === "void") return <span className="text-stone-300">-</span>;
+  return number
+    ? <span title={number} className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800"><BadgeCheck className="h-3.5 w-3.5" aria-hidden />Certified</span>
+    : <span className="whitespace-nowrap rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">Not certified</span>;
+}
+
 /**
  * Tax certified: a sale has its eTIMS or ETR receipt, or a purchase has the supplier's. Shows the number and who recorded it,
  * or a button to record it. Uncertified documents are what to follow up at tax time.
