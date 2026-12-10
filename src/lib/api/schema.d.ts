@@ -20166,12 +20166,26 @@ export interface components {
              */
             tax_rate_id?: string | null;
             description?: string;
+            /**
+             * Format: uuid
+             * @description The item sold or bought; blank: none
+             */
+            product_id?: string | null;
+            /** @description An item not yet in Products: added */
+            new_product?: string;
+            /**
+             * Format: decimal
+             * @description How many, for an item; the amount is the total for all of them
+             */
+            quantity?: string | null;
             /** Format: uuid */
             customer_id?: string | null;
             /** @description A name not yet a customer: added */
             new_customer?: string;
             /** @default sale */
             kind: components["schemas"]["MoneyInRowKindEnum"];
+            /** @description The CU number of the eTIMS invoice raised for this sale, if at hand */
+            etims_cu_invoice_number?: string;
         };
         MoneyOutRequest: {
             rows: components["schemas"]["MoneyOutRowRequest"][];
@@ -20204,6 +20218,18 @@ export interface components {
              */
             tax_rate_id?: string | null;
             description?: string;
+            /**
+             * Format: uuid
+             * @description The item sold or bought; blank: none
+             */
+            product_id?: string | null;
+            /** @description An item not yet in Products: added */
+            new_product?: string;
+            /**
+             * Format: decimal
+             * @description How many, for an item; the amount is the total for all of them
+             */
+            quantity?: string | null;
             /** Format: uuid */
             supplier_id?: string | null;
             /** @description A name not yet a supplier: added */
@@ -20213,6 +20239,11 @@ export interface components {
             supplier_invoice_number?: string;
             /** @description The CU invoice number on the supplier's eTIMS invoice, if at hand */
             supplier_etims_number?: string;
+            /**
+             * @description The new item keeps stock levels
+             * @default false
+             */
+            new_product_stock: boolean;
         };
         MonthDocument: {
             /** Format: uuid */

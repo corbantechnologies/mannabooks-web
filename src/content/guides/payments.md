@@ -21,3 +21,5 @@ Open the payment and choose **Void** with a reason. The invoices it paid become 
 ## Several payments at once
 
 **Record in bulk** on the payments list records many payments in one sitting, each with its own customer, date, amount and account. From a customer's page, **New > Payments received, in bulk** does the same for that customer alone: their name is filled in on every row. Each payment is applied to their oldest unpaid invoices first, and anything left stays as credit on their account.
+
+A row can also be a **sale**, which makes a paid invoice. Pick the **item** sold, or add a new one, and how many: the amount is for all of them, and a stock item comes out of stock (the row is refused if there isn't enough). If you raised the sale's eTIMS invoice on KRA's portal, type its **eTIMS CU invoice no.**; otherwise add it on the invoice later.

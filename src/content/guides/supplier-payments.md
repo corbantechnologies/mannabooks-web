@@ -27,3 +27,5 @@ A deposit can only go on a posted bill, and never more than what's left on it.
 ## Several payments at once
 
 **Record in bulk** on the supplier payments list records many payments in one sitting, each with its own supplier, date, amount and account. From a supplier's page, **New > Payments made, in bulk** does the same for that supplier alone: their name is filled in on every row. **New > Payment made** opens a single payment for them. Each payment is applied to their oldest unpaid bills first, and anything left stays as credit.
+
+A row can also be a **purchase**, which makes a paid bill. Pick the **item** bought, or add a new one (tick **Keep stock of it** for stock), and how many: the amount is for all of them. A stock item goes into stock; anything else is charged to the account under **What for**, or to cost of goods sold. Type **Their invoice no.** and **Their eTIMS CU invoice no.** if you have them; otherwise add them on the bill later.

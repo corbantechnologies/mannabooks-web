@@ -11,14 +11,15 @@ import { AccountOptions, useAccounts } from "@/lib/api/accounting";
 import { useBankAccounts } from "@/lib/api/banking";
 import { api, unwrap } from "@/lib/api/client";
 import { useSuppliers } from "@/lib/api/purchasing";
-import { useCustomers, useVatRates } from "@/lib/api/sales";
+import { useCustomers, useProducts, useVatRates } from "@/lib/api/sales";
 import { fmt, fmtDate, startDate } from "@/lib/format";
 import { useWorkspace, wsPath } from "@/lib/workspace";
 
 type Row = {
   key: number; open: boolean; kind: string; person_id: string; new_name: string; date: string; amount: string; bank_account_id: string;
   account_id: string; tax_rate_id: string; reference: string; description: string; supplier_invoice_number: string;
-  supplier_etims_number: string;
+  supplier_etims_number: string; etims_cu_invoice_number: string;
+  product_id: string; new_product: string; new_product_stock: boolean; quantity: string;
 };
 
 const NEW = "__new__";
@@ -34,6 +35,8 @@ export function BulkMoney({ direction }: { direction: "in" | "out" }) {
   const banks = useBankAccounts(slug);
   const chart = useAccounts(slug);
   const rates = useVatRates(slug);
+  const products = useProducts(slug);
+  const items = (products.data?.results ?? []) as { id: string; name: string; track_inventory?: boolean }[];
   const customers = useCustomers(slug);
   const suppliers = useSuppliers(slug);
   const people = ((into ? customers.data?.results : suppliers.data?.results) ?? []) as { id: string; name: string; is_active?: boolean }[];
@@ -48,14 +51,19 @@ export function BulkMoney({ direction }: { direction: "in" | "out" }) {
   const blank = (key: number, from?: Row): Row => ({
     key, open: true, kind: from?.kind ?? (fixed ? "payment" : docKind), person_id: fixed, new_name: "", date: from?.date ?? startDate(), amount: "",
     bank_account_id: from?.bank_account_id ?? "", account_id: from?.account_id ?? "", tax_rate_id: from?.tax_rate_id ?? "", reference: "", description: "",
-    supplier_invoice_number: "", supplier_etims_number: "",
+    supplier_invoice_number: "", supplier_etims_number: "", etims_cu_invoice_number: "",
+    product_id: "", new_product: "", new_product_stock: false, quantity: "",
   });
   const [rows, setRows] = useState<Row[]>(() => [blank(0)]);
   const patch = (key: number, p: Partial<Row>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...p } : r)));
   const remove = (key: number) => setRows((rs) => rs.filter((r) => r.key !== key));
   const bankOf = (r: Row) => r.bank_account_id || active[0]?.id || "";
   const who = (r: Row) => (r.person_id === NEW ? r.new_name.trim() : people.find((p) => p.id === r.person_id)?.name ?? "");
-  const ready = (r: Row) => Boolean(Number(r.amount) > 0 && r.date && bankOf(r) && who(r) && (into || r.kind === "payment" || r.account_id));
+  const hasItem = (r: Row) => Boolean(r.product_id && (r.product_id !== NEW || r.new_product.trim()));
+  // a stock item goes into stock, so it needs no account; any other item falls back to cost of sales
+  const stocked = (r: Row) => !into && (r.product_id === NEW ? r.new_product_stock : Boolean(items.find((p) => p.id === r.product_id)?.track_inventory));
+  const itemName = (r: Row) => (r.product_id === NEW ? r.new_product.trim() : items.find((p) => p.id === r.product_id)?.name ?? "");
+  const ready = (r: Row) => Boolean(Number(r.amount) > 0 && r.date && bankOf(r) && who(r) && (into || r.kind === "payment" || r.account_id || hasItem(r)));
   const add = () => {
     const last = rows[rows.length - 1];
     setRows((rs) => [...rs.map((r) => (ready(r) ? { ...r, open: false } : r)), blank(next, last)]);
@@ -66,11 +74,16 @@ export function BulkMoney({ direction }: { direction: "in" | "out" }) {
       const body = {
         rows: rows.map((r) => ({
           ...(into
-            ? { customer_id: r.person_id && r.person_id !== NEW ? r.person_id : null, new_customer: r.person_id === NEW ? r.new_name : "" }
+            ? { customer_id: r.person_id && r.person_id !== NEW ? r.person_id : null, new_customer: r.person_id === NEW ? r.new_name : "",
+                etims_cu_invoice_number: r.etims_cu_invoice_number }
             : { supplier_id: r.person_id && r.person_id !== NEW ? r.person_id : null, new_supplier: r.person_id === NEW ? r.new_name : "",
-                supplier_invoice_number: r.supplier_invoice_number, supplier_etims_number: r.supplier_etims_number }),
+                supplier_invoice_number: r.supplier_invoice_number, supplier_etims_number: r.supplier_etims_number,
+                new_product_stock: r.product_id === NEW && r.new_product_stock }),
+          ...(r.kind === "payment" || !hasItem(r) ? {} : {
+            product_id: r.product_id === NEW ? null : r.product_id, new_product: r.product_id === NEW ? r.new_product : "", quantity: r.quantity || null,
+          }),
           kind: r.kind, date: r.date, amount: r.amount, bank_account_id: bankOf(r), reference: r.reference, description: r.description,
-          account_id: r.kind === "payment" ? null : r.account_id || null, tax_rate_id: r.kind === "payment" ? null : r.tax_rate_id || null,
+          account_id: r.kind === "payment" || (!into && hasItem(r) && stocked(r)) ? null : r.account_id || null, tax_rate_id: r.kind === "payment" ? null : r.tax_rate_id || null,
         })),
       };
       return into
@@ -92,7 +105,7 @@ export function BulkMoney({ direction }: { direction: "in" | "out" }) {
         description={fixed
           ? `Several payments ${into ? "received from" : "made to"} ${party?.name ?? "them"} in one go, each with its own date, amount and account. A payment is applied to their oldest unpaid ${into ? "invoices" : "bills"} first; anything left stays as credit. A row can also be a ${into ? "sale (a paid invoice)" : "purchase (a paid bill)"}.`
           : into
-          ? "Money already received. Each sale becomes a paid invoice (not sent to eTIMS), marked Details to add for whoever tidies them up. A new name is added as a customer. Nothing dated before your books start: that's in your opening balances."
+          ? "Money already received. Each sale becomes a paid invoice (not sent to eTIMS; type its eTIMS number if you raised one on KRA's portal), marked Details to add for whoever tidies them up. A new name is added as a customer. Nothing dated before your books start: that's in your opening balances."
           : "Money already paid. Each purchase becomes a paid bill, marked Details to add (the supplier's invoice and eTIMS numbers can come later). A new name is added as a supplier. Nothing dated before your books start."} />
       <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         {rows.map((r, i) => {
@@ -104,7 +117,7 @@ export function BulkMoney({ direction }: { direction: "in" | "out" }) {
                 <button type="button" className="min-w-0 flex-1 text-left" onClick={() => patch(r.key, { open: true })}>
                   <span className="font-medium">{i + 1}. {fixed ? (r.kind === "payment" ? "Payment" : into ? "Sale" : "Purchase") : who(r)}{r.person_id === NEW ? " (new)" : ""}</span>
                   <span className="ml-2 text-stone-600">
-                    {fmtDate(r.date)} · {payOnly ? "Payment only" : accounts.find((a) => a.id === r.account_id)?.name ?? (into ? "Sales" : "")} · {active.find((a) => a.id === bankOf(r))?.name}
+                    {fmtDate(r.date)} · {payOnly ? "Payment only" : hasItem(r) ? `${r.quantity && r.quantity !== "1" ? `${r.quantity} × ` : ""}${itemName(r)}` : accounts.find((a) => a.id === r.account_id)?.name ?? (into ? "Sales" : "")} · {active.find((a) => a.id === bankOf(r))?.name}
                     {r.reference ? ` · ${r.reference}` : ""}
                   </span>
                 </button>
@@ -140,8 +153,29 @@ export function BulkMoney({ direction }: { direction: "in" | "out" }) {
                   <Select value={bankOf(r)} onChange={set("bank_account_id")}>{active.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</Select>
                 </Field>
                 {!payOnly && (
-                  <Field label="What for">
-                    <Select required={!into} value={r.account_id} onChange={set("account_id")}>
+                  <Field label="Item" hint={into ? "Optional: a stock item comes out of stock" : "Optional: something you buy again"}>
+                    <Select value={r.product_id} onChange={set("product_id")}>
+                      <option value="">None, just a description</option>
+                      <option value={NEW}>+ New item</option>
+                      {items.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                    </Select>
+                  </Field>
+                )}
+                {!payOnly && r.product_id === NEW && (
+                  <Field label="New item's name" hint="Added to Products"><Input required value={r.new_product} onChange={set("new_product")} /></Field>
+                )}
+                {!into && !payOnly && r.product_id === NEW && (
+                  <Field label="Stock" hint="Ticked: it goes into stock, not an expense">
+                    <span className="flex h-10 items-center gap-2 text-sm"><input type="checkbox" checked={r.new_product_stock}
+                      onChange={(e) => patch(r.key, { new_product_stock: e.target.checked })} /> Keep stock of it</span>
+                  </Field>
+                )}
+                {!payOnly && hasItem(r) && (
+                  <Field label="Quantity" hint="The amount is for all of them"><Input inputMode="decimal" value={r.quantity} onChange={set("quantity")} placeholder="1" /></Field>
+                )}
+                {!payOnly && !(!into && hasItem(r) && stocked(r)) && (
+                  <Field label="What for" hint={hasItem(r) ? (into ? "Blank: the item's income account" : "Blank: cost of goods sold") : undefined}>
+                    <Select required={!into && !hasItem(r)} value={r.account_id} onChange={set("account_id")}>
                       <option value="">{into ? "Sales" : "Choose"}</option><AccountOptions accounts={accounts} />
                     </Select>
                   </Field>
@@ -152,6 +186,7 @@ export function BulkMoney({ direction }: { direction: "in" | "out" }) {
                   </Field>
                 )}
                 <Field label="Reference"><Input value={r.reference} onChange={set("reference")} placeholder="M-Pesa code, bank reference" /></Field>
+                {into && !payOnly && <Field label="eTIMS CU invoice no." hint="Blank: add it later"><Input value={r.etims_cu_invoice_number} onChange={set("etims_cu_invoice_number")} /></Field>}
                 {!into && !payOnly && <Field label="Their invoice no." hint="Blank: add it later"><Input value={r.supplier_invoice_number} onChange={set("supplier_invoice_number")} /></Field>}
                 {!into && !payOnly && <Field label="Their eTIMS CU invoice no." hint="Blank: add it later"><Input value={r.supplier_etims_number} onChange={set("supplier_etims_number")} /></Field>}
                 <Field label="Description"><Input value={r.description} onChange={set("description")} placeholder={into ? "e.g. Website design" : "e.g. Flyers"} /></Field>
