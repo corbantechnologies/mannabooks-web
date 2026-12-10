@@ -20211,6 +20211,8 @@ export interface components {
             /** @default purchase */
             kind: components["schemas"]["MoneyOutRowKindEnum"];
             supplier_invoice_number?: string;
+            /** @description The CU invoice number on the supplier's eTIMS invoice, if at hand */
+            supplier_etims_number?: string;
         };
         MonthDocument: {
             /** Format: uuid */

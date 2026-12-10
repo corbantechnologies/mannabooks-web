@@ -18,6 +18,7 @@ import { useWorkspace, wsPath } from "@/lib/workspace";
 type Row = {
   key: number; open: boolean; kind: string; person_id: string; new_name: string; date: string; amount: string; bank_account_id: string;
   account_id: string; tax_rate_id: string; reference: string; description: string; supplier_invoice_number: string;
+  supplier_etims_number: string;
 };
 
 const NEW = "__new__";
@@ -47,7 +48,7 @@ export function BulkMoney({ direction }: { direction: "in" | "out" }) {
   const blank = (key: number, from?: Row): Row => ({
     key, open: true, kind: from?.kind ?? (fixed ? "payment" : docKind), person_id: fixed, new_name: "", date: from?.date ?? startDate(), amount: "",
     bank_account_id: from?.bank_account_id ?? "", account_id: from?.account_id ?? "", tax_rate_id: from?.tax_rate_id ?? "", reference: "", description: "",
-    supplier_invoice_number: "",
+    supplier_invoice_number: "", supplier_etims_number: "",
   });
   const [rows, setRows] = useState<Row[]>(() => [blank(0)]);
   const patch = (key: number, p: Partial<Row>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...p } : r)));
@@ -67,7 +68,7 @@ export function BulkMoney({ direction }: { direction: "in" | "out" }) {
           ...(into
             ? { customer_id: r.person_id && r.person_id !== NEW ? r.person_id : null, new_customer: r.person_id === NEW ? r.new_name : "" }
             : { supplier_id: r.person_id && r.person_id !== NEW ? r.person_id : null, new_supplier: r.person_id === NEW ? r.new_name : "",
-                supplier_invoice_number: r.supplier_invoice_number }),
+                supplier_invoice_number: r.supplier_invoice_number, supplier_etims_number: r.supplier_etims_number }),
           kind: r.kind, date: r.date, amount: r.amount, bank_account_id: bankOf(r), reference: r.reference, description: r.description,
           account_id: r.kind === "payment" ? null : r.account_id || null, tax_rate_id: r.kind === "payment" ? null : r.tax_rate_id || null,
         })),
@@ -152,6 +153,7 @@ export function BulkMoney({ direction }: { direction: "in" | "out" }) {
                 )}
                 <Field label="Reference"><Input value={r.reference} onChange={set("reference")} placeholder="M-Pesa code, bank reference" /></Field>
                 {!into && !payOnly && <Field label="Their invoice no." hint="Blank: add it later"><Input value={r.supplier_invoice_number} onChange={set("supplier_invoice_number")} /></Field>}
+                {!into && !payOnly && <Field label="Their eTIMS CU invoice no." hint="Blank: add it later"><Input value={r.supplier_etims_number} onChange={set("supplier_etims_number")} /></Field>}
                 <Field label="Description"><Input value={r.description} onChange={set("description")} placeholder={into ? "e.g. Website design" : "e.g. Flyers"} /></Field>
               </div>
               {payOnly && <p className="text-xs text-stone-500">Applied to their oldest unpaid {into ? "invoices" : "bills"} first; anything left stays as credit on their account.</p>}
