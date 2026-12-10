@@ -28,12 +28,12 @@ export default function AttendancePage() {
   const [shiftForm] = useFormParam("shift");
   const { slug, can, context } = useWorkspace();
   const params = useSearchParams();
-  const me = useQuery({ queryKey: ["attendance-me", slug], enabled: ((context.workspace.addons ?? []) as string[]).includes("people"), queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/attendance/me/", wsPath(slug))) });
+  const me = useQuery({ queryKey: ["attendance-me", slug], enabled: ((context.addons_on ?? []) as string[]).includes("people"), queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/attendance/me/", wsPath(slug))) });
   const lead = me.data?.can_approve ?? false;
   const [tab, setTab] = useState<Tab>(() => (params.get("tab") as Tab) || "mine");
   const tabs: [Tab, string][] = [["mine", "My days"], ...(lead ? [["now", "Who's in now"], ["register", "Day register"], ["corrections", "Corrections"]] as [Tab, string][] : []),
     ["months", lead ? "Months" : "My months"], ["hours", "Hours vs pay"], ...((lead || can("attendance.manage")) ? [["shifts", "Shifts"]] as [Tab, string][] : [])];
-  const peopleOn = ((context.workspace.addons ?? []) as string[]).includes("people");
+  const peopleOn = ((context.addons_on ?? []) as string[]).includes("people");
   if (!peopleOn) return (
     <div className="w-full">
       <PageHeader title="Attendance" guide="attendance" description="Part of the People add-on, free until 31 January 2027." />

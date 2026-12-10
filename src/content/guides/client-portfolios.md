@@ -1,5 +1,7 @@
 # Client portfolios
 
+**An add-on:** an admin switches on **Client portfolios** in **Organisation > Add-ons**. It is free for everyone until 31 January 2027.
+
 A portfolio holds everything you provide one client: the services, what the client pays, what each service costs you, the margin, and the dates to bill them and renew with your suppliers. Open it from **Sales > Client portfolios**, or from the customer's page: **More > Client portfolio** (or **Start a client portfolio**).
 
 ## Starting one

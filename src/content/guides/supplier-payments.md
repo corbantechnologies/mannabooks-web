@@ -23,3 +23,7 @@ A deposit can only go on a posted bill, and never more than what's left on it.
 ## Mistakes
 
 **Void** a payment entered by mistake, or a bounced cheque. Its bills become unpaid again and its voucher goes back to *Approved*.
+
+## Several payments at once
+
+**Record in bulk** on the supplier payments list records many payments in one sitting, each with its own supplier, date, amount and account. From a supplier's page, **New > Payments made, in bulk** does the same for that supplier alone: their name is filled in on every row. **New > Payment made** opens a single payment for them. Each payment is applied to their oldest unpaid bills first, and anything left stays as credit.

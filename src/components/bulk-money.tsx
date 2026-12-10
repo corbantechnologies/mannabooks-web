@@ -2,7 +2,7 @@
 
 import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
@@ -39,10 +39,13 @@ export function BulkMoney({ direction }: { direction: "in" | "out" }) {
   const active = (banks.data?.results ?? []).filter((a) => a.is_active);
   const accounts = (chart.data ?? []).filter((a) => a.is_active && a.account_type === (into ? "income" : "expense"));
   const docKind = into ? "sale" : "purchase";
-  const back = into ? `/w/${slug}/sales/payments` : `/w/${slug}/purchasing/payments`;
+  // opened from a customer's or supplier's page: every row is theirs, and payments are the usual thing to record
+  const fixed = useSearchParams().get(into ? "customer" : "supplier") ?? "";
+  const party = people.find((p) => p.id === fixed);
+  const back = fixed ? `/w/${slug}/${into ? "sales/customers" : "purchasing/suppliers"}/${fixed}` : into ? `/w/${slug}/sales/payments` : `/w/${slug}/purchasing/payments`;
   const [next, setNext] = useState(1);
   const blank = (key: number, from?: Row): Row => ({
-    key, open: true, kind: from?.kind ?? docKind, person_id: "", new_name: "", date: from?.date ?? startDate(), amount: "",
+    key, open: true, kind: from?.kind ?? (fixed ? "payment" : docKind), person_id: fixed, new_name: "", date: from?.date ?? startDate(), amount: "",
     bank_account_id: from?.bank_account_id ?? "", account_id: from?.account_id ?? "", tax_rate_id: from?.tax_rate_id ?? "", reference: "", description: "",
     supplier_invoice_number: "",
   });
@@ -82,9 +85,12 @@ export function BulkMoney({ direction }: { direction: "in" | "out" }) {
   const total = rows.reduce((s, r) => s + (Number(r.amount) || 0), 0);
   return (
     <div className="w-full">
-      <Link href={back} className="text-sm text-stone-500 hover:underline">&larr; {into ? "Customer payments" : "Supplier payments"}</Link>
-      <PageHeader title={into ? "Money in from customers, in bulk" : "Money out to suppliers, in bulk"} guide={into ? "payments" : "supplier-payments"}
-        description={into
+      <Link href={back} className="text-sm text-stone-500 hover:underline">&larr; {fixed ? party?.name ?? "Back" : into ? "Customer payments" : "Supplier payments"}</Link>
+      <PageHeader title={fixed ? `${into ? "Payments from" : "Payments to"} ${party?.name ?? "..."}, in bulk` : into ? "Money in from customers, in bulk" : "Money out to suppliers, in bulk"}
+        guide={into ? "payments" : "supplier-payments"}
+        description={fixed
+          ? `Several payments ${into ? "received from" : "made to"} ${party?.name ?? "them"} in one go, each with its own date, amount and account. A payment is applied to their oldest unpaid ${into ? "invoices" : "bills"} first; anything left stays as credit. A row can also be a ${into ? "sale (a paid invoice)" : "purchase (a paid bill)"}.`
+          : into
           ? "Money already received. Each sale becomes a paid invoice (not sent to eTIMS), marked Details to add for whoever tidies them up. A new name is added as a customer. Nothing dated before your books start: that's in your opening balances."
           : "Money already paid. Each purchase becomes a paid bill, marked Details to add (the supplier's invoice and eTIMS numbers can come later). A new name is added as a supplier. Nothing dated before your books start."} />
       <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
@@ -95,7 +101,7 @@ export function BulkMoney({ direction }: { direction: "in" | "out" }) {
             return (
               <Card key={r.key} className="flex flex-wrap items-center justify-between gap-2 bg-stone-50 px-3 py-2 text-sm">
                 <button type="button" className="min-w-0 flex-1 text-left" onClick={() => patch(r.key, { open: true })}>
-                  <span className="font-medium">{i + 1}. {who(r)}{r.person_id === NEW ? " (new)" : ""}</span>
+                  <span className="font-medium">{i + 1}. {fixed ? (r.kind === "payment" ? "Payment" : into ? "Sale" : "Purchase") : who(r)}{r.person_id === NEW ? " (new)" : ""}</span>
                   <span className="ml-2 text-stone-600">
                     {fmtDate(r.date)} · {payOnly ? "Payment only" : accounts.find((a) => a.id === r.account_id)?.name ?? (into ? "Sales" : "")} · {active.find((a) => a.id === bankOf(r))?.name}
                     {r.reference ? ` · ${r.reference}` : ""}
@@ -113,13 +119,13 @@ export function BulkMoney({ direction }: { direction: "in" | "out" }) {
             <Card key={r.key} className="space-y-3 p-4">
               <p className="text-sm font-semibold">{into ? "Money in" : "Money out"} {i + 1}</p>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <Field label={into ? "From (customer)" : "To (supplier)"}>
+                {!fixed && <Field label={into ? "From (customer)" : "To (supplier)"}>
                   <Select required value={r.person_id} onChange={set("person_id")}>
                     <option value="">Choose</option>
                     <option value={NEW}>+ Someone new</option>
                     {people.filter((p) => p.is_active !== false).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                   </Select>
-                </Field>
+                </Field>}
                 {r.person_id === NEW && <Field label={into ? "New customer's name" : "New supplier's name"}><Input required value={r.new_name} onChange={set("new_name")} /></Field>}
                 <Field label="What it was">
                   <Select value={r.kind} onChange={set("kind")}>

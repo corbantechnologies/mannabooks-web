@@ -50,12 +50,21 @@ Workspaces created before modules existed have everything switched on.
 
 ## Add-ons
 
-**Organisation > Add-ons** lists the extra parts of MannaBooks you switch on when you need them, each free until **31 January 2027**:
+**Organisation > Add-ons** lists the extra parts of MannaBooks you switch on when you need them. Every add-on is free for everyone until **31 January 2027**.
 
-- **People:** attendance (clocking in and out, who's in, the day register, shifts and rotas, corrections, alerts, timesheets and pay from attendance). Businesses already using attendance have it switched on.
+- **People:** attendance (clocking in and out, who's in, the day register, shifts and rotas, corrections, alerts, timesheets and pay from attendance).
 - **Documents:** your own templates, signatories, PDF and Word downloads, and the document library.
+- **Client portfolios:** services, renewals, contracts, account leads and margins for each client.
+- **Group companies:** several businesses in one group, with intercompany transactions and group reports.
+- **Customer loyalty:** loyalty points, tiers and rewards, and gift vouchers. It comes with **Duka**.
+- **Online shop:** your own shop page with M-Pesa checkout. It comes with **Duka**.
+- **Asset management:** locations, items tracked outside the books, moves, maintenance plans and repairs. See [Fixed assets](/guide/fixed-assets).
 
-**Switch on** adds it to the menu for everyone; **Switch off** hides it, and its records stay.
+**Kampuni includes every add-on**, new ones too. On any plan, you switch on only the add-ons you want; one your plan includes costs nothing. Businesses already using one of these have it switched on.
+
+**Switch on** adds it to the menu for everyone. The first time you switch an add-on on, it is free for **14 days**. After that it is paid together with your plan (see [Plan and billing](/guide/plan-and-billing)). **Switch off** hides it, and its records stay.
+
+Each card shows where you stand: **Included in your plan**, **Free trial until**, **Paid until**, **Payment due** or **Not paid**. When an add-on isn't paid, its records can still be opened and exported but not changed, just like an unpaid plan. Paying brings it back at once.
 
 ## Numbering
 

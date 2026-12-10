@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
@@ -17,9 +17,10 @@ import { useWorkspace, wsPath } from "@/lib/workspace";
 export default function NewSupplierPaymentPage() {
   const { slug } = useWorkspace();
   const router = useRouter();
+  const supplier = useSearchParams().get("supplier") ?? "";  // opened from a supplier's page
   const suppliers = useSuppliers(slug);
   const accounts = usePayingAccounts(slug);
-  const [form, setForm] = useState({ supplier_id: "", payment_date: todayIso(), amount: "", withholding_amount: "0", method: "bank", reference: "", paid_from_id: "", notes: "",
+  const [form, setForm] = useState({ supplier_id: supplier, payment_date: todayIso(), amount: "", withholding_amount: "0", method: "bank", reference: "", paid_from_id: "", notes: "",
     currency: "", exchange_rate: "" });
   const fx = useActiveCurrencies();
   const code = form.currency || fx.base;

@@ -32,6 +32,35 @@ export const REPORT_FREQUENCIES = [
   { value: "once", label: "Once" }, { value: "daily", label: "Every working day" }, { value: "weekly", label: "Every week" }, { value: "monthly", label: "Every month" },
 ] as const;
 
+export const AVAILABILITY: Record<string, { label: string; tone: Tone }> = {
+  in_use: { label: "In use", tone: "green" }, in_repair: { label: "Away for repair", tone: "amber" }, in_store: { label: "In store", tone: "blue" }, missing: { label: "Missing", tone: "red" },
+};
+export const CONDITIONS: [string, string][] = [["new", "New"], ["good", "Good"], ["fair", "Fair"], ["poor", "Poor"], ["broken", "Not working"]];
+export const LOCATION_KINDS: [string, string][] = [["site", "Site or premises"], ["building", "Building"], ["floor", "Floor"], ["room", "Room or area"],
+  ["store", "Store"], ["vehicle", "Vehicle"], ["other", "Other"]];
+export const JOB_KINDS: [string, string][] = [["repair", "Repair"], ["service", "Service"], ["inspection", "Inspection"], ["upgrade", "Upgrade"]];
+export const JOB_STATUS: Record<string, { label: string; tone: Tone }> = {
+  reported: { label: "Reported", tone: "amber" }, sent: { label: "Away or in progress", tone: "blue" }, done: { label: "Done", tone: "green" }, cancelled: { label: "Cancelled", tone: "stone" },
+};
+export type AssetLocation = S["AssetLocation"];
+export type AssetJob = S["AssetJob"];
+export type MaintenancePlan = S["MaintenancePlan"];
+export type TaxClass = { key: string; label: string; rate: string; method: string };
+
+export function useAssetLocations(slug: string, enabled = true) {
+  return useQuery({
+    queryKey: ["asset-locations", slug], enabled,
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/assets/locations/", { params: { path: { workspace: slug } } })),
+  });
+}
+
+export function useAssetSettings(slug: string) {
+  return useQuery({
+    queryKey: ["asset-settings", slug],
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/fixed-assets/settings/", { params: { path: { workspace: slug } } })),
+  });
+}
+
 export function useAssetCategories(slug: string) {
   return useQuery({
     queryKey: ["asset-categories", slug],

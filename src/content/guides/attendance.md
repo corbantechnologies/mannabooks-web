@@ -1,6 +1,6 @@
 # Attendance
 
-Attendance records when people start and finish work, from their own phone or computer, and works out each day against their hours. Open it from **People > Attendance**. Attendance comes with every paid plan that has payroll, at no extra cost until the end of 2026. From 2027 it becomes part of the paid People add-on, and you'll be told the price well before then.
+Attendance records when people start and finish work, from their own phone or computer, and works out each day against their hours. Open it from **People > Attendance**. Attendance is part of the **People** add-on: an admin switches it on in **Organisation > Add-ons**. It is free for everyone until 31 January 2027.
 
 ## Clocking in and out
 

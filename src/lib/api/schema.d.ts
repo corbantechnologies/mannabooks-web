@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/v1/addons/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The add-ons offered and their prices, for the public pricing page. */
+        get: operations["addons_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/email/change/": {
         parameters: {
             query?: never;
@@ -502,6 +519,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/addons/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Each add-on's price, free period, trial, included plans and limits (the add-ons themselves come with the code). */
+        get: operations["platform_addons_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/addons/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["platform_addons_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["platform_addons_partial_update"];
+        trace?: never;
+    };
     "/api/v1/platform/businesses/": {
         parameters: {
             query?: never;
@@ -690,8 +740,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description Every plan, and making a new one (its key can't change afterwards). */
         get: operations["platform_plans_list"];
         put?: never;
+        /** @description Every plan, and making a new one (its key can't change afterwards). */
         post: operations["platform_plans_create"];
         delete?: never;
         options?: never;
@@ -1139,6 +1191,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_activities_list"];
         put?: never;
@@ -1147,6 +1200,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_activities_create"];
         delete?: never;
@@ -1167,6 +1221,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_activities_retrieve"];
         put?: never;
@@ -1176,6 +1231,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_activities_destroy"];
         options?: never;
@@ -1185,6 +1241,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_activities_partial_update"];
         trace?: never;
@@ -1219,6 +1276,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_advances_retrieve"];
         put?: never;
@@ -1293,6 +1351,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_approval_rules_list"];
         put?: never;
@@ -1301,6 +1360,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_approval_rules_create"];
         delete?: never;
@@ -1321,6 +1381,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_approval_rules_retrieve"];
         put?: never;
@@ -1330,6 +1391,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_approval_rules_destroy"];
         options?: never;
@@ -1339,6 +1401,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_approval_rules_partial_update"];
         trace?: never;
@@ -1470,6 +1533,210 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/assets/jobs/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Services, repairs, inspections and upgrades (?status=, ?kind=, ?asset=, ?contractor=, ?away=1 for those away now). */
+        get: operations["w_assets_jobs_list"];
+        put?: never;
+        /** @description Services, repairs, inspections and upgrades (?status=, ?kind=, ?asset=, ?contractor=, ?away=1 for those away now). */
+        post: operations["w_assets_jobs_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/assets/jobs/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        get: operations["w_assets_jobs_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        patch: operations["w_assets_jobs_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/assets/jobs/{id}/bill/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description POST: the contractor's bill as a draft (bills.create), or, for a finished upgrade with a posted bill, ?capitalise=1 adds it to the asset. */
+        post: operations["w_assets_jobs_bill_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/assets/jobs/{id}/step/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description POST {step: send | done | cancel | reopen, date, expected_back, contractor_id, actual_cost, outcome, condition_after}. */
+        post: operations["w_assets_jobs_step_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/assets/locations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        get: operations["w_assets_locations_list"];
+        put?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        post: operations["w_assets_locations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/assets/locations/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        get: operations["w_assets_locations_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        delete: operations["w_assets_locations_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        patch: operations["w_assets_locations_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/assets/plans/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Maintenance plans (?asset=, ?due=1 for due within their reminder days). */
+        get: operations["w_assets_plans_list"];
+        put?: never;
+        /** @description Maintenance plans (?asset=, ?due=1 for due within their reminder days). */
+        post: operations["w_assets_plans_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/assets/plans/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        get: operations["w_assets_plans_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        delete: operations["w_assets_plans_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        patch: operations["w_assets_plans_partial_update"];
         trace?: never;
     };
     "/api/v1/w/{workspace}/attachments/": {
@@ -1957,6 +2224,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_audit_logs_list"];
         put?: never;
@@ -1997,6 +2265,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_bank_accounts_retrieve"];
         put?: never;
@@ -2009,6 +2278,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_bank_accounts_partial_update"];
         trace?: never;
@@ -2076,6 +2346,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_bank_transfers_list"];
         put?: never;
@@ -2084,6 +2355,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_bank_transfers_create"];
         delete?: never;
@@ -2106,6 +2378,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_bank_transfers_void_create"];
         delete?: never;
@@ -2125,6 +2398,40 @@ export interface paths {
         get: operations["w_billing_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/billing/addons/pay/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Plan and billing: Owners and Admins. Works while read-only, so an unpaid business can pay. */
+        post: operations["w_billing_addons_pay_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/billing/addons/quote/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description What paying for add-ons on their own costs: to the end of the plan's paid period, or for whole months. */
+        post: operations["w_billing_addons_quote_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2211,6 +2518,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_bills_list"];
         put?: never;
@@ -2219,6 +2527,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_bills_create"];
         delete?: never;
@@ -2239,6 +2548,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_bills_of_materials_list"];
         put?: never;
@@ -2247,6 +2557,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_bills_of_materials_create"];
         delete?: never;
@@ -2267,6 +2578,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_bills_of_materials_retrieve"];
         put?: never;
@@ -2276,6 +2588,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_bills_of_materials_destroy"];
         options?: never;
@@ -2285,6 +2598,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_bills_of_materials_partial_update"];
         trace?: never;
@@ -2301,6 +2615,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_bills_retrieve"];
         put?: never;
@@ -2310,6 +2625,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_bills_destroy"];
         options?: never;
@@ -2319,6 +2635,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_bills_partial_update"];
         trace?: never;
@@ -2354,6 +2671,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_bills_post_create"];
         delete?: never;
@@ -2376,6 +2694,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_bills_void_create"];
         delete?: never;
@@ -2396,6 +2715,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_branches_list"];
         put?: never;
@@ -2404,6 +2724,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_branches_create"];
         delete?: never;
@@ -2424,6 +2745,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_branches_retrieve"];
         put?: never;
@@ -2433,6 +2755,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_branches_destroy"];
         options?: never;
@@ -2442,6 +2765,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_branches_partial_update"];
         trace?: never;
@@ -2585,6 +2909,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_calendar_events_create"];
         delete?: never;
@@ -2605,6 +2930,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_calendar_events_retrieve"];
         put?: never;
@@ -2614,6 +2940,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_calendar_events_destroy"];
         options?: never;
@@ -2623,6 +2950,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_calendar_events_partial_update"];
         trace?: never;
@@ -2760,6 +3088,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_catalogues_retrieve"];
         put?: never;
@@ -2769,6 +3098,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_catalogues_destroy"];
         options?: never;
@@ -2778,6 +3108,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_catalogues_partial_update"];
         trace?: never;
@@ -2985,6 +3316,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_credit_notes_retrieve"];
         put?: never;
@@ -3009,6 +3341,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_credit_notes_void_create"];
         delete?: never;
@@ -3029,6 +3362,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_currencies_list"];
         put?: never;
@@ -3037,6 +3371,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_currencies_create"];
         delete?: never;
@@ -3093,6 +3428,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_customers_list"];
         put?: never;
@@ -3101,6 +3437,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_customers_create"];
         delete?: never;
@@ -3121,6 +3458,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_customers_retrieve"];
         put?: never;
@@ -3130,6 +3468,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_customers_destroy"];
         options?: never;
@@ -3139,6 +3478,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_customers_partial_update"];
         trace?: never;
@@ -3173,6 +3513,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_customers_statement_retrieve"];
         put?: never;
@@ -3197,6 +3538,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_customers_bulk_create"];
         delete?: never;
@@ -3237,6 +3579,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_customers_set_offs_void_create"];
         delete?: never;
@@ -3447,6 +3790,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_deals_list"];
         put?: never;
@@ -3455,6 +3799,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_deals_create"];
         delete?: never;
@@ -3475,6 +3820,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_deals_retrieve"];
         put?: never;
@@ -3484,6 +3830,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_deals_destroy"];
         options?: never;
@@ -3493,6 +3840,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_deals_partial_update"];
         trace?: never;
@@ -3543,6 +3891,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_delivery_notes_list"];
         put?: never;
@@ -3551,6 +3900,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_delivery_notes_create"];
         delete?: never;
@@ -3571,6 +3921,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_delivery_notes_retrieve"];
         put?: never;
@@ -3580,6 +3931,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_delivery_notes_destroy"];
         options?: never;
@@ -3589,6 +3941,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_delivery_notes_partial_update"];
         trace?: never;
@@ -3607,6 +3960,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_delivery_notes_status_create"];
         delete?: never;
@@ -3627,6 +3981,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_departments_list"];
         put?: never;
@@ -3635,6 +3990,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_departments_create"];
         delete?: never;
@@ -3655,6 +4011,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_departments_retrieve"];
         put?: never;
@@ -3664,6 +4021,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_departments_destroy"];
         options?: never;
@@ -3673,6 +4031,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_departments_partial_update"];
         trace?: never;
@@ -3707,6 +4066,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_departments_groups_retrieve"];
         put?: never;
@@ -3716,6 +4076,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_departments_groups_destroy"];
         options?: never;
@@ -3725,6 +4086,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_departments_groups_partial_update"];
         trace?: never;
@@ -3778,6 +4140,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_departments_stand_ins_create_2"];
         delete?: never;
@@ -3832,6 +4195,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_depreciation_preview_list"];
         put?: never;
@@ -3856,6 +4220,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_depreciation_run_create"];
         delete?: never;
@@ -3878,6 +4243,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_depreciation_undo_create"];
         delete?: never;
@@ -3950,6 +4316,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_documents_list"];
         put?: never;
@@ -3958,6 +4325,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_documents_create"];
         delete?: never;
@@ -3978,6 +4346,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_documents_retrieve"];
         put?: never;
@@ -3987,6 +4356,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_documents_destroy"];
         options?: never;
@@ -3996,6 +4366,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_documents_partial_update"];
         trace?: never;
@@ -4014,6 +4385,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_documents_action_create"];
         delete?: never;
@@ -4053,6 +4425,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_documents_library_files_create"];
         delete?: never;
@@ -4073,6 +4446,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_documents_library_files_retrieve"];
         put?: never;
@@ -4082,6 +4456,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_documents_library_files_destroy"];
         options?: never;
@@ -4091,6 +4466,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_documents_library_files_partial_update"];
         trace?: never;
@@ -4107,6 +4483,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_documents_library_files_download_retrieve"];
         put?: never;
@@ -4153,6 +4530,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_documents_library_folders_retrieve"];
         put?: never;
@@ -4162,6 +4540,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_documents_library_folders_destroy"];
         options?: never;
@@ -4171,6 +4550,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_documents_library_folders_partial_update"];
         trace?: never;
@@ -4204,6 +4584,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_documents_signatories_list"];
         put?: never;
@@ -4212,6 +4593,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_documents_signatories_create"];
         delete?: never;
@@ -4232,6 +4614,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_documents_signatories_retrieve"];
         put?: never;
@@ -4241,6 +4624,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_documents_signatories_destroy"];
         options?: never;
@@ -4250,6 +4634,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_documents_signatories_partial_update"];
         trace?: never;
@@ -4266,6 +4651,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_documents_templates_list"];
         put?: never;
@@ -4274,6 +4660,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_documents_templates_create"];
         delete?: never;
@@ -4294,6 +4681,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_documents_templates_retrieve"];
         put?: never;
@@ -4303,6 +4691,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_documents_templates_destroy"];
         options?: never;
@@ -4312,6 +4701,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_documents_templates_partial_update"];
         trace?: never;
@@ -4565,6 +4955,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_etims_submissions_list"];
         put?: never;
@@ -4587,6 +4978,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_exchange_rates_list"];
         put?: never;
@@ -4595,6 +4987,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_exchange_rates_create"];
         delete?: never;
@@ -4615,6 +5008,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_exchange_rates_retrieve"];
         put?: never;
@@ -4624,6 +5018,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_exchange_rates_destroy"];
         options?: never;
@@ -4633,6 +5028,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_exchange_rates_partial_update"];
         trace?: never;
@@ -4790,6 +5186,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_expenses_retrieve"];
         put?: never;
@@ -4814,6 +5211,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_expenses_void_create"];
         delete?: never;
@@ -4868,6 +5266,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_fiscal_years_list"];
         put?: never;
@@ -4876,6 +5275,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_fiscal_years_create"];
         delete?: never;
@@ -4896,6 +5296,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_fiscal_years_retrieve"];
         put?: never;
@@ -4937,6 +5338,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_fiscal_years_reopen_create"];
         delete?: never;
@@ -4969,20 +5371,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * @description Mixin for generic views on a `WorkspaceModel`.
-         *
-         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
-         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
-         */
+        /** @description The register. ?place= includes the rooms inside that location. */
         get: operations["w_fixed_assets_list"];
         put?: never;
-        /**
-         * @description Mixin for generic views on a `WorkspaceModel`.
-         *
-         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
-         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
-         */
+        /** @description The register. ?place= includes the rooms inside that location. */
         post: operations["w_fixed_assets_create"];
         delete?: never;
         options?: never;
@@ -5002,6 +5394,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_fixed_assets_retrieve"];
         put?: never;
@@ -5011,6 +5404,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_fixed_assets_destroy"];
         options?: never;
@@ -5020,6 +5414,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_fixed_assets_partial_update"];
         trace?: never;
@@ -5041,6 +5436,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/fixed-assets/{id}/activity/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An asset's history: value changes; with Asset management, its moves, maintenance plans, jobs and their cost. */
+        get: operations["w_fixed_assets_activity_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/fixed-assets/{id}/schedule/": {
         parameters: {
             query?: never;
@@ -5053,8 +5465,43 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_fixed_assets_schedule_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/fixed-assets/{id}/value-changes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description POST {kind: revaluation | impairment | improvement, changed_on, new_value (or amount, for an improvement), reason}. */
+        post: operations["w_fixed_assets_value_changes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/fixed-assets/candidates/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Posted bill and expense lines on fixed asset accounts not yet in the register (?bill= for one bill). */
+        get: operations["w_fixed_assets_candidates_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5075,6 +5522,135 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/fixed-assets/from-line/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        post: operations["w_fixed_assets_from_line_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/fixed-assets/import-register/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description GET: registers made from the Equipment and assets preset. POST {register_id}: their items become tracked assets. */
+        get: operations["w_fixed_assets_import_register_retrieve"];
+        put?: never;
+        /** @description GET: registers made from the Equipment and assets preset. POST {register_id}: their items become tracked assets. */
+        post: operations["w_fixed_assets_import_register_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/fixed-assets/register-pdf/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The register as a PDF for the auditor (?as_at=YYYY-MM-DD, default today). */
+        get: operations["w_fixed_assets_register_pdf_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/fixed-assets/settings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        get: operations["w_fixed_assets_settings_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        patch: operations["w_fixed_assets_settings_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/fixed-assets/tax-register/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description GET ?fiscal_year=: KRA wear and tear per asset. POST: put the year's total on the income tax page as capital allowances. */
+        get: operations["w_fixed_assets_tax_register_retrieve"];
+        put?: never;
+        /** @description GET ?fiscal_year=: KRA wear and tear per asset. POST: put the year's total on the income tax page as capital allowances. */
+        post: operations["w_fixed_assets_tax_register_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/fixed-assets/value-changes/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        delete: operations["w_fixed_assets_value_changes_destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -5110,6 +5686,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_gift_vouchers_retrieve"];
         put?: never;
@@ -5151,6 +5728,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_gift_vouchers_void_create"];
         delete?: never;
@@ -5384,6 +5962,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_goods_receipts_retrieve"];
         put?: never;
@@ -5408,6 +5987,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_goods_receipts_void_create"];
         delete?: never;
@@ -5480,6 +6060,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_inbox_retrieve"];
         put?: never;
@@ -5504,6 +6085,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_inbox_accept_create"];
         delete?: never;
@@ -5526,6 +6108,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_inbox_decline_create"];
         delete?: never;
@@ -5565,6 +6148,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_inbox_send_create"];
         delete?: never;
@@ -5636,6 +6220,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_invitations_list"];
         put?: never;
@@ -5644,6 +6229,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_invitations_create"];
         delete?: never;
@@ -5682,6 +6268,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_invoice_groups_list"];
         put?: never;
@@ -5690,6 +6277,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_invoice_groups_create"];
         delete?: never;
@@ -5710,6 +6298,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_invoice_groups_retrieve"];
         put?: never;
@@ -5719,6 +6308,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_invoice_groups_destroy"];
         options?: never;
@@ -5728,6 +6318,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_invoice_groups_partial_update"];
         trace?: never;
@@ -5746,6 +6337,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_invoice_groups_invoices_create"];
         delete?: never;
@@ -5768,6 +6360,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_invoice_groups_pay_create"];
         delete?: never;
@@ -5790,6 +6383,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_invoice_groups_send_create"];
         delete?: never;
@@ -5810,6 +6404,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_invoices_list"];
         put?: never;
@@ -5818,6 +6413,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_invoices_create"];
         delete?: never;
@@ -5838,6 +6434,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_invoices_retrieve"];
         put?: never;
@@ -5847,6 +6444,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_invoices_destroy"];
         options?: never;
@@ -5856,6 +6454,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_invoices_partial_update"];
         trace?: never;
@@ -5911,6 +6510,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_invoices_issue_create"];
         delete?: never;
@@ -5933,6 +6533,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_invoices_void_create"];
         delete?: never;
@@ -5971,6 +6572,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_journals_retrieve"];
         put?: never;
@@ -5980,6 +6582,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_journals_destroy"];
         options?: never;
@@ -5989,6 +6592,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_journals_partial_update"];
         trace?: never;
@@ -6007,6 +6611,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_journals_post_create"];
         delete?: never;
@@ -6029,6 +6634,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_journals_reverse_create"];
         delete?: never;
@@ -6049,6 +6655,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_leads_list"];
         put?: never;
@@ -6057,6 +6664,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_leads_create"];
         delete?: never;
@@ -6077,6 +6685,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_leads_retrieve"];
         put?: never;
@@ -6086,6 +6695,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_leads_destroy"];
         options?: never;
@@ -6095,6 +6705,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_leads_partial_update"];
         trace?: never;
@@ -6148,6 +6759,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_leave_requests_action_create"];
         delete?: never;
@@ -6203,6 +6815,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_ledger_accounts_list"];
         put?: never;
@@ -6211,6 +6824,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_ledger_accounts_create"];
         delete?: never;
@@ -6231,6 +6845,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_ledger_accounts_retrieve"];
         put?: never;
@@ -6240,6 +6855,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_ledger_accounts_destroy"];
         options?: never;
@@ -6249,6 +6865,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_ledger_accounts_partial_update"];
         trace?: never;
@@ -6318,6 +6935,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_loyalty_members_retrieve"];
         put?: never;
@@ -6330,6 +6948,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_loyalty_members_partial_update"];
         trace?: never;
@@ -6348,6 +6967,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_loyalty_members_adjust_create"];
         delete?: never;
@@ -6386,6 +7006,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_loyalty_tiers_list"];
         put?: never;
@@ -6394,6 +7015,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_loyalty_tiers_create"];
         delete?: never;
@@ -6414,6 +7036,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_loyalty_tiers_retrieve"];
         put?: never;
@@ -6423,6 +7046,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_loyalty_tiers_destroy"];
         options?: never;
@@ -6432,6 +7056,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_loyalty_tiers_partial_update"];
         trace?: never;
@@ -6482,6 +7107,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_members_retrieve"];
         put?: never;
@@ -6491,6 +7117,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_members_destroy"];
         options?: never;
@@ -6500,6 +7127,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_members_partial_update"];
         trace?: never;
@@ -6673,6 +7301,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_mpesa_transactions_apply_create"];
         delete?: never;
@@ -6710,6 +7339,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_online_orders_list"];
         put?: never;
@@ -6732,6 +7362,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_online_orders_retrieve"];
         put?: never;
@@ -6756,6 +7387,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_online_orders_action_create"];
         delete?: never;
@@ -6796,6 +7428,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_opening_balances_post_create"];
         delete?: never;
@@ -6818,6 +7451,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_opening_balances_unpost_create"];
         delete?: never;
@@ -6838,6 +7472,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_other_income_list"];
         put?: never;
@@ -6846,6 +7481,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_other_income_create"];
         delete?: never;
@@ -6866,6 +7502,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_other_income_retrieve"];
         put?: never;
@@ -6890,6 +7527,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_other_income_void_create"];
         delete?: never;
@@ -6945,6 +7583,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_owners_retrieve"];
         /**
@@ -6952,6 +7591,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         put: operations["w_owners_update"];
         post?: never;
@@ -6963,6 +7603,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_owners_partial_update"];
         trace?: never;
@@ -7084,6 +7725,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_owners_transactions_void_create"];
         delete?: never;
@@ -7139,6 +7781,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_pay_runs_retrieve"];
         put?: never;
@@ -7148,6 +7791,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_pay_runs_destroy"];
         options?: never;
@@ -7187,6 +7831,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_payment_links_list"];
         put?: never;
@@ -7195,6 +7840,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_payment_links_create"];
         delete?: never;
@@ -7288,6 +7934,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_payment_vouchers_list"];
         put?: never;
@@ -7296,6 +7943,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_payment_vouchers_create"];
         delete?: never;
@@ -7316,6 +7964,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_payment_vouchers_retrieve"];
         put?: never;
@@ -7373,6 +8022,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_payments_retrieve"];
         put?: never;
@@ -7414,6 +8064,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_payments_void_create"];
         delete?: never;
@@ -7513,6 +8164,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_periods_list"];
         put?: never;
@@ -7537,6 +8189,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_periods_close_create"];
         delete?: never;
@@ -7559,6 +8212,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_periods_reopen_create"];
         delete?: never;
@@ -7667,6 +8321,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_portfolios_retrieve"];
         put?: never;
@@ -7676,6 +8331,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_portfolios_destroy"];
         options?: never;
@@ -7685,6 +8341,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_portfolios_partial_update"];
         trace?: never;
@@ -7703,6 +8360,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_portfolios_documents_create"];
         delete?: never;
@@ -7725,6 +8383,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_portfolios_groups_create"];
         delete?: never;
@@ -7782,6 +8441,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_portfolios_services_create"];
         delete?: never;
@@ -7805,6 +8465,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_portfolios_apps_destroy"];
         options?: never;
@@ -7814,6 +8475,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_portfolios_apps_partial_update"];
         trace?: never;
@@ -7832,6 +8494,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_portfolios_apps_resources_create"];
         delete?: never;
@@ -7855,6 +8518,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_portfolios_costs_destroy"];
         options?: never;
@@ -7874,6 +8538,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_portfolios_documents_retrieve"];
         put?: never;
@@ -7883,6 +8548,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_portfolios_documents_destroy"];
         options?: never;
@@ -7892,6 +8558,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_portfolios_documents_partial_update"];
         trace?: never;
@@ -7932,6 +8599,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_portfolios_groups_partial_update"];
         trace?: never;
@@ -8036,6 +8704,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_portfolios_resources_destroy"];
         options?: never;
@@ -8045,6 +8714,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_portfolios_resources_partial_update"];
         trace?: never;
@@ -8081,6 +8751,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_portfolios_services_destroy"];
         options?: never;
@@ -8090,6 +8761,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_portfolios_services_partial_update"];
         trace?: never;
@@ -8108,6 +8780,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_portfolios_services_apps_create"];
         delete?: never;
@@ -8162,6 +8835,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_pos_registers_list"];
         put?: never;
@@ -8170,6 +8844,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_pos_registers_create"];
         delete?: never;
@@ -8190,6 +8865,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_pos_registers_retrieve"];
         put?: never;
@@ -8199,6 +8875,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_pos_registers_destroy"];
         options?: never;
@@ -8208,6 +8885,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_pos_registers_partial_update"];
         trace?: never;
@@ -8242,6 +8920,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_pos_shifts_retrieve"];
         put?: never;
@@ -8266,6 +8945,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_pos_shifts_close_create"];
         delete?: never;
@@ -8303,6 +8983,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_price_lists_list"];
         put?: never;
@@ -8311,6 +8992,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_price_lists_create"];
         delete?: never;
@@ -8331,6 +9013,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_price_lists_retrieve"];
         put?: never;
@@ -8340,6 +9023,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_price_lists_destroy"];
         options?: never;
@@ -8349,6 +9033,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_price_lists_partial_update"];
         trace?: never;
@@ -8382,6 +9067,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_product_categories_list"];
         put?: never;
@@ -8390,6 +9076,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_product_categories_create"];
         delete?: never;
@@ -8410,6 +9097,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_product_categories_retrieve"];
         put?: never;
@@ -8419,6 +9107,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_product_categories_destroy"];
         options?: never;
@@ -8428,6 +9117,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_product_categories_partial_update"];
         trace?: never;
@@ -8444,6 +9134,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_production_orders_list"];
         put?: never;
@@ -8452,6 +9143,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_production_orders_create"];
         delete?: never;
@@ -8472,6 +9164,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_production_orders_retrieve"];
         put?: never;
@@ -8496,6 +9189,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_production_orders_action_create"];
         delete?: never;
@@ -8516,6 +9210,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_products_list"];
         put?: never;
@@ -8524,6 +9219,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_products_create"];
         delete?: never;
@@ -8544,6 +9240,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_products_retrieve"];
         put?: never;
@@ -8553,6 +9250,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_products_destroy"];
         options?: never;
@@ -8562,6 +9260,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_products_partial_update"];
         trace?: never;
@@ -8696,6 +9395,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_purchase_orders_list"];
         put?: never;
@@ -8704,6 +9404,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_purchase_orders_create"];
         delete?: never;
@@ -8724,6 +9425,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_purchase_orders_retrieve"];
         put?: never;
@@ -8733,6 +9435,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_purchase_orders_destroy"];
         options?: never;
@@ -8742,6 +9445,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_purchase_orders_partial_update"];
         trace?: never;
@@ -8775,6 +9479,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_quotations_list"];
         put?: never;
@@ -8783,6 +9488,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_quotations_create"];
         delete?: never;
@@ -8803,6 +9509,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_quotations_retrieve"];
         put?: never;
@@ -8812,6 +9519,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_quotations_destroy"];
         options?: never;
@@ -8821,6 +9529,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_quotations_partial_update"];
         trace?: never;
@@ -8839,6 +9548,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_quotations_convert_create"];
         delete?: never;
@@ -8878,6 +9588,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_quotations_status_create"];
         delete?: never;
@@ -8916,6 +9627,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_receipts_retrieve"];
         put?: never;
@@ -8940,6 +9652,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_receipts_void_create"];
         delete?: never;
@@ -8978,6 +9691,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_reconciliations_retrieve"];
         put?: never;
@@ -8987,6 +9701,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_reconciliations_destroy"];
         options?: never;
@@ -9008,6 +9723,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_reconciliations_action_create"];
         delete?: never;
@@ -9046,6 +9762,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_recurring_invoices_list"];
         put?: never;
@@ -9054,6 +9771,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_recurring_invoices_create"];
         delete?: never;
@@ -9074,6 +9792,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_recurring_invoices_retrieve"];
         put?: never;
@@ -9083,6 +9802,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_recurring_invoices_destroy"];
         options?: never;
@@ -9092,6 +9812,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_recurring_invoices_partial_update"];
         trace?: never;
@@ -9110,6 +9831,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_recurring_invoices_action_create"];
         delete?: never;
@@ -9340,6 +10062,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_reminders_rules_retrieve"];
         put?: never;
@@ -9349,6 +10072,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_reminders_rules_destroy"];
         options?: never;
@@ -9358,6 +10082,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_reminders_rules_partial_update"];
         trace?: never;
@@ -9391,6 +10116,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_reminders_sent_list"];
         put?: never;
@@ -9466,6 +10192,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_report_center_saved_create"];
         delete?: never;
@@ -9489,6 +10216,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_report_center_saved_destroy"];
         options?: never;
@@ -9510,6 +10238,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_report_center_schedules_create"];
         delete?: never;
@@ -9533,6 +10262,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_report_center_schedules_destroy"];
         options?: never;
@@ -9542,6 +10272,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_report_center_schedules_partial_update"];
         trace?: never;
@@ -9646,6 +10377,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_report_submissions_retrieve"];
         put?: never;
@@ -9668,6 +10400,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_report_submissions_file_retrieve"];
         put?: never;
@@ -9692,6 +10425,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_report_submissions_review_create"];
         delete?: never;
@@ -9731,6 +10465,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_report_submissions_submit_create"];
         delete?: never;
@@ -9772,6 +10507,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_reports_aged_retrieve"];
         put?: never;
@@ -9794,6 +10530,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_reports_balance_sheet_retrieve"];
         put?: never;
@@ -9871,6 +10608,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_reports_cash_forecast_planned_destroy"];
         options?: never;
@@ -9880,6 +10618,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_reports_cash_forecast_planned_partial_update"];
         trace?: never;
@@ -9947,6 +10686,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_reports_profit_and_loss_retrieve"];
         put?: never;
@@ -10007,6 +10747,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_reports_trial_balance_retrieve"];
         put?: never;
@@ -10029,6 +10770,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_reports_vat_retrieve"];
         put?: never;
@@ -10122,6 +10864,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_roles_list"];
         put?: never;
@@ -10130,6 +10873,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_roles_create"];
         delete?: never;
@@ -10150,6 +10894,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_roles_retrieve"];
         put?: never;
@@ -10159,6 +10904,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_roles_destroy"];
         options?: never;
@@ -10168,6 +10914,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_roles_partial_update"];
         trace?: never;
@@ -10218,6 +10965,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_sequences_retrieve"];
         put?: never;
@@ -10230,6 +10978,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_sequences_partial_update"];
         trace?: never;
@@ -10264,6 +11013,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_service_completions_retrieve"];
         put?: never;
@@ -10286,6 +11036,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_service_orders_list"];
         put?: never;
@@ -10294,6 +11045,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_service_orders_create"];
         delete?: never;
@@ -10314,6 +11066,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_service_orders_retrieve"];
         put?: never;
@@ -10323,6 +11076,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_service_orders_destroy"];
         options?: never;
@@ -10332,6 +11086,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_service_orders_partial_update"];
         trace?: never;
@@ -10350,6 +11105,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_service_orders_action_create"];
         delete?: never;
@@ -10370,6 +11126,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_sourcing_applications_list"];
         put?: never;
@@ -10392,6 +11149,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_sourcing_applications_retrieve"];
         put?: never;
@@ -10416,6 +11174,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_sourcing_applications_decide_create"];
         delete?: never;
@@ -10454,6 +11213,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_sourcing_approved_retrieve"];
         put?: never;
@@ -10463,6 +11223,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_sourcing_approved_destroy"];
         options?: never;
@@ -10472,6 +11233,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_sourcing_approved_partial_update"];
         trace?: never;
@@ -10506,6 +11268,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_sourcing_documents_retrieve"];
         put?: never;
@@ -10515,6 +11278,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_sourcing_documents_destroy"];
         options?: never;
@@ -10524,6 +11288,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_sourcing_documents_partial_update"];
         trace?: never;
@@ -10540,6 +11305,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_sourcing_rfqs_list"];
         put?: never;
@@ -10548,6 +11314,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_sourcing_rfqs_create"];
         delete?: never;
@@ -10568,6 +11335,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_sourcing_rfqs_retrieve"];
         put?: never;
@@ -10580,6 +11348,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_sourcing_rfqs_partial_update"];
         trace?: never;
@@ -10648,6 +11417,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_statement_lines_list"];
         put?: never;
@@ -10739,6 +11509,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_statutory_rates_retrieve"];
         put?: never;
@@ -10748,6 +11519,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_statutory_rates_destroy"];
         options?: never;
@@ -10757,6 +11529,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_statutory_rates_partial_update"];
         trace?: never;
@@ -10791,6 +11564,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_stock_adjustments_retrieve"];
         put?: never;
@@ -10815,6 +11589,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_stock_adjustments_void_create"];
         delete?: never;
@@ -10853,6 +11628,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_stock_takes_retrieve"];
         put?: never;
@@ -10877,6 +11653,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_stock_takes_action_create"];
         delete?: never;
@@ -10914,6 +11691,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_stock_transfers_list"];
         put?: never;
@@ -10922,6 +11700,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_stock_transfers_create"];
         delete?: never;
@@ -10942,6 +11721,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_stock_transfers_retrieve"];
         put?: never;
@@ -10966,6 +11746,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_stock_transfers_void_create"];
         delete?: never;
@@ -11020,6 +11801,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_supplier_payments_list"];
         put?: never;
@@ -11028,6 +11810,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_supplier_payments_create"];
         delete?: never;
@@ -11048,6 +11831,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_supplier_payments_retrieve"];
         put?: never;
@@ -11089,6 +11873,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_supplier_payments_void_create"];
         delete?: never;
@@ -11126,6 +11911,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_suppliers_list"];
         put?: never;
@@ -11134,6 +11920,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_suppliers_create"];
         delete?: never;
@@ -11154,6 +11941,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_suppliers_retrieve"];
         put?: never;
@@ -11163,6 +11951,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_suppliers_destroy"];
         options?: never;
@@ -11172,6 +11961,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_suppliers_partial_update"];
         trace?: never;
@@ -11206,6 +11996,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_suppliers_statement_retrieve"];
         put?: never;
@@ -11230,6 +12021,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_suppliers_bulk_create"];
         delete?: never;
@@ -11664,6 +12456,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_tax_rates_list"];
         put?: never;
@@ -11672,6 +12465,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_tax_rates_create"];
         delete?: never;
@@ -11744,6 +12538,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_tax_files_list"];
         put?: never;
@@ -11752,6 +12547,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_tax_files_create"];
         delete?: never;
@@ -11772,6 +12568,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_tax_files_retrieve"];
         put?: never;
@@ -11781,6 +12578,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_tax_files_destroy"];
         options?: never;
@@ -11790,6 +12588,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_tax_files_partial_update"];
         trace?: never;
@@ -11808,6 +12607,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_tax_files_documents_create"];
         delete?: never;
@@ -11828,6 +12628,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_tax_files_documents_retrieve"];
         put?: never;
@@ -11837,6 +12638,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_tax_files_documents_destroy"];
         options?: never;
@@ -11858,6 +12660,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_tax_files_payments_create"];
         delete?: never;
@@ -11881,6 +12684,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_tax_files_payments_destroy"];
         options?: never;
@@ -11919,6 +12723,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_tax_settings_retrieve"];
         put?: never;
@@ -11931,6 +12736,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_tax_settings_partial_update"];
         trace?: never;
@@ -11947,6 +12753,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_units_list"];
         put?: never;
@@ -11955,6 +12762,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_units_create"];
         delete?: never;
@@ -11975,6 +12783,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_units_retrieve"];
         put?: never;
@@ -11984,6 +12793,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_units_destroy"];
         options?: never;
@@ -11993,6 +12803,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_units_partial_update"];
         trace?: never;
@@ -12060,6 +12871,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_warehouses_list"];
         put?: never;
@@ -12068,6 +12880,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         post: operations["w_warehouses_create"];
         delete?: never;
@@ -12088,6 +12901,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         get: operations["w_warehouses_retrieve"];
         put?: never;
@@ -12097,6 +12911,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         delete: operations["w_warehouses_destroy"];
         options?: never;
@@ -12106,6 +12921,7 @@ export interface paths {
          *
          *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
          *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_warehouses_partial_update"];
         trace?: never;
@@ -12288,6 +13104,76 @@ export interface components {
         AddCompanyRequest: {
             /** @description The workspace's slug */
             workspace: string;
+        };
+        /** @description An add-on's terms, for MannaBooks staff. */
+        AddOn: {
+            /** Format: uuid */
+            readonly id: string;
+            /** @description A key of core.catalog.ADDONS */
+            readonly key: string;
+            readonly label: string;
+            /**
+             * Format: decimal
+             * @description KES a month, VAT included
+             */
+            price_monthly?: string;
+            /**
+             * Format: decimal
+             * @description KES for a year paid at once
+             */
+            price_yearly?: string;
+            /**
+             * Format: date
+             * @description Free for every business up to this day (a launch offer); blank: no free period
+             */
+            free_until?: string | null;
+            /** @description Days free when a business first switches it on */
+            trial_days?: number;
+            /** @description Keys of the plans that include it */
+            plans?: string[];
+            /** @description Limits of the add-on, e.g. {"storage_gb": 5} for Documents */
+            limits?: unknown;
+            /** @description Offered: businesses can switch it on */
+            is_active?: boolean;
+            sort?: number;
+        };
+        AddonPayRequestRequest: {
+            addons: string[];
+            /**
+             * @description Used when no plan period is running to line up with
+             * @default 1
+             */
+            months: number;
+            phone: string;
+        };
+        AddonQuote: {
+            /** @description key, label, amount, from, to */
+            lines: {
+                [key: string]: unknown;
+            }[];
+            /** Format: decimal */
+            list_price: string;
+            /** Format: decimal */
+            discount: string;
+            /**
+             * Format: decimal
+             * @description To pay, in whole shillings
+             */
+            amount: string;
+            /** @description True: paid to the end of the plan's paid period (charged by the day) */
+            aligned: boolean;
+            /** Format: date */
+            covers_from: string;
+            /** Format: date */
+            covers_to: string;
+        };
+        AddonQuoteRequestRequest: {
+            addons: string[];
+            /**
+             * @description Used when no plan period is running to line up with
+             * @default 1
+             */
+            months: number;
         };
         AdjustPointsRequest: {
             /** @description Positive to add, negative to remove */
@@ -12751,9 +13637,11 @@ export interface components {
         /**
          * @description * `dispose` - dispose
          *     * `undo_disposal` - undo_disposal
+         *     * `split` - split
+         *     * `move` - move
          * @enum {string}
          */
-        AssetActionActionEnum: "dispose" | "undo_disposal";
+        AssetActionActionEnum: "dispose" | "undo_disposal" | "split" | "move";
         AssetActionRequest: {
             action: components["schemas"]["AssetActionActionEnum"];
             /** Format: date */
@@ -12765,10 +13653,291 @@ export interface components {
             proceeds: string;
             /** Format: uuid */
             received_into_id?: string | null;
+            /**
+             * Format: decimal
+             * @description dispose or split: a share of it, in %
+             */
+            portion?: string | null;
+            /** @description dispose or split: how many of its quantity */
+            quantity?: number | null;
+            /** Format: uuid */
+            place_id?: string | null;
+            /** Format: uuid */
+            branch_id?: string | null;
+            /** Format: uuid */
+            custodian_id?: string | null;
+            /** @default  */
+            note: string;
+        };
+        AssetCandidate: {
+            kind: string;
+            /** Format: uuid */
+            line_id: string;
+            key: string;
+            /** Format: date */
+            date: string;
+            document: string;
+            /** Format: uuid */
+            document_id: string;
+            supplier: string;
+            description: string;
+            /** Format: decimal */
+            quantity: string;
+            /** Format: decimal */
+            amount: string;
+            account: string;
+            below_threshold: boolean;
+        };
+        /**
+         * @description * `bill` - bill
+         *     * `expense` - expense
+         * @enum {string}
+         */
+        AssetFromLineKindEnum: "bill" | "expense";
+        AssetFromLineRequest: {
+            kind: components["schemas"]["AssetFromLineKindEnum"];
+            /** Format: uuid */
+            line_id: string;
+            name?: string;
+        };
+        AssetImportRegisterRequest: {
+            /** Format: uuid */
+            register_id: string;
+        };
+        AssetJob: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly number: string;
+            /** Format: uuid */
+            asset_id: string;
+            readonly asset_number: string;
+            readonly asset_name: string;
+            readonly asset_place: string;
+            readonly asset_capitalised: boolean;
+            kind?: components["schemas"]["AssetJobKindEnum"];
+            readonly kind_label: string;
+            readonly status: components["schemas"]["AssetJobStatusEnum"];
+            readonly status_label: string;
+            title: string;
+            /** @description What is wrong, or what is to be done */
+            problem?: string;
+            /** Format: date */
+            reported_on?: string;
+            /** Format: uuid */
+            reported_by_id?: string | null;
+            readonly reported_by_name: string;
+            /**
+             * Format: date
+             * @description Sent out for repair, or work started
+             */
+            readonly sent_on: string | null;
+            /** Format: date */
+            expected_back?: string | null;
+            /** Format: date */
+            readonly returned_on: string | null;
+            /** @description The asset leaves for the work (it shows as away for repair) */
+            takes_away?: boolean;
+            /** Format: uuid */
+            contractor_id?: string | null;
+            readonly contractor_name: string;
+            /** Format: uuid */
+            supplier_in_charge_id?: string | null;
+            readonly supplier_in_charge_name: string;
+            under_warranty?: boolean;
+            /** Format: decimal */
+            estimated_cost?: string;
+            /** Format: decimal */
+            actual_cost?: string;
+            /** @description An upgrade that adds to the asset's value: its cost goes to the asset, not repairs */
+            capitalise?: boolean;
+            /** Format: uuid */
+            readonly bill_id: string | null;
+            readonly bill_status: string;
+            readonly bill_number: string;
+            /** Format: uuid */
+            plan_id?: string | null;
+            readonly plan_name: string;
+            /** @description What was done, parts replaced */
+            outcome?: string;
+            condition_after?: components["schemas"]["ConditionAfterEnum"] | components["schemas"]["BlankEnum"];
+            readonly days_away: number | null;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `repair` - Repair
+         *     * `service` - Service
+         *     * `inspection` - Inspection
+         *     * `upgrade` - Upgrade
+         * @enum {string}
+         */
+        AssetJobKindEnum: "repair" | "service" | "inspection" | "upgrade";
+        AssetJobRequest: {
+            /** Format: uuid */
+            asset_id: string;
+            kind?: components["schemas"]["AssetJobKindEnum"];
+            title: string;
+            /** @description What is wrong, or what is to be done */
+            problem?: string;
+            /** Format: date */
+            reported_on?: string;
+            /** Format: uuid */
+            reported_by_id?: string | null;
+            /** Format: date */
+            expected_back?: string | null;
+            /** @description The asset leaves for the work (it shows as away for repair) */
+            takes_away?: boolean;
+            /** Format: uuid */
+            contractor_id?: string | null;
+            /** Format: uuid */
+            supplier_in_charge_id?: string | null;
+            under_warranty?: boolean;
+            /** Format: decimal */
+            estimated_cost?: string;
+            /** Format: decimal */
+            actual_cost?: string;
+            /** @description An upgrade that adds to the asset's value: its cost goes to the asset, not repairs */
+            capitalise?: boolean;
+            /** Format: uuid */
+            plan_id?: string | null;
+            /** @description What was done, parts replaced */
+            outcome?: string;
+            condition_after?: components["schemas"]["ConditionAfterEnum"] | components["schemas"]["BlankEnum"];
+        };
+        /**
+         * @description * `reported` - Reported
+         *     * `sent` - Away or in progress
+         *     * `done` - Done
+         *     * `cancelled` - Cancelled
+         * @enum {string}
+         */
+        AssetJobStatusEnum: "reported" | "sent" | "done" | "cancelled";
+        AssetJobStepRequest: {
+            step: components["schemas"]["StepEnum"];
+            /** Format: date */
+            date?: string;
+            /** Format: date */
+            expected_back?: string | null;
+            /** Format: uuid */
+            contractor_id?: string | null;
+            /** Format: decimal */
+            actual_cost?: string;
+            outcome?: string;
+            condition_after?: components["schemas"]["ConditionAfterEnum"] | components["schemas"]["BlankEnum"];
+        };
+        AssetLocation: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            kind?: components["schemas"]["AssetLocationKindEnum"];
+            /** Format: uuid */
+            parent_id?: string | null;
+            /** Format: uuid */
+            branch_id?: string | null;
+            readonly branch_name: string;
+            readonly path: string;
+            notes?: string;
+            is_active?: boolean;
+            /**
+             * @description Assets here (not counting rooms inside)
+             * @default 0
+             */
+            readonly asset_count: number;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `site` - Site or premises
+         *     * `building` - Building
+         *     * `floor` - Floor
+         *     * `room` - Room or area
+         *     * `store` - Store
+         *     * `vehicle` - Vehicle
+         *     * `other` - Other
+         * @enum {string}
+         */
+        AssetLocationKindEnum: "site" | "building" | "floor" | "room" | "store" | "vehicle" | "other";
+        AssetLocationRequest: {
+            name: string;
+            kind?: components["schemas"]["AssetLocationKindEnum"];
+            /** Format: uuid */
+            parent_id?: string | null;
+            /** Format: uuid */
+            branch_id?: string | null;
+            notes?: string;
+            is_active?: boolean;
         };
         AssetSchedule: {
             history: components["schemas"]["DepreciationHistory"][];
             projection: components["schemas"]["ScheduleRow"][];
+        };
+        AssetSettings: {
+            /** @description Run last month's depreciation by itself (only when no earlier month is missing) */
+            auto_depreciate?: boolean;
+            /** @description Day of the month it runs, for the month before */
+            auto_depreciate_day?: number;
+            /**
+             * Format: decimal
+             * @description Bill lines below this are offered as tracked items, not fixed assets
+             */
+            capitalise_from?: string;
+            /** Format: uuid */
+            repairs_account_id?: string | null;
+            /** @description Default reminder for new maintenance plans */
+            maintenance_remind_days?: number;
+            /** @description Remind this many days before a warranty or insurance ends */
+            warranty_remind_days?: number;
+            /** @description [{key, label, rate, method: straight_line|reducing_balance}] */
+            tax_classes?: unknown;
+        };
+        AssetValueChange: {
+            /** Format: uuid */
+            readonly id: string;
+            kind: components["schemas"]["AssetValueChangeKindEnum"];
+            readonly kind_label: string;
+            /** Format: date */
+            changed_on: string;
+            /**
+             * Format: decimal
+             * @description Added to the book value (negative: taken off)
+             */
+            amount?: string;
+            /** Format: decimal */
+            readonly book_before: string;
+            /** Format: decimal */
+            readonly book_after: string;
+            /**
+             * Format: decimal
+             * @description A fall taken from an earlier revaluation surplus rather than as an expense
+             */
+            readonly surplus_used: string;
+            reason?: string;
+            readonly job_number: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `revaluation` - Revaluation
+         *     * `impairment` - Impairment
+         *     * `improvement` - Improvement (added to cost)
+         * @enum {string}
+         */
+        AssetValueChangeKindEnum: "revaluation" | "impairment" | "improvement";
+        AssetValueChangeRequest: {
+            kind: components["schemas"]["AssetValueChangeKindEnum"];
+            /** Format: date */
+            changed_on: string;
+            /**
+             * Format: decimal
+             * @description Added to the book value (negative: taken off)
+             */
+            amount?: string;
+            /**
+             * Format: decimal
+             * @description revaluation or impairment: the new book value
+             */
+            new_value?: string;
+            reason?: string;
         };
         Assignable: {
             /** Format: uuid */
@@ -13381,6 +14550,14 @@ export interface components {
          * @enum {string}
          */
         AuditLogActionEnum: "create" | "update" | "delete" | "other";
+        /**
+         * @description * `in_use` - In use
+         *     * `in_repair` - Away for repair
+         *     * `in_store` - In store (spare)
+         *     * `missing` - Missing
+         * @enum {string}
+         */
+        AvailabilityEnum: "in_use" | "in_repair" | "in_store" | "missing";
         Balance: {
             owes: string;
             to: string;
@@ -14891,6 +16068,24 @@ export interface components {
             /** Format: decimal */
             quantity: string;
         };
+        /**
+         * @description * `new` - New
+         *     * `good` - Good
+         *     * `fair` - Fair
+         *     * `poor` - Poor
+         *     * `broken` - Not working
+         * @enum {string}
+         */
+        ConditionAfterEnum: "new" | "good" | "fair" | "poor" | "broken";
+        /**
+         * @description * `new` - New
+         *     * `good` - Good
+         *     * `fair` - Fair
+         *     * `poor` - Poor
+         *     * `broken` - Not working
+         * @enum {string}
+         */
+        ConditionEnum: "new" | "good" | "fair" | "poor" | "broken";
         ConsolidatedBS: {
             group: string;
             currency: string;
@@ -16546,23 +17741,26 @@ export interface components {
             bill_id?: string | null;
             readonly bill_number: string;
             /** Format: uuid */
-            asset_account_id?: string;
+            asset_account_id?: string | null;
             readonly asset_account_name: string;
             /** Format: uuid */
-            accumulated_account_id?: string;
+            accumulated_account_id?: string | null;
             /** Format: uuid */
-            expense_account_id?: string;
+            expense_account_id?: string | null;
             readonly expense_account_name: string;
             acquisition?: components["schemas"]["AcquisitionEnum"];
-            /** Format: date */
-            purchase_date: string;
+            /**
+             * Format: date
+             * @description Required for assets in the books
+             */
+            purchase_date?: string | null;
             /**
              * Format: date
              * @description Depreciation starts in this month
              */
-            in_service_date?: string;
+            in_service_date?: string | null;
             /** Format: decimal */
-            cost: string;
+            cost?: string;
             /**
              * Format: decimal
              * @description What it should be worth at the end of its life
@@ -16601,6 +17799,41 @@ export interface components {
              */
             readonly disposal_gain: string;
             notes?: string;
+            /** @description In the books: its cost is a fixed asset and is depreciated. Off: tracked only (a fridge, a desk fan), with no accounts or journals */
+            capitalised?: boolean;
+            /** @description How many this record covers (3 laptops bought together) */
+            quantity?: number;
+            /** @description Asset tag or barcode stuck on it */
+            tag?: string;
+            /** Format: uuid */
+            place_id?: string | null;
+            readonly place_name: string;
+            availability?: components["schemas"]["AvailabilityEnum"];
+            condition?: components["schemas"]["ConditionEnum"];
+            /** Format: uuid */
+            service_supplier_id?: string | null;
+            readonly service_supplier_name: string;
+            /** Format: date */
+            warranty_until?: string | null;
+            /** Format: decimal */
+            insured_value?: string;
+            /** Format: date */
+            insurance_until?: string | null;
+            /** Format: uuid */
+            readonly parent_id: string | null;
+            readonly parent_number: string;
+            /** @description The bill or expense line it came from, e.g. bill:<line id> */
+            readonly source_line: string;
+            /** Format: decimal */
+            readonly rebase_value: string | null;
+            readonly rebase_months: number | null;
+            /** @description A key of the business's tax classes (asset settings) */
+            tax_class?: string;
+            /**
+             * Format: decimal
+             * @description Owned before MannaBooks: its tax written-down value at the start of the first year here
+             */
+            tax_opening_wdv?: string | null;
             /** Format: date-time */
             readonly created_at: string;
         };
@@ -16640,21 +17873,24 @@ export interface components {
             /** Format: uuid */
             bill_id?: string | null;
             /** Format: uuid */
-            asset_account_id?: string;
+            asset_account_id?: string | null;
             /** Format: uuid */
-            accumulated_account_id?: string;
+            accumulated_account_id?: string | null;
             /** Format: uuid */
-            expense_account_id?: string;
+            expense_account_id?: string | null;
             acquisition?: components["schemas"]["AcquisitionEnum"];
-            /** Format: date */
-            purchase_date: string;
+            /**
+             * Format: date
+             * @description Required for assets in the books
+             */
+            purchase_date?: string | null;
             /**
              * Format: date
              * @description Depreciation starts in this month
              */
-            in_service_date?: string;
+            in_service_date?: string | null;
             /** Format: decimal */
-            cost: string;
+            cost?: string;
             /**
              * Format: decimal
              * @description What it should be worth at the end of its life
@@ -16678,6 +17914,31 @@ export interface components {
              */
             depreciated_to?: string | null;
             notes?: string;
+            /** @description In the books: its cost is a fixed asset and is depreciated. Off: tracked only (a fridge, a desk fan), with no accounts or journals */
+            capitalised?: boolean;
+            /** @description How many this record covers (3 laptops bought together) */
+            quantity?: number;
+            /** @description Asset tag or barcode stuck on it */
+            tag?: string;
+            /** Format: uuid */
+            place_id?: string | null;
+            availability?: components["schemas"]["AvailabilityEnum"];
+            condition?: components["schemas"]["ConditionEnum"];
+            /** Format: uuid */
+            service_supplier_id?: string | null;
+            /** Format: date */
+            warranty_until?: string | null;
+            /** Format: decimal */
+            insured_value?: string;
+            /** Format: date */
+            insurance_until?: string | null;
+            /** @description A key of the business's tax classes (asset settings) */
+            tax_class?: string;
+            /**
+             * Format: decimal
+             * @description Owned before MannaBooks: its tax written-down value at the start of the first year here
+             */
+            tax_opening_wdv?: string | null;
         };
         /**
          * @description * `active` - In use
@@ -18588,6 +19849,52 @@ export interface components {
          * @enum {string}
          */
         LoyaltyTransactionKindEnum: "earn" | "redeem" | "expire" | "adjust" | "reverse";
+        MaintenancePlan: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            asset_id: string;
+            readonly asset_number: string;
+            readonly asset_name: string;
+            /** @description e.g. Service, Gas refill, Filter change */
+            name: string;
+            every_months?: number;
+            /** @description Used when months is 0 */
+            every_days?: number;
+            /** Format: date */
+            next_due: string;
+            /** Format: date */
+            readonly last_done: string | null;
+            /** Format: uuid */
+            contractor_id?: string | null;
+            readonly contractor_name: string;
+            /** Format: decimal */
+            estimated_cost?: string;
+            remind_days?: number;
+            /** Format: uuid */
+            readonly owner_id: string;
+            readonly owner_name: string;
+            is_active?: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        MaintenancePlanRequest: {
+            /** Format: uuid */
+            asset_id: string;
+            /** @description e.g. Service, Gas refill, Filter change */
+            name: string;
+            every_months?: number;
+            /** @description Used when months is 0 */
+            every_days?: number;
+            /** Format: date */
+            next_due: string;
+            /** Format: uuid */
+            contractor_id?: string | null;
+            /** Format: decimal */
+            estimated_cost?: string;
+            remind_days?: number;
+            is_active?: boolean;
+        };
         /**
          * @description * `mark` - mark
          *     * `unmark` - unmark
@@ -18971,6 +20278,8 @@ export interface components {
             fiscal_year_name: string;
             /** @description The month's pay run status, none if not started, null with no payroll */
             payroll: string | null;
+            /** @description done, due (not yet run to the month's end), or null with no assets in the books */
+            depreciation: string | null;
             drafts: components["schemas"]["MonthDraft"][];
             documents: components["schemas"]["MonthDocument"][];
             documents_limit: number;
@@ -19837,6 +21146,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["ApprovalRequest"][];
         };
+        PaginatedAssetJobList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["AssetJob"][];
+        };
         PaginatedAuditLogList: {
             /** @example 123 */
             count: number;
@@ -20496,6 +21820,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["LoyaltyTransaction"][];
+        };
+        PaginatedMaintenancePlanList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["MaintenancePlan"][];
         };
         PaginatedMeetingList: {
             /** @example 123 */
@@ -21363,6 +22702,33 @@ export interface components {
             /** Format: uuid */
             customer_id?: string | null;
         };
+        /** @description An add-on's terms, for MannaBooks staff. */
+        PatchedAddOnRequest: {
+            /**
+             * Format: decimal
+             * @description KES a month, VAT included
+             */
+            price_monthly?: string;
+            /**
+             * Format: decimal
+             * @description KES for a year paid at once
+             */
+            price_yearly?: string;
+            /**
+             * Format: date
+             * @description Free for every business up to this day (a launch offer); blank: no free period
+             */
+            free_until?: string | null;
+            /** @description Days free when a business first switches it on */
+            trial_days?: number;
+            /** @description Keys of the plans that include it */
+            plans?: string[];
+            /** @description Limits of the add-on, e.g. {"storage_gb": 5} for Documents */
+            limits?: unknown;
+            /** @description Offered: businesses can switch it on */
+            is_active?: boolean;
+            sort?: number;
+        };
         PatchedAdjustRequest: {
             /**
              * Format: decimal
@@ -21424,6 +22790,67 @@ export interface components {
             /** @description The first choice for this product */
             is_preferred?: boolean;
             notes?: string;
+        };
+        PatchedAssetJobRequest: {
+            /** Format: uuid */
+            asset_id?: string;
+            kind?: components["schemas"]["AssetJobKindEnum"];
+            title?: string;
+            /** @description What is wrong, or what is to be done */
+            problem?: string;
+            /** Format: date */
+            reported_on?: string;
+            /** Format: uuid */
+            reported_by_id?: string | null;
+            /** Format: date */
+            expected_back?: string | null;
+            /** @description The asset leaves for the work (it shows as away for repair) */
+            takes_away?: boolean;
+            /** Format: uuid */
+            contractor_id?: string | null;
+            /** Format: uuid */
+            supplier_in_charge_id?: string | null;
+            under_warranty?: boolean;
+            /** Format: decimal */
+            estimated_cost?: string;
+            /** Format: decimal */
+            actual_cost?: string;
+            /** @description An upgrade that adds to the asset's value: its cost goes to the asset, not repairs */
+            capitalise?: boolean;
+            /** Format: uuid */
+            plan_id?: string | null;
+            /** @description What was done, parts replaced */
+            outcome?: string;
+            condition_after?: components["schemas"]["ConditionAfterEnum"] | components["schemas"]["BlankEnum"];
+        };
+        PatchedAssetLocationRequest: {
+            name?: string;
+            kind?: components["schemas"]["AssetLocationKindEnum"];
+            /** Format: uuid */
+            parent_id?: string | null;
+            /** Format: uuid */
+            branch_id?: string | null;
+            notes?: string;
+            is_active?: boolean;
+        };
+        PatchedAssetSettingsRequest: {
+            /** @description Run last month's depreciation by itself (only when no earlier month is missing) */
+            auto_depreciate?: boolean;
+            /** @description Day of the month it runs, for the month before */
+            auto_depreciate_day?: number;
+            /**
+             * Format: decimal
+             * @description Bill lines below this are offered as tracked items, not fixed assets
+             */
+            capitalise_from?: string;
+            /** Format: uuid */
+            repairs_account_id?: string | null;
+            /** @description Default reminder for new maintenance plans */
+            maintenance_remind_days?: number;
+            /** @description Remind this many days before a warranty or insurance ends */
+            warranty_remind_days?: number;
+            /** @description [{key, label, rate, method: straight_line|reducing_balance}] */
+            tax_classes?: unknown;
         };
         PatchedAttachmentRequest: {
             kind?: components["schemas"]["KindA2fEnum"];
@@ -21988,19 +23415,22 @@ export interface components {
             /** Format: uuid */
             bill_id?: string | null;
             /** Format: uuid */
-            asset_account_id?: string;
+            asset_account_id?: string | null;
             /** Format: uuid */
-            accumulated_account_id?: string;
+            accumulated_account_id?: string | null;
             /** Format: uuid */
-            expense_account_id?: string;
+            expense_account_id?: string | null;
             acquisition?: components["schemas"]["AcquisitionEnum"];
-            /** Format: date */
-            purchase_date?: string;
+            /**
+             * Format: date
+             * @description Required for assets in the books
+             */
+            purchase_date?: string | null;
             /**
              * Format: date
              * @description Depreciation starts in this month
              */
-            in_service_date?: string;
+            in_service_date?: string | null;
             /** Format: decimal */
             cost?: string;
             /**
@@ -22026,6 +23456,31 @@ export interface components {
              */
             depreciated_to?: string | null;
             notes?: string;
+            /** @description In the books: its cost is a fixed asset and is depreciated. Off: tracked only (a fridge, a desk fan), with no accounts or journals */
+            capitalised?: boolean;
+            /** @description How many this record covers (3 laptops bought together) */
+            quantity?: number;
+            /** @description Asset tag or barcode stuck on it */
+            tag?: string;
+            /** Format: uuid */
+            place_id?: string | null;
+            availability?: components["schemas"]["AvailabilityEnum"];
+            condition?: components["schemas"]["ConditionEnum"];
+            /** Format: uuid */
+            service_supplier_id?: string | null;
+            /** Format: date */
+            warranty_until?: string | null;
+            /** Format: decimal */
+            insured_value?: string;
+            /** Format: date */
+            insurance_until?: string | null;
+            /** @description A key of the business's tax classes (asset settings) */
+            tax_class?: string;
+            /**
+             * Format: decimal
+             * @description Owned before MannaBooks: its tax written-down value at the start of the first year here
+             */
+            tax_opening_wdv?: string | null;
         };
         PatchedFolderRequest: {
             name?: string;
@@ -22200,6 +23655,23 @@ export interface components {
             multiplier?: string;
             perks?: string;
         };
+        PatchedMaintenancePlanRequest: {
+            /** Format: uuid */
+            asset_id?: string;
+            /** @description e.g. Service, Gas refill, Filter change */
+            name?: string;
+            every_months?: number;
+            /** @description Used when months is 0 */
+            every_days?: number;
+            /** Format: date */
+            next_due?: string;
+            /** Format: uuid */
+            contractor_id?: string | null;
+            /** Format: decimal */
+            estimated_cost?: string;
+            remind_days?: number;
+            is_active?: boolean;
+        };
         PatchedMembershipRequest: {
             /** Format: uuid */
             role_id?: string;
@@ -22323,46 +23795,6 @@ export interface components {
             /** Format: decimal */
             unpaid_leave_days?: string;
             items?: components["schemas"]["PayItemRequest"][];
-        };
-        PatchedPlanRequest: {
-            key?: string;
-            name?: string;
-            description?: string;
-            /**
-             * Format: decimal
-             * @description KES a month, VAT included
-             */
-            price_monthly?: string;
-            /**
-             * Format: decimal
-             * @description KES for a year paid at once (usually 10 months' price)
-             */
-            price_yearly?: string;
-            /** @description APP_MODULES keys this plan includes */
-            modules?: unknown;
-            /** @description Extra features, e.g. company_groups */
-            features?: unknown;
-            /** @description Extra lines for the pricing page, e.g. "Tasks with insights" */
-            highlights?: unknown;
-            /** @description Team members, not counting accountants and self-service staff; blank: no limit */
-            max_users?: number | null;
-            /** @description Invoices, cash sales and quotations a month; blank: no limit */
-            max_documents_month?: number | null;
-            /**
-             * Format: decimal
-             * @description Payroll add-on, KES per employee a month
-             */
-            payroll_per_employee?: string;
-            /**
-             * Format: decimal
-             * @description Lowest payroll add-on a month, once payroll is used
-             */
-            payroll_minimum?: string;
-            is_free?: boolean;
-            /** @description Shown on the pricing page and to businesses choosing a plan */
-            is_public?: boolean;
-            is_active?: boolean;
-            sort?: number;
         };
         PatchedPlannedCashItemRequest: {
             name?: string;
@@ -22840,6 +24272,51 @@ export interface components {
         PatchedSourcingSettingsRequest: {
             supplier_applications_open?: boolean;
             approved_suppliers_only?: boolean;
+        };
+        /** @description A plan as MannaBooks staff edit it: its prices, modules, limits and the add-ons it includes. New plans can be made. */
+        PatchedStaffPlanRequest: {
+            key?: string;
+            name?: string;
+            description?: string;
+            /**
+             * Format: decimal
+             * @description KES a month, VAT included
+             */
+            price_monthly?: string;
+            /**
+             * Format: decimal
+             * @description KES for a year paid at once (usually 10 months' price)
+             */
+            price_yearly?: string;
+            /** @description APP_MODULES keys this plan includes */
+            modules?: unknown;
+            /** @description Extra features, e.g. company_groups */
+            features?: unknown;
+            /** @description Extra lines for the pricing page, e.g. "Tasks with insights" */
+            highlights?: unknown;
+            /** @description Team members, not counting accountants and self-service staff; blank: no limit */
+            max_users?: number | null;
+            /** @description Invoices, cash sales and quotations a month; blank: no limit */
+            max_documents_month?: number | null;
+            /**
+             * Format: decimal
+             * @description Payroll add-on, KES per employee a month
+             */
+            payroll_per_employee?: string;
+            /**
+             * Format: decimal
+             * @description Lowest payroll add-on a month, once payroll is used
+             */
+            payroll_minimum?: string;
+            is_free?: boolean;
+            /** @description Includes every add-on, new ones too, at no extra charge (the business still switches on the ones it wants) */
+            all_addons?: boolean;
+            /** @description Shown on the pricing page and to businesses choosing a plan */
+            is_public?: boolean;
+            is_active?: boolean;
+            sort?: number;
+            /** @description Add-ons this plan includes (ignored when all_addons) */
+            addon_keys?: string[];
         };
         PatchedStatutoryRateRequest: {
             /** Format: date */
@@ -23804,46 +25281,10 @@ export interface components {
              */
             payroll_minimum?: string;
             is_free?: boolean;
-            /** @description Shown on the pricing page and to businesses choosing a plan */
-            is_public?: boolean;
-            is_active?: boolean;
-            sort?: number;
-        };
-        PlanRequest: {
-            key: string;
-            name: string;
-            description?: string;
-            /**
-             * Format: decimal
-             * @description KES a month, VAT included
-             */
-            price_monthly?: string;
-            /**
-             * Format: decimal
-             * @description KES for a year paid at once (usually 10 months' price)
-             */
-            price_yearly?: string;
-            /** @description APP_MODULES keys this plan includes */
-            modules?: unknown;
-            /** @description Extra features, e.g. company_groups */
-            features?: unknown;
-            /** @description Extra lines for the pricing page, e.g. "Tasks with insights" */
-            highlights?: unknown;
-            /** @description Team members, not counting accountants and self-service staff; blank: no limit */
-            max_users?: number | null;
-            /** @description Invoices, cash sales and quotations a month; blank: no limit */
-            max_documents_month?: number | null;
-            /**
-             * Format: decimal
-             * @description Payroll add-on, KES per employee a month
-             */
-            payroll_per_employee?: string;
-            /**
-             * Format: decimal
-             * @description Lowest payroll add-on a month, once payroll is used
-             */
-            payroll_minimum?: string;
-            is_free?: boolean;
+            /** @description Includes every add-on, new ones too, at no extra charge (the business still switches on the ones it wants) */
+            all_addons?: boolean;
+            /** @description Add-ons this plan includes at no extra charge (every one when all_addons) */
+            readonly addons: string[];
             /** @description Shown on the pricing page and to businesses choosing a plan */
             is_public?: boolean;
             is_active?: boolean;
@@ -25243,6 +26684,33 @@ export interface components {
          * @enum {string}
          */
         ProviderEnum: "paystack";
+        /** @description An add-on as the pricing page shows it. */
+        PublicAddOn: {
+            /** @description A key of core.catalog.ADDONS */
+            readonly key: string;
+            readonly label: string;
+            readonly description: string;
+            readonly includes: string[];
+            /**
+             * Format: decimal
+             * @description KES a month, VAT included
+             */
+            readonly price_monthly: string;
+            /**
+             * Format: decimal
+             * @description KES for a year paid at once
+             */
+            readonly price_yearly: string;
+            /**
+             * Format: date
+             * @description Free for every business up to this day (a launch offer); blank: no free period
+             */
+            readonly free_until: string | null;
+            /** @description Days free when a business first switches it on */
+            readonly trial_days: number;
+            /** @description Plans that include it */
+            readonly plans: string[];
+        };
         PublicApplyInfo: {
             business: string;
             open: boolean;
@@ -25644,6 +27112,15 @@ export interface components {
              */
             amount: string;
             coupon?: string | null;
+            /** @description Switched-on add-ons charged for the same months: key, label, months, amount, from, to */
+            addons: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Format: decimal
+             * @description Add-ons included in the list price
+             */
+            addons_total: string;
         };
         QuoteRequestRequest: {
             plan: string;
@@ -27495,6 +28972,98 @@ export interface components {
          * @enum {string}
          */
         StaffEnum: "1" | "2-5" | "6-20" | "21-50" | "50+";
+        /** @description A plan as MannaBooks staff edit it: its prices, modules, limits and the add-ons it includes. New plans can be made. */
+        StaffPlan: {
+            /** Format: uuid */
+            readonly id: string;
+            key: string;
+            name: string;
+            description?: string;
+            /**
+             * Format: decimal
+             * @description KES a month, VAT included
+             */
+            price_monthly?: string;
+            /**
+             * Format: decimal
+             * @description KES for a year paid at once (usually 10 months' price)
+             */
+            price_yearly?: string;
+            /** @description APP_MODULES keys this plan includes */
+            modules?: unknown;
+            /** @description Extra features, e.g. company_groups */
+            features?: unknown;
+            /** @description Extra lines for the pricing page, e.g. "Tasks with insights" */
+            highlights?: unknown;
+            /** @description Team members, not counting accountants and self-service staff; blank: no limit */
+            max_users?: number | null;
+            /** @description Invoices, cash sales and quotations a month; blank: no limit */
+            max_documents_month?: number | null;
+            /**
+             * Format: decimal
+             * @description Payroll add-on, KES per employee a month
+             */
+            payroll_per_employee?: string;
+            /**
+             * Format: decimal
+             * @description Lowest payroll add-on a month, once payroll is used
+             */
+            payroll_minimum?: string;
+            is_free?: boolean;
+            /** @description Includes every add-on, new ones too, at no extra charge (the business still switches on the ones it wants) */
+            all_addons?: boolean;
+            /** @description Add-ons this plan includes at no extra charge (every one when all_addons) */
+            readonly addons: string[];
+            /** @description Shown on the pricing page and to businesses choosing a plan */
+            is_public?: boolean;
+            is_active?: boolean;
+            sort?: number;
+        };
+        /** @description A plan as MannaBooks staff edit it: its prices, modules, limits and the add-ons it includes. New plans can be made. */
+        StaffPlanRequest: {
+            key: string;
+            name: string;
+            description?: string;
+            /**
+             * Format: decimal
+             * @description KES a month, VAT included
+             */
+            price_monthly?: string;
+            /**
+             * Format: decimal
+             * @description KES for a year paid at once (usually 10 months' price)
+             */
+            price_yearly?: string;
+            /** @description APP_MODULES keys this plan includes */
+            modules?: unknown;
+            /** @description Extra features, e.g. company_groups */
+            features?: unknown;
+            /** @description Extra lines for the pricing page, e.g. "Tasks with insights" */
+            highlights?: unknown;
+            /** @description Team members, not counting accountants and self-service staff; blank: no limit */
+            max_users?: number | null;
+            /** @description Invoices, cash sales and quotations a month; blank: no limit */
+            max_documents_month?: number | null;
+            /**
+             * Format: decimal
+             * @description Payroll add-on, KES per employee a month
+             */
+            payroll_per_employee?: string;
+            /**
+             * Format: decimal
+             * @description Lowest payroll add-on a month, once payroll is used
+             */
+            payroll_minimum?: string;
+            is_free?: boolean;
+            /** @description Includes every add-on, new ones too, at no extra charge (the business still switches on the ones it wants) */
+            all_addons?: boolean;
+            /** @description Shown on the pricing page and to businesses choosing a plan */
+            is_public?: boolean;
+            is_active?: boolean;
+            sort?: number;
+            /** @description Add-ons this plan includes (ignored when all_addons) */
+            addon_keys?: string[];
+        };
         Stage: {
             stage: string;
             label: string;
@@ -27717,6 +29286,14 @@ export interface components {
             deductions_before_paye?: boolean;
             notes?: string;
         };
+        /**
+         * @description * `send` - send
+         *     * `done` - done
+         *     * `cancel` - cancel
+         *     * `reopen` - reopen
+         * @enum {string}
+         */
+        StepEnum: "send" | "done" | "cancel" | "reopen";
         StockAdjustment: {
             /** Format: uuid */
             readonly id: string;
@@ -27991,6 +29568,10 @@ export interface components {
             readonly paid_at: string | null;
             readonly recorded_by_name: string;
             readonly note: string;
+            /** @description Add-ons paid for: [{key, label, amount}] */
+            readonly addons: unknown;
+            /** @description Pays for add-ons only (covers_from to covers_to); the plan's paid period doesn't move */
+            readonly addons_only: boolean;
             /** Format: date-time */
             readonly created_at: string;
         };
@@ -29319,10 +30900,12 @@ export interface components {
             goal_catalog: {
                 [key: string]: unknown;
             }[];
-            /** @description Add-ons that can be switched on: key, label, description, free_until */
+            /** @description Add-ons: key, label, description, includes, price_monthly, price_yearly, trial_days, offered, included (the plan includes it), state (off, included, complimentary, paid, free, trial, grace, unpaid), until, writable */
             addon_catalog: {
                 [key: string]: unknown;
             }[];
+            /** @description Add-ons this business has switched on */
+            addons_on: string[];
             /** @description Documents can be downloaded as PDF (the PDF service is set up) */
             pdf_enabled: boolean;
             /** @description Your own status, for the dot on your avatar */
@@ -29572,6 +31155,30 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    addons_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicAddOn"][];
+                };
+            };
+        };
+    };
     auth_email_change_create: {
         parameters: {
             query?: never;
@@ -30418,6 +32025,78 @@ export interface operations {
             };
         };
     };
+    platform_addons_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddOn"][];
+                };
+            };
+        };
+    };
+    platform_addons_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddOn"];
+                };
+            };
+        };
+    };
+    platform_addons_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAddOnRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAddOnRequest"];
+                "multipart/form-data": components["schemas"]["PatchedAddOnRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddOn"];
+                };
+            };
+        };
+    };
     platform_businesses_list: {
         parameters: {
             query?: {
@@ -30806,7 +32485,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Plan"][];
+                    "application/json": components["schemas"]["StaffPlan"][];
                 };
             };
         };
@@ -30820,9 +32499,9 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PlanRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["PlanRequest"];
-                "multipart/form-data": components["schemas"]["PlanRequest"];
+                "application/json": components["schemas"]["StaffPlanRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["StaffPlanRequest"];
+                "multipart/form-data": components["schemas"]["StaffPlanRequest"];
             };
         };
         responses: {
@@ -30831,7 +32510,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Plan"];
+                    "application/json": components["schemas"]["StaffPlan"];
                 };
             };
         };
@@ -30852,7 +32531,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Plan"];
+                    "application/json": components["schemas"]["StaffPlan"];
                 };
             };
         };
@@ -30868,9 +32547,9 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["PatchedPlanRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["PatchedPlanRequest"];
-                "multipart/form-data": components["schemas"]["PatchedPlanRequest"];
+                "application/json": components["schemas"]["PatchedStaffPlanRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedStaffPlanRequest"];
+                "multipart/form-data": components["schemas"]["PatchedStaffPlanRequest"];
             };
         };
         responses: {
@@ -30879,7 +32558,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Plan"];
+                    "application/json": components["schemas"]["StaffPlan"];
                 };
             };
         };
@@ -32313,6 +33992,433 @@ export interface operations {
             };
         };
     };
+    w_assets_jobs_list: {
+        parameters: {
+            query?: {
+                asset?: string;
+                contractor?: string;
+                /**
+                 * @description * `repair` - Repair
+                 *     * `service` - Service
+                 *     * `inspection` - Inspection
+                 *     * `upgrade` - Upgrade
+                 */
+                kind?: "inspection" | "repair" | "service" | "upgrade";
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+                /**
+                 * @description * `reported` - Reported
+                 *     * `sent` - Away or in progress
+                 *     * `done` - Done
+                 *     * `cancelled` - Cancelled
+                 */
+                status?: "cancelled" | "done" | "reported" | "sent";
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAssetJobList"];
+                };
+            };
+        };
+    };
+    w_assets_jobs_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetJobRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AssetJobRequest"];
+                "multipart/form-data": components["schemas"]["AssetJobRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetJob"];
+                };
+            };
+        };
+    };
+    w_assets_jobs_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetJob"];
+                };
+            };
+        };
+    };
+    w_assets_jobs_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAssetJobRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAssetJobRequest"];
+                "multipart/form-data": components["schemas"]["PatchedAssetJobRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetJob"];
+                };
+            };
+        };
+    };
+    w_assets_jobs_bill_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetJob"];
+                };
+            };
+        };
+    };
+    w_assets_jobs_step_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetJobStepRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AssetJobStepRequest"];
+                "multipart/form-data": components["schemas"]["AssetJobStepRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetJob"];
+                };
+            };
+        };
+    };
+    w_assets_locations_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetLocation"][];
+                };
+            };
+        };
+    };
+    w_assets_locations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetLocationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AssetLocationRequest"];
+                "multipart/form-data": components["schemas"]["AssetLocationRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetLocation"];
+                };
+            };
+        };
+    };
+    w_assets_locations_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetLocation"];
+                };
+            };
+        };
+    };
+    w_assets_locations_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_assets_locations_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAssetLocationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAssetLocationRequest"];
+                "multipart/form-data": components["schemas"]["PatchedAssetLocationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetLocation"];
+                };
+            };
+        };
+    };
+    w_assets_plans_list: {
+        parameters: {
+            query?: {
+                asset?: string;
+                is_active?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedMaintenancePlanList"];
+                };
+            };
+        };
+    };
+    w_assets_plans_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaintenancePlanRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["MaintenancePlanRequest"];
+                "multipart/form-data": components["schemas"]["MaintenancePlanRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenancePlan"];
+                };
+            };
+        };
+    };
+    w_assets_plans_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenancePlan"];
+                };
+            };
+        };
+    };
+    w_assets_plans_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_assets_plans_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedMaintenancePlanRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedMaintenancePlanRequest"];
+                "multipart/form-data": components["schemas"]["PatchedMaintenancePlanRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenancePlan"];
+                };
+            };
+        };
+    };
     w_attachments_list: {
         parameters: {
             query: {
@@ -33592,6 +35698,60 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Billing"];
+                };
+            };
+        };
+    };
+    w_billing_addons_pay_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddonPayRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AddonPayRequestRequest"];
+                "multipart/form-data": components["schemas"]["AddonPayRequestRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubscriptionPayment"];
+                };
+            };
+        };
+    };
+    w_billing_addons_quote_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddonQuoteRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AddonQuoteRequestRequest"];
+                "multipart/form-data": components["schemas"]["AddonQuoteRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddonQuote"];
                 };
             };
         };
@@ -39022,6 +41182,14 @@ export interface operations {
         parameters: {
             query?: {
                 /**
+                 * @description * `in_use` - In use
+                 *     * `in_repair` - Away for repair
+                 *     * `in_store` - In store (spare)
+                 *     * `missing` - Missing
+                 */
+                availability?: "in_repair" | "in_store" | "in_use" | "missing";
+                capitalised?: boolean;
+                /**
                  * @description * `land` - Land
                  *     * `buildings` - Buildings
                  *     * `motor_vehicles` - Motor vehicles
@@ -39032,7 +41200,16 @@ export interface operations {
                  *     * `other` - Other
                  */
                 category?: "buildings" | "computers" | "furniture" | "land" | "motor_vehicles" | "office_equipment" | "other" | "plant";
+                /**
+                 * @description * `new` - New
+                 *     * `good` - Good
+                 *     * `fair` - Fair
+                 *     * `poor` - Poor
+                 *     * `broken` - Not working
+                 */
+                condition?: "broken" | "fair" | "good" | "new" | "poor";
                 cost_center?: string;
+                custodian?: string;
                 location?: string;
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
@@ -39193,6 +41370,27 @@ export interface operations {
             };
         };
     };
+    w_fixed_assets_activity_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     w_fixed_assets_schedule_retrieve: {
         parameters: {
             query?: never;
@@ -39211,6 +41409,61 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AssetSchedule"];
+                };
+            };
+        };
+    };
+    w_fixed_assets_value_changes_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetValueChangeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AssetValueChangeRequest"];
+                "multipart/form-data": components["schemas"]["AssetValueChangeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetValueChange"];
+                };
+            };
+        };
+    };
+    w_fixed_assets_candidates_list: {
+        parameters: {
+            query?: {
+                bill?: string;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetCandidate"][];
                 };
             };
         };
@@ -39238,6 +41491,215 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CategoryDefault"][];
                 };
+            };
+        };
+    };
+    w_fixed_assets_from_line_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetFromLineRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AssetFromLineRequest"];
+                "multipart/form-data": components["schemas"]["AssetFromLineRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FixedAsset"];
+                };
+            };
+        };
+    };
+    w_fixed_assets_import_register_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_fixed_assets_import_register_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetImportRegisterRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AssetImportRegisterRequest"];
+                "multipart/form-data": components["schemas"]["AssetImportRegisterRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_fixed_assets_register_pdf_retrieve: {
+        parameters: {
+            query?: {
+                as_at?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    w_fixed_assets_settings_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetSettings"];
+                };
+            };
+        };
+    };
+    w_fixed_assets_settings_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAssetSettingsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAssetSettingsRequest"];
+                "multipart/form-data": components["schemas"]["PatchedAssetSettingsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetSettings"];
+                };
+            };
+        };
+    };
+    w_fixed_assets_tax_register_retrieve: {
+        parameters: {
+            query?: {
+                fiscal_year?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_fixed_assets_tax_register_create: {
+        parameters: {
+            query?: {
+                fiscal_year?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_fixed_assets_value_changes_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -70,6 +70,7 @@ export default function CustomerPage() {
               { label: "Invoice", href: `/w/${slug}/sales/invoices/new?customer=${c.id}`, hidden: !can("invoices.create") },
               { label: "Quotation", href: `/w/${slug}/sales/quotations/new?customer=${c.id}`, hidden: !can("quotations.create") && !can("quotations.manage") },
               { label: "Payment received", href: `/w/${slug}/sales/payments/new?customer=${c.id}`, hidden: !can("payments.create") },
+              { label: "Payments received, in bulk", href: `/w/${slug}/sales/payments/bulk?customer=${c.id}`, hidden: !can("payments.create") },
               { label: "Cash sale", href: `/w/${slug}/sales/cash-sales/new?customer=${c.id}`, hidden: !can("receipts.create") },
               { label: "Delivery note", href: `/w/${slug}/sales/delivery-notes/new?customer=${c.id}`, hidden: !can("deliverynotes.manage") },
             ]} />

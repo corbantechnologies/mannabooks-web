@@ -16,6 +16,8 @@ export default function PricingPage() {
   const [yearly, setYearly] = useState(false);
   const plans = useQuery({ queryKey: ["public-plans"], queryFn: async () => unwrap(await api.GET("/api/v1/plans/")) });
   const list = (plans.data?.length ? plans.data : FALLBACK_PLANS) as PublicPlan[];
+  const addons = useQuery({ queryKey: ["public-addons"], queryFn: async () => unwrap(await api.GET("/api/v1/addons/")) });
+  const planName = (key: string) => list.find((p) => p.key === key)?.name ?? key;
   return (
     <div className="min-h-screen bg-white text-stone-800">
       <SiteHeader />
@@ -60,6 +62,29 @@ export default function PricingPage() {
               );
             })}
           </div>
+        )}
+        {(addons.data ?? []).length > 0 && (
+          <section className="mt-16">
+            <h2 className="text-center text-2xl font-bold tracking-tight text-stone-900">Add-ons</h2>
+            <p className="mx-auto mt-2 max-w-2xl text-center text-stone-600">Switch on what your business needs, on any plan. Each starts with a free trial, then is paid together with your plan.</p>
+            <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {(addons.data ?? []).map((a) => {
+                const free = a.free_until && new Date(`${a.free_until}T23:59:59`) >= new Date();
+                return (
+                  <div key={a.key} className="flex flex-col rounded-xl border border-stone-200 p-6">
+                    <h3 className="text-lg font-semibold text-stone-900">{a.label}</h3>
+                    <p className="mt-1 text-sm text-stone-600">{a.description}</p>
+                    <p className="mt-4 text-2xl font-bold text-stone-900">KES {fmt(yearly && Number(a.price_yearly) ? a.price_yearly : a.price_monthly)}<span className="text-sm font-normal text-stone-500">{yearly && Number(a.price_yearly) ? " a year" : " a month"}</span></p>
+                    {free && <p className="text-sm font-medium text-brand-700">Free for everyone until {new Date(`${a.free_until}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</p>}
+                    {a.plans.length > 0 && <p className="text-sm text-stone-500">Included in {a.plans.map(planName).join(" and ")}</p>}
+                    <ul className="mt-4 space-y-1.5 text-sm">
+                      {(a.includes as string[]).map((x) => <li key={x} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />{x}</li>)}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
         )}
         <div className="mx-auto mt-12 grid max-w-4xl gap-6 text-sm text-stone-600 sm:grid-cols-2">
           <p><strong className="text-stone-900">Your data is always yours.</strong> If a payment is missed, the business stays readable and exportable; nothing is deleted.</p>

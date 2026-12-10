@@ -155,6 +155,9 @@ function PayDialog({ plan, onClose }: { plan: Plan; onClose: () => void }) {
             <dl className="grid grid-cols-[1fr_auto] gap-y-1 rounded-md bg-stone-50 p-3 text-sm">
               <dt className="text-stone-500">{plan.name}, {form.periods} {form.cycle === "yearly" ? "year" : "month"}{form.periods > 1 ? "s" : ""}</dt><dd className="text-right font-mono">{fmt(q.list_price)}</dd>
               {Number(q.payroll_addon) > 0 && <><dt className="text-xs text-stone-500">includes payroll add-on</dt><dd className="text-right font-mono text-xs">{fmt(q.payroll_addon)}</dd></>}
+              {(q.addons as { key: string; label: string; months: number; amount: string }[] | undefined)?.map((l) => (
+                <div key={l.key} className="contents"><dt className="text-xs text-stone-500">includes {l.label} add-on, {l.months} month{l.months === 1 ? "" : "s"}</dt><dd className="text-right font-mono text-xs">{fmt(l.amount)}</dd></div>
+              ))}
               {Number(q.discount) > 0 && <><dt className="text-brand-700">Discount{q.coupon ? ` (${q.coupon})` : ""}</dt><dd className="text-right font-mono text-brand-700">-{fmt(q.discount)}</dd></>}
               <dt className="font-semibold">To pay (KES, VAT included)</dt><dd className="text-right font-mono font-semibold">{fmt(q.amount)}</dd>
             </dl>

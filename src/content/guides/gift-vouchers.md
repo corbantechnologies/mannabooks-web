@@ -1,5 +1,7 @@
 # Gift vouchers
 
+**An add-on:** gift vouchers are part of the **Customer loyalty** add-on. It comes with Duka and Kampuni, or can be switched on in **Organisation > Add-ons**.
+
 A gift voucher is paid for now and spent later, by the buyer or by someone they give it to. Until it is spent, its value belongs to the holder, so MannaBooks records it as money the business **owes**, not as a sale.
 
 ## Selling a voucher

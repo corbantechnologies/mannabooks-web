@@ -17,3 +17,7 @@ Saving posts the payment: the money goes into the account you chose and the cust
 ## Mistakes and bounced cheques
 
 Open the payment and choose **Void** with a reason. The invoices it paid become unpaid again and the money comes out of the account.
+
+## Several payments at once
+
+**Record in bulk** on the payments list records many payments in one sitting, each with its own customer, date, amount and account. From a customer's page, **New > Payments received, in bulk** does the same for that customer alone: their name is filled in on every row. Each payment is applied to their oldest unpaid invoices first, and anything left stays as credit on their account.

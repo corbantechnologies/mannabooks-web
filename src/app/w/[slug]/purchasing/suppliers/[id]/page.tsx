@@ -45,6 +45,8 @@ export default function SupplierPage() {
               { label: "Purchase order (LPO)", href: `/w/${slug}/purchasing/orders/new?supplier=${s.id}`, hidden: !can("purchaseorders.create") },
               { label: "Service order", href: `/w/${slug}/purchasing/service-orders/new?supplier=${s.id}`, hidden: !can("purchaseorders.create") },
               { label: "Expense paid", href: `/w/${slug}/banking/expenses/new?supplier=${s.id}`, hidden: !can("banking.spend") },
+              { label: "Payment made", href: `/w/${slug}/purchasing/payments/new?supplier=${s.id}`, hidden: !can("supplierpayments.create") },
+              { label: "Payments made, in bulk", href: `/w/${slug}/purchasing/payments/bulk?supplier=${s.id}`, hidden: !can("supplierpayments.create") },
             ]} />
             {can("paymentvouchers.create") && <Link href={`/w/${slug}/purchasing/vouchers/new?supplier=${s.id}`}><Button>Pay</Button></Link>}
           </div>

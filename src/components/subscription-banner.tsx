@@ -28,6 +28,16 @@ export function SubscriptionBanner() {
   if (sub.status === "past_due") {
     return <div className="mb-4 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">The {sub.plan_name} plan was paid up to {fmtDate(sub.paid_until)}. Pay soon to keep using it without interruption. {billing}</div>;
   }
+  const addons = ((context.addon_catalog ?? []) as unknown as { label: string; state: string; until?: string | null }[]);
+  const unpaid = addons.filter((a) => a.state === "unpaid");
+  const due = addons.filter((a) => a.state === "grace");
+  const addonLink = manage ? <Link href={`/w/${slug}/add-ons`} className="font-medium underline">Add-ons</Link> : "Ask the owner to pay.";
+  if (unpaid.length) {
+    return <div className="mb-4 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">{unpaid.map((a) => a.label).join(", ")}: not paid, so {unpaid.length === 1 ? "its" : "their"} records can be seen but not changed. {addonLink}</div>;
+  }
+  if (due.length) {
+    return <div className="mb-4 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{due.map((a) => `${a.label} (until ${fmtDate(a.until)})`).join(", ")}: payment due. Pay to keep using {due.length === 1 ? "it" : "them"} without interruption. {addonLink}</div>;
+  }
   if (sub.status === "trialing" && sub.trial_ends_on) {
     const days = Math.ceil((new Date(sub.trial_ends_on).getTime() - now) / 86400000);
     if (days <= 7) {

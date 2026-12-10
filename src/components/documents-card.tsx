@@ -15,7 +15,7 @@ import { useWorkspace } from "@/lib/workspace";
 export function DocumentsCard({ customerId, employeeId, title = "Documents" }: { customerId?: string; employeeId?: string; title?: string }) {
   const { slug, context } = useWorkspace();
   const router = useRouter();
-  const on = ((context.workspace.addons ?? []) as string[]).includes("documents");
+  const on = ((context.addons_on ?? []) as string[]).includes("documents");
   const filter = customerId ? { customer: customerId } : { employee: employeeId };
   const docs = useQuery({
     queryKey: ["documents", slug, "for", customerId ?? employeeId], enabled: on,

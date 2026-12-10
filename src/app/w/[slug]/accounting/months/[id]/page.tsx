@@ -66,6 +66,7 @@ export default function MonthPage() {
       ? { done: false, text: `${m.unmatched_lines} bank statement line${m.unmatched_lines === 1 ? "" : "s"} not matched`, href: w("banking/reconciliations") }
       : { done: true, text: "Bank statement lines matched" },
     ...(m.payroll ? [{ done: m.payroll === "paid", text: PAYROLL[m.payroll] ?? `Payroll: ${m.payroll}`, href: w("payroll") }] : []),
+    ...(m.depreciation ? [{ done: m.depreciation === "done", text: m.depreciation === "done" ? "Depreciation run" : "Depreciation not run for this month", href: w("accounting/fixed-assets/depreciation") }] : []),
     ...(m.earlier_open.length ? [{ done: false, text: `Earlier months still open: ${m.earlier_open.join(", ")}`, href: w("accounting/years") }] : []),
   ];
   if (!m.drafts.length) todo.unshift({ done: true, text: "No drafts left in this month" });

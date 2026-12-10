@@ -1,5 +1,7 @@
 # Loyalty
 
+**An add-on:** loyalty and gift vouchers are the **Customer loyalty** add-on. It comes with Duka and Kampuni, or can be switched on in **Organisation > Add-ons**.
+
 Reward customers who come back. They earn **points** on what they spend and use them as a discount at the till.
 
 ## Setting it up

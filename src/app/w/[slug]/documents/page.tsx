@@ -31,7 +31,7 @@ export default function DocumentsPage() {
       ...(box === "to_sign" ? { to_sign: true } : {}), ...(status ? { status } : {}), ...(template ? { template } : {}), ...(search ? { search } : {}), page_size: 100 } as never } })),
   });
   const rows = ((q.data as unknown as { results?: Doc[] })?.results ?? (q.data as unknown as Doc[]) ?? []) as Doc[];
-  const on = ((context.workspace.addons ?? []) as string[]).includes("documents");
+  const on = ((context.addons_on ?? []) as string[]).includes("documents");
   if (!on) return <SwitchOn />;
   return (
     <div className="w-full">

@@ -1,5 +1,7 @@
 # Online shop
 
+**An add-on:** the **Online shop** comes with Duka and Kampuni, or can be switched on in **Organisation > Add-ons**. If it isn't paid, the shop page closes until it is.
+
 Your own shop page on the web, where customers order the products you choose and pay by M-Pesa or when they collect. Orders go straight into MannaBooks; there is nothing to retype.
 
 ## Opening the shop

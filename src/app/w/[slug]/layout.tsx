@@ -2,97 +2,7 @@
 
 import clsx from "clsx";
 import {
-  TrendingUp,
-  Bell,
-  HandCoins,
-  Building2,
-  Globe,
-  LifeBuoy,
-  Link2,
-  Handshake,
-  Inbox,
-  Kanban,
-  ListTodo,
-  UserPlus,
-  FileBarChart,
-  ChartPie,
-  ChartNoAxesCombined,
-  CheckCheck,
-  FolderKanban,
-  ListChecks,
-  Clock,
-  Tags,
-  Target,
-  BadgeCheck,
-  Puzzle,
-  CalendarDays,
-  Wallet as WalletIcon,
-  UserRound,
-  UsersRound,
-  Landmark,
-  ArrowDownToLine,
-  ArrowUpFromLine,
-  Repeat,
-  Boxes,
-  ClipboardCheck,
-  ClipboardList,
-  Factory,
-  FileInput,
-  Layers,
-  PackageCheck,
-  ArrowLeftRight,
-  ArrowDownUp,
-  Briefcase,
-  SlidersHorizontal,
-  Truck as TruckIcon,
-  Warehouse as WarehouseIcon,
-  Wrench,
-  Receipt,
-  Wallet,
-  CalendarClock,
-  CreditCard,
-  FilePlus,
-  Gift,
-  Ticket,
-  MailWarning,
-  MonitorSmartphone,
-  Smartphone,
-  Tag,
-  Timer,
-  Truck,
-  Banknote,
-  BookOpen,
-  BookImage,
-  BookOpenCheck,
-  FileMinus,
-  FileText,
-  Package,
-  ReceiptText,
-  ScrollText,
-  Store,
-  Building,
-  CalendarRange,
-  ChevronsUpDown,
-  Star,
-  ChevronDown,
-  ChevronUp,
-  Coins,
-  History,
-  LayoutDashboard,
-  ListTree,
-  Menu,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Network,
-  NotebookPen,
-  Percent,
-  Scale,
-  Settings,
-  ShieldCheck,
-  UserCog,
-  Users,
-  X,
-  Ban,
+  ArrowDownToLine, ArrowDownUp, ArrowLeftRight, ArrowUpFromLine, BadgeCheck, Ban, Banknote, Bell, BookImage, BookOpen, BookOpenCheck, Boxes, Briefcase, Building, Building2, CalendarClock, CalendarDays, CalendarRange, ChartNoAxesCombined, ChartPie, CheckCheck, ChevronDown, ChevronsUpDown, ChevronUp, ClipboardCheck, ClipboardList, Clock, Coins, CreditCard, Factory, FileBarChart, FileInput, FileMinus, FilePlus, FileText, FolderKanban, Gift, Globe, HandCoins, Handshake, History, Inbox, Kanban, Landmark, Layers, LayoutDashboard, LifeBuoy, Link2, ListChecks, ListTodo, ListTree, MailWarning, MapPin, Menu, MonitorSmartphone, Network, NotebookPen, Package, PackageCheck, PanelLeftClose, PanelLeftOpen, Percent, Puzzle, Receipt, ReceiptText, Repeat, Scale, ScrollText, Settings, ShieldCheck, SlidersHorizontal, Smartphone, Star, Store, Tag, Tags, Target, Ticket, Timer, TrendingUp, Truck, Truck as TruckIcon, UserCog, UserPlus, UserRound, Users, UsersRound, Wallet, Wallet as WalletIcon, Warehouse as WarehouseIcon, Wrench, X,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -218,7 +128,9 @@ const NAV: { section: string | null; items: NavItem[] }[] = [
       { href: "/accounting/budgets", label: "Budgets", icon: Target, perm: ["budgets.view"] },
       { href: "/accounting/cost-centres", label: "Cost centres", icon: Tags, perm: ["budgets.view"] },
       { href: "/accounting/revenue-streams", label: "Revenue streams", icon: Tags, perm: ["budgets.view"] },
-      { href: "/accounting/fixed-assets", label: "Fixed assets", icon: Building2, perm: ["fixedassets.view"] },
+      { href: "/accounting/fixed-assets", label: "Asset register", icon: Building2, perm: ["fixedassets.view"] },
+      { href: "/assets/maintenance", label: "Maintenance and repairs", icon: Wrench, perm: ["assets.view"] },
+      { href: "/assets/locations", label: "Asset locations", icon: MapPin, perm: ["assets.view"] },
       { href: "/accounting/opening-balances", label: "Opening balances", icon: BookOpenCheck, perm: ["openingbalances.view"] },
       { href: "/accounting/months", label: "Months", icon: CalendarRange, perm: ["fiscalyears.view", "periods.view"] },
       { href: "/accounting/years", label: "Financial years", icon: CalendarRange, perm: ["fiscalyears.view", "periods.view"] },
@@ -286,7 +198,14 @@ const NAV: { section: string | null; items: NavItem[] }[] = [
 const WHOLE_BUSINESS = ["/accounting/chart", "/accounting/journals", "/accounting/trial-balance", "/accounting/opening-balances", "/accounting/years", "/accounting/months"];
 
 /** The module a menu item belongs to; switched-off modules leave the menu (their data stays). Null: always shown. */
+/** Pages that belong to an add-on (People and Documents are handled on their own: admins see them to switch them on). */
+const ADDON_PAGES: Record<string, string> = {
+  "/portfolios": "portfolios", "/sales/loyalty": "loyalty", "/sales/gift-vouchers": "loyalty", "/sales/online-orders": "store",
+  "/assets/maintenance": "assets", "/assets/locations": "assets",
+};
+
 function moduleOf(href: string): string | null {
+  if (ADDON_PAGES[href]) return null;  // an add-on's pages follow the add-on, not the module switches
   // Shared lists every module uses stay on.
   if (["/sales/customers", "/sales/products", "/purchasing/suppliers"].includes(href)) return null;
   if (href.startsWith("/sales/loyalty") || href.startsWith("/pos")) return "pos";
@@ -365,10 +284,12 @@ export default function WorkspaceLayout({ children }: { children: React.ReactNod
   const context = ctx.data;
   const base = `/w/${slug}`;
   const switchedOn = (context.workspace.modules ?? []) as string[];  // empty: every module is on
+  const addonsOn = (context.addons_on ?? []) as string[];  // switched on, or included in the plan
   const allowed = (item: NavItem) =>
     (item.href !== "/etims" || context.etims_enabled) &&
-    (item.href !== "/attendance" || ((context.workspace.addons ?? []) as string[]).includes("people") || grants(context.permissions, "workspace.manage")) &&  // the People add-on
-    (item.href !== "/documents" || ((context.workspace.addons ?? []) as string[]).includes("documents") || grants(context.permissions, "workspace.manage")) &&  // the Documents add-on: admins see it to switch it on
+    (item.href !== "/attendance" || addonsOn.includes("people") || grants(context.permissions, "workspace.manage")) &&  // the People add-on
+    (item.href !== "/documents" || addonsOn.includes("documents") || grants(context.permissions, "workspace.manage")) &&  // the Documents add-on: admins see it to switch it on
+    (!ADDON_PAGES[item.href] || addonsOn.includes(ADDON_PAGES[item.href])) &&  // other add-ons: shown once the business has them
     (item.href !== "/my-department" || (context.headed_departments ?? []).length > 0) && // only for department heads
     (item.href !== "/all-departments" || !context.limited_department) && // the whole business: not for someone limited to one department
     (item.href !== "/my-team" || (context.team_size ?? 0) > 0) && // only for people others report to

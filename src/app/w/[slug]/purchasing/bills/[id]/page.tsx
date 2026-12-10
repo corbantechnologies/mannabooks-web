@@ -15,6 +15,7 @@ import { TagsMeta } from "@/components/tag-pickers";
 import { PurchaseDocForm } from "@/components/purchase-doc-form";
 import { PurchaseLinesView } from "@/components/purchase-lines";
 import { DetailsToAdd } from "@/components/details-to-add";
+import { BillAssetLines } from "@/components/bill-asset-lines";
 import { Badge, Button, Card, ErrorState, Field, FormError, Input, Modal, PageHeader, Spinner, Table, Td } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { BILL_STATUS } from "@/lib/api/purchasing";
@@ -67,6 +68,7 @@ export default function BillPage() {
       <RelatedDocuments kind="bill" id={id} />
       <VoidLinks kind="bill" id={id} voided={b.status === "void"} />
       <Attachments docType="bill" id={id} side="purchase" canAdd={can("bills.create")} missingEtims={b.status !== "draft" && !b.supplier_etims_number} />
+      {b.status !== "draft" && b.status !== "void" && <BillAssetLines billId={b.id} />}
       {open && <SupplierAdvances billId={b.id} supplierId={b.supplier_id ?? ""} balance={b.balance_due ?? "0"} />}
       <Card className="mb-4 grid gap-4 p-4 sm:grid-cols-5">
         <Meta label="Status"><Badge tone={BILL_STATUS[b.status ?? "draft"].tone}>{BILL_STATUS[b.status ?? "draft"].label}</Badge>{b.is_overdue && <span className="ml-1"><Badge tone="red">Overdue</Badge></span>}</Meta>

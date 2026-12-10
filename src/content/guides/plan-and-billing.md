@@ -9,7 +9,16 @@ MannaBooks has a free plan and three paid plans. Every new business starts with 
 | **Duka** | Shops, restaurants, stores | Adds the till, stock, buying, recipes and the online shop; 5 team members |
 | **Kampuni** | Growing and multi-branch firms | Everything, including budgets, approvals, fixed assets and company groups; 15 team members |
 
-See today's prices on **Organisation > Plan and billing** or the public pricing page. Payroll is an add-on charged per employee on the payroll. **Attendance and shifts** come free with every paid plan until the end of 2026; from 2027 they become the paid People add-on. **Accountants and self-service staff never use up a seat.**
+See today's prices on **Organisation > Plan and billing** or the public pricing page. Payroll is charged per employee on the payroll. **Accountants and self-service staff never use up a seat.**
+
+## Add-ons
+
+Add-ons (People, Documents, Client portfolios, Group companies, Customer loyalty, Online shop and Asset management) are switched on in **Organisation > Add-ons**. Every add-on is free for everyone until 31 January 2027. After that, the first switch-on gives 14 days free. **Kampuni includes every add-on**, and Duka includes Customer loyalty and the Online shop: on those plans you still switch on the ones you want, at no extra charge.
+
+- **With your plan:** each plan payment also covers your switched-on add-ons for the same months. The payment screen lists each one, so the plan and its add-ons renew together. A yearly payment never charges more than the add-on's yearly price.
+- **Part-way through a paid period:** **Pay for** on the add-on's card charges by the day up to the end of the time your plan is paid for, so both renew on the same day.
+- **On the Free plan:** pay for an add-on by the month.
+- **If an add-on isn't paid:** it keeps working for 14 days (**Payment due**). After that its records can be opened and exported but not changed until it is paid. Nothing is deleted.
 
 ## Paying
 

@@ -9,7 +9,7 @@ export type PublicPlan = {
 };
 
 const COMMON = ["Tasks for people and departments, with insights", "Salary advances and staff self-service", "Owners and directors: capital, loans and drawings",
-  "Card payments (Paystack) and payment links", "Work reports", "Attendance and shifts (free until the end of 2026)", "Goals"];
+  "Card payments (Paystack) and payment links", "Work reports", "Goals"];
 
 /** "Yearly (1 month free)": worked out from the paid plans' prices, so it follows whatever the admin sets. */
 export function yearlyLabel(plans: PublicPlan[]): string {

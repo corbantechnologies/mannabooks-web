@@ -1,5 +1,7 @@
 # Company groups
 
+**An add-on:** each company in a group needs **Group companies**, which comes with Kampuni or can be switched on in **Organisation > Add-ons**.
+
 If you own several businesses, for example a hardware shop, a transport company and a farm, each has its own workspace and its own books. A **company group** puts them together so you can see how the whole group is doing, without counting the money they pass between themselves.
 
 ## Setting up a group
