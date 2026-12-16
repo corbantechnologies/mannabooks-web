@@ -20093,6 +20093,8 @@ export interface components {
             limited_department_id?: string | null;
             readonly limited_department_name: string;
             readonly employee_id: string | null;
+            /** @description Their role shows them only their own records (Self-service, or a role like it) */
+            readonly own_only: boolean;
             /** Format: date-time */
             readonly created_at: string;
         };
@@ -30951,6 +30953,8 @@ export interface components {
             subscription: components["schemas"]["ContextSubscription"];
             /** @description Set when this person sees only one department's documents and reports */
             limited_department: components["schemas"]["Limit"] | null;
+            /** @description Sees only their own records (Self-service, or a role like it): company pages are hidden */
+            own_only: boolean;
         };
         WorkspaceRequest: {
             name: string;

@@ -195,6 +195,12 @@ const NAV: { section: string | null; items: NavItem[] }[] = [
 ];
 
 /** Pages about the whole business, hidden from someone limited to one department (the API refuses them too). */
+// Someone who sees only their own records (Self-service, or a role like it): these pages, and nothing about the business.
+// Pages with a permission are already hidden by their role; this hides the open ones (Coming up, Analytics, Reports, Registers...).
+const OWN_PAGES = ["", "/my-team", "/approvals", "/tasks", "/goals", "/work-reports", "/meetings", "/calendar", "/messages", "/attendance",
+  "/expense-claims", "/registers", "/guide", "/help", "/leave", "/payslips", "/advances", "/me", "/my-details", "/accounting/budgets"];
+// a department head also has their department's pages
+const HEAD_PAGES = ["/my-department", "/stand-ins"];
 const WHOLE_BUSINESS = ["/accounting/chart", "/accounting/journals", "/accounting/trial-balance", "/accounting/opening-balances", "/accounting/years", "/accounting/months"];
 
 /** The module a menu item belongs to; switched-off modules leave the menu (their data stays). Null: always shown. */
@@ -293,7 +299,8 @@ export default function WorkspaceLayout({ children }: { children: React.ReactNod
     (item.href !== "/my-department" || (context.headed_departments ?? []).length > 0) && // only for department heads
     (item.href !== "/all-departments" || !context.limited_department) && // the whole business: not for someone limited to one department
     (item.href !== "/my-team" || (context.team_size ?? 0) > 0) && // only for people others report to
-    !(context.limited_department && WHOLE_BUSINESS.includes(item.href)) && // hidden until KRA approves MannaBooks and signing is switched on
+    !(context.limited_department && WHOLE_BUSINESS.includes(item.href)) &&
+    (!context.own_only || OWN_PAGES.includes(item.href) || ((context.headed_departments ?? []).length > 0 && HEAD_PAGES.includes(item.href))) && // Self-service: their own pages only // hidden until KRA approves MannaBooks and signing is switched on
     (!switchedOn.length || !moduleOf(item.href) || switchedOn.includes(moduleOf(item.href)!)) &&
     (!item.perm || item.perm.some((code) => grants(context.permissions, code)) ||
       (item.href === "/accounting/budgets" && (context.headed_departments ?? []).length > 0)); // heads draft their department's budget

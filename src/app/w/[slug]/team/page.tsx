@@ -87,7 +87,7 @@ export default function TeamPage() {
                   ) : m.role_name}
                 </Td>
                 <Td>
-                  {manage && !limitedMe && m.id !== context.membership_id && m.role_name !== "Owner" && departments.length ? (
+                  {m.own_only ? <span className="text-stone-600">Only their own records</span> : manage && !limitedMe && m.id !== context.membership_id && m.role_name !== "Owner" && departments.length ? (
                     <Select className="max-w-44 py-1" value={m.limited_department_id ?? ""} aria-label={`What ${m.user.full_name} sees`}
                       onChange={(e) => update.mutate({ id: m.id, body: { limited_department_id: e.target.value || null } })}>
                       <option value="">Whole business</option>

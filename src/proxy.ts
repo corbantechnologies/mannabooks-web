@@ -12,9 +12,22 @@ import { REFRESH_MARGIN_MS, SESSION_MAX_AGE, expiresAt, refreshTokens, sessionCo
 const APP_PREFIXES = ["/workspaces", "/w/", "/account", "/groups", "/admin"];
 const AUTH_PAGES = ["/signin", "/signup"];
 
+/**
+ * The public address. Behind a host's proxy (Railway) the app itself is reached over plain http on an internal address, so
+ * the request's own URL can't say whether the site is https or what its domain is: NEXTAUTH_URL does, as for next-auth.
+ */
+function publicOrigin(req: NextRequest): string {
+  const site = process.env.NEXTAUTH_URL;
+  if (site) return new URL(site).origin;
+  const proto = req.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
+  return host ? `${proto || req.nextUrl.protocol.replace(":", "")}://${host}` : req.nextUrl.origin;
+}
+
 export async function proxy(req: NextRequest) {
   const secret = process.env.NEXTAUTH_SECRET;
-  const secure = req.nextUrl.protocol === "https:";
+  // the same rule next-auth uses to name its cookie, so both read the same one
+  const secure = process.env.NEXTAUTH_URL ? process.env.NEXTAUTH_URL.startsWith("https://") : req.nextUrl.protocol === "https:";
   const cookieName = sessionCookieName(secure);
   let token = secret ? await getToken({ req, secret, secureCookie: secure }) : null;
   let newCookie: string | null | undefined; // string = set, null = clear, undefined = unchanged
@@ -37,12 +50,12 @@ export async function proxy(req: NextRequest) {
   const signedIn = Boolean(token?.access);
   let res: NextResponse;
   if (!signedIn && APP_PREFIXES.some((p) => path.startsWith(p))) {
-    const url = new URL("/signin", req.url);
+    const url = new URL("/signin", publicOrigin(req));
     url.searchParams.set("callbackUrl", path + req.nextUrl.search);
     if (newCookie === null) url.searchParams.set("expired", "1");
     res = NextResponse.redirect(url);
   } else if (signedIn && AUTH_PAGES.includes(path)) {
-    res = NextResponse.redirect(new URL("/workspaces", req.url));
+    res = NextResponse.redirect(new URL("/workspaces", publicOrigin(req)));
   } else {
     res = NextResponse.next({ request: { headers: req.headers } });
   }

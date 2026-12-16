@@ -43,7 +43,10 @@ export default function TasksPage() {
   const [search, setSearch] = useState(filters.q.trim());
   useEffect(() => { const id = setTimeout(() => setSearch(filters.q.trim()), 350); return () => clearTimeout(id); }, [filters.q]);
   const q = useQuery({
-    queryKey: ["tasks", slug, box, openOnly, search], enabled: box !== "insights" && box !== "waiting", placeholderData: keepPreviousData,
+    queryKey: ["tasks", slug, box, openOnly, search], enabled: box !== "insights" && box !== "waiting",
+    // while a search runs, keep the list in sight; a different tab or Open/All loads afresh (with the spinner), never showing
+    // the last tab's tasks, or its "No tasks", as if they were this one's
+    placeholderData: (prev, prevQuery) => (prevQuery?.queryKey[2] === box && prevQuery?.queryKey[3] === openOnly ? keepPreviousData(prev) : undefined),
     queryFn: async () => {
       const results: Task[] = [];
       for (let page = 1; page <= 25; page++) {  // every page, up to 5,000 tasks
@@ -111,6 +114,7 @@ export default function TasksPage() {
       {box !== "insights" && box !== "waiting" && (
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <Input className="max-w-xs" placeholder="Search tasks, people, departments" value={filters.q} onChange={(e) => setFilter({ q: e.target.value })} />
+          {q.isFetching && !q.isLoading && <span className="self-center text-xs text-stone-500">{search ? "Searching..." : "Updating..."}</span>}
           <Select aria-label="Priority" className="w-36" value={filters.priority} onChange={(e) => setFilter({ priority: e.target.value })}>
             <option value="">Any priority</option><option value="high">High</option><option value="normal">Normal</option><option value="low">Low</option>
           </Select>
@@ -140,7 +144,7 @@ export default function TasksPage() {
           )}
         </div>
       )}
-      {box === "waiting" ? <TasksWaiting /> : box === "insights" ? <TaskInsights /> : q.isLoading ? <Spinner /> : q.error ? <ErrorState error={q.error} /> : rows.length === 0 ? (
+      {box === "waiting" ? <TasksWaiting /> : box === "insights" ? <TaskInsights /> : q.isLoading ? <Spinner label="Loading tasks" /> : q.error ? <ErrorState error={q.error} /> : rows.length === 0 ? (
         <>
           {box === "department" && <DepartmentRecord />}
           <Card><EmptyState title={box === "mine" ? "Nothing to do" : box === "given" ? "You haven't given anyone a task" : box === "to_check" ? "Nothing waiting for your check" : "No tasks"}>{box === "mine" ? "Add a task for yourself with New task." : box === "to_check" ? "When someone finishes a task you gave them, it waits here for you to accept it or send it back." : undefined}</EmptyState></Card>

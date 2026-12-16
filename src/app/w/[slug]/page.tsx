@@ -38,6 +38,7 @@ export default function OverviewPage() {
   const allowed = (key: string) => {
     const perm = CARD_PERM[key];
     if (key === "money" && context.limited_department) return false;
+    if (context.own_only && !OWN_CARDS.includes(key)) return false;  // Self-service: their own day, tasks and goals only
     return perm === null || perm === undefined || can(perm);
   };
   const cards = (layout.data?.cards ?? []).filter(allowed);
@@ -91,6 +92,9 @@ export default function OverviewPage() {
     </div>
   );
 }
+
+// what someone who sees only their own records (Self-service) has on the Overview
+const OWN_CARDS = ["checklist", "goals", "tasks", "department_tasks", "role"];
 
 function OverviewCard({ card }: { card: string }) {
   const { slug, context } = useWorkspace();
