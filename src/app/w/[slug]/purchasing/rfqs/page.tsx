@@ -10,6 +10,7 @@ import { api, unwrap } from "@/lib/api/client";
 import { useProducts } from "@/lib/api/sales";
 import { fmtDate } from "@/lib/format";
 import { useWorkspace, wsPath } from "@/lib/workspace";
+import { Pager, usePage } from "@/components/pager";
 
 export const RFQ_TONE: Record<string, "stone" | "blue" | "amber" | "green" | "red"> = { draft: "stone", open: "blue", closed: "amber", awarded: "green", cancelled: "red" };
 
@@ -18,7 +19,8 @@ export default function RfqsPage() {
   const { slug, can } = useWorkspace();
   const router = useRouter();
   const [adding, setAdding] = useState(false);
-  const q = useQuery({ queryKey: ["rfqs", slug], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/sourcing/rfqs/", wsPath(slug))) });
+  const [listPage, setListPage] = usePage([slug]);
+  const q = useQuery({ queryKey: ["rfqs", slug, listPage], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/sourcing/rfqs/", { params: { path: { workspace: slug }, query: { page: listPage } as never } })) });
   const rows = q.data?.results ?? [];
   return (
     <div className="w-full">
@@ -45,7 +47,7 @@ export default function RfqsPage() {
             ))}
           </Table>
         )}
-      </Card>
+      <Pager page={listPage} setPage={setListPage} count={q.data?.count} pageSize={50} /></Card>
       {adding && <NewRfq onClose={() => setAdding(false)} />}
     </div>
   );

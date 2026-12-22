@@ -13,6 +13,8 @@ import { depositFor, useCustomers, useDepositAccounts } from "@/lib/api/sales";
 import { fmt, fmtDate, todayIso } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
 import { useFormFlag } from "@/lib/page-form";
+import { openFile } from "@/lib/download";
+import { Pager, usePage } from "@/components/pager";
 
 type Voucher = components["schemas"]["GiftVoucher"];
 
@@ -32,10 +34,11 @@ export default function GiftVouchersPage() {
   const qc = useQueryClient();
   const [status, setStatus] = useState("active");
   const [search, setSearch] = useState("");
+  const [listPage, setListPage] = usePage(["gift-vouchers", slug, status, search]);
   const list = useQuery({
-    queryKey: ["gift-vouchers", slug, status, search],
+    queryKey: ["gift-vouchers", slug, status, search, listPage],
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/gift-vouchers/", {
-      params: { path: { workspace: slug }, query: { status: (status || undefined) as never, search: search || undefined, page_size: 200 } as never },
+      params: { path: { workspace: slug }, query: { page: listPage, status: (status || undefined) as never, search: search || undefined, page_size: 200 } as never },
     })),
   });
   const [selling, setSelling] = useFormFlag("sell");
@@ -62,7 +65,7 @@ export default function GiftVouchersPage() {
         {list.isLoading ? <div className="px-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
           <EmptyState title={status === "active" ? "No active vouchers" : "No vouchers here"}>Sell one and give the customer its code or the printed voucher.</EmptyState>
         ) : (
-          <Table head={["Code", "For", "Value", "Left", "Valid until", "Status"]}>
+          <><Table head={["Code", "For", "Value", "Left", "Valid until", "Status"]}>
             {rows.map((v) => (
               <tr key={v.id} className="cursor-pointer hover:bg-stone-50" onClick={() => setOpenId(v.id)}>
                 <Td><span className="font-mono font-medium">{v.code}</span>{v.kind === "free" && <span className="ml-2 text-xs text-stone-500">free</span>}</Td>
@@ -73,7 +76,7 @@ export default function GiftVouchersPage() {
                 <Td><Badge tone={STATUS[v.status ?? "active"].tone}>{STATUS[v.status ?? "active"].label}</Badge></Td>
               </tr>
             ))}
-          </Table>
+          </Table><Pager page={listPage} setPage={setListPage} count={list.data?.count} pageSize={200} /></>
         )}
       </Card>
       {openId && <VoucherDetail id={openId} onClose={() => setOpenId(null)} />}
@@ -192,7 +195,7 @@ function VoucherDetail({ id, onClose }: { id: string; onClose: () => void }) {
               {can("giftvouchers.manage") && unspent && (
                 <Button variant="ghost" className="text-red-600" onClick={() => void ask(`Void voucher ${d.code}? It can't be used after this.`, { danger: true, confirmLabel: "Continue" }).then((ok) => ok && setVoiding(true))}>Void</Button>
               )}
-              <Button variant="secondary" onClick={() => window.open(`/api/backend/api/v1/w/${slug}/gift-vouchers/${d.id}/pdf/`, "_blank", "noopener")}><FileDown className="h-4 w-4" /> Voucher PDF</Button>
+              <Button variant="secondary" onClick={() => void openFile(`/api/backend/api/v1/w/${slug}/gift-vouchers/${d.id}/pdf/`)}><FileDown className="h-4 w-4" /> Voucher PDF</Button>
             </div>
           )}
         </div>

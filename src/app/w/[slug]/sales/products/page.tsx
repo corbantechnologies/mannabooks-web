@@ -13,6 +13,7 @@ import { useCategories } from "@/lib/api/sales";
 import { fmt } from "@/lib/format";
 import { useWorkspace, wsPath } from "@/lib/workspace";
 import { ask } from "@/components/confirm";
+import { Pager, usePage } from "@/components/pager";
 
 export default function ProductsPage() {
   const { slug, can, context } = useWorkspace();
@@ -30,9 +31,10 @@ export default function ProductsPage() {
   const router = useRouter();
   const categories = useCategories(slug);
   const [category, setCategory] = useState("");
+  const [listPage, setListPage] = usePage(["products", slug, "all", search, category]);
   const list = useQuery({
-    queryKey: ["products", slug, "all", search, category],
-    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/products/", { params: { path: { workspace: slug }, query: { search: search || undefined, category: category || undefined, page_size: 200 } } })),
+    queryKey: ["products", slug, "all", search, category, listPage],
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/products/", { params: { path: { workspace: slug }, query: { page: listPage, search: search || undefined, category: category || undefined, page_size: 200 } } })),
   });
   const rows = list.data?.results ?? [];
 
@@ -76,7 +78,7 @@ export default function ProductsPage() {
               <button type="button" className="text-stone-600 hover:underline" onClick={() => setPicked([])}>Clear</button>
             </div>
           )}
-          <Table head={[...(manage ? [<input key="all" type="checkbox" aria-label="Select all shown" checked={rows.length > 0 && rows.every((p) => picked.includes(p.id))}
+          <><Table head={[...(manage ? [<input key="all" type="checkbox" aria-label="Select all shown" checked={rows.length > 0 && rows.every((p) => picked.includes(p.id))}
             onChange={(e) => setPicked(e.target.checked ? rows.map((p) => p.id) : [])} />] : []), "Code", "Name", "Category", "In stock", `Price (${context.workspace.currency})`, "VAT"]}>
             {rows.map((p) => (
               <tr key={p.id} className={manage ? "cursor-pointer hover:bg-stone-50" : ""} onClick={() => manage && router.push(`/w/${slug}/sales/products/${p.id}/edit`)}>
@@ -90,7 +92,7 @@ export default function ProductsPage() {
                 <Td className="text-stone-500">{p.tax_rate_name ?? "Workspace default"}</Td>
               </tr>
             ))}
-          </Table>
+          </Table><Pager page={listPage} setPage={setListPage} count={list.data?.count} pageSize={200} /></>
           </>
         )}
       </Card>

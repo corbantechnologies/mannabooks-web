@@ -11,15 +11,17 @@ import { api, unwrap } from "@/lib/api/client";
 import { TAKE_STATUS } from "@/lib/api/purchasing";
 import { fmt, fmtDate } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
+import { Pager, usePage } from "@/components/pager";
 
 export default function StockTakesPage() {
   const { slug, can } = useWorkspace();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
+  const [listPage, setListPage] = usePage(["stock-takes", slug, search, status]);
   const list = useQuery({
-    queryKey: ["stock-takes", slug, search, status],
+    queryKey: ["stock-takes", slug, search, status, listPage],
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/stock-takes/", {
-      params: { path: { workspace: slug }, query: { search: search || undefined, page_size: 100 } },
+      params: { path: { workspace: slug }, query: { page: listPage, search: search || undefined, page_size: 100 } },
     })),
   });
   const rows = list.data?.results ?? [];
@@ -31,7 +33,7 @@ export default function StockTakesPage() {
         {list.isLoading ? <div className="px-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
           <EmptyState title="Nothing here yet" />
         ) : (
-          <Table head={["Date", "Number", "Warehouse", "Counted", "Difference", "Status"]}>
+          <><Table head={["Date", "Number", "Warehouse", "Counted", "Difference", "Status"]}>
             {rows.map((r) => (
               <tr key={r.id} className="hover:bg-stone-50">
                 <Td className="whitespace-nowrap">{fmtDate(r.count_date)}</Td>
@@ -42,7 +44,7 @@ export default function StockTakesPage() {
                 <Td><Badge tone={TAKE_STATUS[r.status ?? "counting"].tone}>{TAKE_STATUS[r.status ?? "counting"].label}</Badge></Td>
               </tr>
             ))}
-          </Table>
+          </Table><Pager page={listPage} setPage={setListPage} count={list.data?.count} pageSize={100} /></>
         )}
       </Card>
     </div>

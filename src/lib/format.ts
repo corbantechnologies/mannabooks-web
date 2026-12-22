@@ -37,13 +37,7 @@ export function toCsv(rows: (string | number)[][]): string {
 }
 
 export function downloadCsv(filename: string, rows: (string | number)[][]) {
-  const blob = new Blob([toCsv(rows)], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
+  void import("./download").then(({ saveBlob }) => saveBlob(new Blob([toCsv(rows)], { type: "text/csv;charset=utf-8" }), filename));
 }
 
 /** A line's quantity, with its unit when it isn't the product's own (e.g. "2 ctn"). */

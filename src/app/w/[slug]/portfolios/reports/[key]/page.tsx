@@ -12,6 +12,7 @@ import { api, unwrap } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { downloadCsv, fmt, fmtDate } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
+import { openFile } from "@/lib/download";
 
 type Report = components["schemas"]["PortfolioReport"];
 type Kind = components["schemas"]["PortfolioReportColumn"]["kind"];
@@ -81,7 +82,7 @@ export default function PortfolioReportPage() {
           <div className="print:hidden">
             <ActionMenu label="Actions" primary actions={[
               { label: d.client_facing ? "Download PDF to send" : "Download PDF", hidden: !context.pdf_enabled,
-                onClick: () => window.open(`/api/backend/api/v1/w/${slug}/portfolios/reports/${key}/pdf/${query({ ...scope, ...extra })}`, "_blank", "noopener") },
+                onClick: () => void openFile(`/api/backend/api/v1/w/${slug}/portfolios/reports/${key}/pdf/${query({ ...scope, ...extra })}`) },
               { label: context.pdf_enabled ? "Print this page" : "Print or save as PDF", onClick: () => window.print() },
               { label: "Download CSV", onClick: exportCsv },
             ]} />

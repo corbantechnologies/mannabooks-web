@@ -13,16 +13,18 @@ import { POSTED_STATUS } from "@/lib/api/purchasing";
 import { fmt, fmtDate } from "@/lib/format";
 import { useDateQuery } from "@/lib/period";
 import { useWorkspace } from "@/lib/workspace";
+import { Pager, usePage } from "@/components/pager";
 
 export default function SupplierPaymentsPage() {
   const { slug, can } = useWorkspace();
   const dates = useDateQuery("payment_date");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
+  const [listPage, setListPage] = usePage([dates,"supplier-payments", slug, search, status]);
   const list = useQuery({
-    queryKey: [dates,"supplier-payments", slug, search, status],
+    queryKey: [dates,"supplier-payments", slug, search, status, listPage],
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/supplier-payments/", {
-      params: { path: { workspace: slug }, query: { ...dates, search: search || undefined, status: (status || undefined) as never, page_size: 100 } },
+      params: { path: { workspace: slug }, query: { page: listPage, ...dates, search: search || undefined, status: (status || undefined) as never, page_size: 100 } },
     })),
   });
   const rows = list.data?.results ?? [];
@@ -38,7 +40,7 @@ export default function SupplierPaymentsPage() {
         {list.isLoading ? <div className="px-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
           <EmptyState title="Nothing here yet" />
         ) : (
-          <Table head={["Date", "Number", "Supplier", "Reference", "Paid", "Withheld", ""]}>
+          <><Table head={["Date", "Number", "Supplier", "Reference", "Paid", "Withheld", ""]}>
             {rows.map((r) => (
               <tr key={r.id} className="hover:bg-stone-50">
                 <Td className="whitespace-nowrap">{fmtDate(r.payment_date)}</Td>
@@ -50,7 +52,7 @@ export default function SupplierPaymentsPage() {
                 <Td>{r.status === "void" && <Badge tone={POSTED_STATUS.void.tone}>Void</Badge>}</Td>
               </tr>
             ))}
-          </Table>
+          </Table><Pager page={listPage} setPage={setListPage} count={list.data?.count} pageSize={100} /></>
         )}
       </Card>
     </div>

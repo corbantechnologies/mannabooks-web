@@ -11,6 +11,7 @@ import { PeriodBar, ReportTable, presetRange, type Preset, type ReportResult } f
 import { Button, Card, ErrorState, Field, FormError, Input, PageHeader, Select, Spinner } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { useWorkspace } from "@/lib/workspace";
+import { openFile } from "@/lib/download";
 
 type Source = { key: string; label: string; has_dates: boolean; fields: { key: string; label: string; type: string }[] };
 type Cond = { field: string; op: string; value: string };
@@ -36,15 +37,8 @@ export default function CustomReportPage() {
   const runIt = useMutation({
     mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/report-center/custom/run/", { params: { path: { workspace: slug }, query: range as never }, body: d as never })) as unknown as ReportResult,
   });
-  const download = async (format: string) => {
-    const res = await fetch(`/api/backend/api/v1/w/${slug}/report-center/custom/run/?from=${range.from}&to=${range.to}&format=${format}`, {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) });
-    const blob = await res.blob();
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `${d.name || src?.label || "Report"}.${format}`;
-    a.click();
-  };
+  const download = (format: string) => openFile(`/api/backend/api/v1/w/${slug}/report-center/custom/run/?from=${range.from}&to=${range.to}&format=${format}`,
+    `${d.name || src?.label || "Report"}.${format}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) });
   const set = (patch: Partial<Design>) => setEdit({ ...d, ...patch });
   if (catalog.isLoading) return <Spinner />;
   return (

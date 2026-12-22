@@ -13,16 +13,18 @@ import { STAGES, stageLabel } from "@/lib/api/crm";
 import { fmt, fmtDate } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
 import { useFormFlag } from "@/lib/page-form";
+import { Pager, usePage } from "@/components/pager";
 
 export default function DealsPage() {
   const { slug, can } = useWorkspace();
   const [search, setSearch] = useState("");
   const [stage, setStage] = useState("");
   const [adding, setAdding] = useFormFlag("new");
+  const [listPage, setListPage] = usePage(["deals", slug, search, stage]);
   const list = useQuery({
-    queryKey: ["deals", slug, search, stage],
+    queryKey: ["deals", slug, search, stage, listPage],
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/deals/", {
-      params: { path: { workspace: slug }, query: { search: search || undefined, stage: (stage || undefined) as never, page_size: 100 } },
+      params: { path: { workspace: slug }, query: { page: listPage, search: search || undefined, stage: (stage || undefined) as never, page_size: 100 } },
     })),
   });
   const rows = list.data?.results ?? [];
@@ -38,7 +40,7 @@ export default function DealsPage() {
         {list.isLoading ? <div className="px-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
           <EmptyState title="No deals here" />
         ) : (
-          <Table head={["Deal", "Customer", "Stage", "Value", "Chance", "Closes", "With"]}>
+          <><Table head={["Deal", "Customer", "Stage", "Value", "Chance", "Closes", "With"]}>
             {rows.map((d) => (
               <tr key={d.id} className="hover:bg-stone-50">
                 <Td><Link href={`/w/${slug}/crm/deals/${d.id}`} className="font-medium hover:underline">{d.title}</Link><div className="text-xs text-stone-500">{d.number}</div></Td>
@@ -50,7 +52,7 @@ export default function DealsPage() {
                 <Td className="text-stone-600">{d.assigned_to_name ?? "-"}</Td>
               </tr>
             ))}
-          </Table>
+          </Table><Pager page={listPage} setPage={setListPage} count={list.data?.count} pageSize={100} /></>
         )}
       </Card>
     </div>

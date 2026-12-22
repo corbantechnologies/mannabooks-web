@@ -11,15 +11,17 @@ import { api, unwrap } from "@/lib/api/client";
 import type { Catalogue } from "@/lib/api/types";
 import { fmtDate } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
+import { Pager, usePage } from "@/components/pager";
 
 export default function CataloguesPage() {
   const { slug, can } = useWorkspace();
   const [search, setSearch] = useState("");
   const [sharing, setSharing] = useState<Catalogue | null>(null);
+  const [listPage, setListPage] = usePage(["catalogues", slug, search]);
   const list = useQuery({
-    queryKey: ["catalogues", slug, search],
+    queryKey: ["catalogues", slug, search, listPage],
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/catalogues/", {
-      params: { path: { workspace: slug }, query: { search: search || undefined, page_size: 100 } },
+      params: { path: { workspace: slug }, query: { page: listPage, search: search || undefined, page_size: 100 } },
     })),
   });
   const rows = list.data?.results ?? [];
@@ -36,7 +38,7 @@ export default function CataloguesPage() {
         {list.isLoading ? <div className="px-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
           <EmptyState title="No catalogues yet">Make one from a category (say, Laptops) or pick products by hand, then share the link by WhatsApp or email.</EmptyState>
         ) : (
-          <Table head={["Catalogue", "For", "Products", "Views", "Quotes", "Status", ""]}>
+          <><Table head={["Catalogue", "For", "Products", "Views", "Quotes", "Status", ""]}>
             {rows.map((c) => (
               <tr key={c.id} className="hover:bg-stone-50">
                 <Td><Link href={`/w/${slug}/sales/catalogues/${c.id}`} className="font-medium hover:underline">{c.name}</Link>
@@ -49,7 +51,7 @@ export default function CataloguesPage() {
                 <Td className="text-right">{c.is_open && <Button variant="ghost" className="px-2 py-1" onClick={() => setSharing(c)}>Share</Button>}</Td>
               </tr>
             ))}
-          </Table>
+          </Table><Pager page={listPage} setPage={setListPage} count={list.data?.count} pageSize={100} /></>
         )}
       </Card>
       {sharing && <CatalogueShare catalogue={sharing} open onClose={() => setSharing(null)} />}

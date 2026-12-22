@@ -10,13 +10,13 @@ MannaBooks works out Kenyan payroll each month: **PAYE**, **SHIF**, **NSSF** and
 2. Tick **On the monthly payroll** for everyone paid every month, including waged staff and monthly casuals. Leave it off for casuals paid now and then.
 3. Under **Statutory deductions**, untick what the person doesn't pay. For example, a casual with no NSSF, SHIF or Housing Levy, or someone with none at all. The employer's NSSF and Housing Levy follow the same ticks.
 4. Enter where the money goes (bank, M-Pesa or cash), and their KRA PIN, NSSF and SHIF numbers.
-5. Add regular **allowances** (house, transport) and **deductions** (SACCO, welfare, loan). Untick *Taxed* for tax-free allowances such as genuine per diem.
+5. Add regular **allowances** (house, transport) and **deductions** (SACCO, welfare, loan). Untick *Taxed* for tax-free allowances such as genuine per diem. A change here also updates their payslip in a payroll that is still a draft; what you added on the payslip itself (overtime, a bonus) stays.
 6. Check **Payroll > Statutory rates** against the latest KRA, SHA and NSSF notices. When a rate changes, add a new set from the date it applies. Each payslip uses the one set in force on its pay date; older sets stay for history.
 
 ## Each month
 
 1. **Pay staff > Monthly payroll** for the month: a payslip is made for everyone on the monthly payroll. Approved unpaid leave reduces basic pay. There is one monthly payroll a month.
-2. **Edit** a payslip for this month's extras (overtime, bonus), the days or hours of a waged worker, or which deductions apply this month. **Add someone** or **Remove** a person while it's a draft. Paid **salary advances** are taken back by themselves as a *Salary advance* line (see the Salary advances guide). Extra hours approved in **Attendance** come in as an *Extra hours* line.
+2. **Edit** a payslip for this month's extras (overtime, a bonus, a one-off deduction; press **%** for a share of the basic salary), the days or hours of a waged worker, or which deductions apply this month. **Add someone** or **Remove** a person while it's a draft. Paid **salary advances** are taken back by themselves as a *Salary advance* line (see the Salary advances guide). Extra hours approved in **Attendance** come in as an *Extra hours* line.
 3. **Approve**. The payroll is posted to the books: salaries and the employer's NSSF and Housing Levy as costs; PAYE, SHIF, NSSF, Housing Levy, other deductions and net pay as amounts owed. Staff can now see their payslips.
 4. Download the **Bank / M-Pesa list** to pay salaries, then **Record salaries paid**.
 5. Use the **Statutory schedule** to file returns, and **Record paid** for each one when you pay KRA, SHA and NSSF (by the 9th of the next month).

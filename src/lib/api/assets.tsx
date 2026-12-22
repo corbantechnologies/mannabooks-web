@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { ApiError, api, unwrap } from "./client";
 import type { components } from "./schema";
+import { saveBlob } from "@/lib/download";
 
 type S = components["schemas"];
 export type FixedAsset = S["FixedAsset"];
@@ -81,11 +82,5 @@ export async function sendForm<T>(path: string, form: FormData): Promise<T> {
 export async function downloadFile(path: string, filename: string): Promise<void> {
   const res = await fetch(`/api/backend${path}`);
   if (!res.ok) throw new ApiError(res.status, await res.json().catch(() => undefined));
-  const blob = await res.blob();
-  const href = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = href;
-  a.download = filename || "download";
-  a.click();
-  URL.revokeObjectURL(href);
+  await saveBlob(await res.blob(), filename || "download");
 }

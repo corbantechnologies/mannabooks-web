@@ -10,15 +10,17 @@ import { Badge, Button, Card, EmptyState, ErrorState, Input, PageHeader, Spinner
 import { api, unwrap } from "@/lib/api/client";
 import { fmt, fmtDate } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
+import { Pager, usePage } from "@/components/pager";
 
 export default function RecipesPage() {
   const { slug, can } = useWorkspace();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
+  const [listPage, setListPage] = usePage(["boms", slug, search, status]);
   const list = useQuery({
-    queryKey: ["boms", slug, search, status],
+    queryKey: ["boms", slug, search, status, listPage],
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/bills-of-materials/", {
-      params: { path: { workspace: slug }, query: { search: search || undefined, page_size: 100 } },
+      params: { path: { workspace: slug }, query: { page: listPage, search: search || undefined, page_size: 100 } },
     })),
   });
   const rows = list.data?.results ?? [];
@@ -31,7 +33,7 @@ export default function RecipesPage() {
         {list.isLoading ? <div className="px-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
           <EmptyState title="Nothing here yet" />
         ) : (
-          <Table head={["Product", "Name", "Makes", "Components", "Cost of one", "Margin", ""]}>
+          <><Table head={["Product", "Name", "Makes", "Components", "Cost of one", "Margin", ""]}>
             {rows.map((r) => (
               <tr key={r.id} className="hover:bg-stone-50">
                 <Td><Link href={`/w/${slug}/manufacturing/recipes/${r.id}`} className="font-medium hover:underline">{r.product_name}</Link></Td>
@@ -43,7 +45,7 @@ export default function RecipesPage() {
                 <Td>{!r.is_active && <Badge>Inactive</Badge>}{r.made_to_order && <Badge tone="green">Made when sold</Badge>}</Td>
               </tr>
             ))}
-          </Table>
+          </Table><Pager page={listPage} setPage={setListPage} count={list.data?.count} pageSize={100} /></>
         )}
       </Card>
     </div>

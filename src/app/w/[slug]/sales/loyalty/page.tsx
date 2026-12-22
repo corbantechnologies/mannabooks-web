@@ -10,15 +10,17 @@ import { Badge, Button, Card, EmptyState, ErrorState, Input, PageHeader, Spinner
 import { api, unwrap } from "@/lib/api/client";
 import { fmt } from "@/lib/format";
 import { useWorkspace, wsPath } from "@/lib/workspace";
+import { Pager, usePage } from "@/components/pager";
 
 export default function LoyaltyPage() {
   const { slug, can } = useWorkspace();
   const [search, setSearch] = useState("");
   const [enrolling, setEnrolling] = useState(false);
   const program = useQuery({ queryKey: ["loyalty-program", slug], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/loyalty/program/", wsPath(slug))) });
+  const [listPage, setListPage] = usePage(["loyalty-members", slug, search]);
   const members = useQuery({
-    queryKey: ["loyalty-members", slug, search],
-    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/loyalty/members/", { params: { path: { workspace: slug }, query: { search: search || undefined, page_size: 100 } } })),
+    queryKey: ["loyalty-members", slug, search, listPage],
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/loyalty/members/", { params: { path: { workspace: slug }, query: { page: listPage, search: search || undefined, page_size: 100 } } })),
   });
   const rows = members.data?.results ?? [];
   return (
@@ -44,7 +46,7 @@ export default function LoyaltyPage() {
         {members.isLoading ? <div className="px-4"><Spinner /></div> : members.error ? <div className="p-4"><ErrorState error={members.error} /></div> : rows.length === 0 ? (
           <EmptyState title="No members yet" />
         ) : (
-          <Table head={["Card", "Customer", "Phone", "Tier", "Points", "Worth"]}>
+          <><Table head={["Card", "Customer", "Phone", "Tier", "Points", "Worth"]}>
             {rows.map((m) => (
               <tr key={m.id} className="hover:bg-stone-50">
                 <Td><Link href={`/w/${slug}/sales/loyalty/${m.id}`} className="font-mono text-xs font-medium hover:underline">{m.card_number}</Link></Td>
@@ -55,7 +57,7 @@ export default function LoyaltyPage() {
                 <Td className="text-right font-mono">{fmt(m.points_value)}</Td>
               </tr>
             ))}
-          </Table>
+          </Table><Pager page={listPage} setPage={setListPage} count={members.data?.count} pageSize={100} /></>
         )}
       </Card>
       {enrolling && <EnrolModal onClose={() => setEnrolling(false)} />}

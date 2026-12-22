@@ -12,6 +12,7 @@ import { api, unwrap } from "@/lib/api/client";
 import { CLAIM_TONE } from "@/lib/claims";
 import { fmt, fmtDate } from "@/lib/format";
 import { useWorkspace, wsPath } from "@/lib/workspace";
+import { Pager, usePage } from "@/components/pager";
 
 /** Money staff spent on the business from their own pocket, claimed back with a receipt on each line. */
 export default function ExpenseClaimsPage() {
@@ -22,9 +23,10 @@ export default function ExpenseClaimsPage() {
   const [box, setBox] = useState("mine");
   const [adding, setAdding] = useState(false);
   const [title, setTitle] = useState("");
+  const [listPage, setListPage] = usePage(["expense-claims", slug, box]);
   const list = useQuery({
-    queryKey: ["expense-claims", slug, box],
-    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/expense-claims/", { params: { path: { workspace: slug }, query: { box: box as never, page_size: 100 } } })),
+    queryKey: ["expense-claims", slug, box, listPage],
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/expense-claims/", { params: { path: { workspace: slug }, query: { page: listPage, box: box as never, page_size: 100 } } })),
   });
   const create = useMutation({
     mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/expense-claims/", { ...wsPath(slug), body: { title } as never })),
@@ -48,7 +50,7 @@ export default function ExpenseClaimsPage() {
         {list.isLoading ? <div className="px-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
           <EmptyState title={box === "mine" ? "No claims yet" : "Nothing here"}>{box === "mine" ? "Start one with New claim." : undefined}</EmptyState>
         ) : (
-          <Table head={["Claim", "For", "Who", "Claimed", "Approved", "Status"]}>
+          <><Table head={["Claim", "For", "Who", "Claimed", "Approved", "Status"]}>
             {rows.map((c) => (
               <tr key={c.id} className="hover:bg-stone-50">
                 <Td><Link href={`/w/${slug}/expense-claims/${c.id}`} className="font-mono text-xs text-brand-700 hover:underline">{c.number || "Draft"}</Link><span className="block text-xs text-stone-500">{fmtDate(c.created_at)}</span></Td>
@@ -59,7 +61,7 @@ export default function ExpenseClaimsPage() {
                 <Td><Badge tone={CLAIM_TONE[c.status ?? "draft"]}>{c.status_label}</Badge></Td>
               </tr>
             ))}
-          </Table>
+          </Table><Pager page={listPage} setPage={setListPage} count={list.data?.count} pageSize={100} /></>
         )}
       </Card>
       <Modal open={adding} title="New expense claim" onClose={() => setAdding(false)}>

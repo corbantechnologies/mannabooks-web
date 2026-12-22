@@ -16,6 +16,7 @@ import { PRESETS, type Preset, presetRange } from "@/lib/date-presets";
 import { fmt, fmtDate } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
 import { useFormFlag } from "@/lib/page-form";
+import { openFile } from "@/lib/download";
 
 /** One owner's or director's account: every movement of money, and their balances after each. */
 export default function OwnerStatementPage() {
@@ -69,7 +70,7 @@ export default function OwnerStatementPage() {
             { label: "Record money", onClick: () => setRecording(true), hidden: !(can("owners.record") && owner.is_active) },
             { label: "Record in bulk", onClick: () => setBulk(true), hidden: !(can("owners.record") && owner.is_active) },
             { label: "Edit", onClick: () => setEditing(true), hidden: !can("owners.record") },
-            { label: "Download statement (PDF)", onClick: () => window.open(pdfUrl, "_blank", "noopener"), hidden: !context.pdf_enabled },
+            { label: "Download statement (PDF)", onClick: () => void openFile(pdfUrl), hidden: !context.pdf_enabled },
             { label: context.pdf_enabled ? "Print this page" : "Print or save as PDF", onClick: () => window.print() },
           ]} />
         </div>

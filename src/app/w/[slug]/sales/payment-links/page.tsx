@@ -9,12 +9,14 @@ import { api, unwrap } from "@/lib/api/client";
 import { fmt, fmtDate } from "@/lib/format";
 import { LINK_PURPOSE as PURPOSE } from "@/lib/payment-links";
 import { useWorkspace } from "@/lib/workspace";
+import { Pager, usePage } from "@/components/pager";
 
 export default function PaymentLinksPage() {
   const { slug, can } = useWorkspace();
+  const [listPage, setListPage] = usePage(["payment-links", slug]);
   const list = useQuery({
-    queryKey: ["payment-links", slug],
-    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/payment-links/", { params: { path: { workspace: slug }, query: { page_size: 100 } as never } })),
+    queryKey: ["payment-links", slug, listPage],
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/payment-links/", { params: { path: { workspace: slug }, query: { page: listPage, page_size: 100 } as never } })),
   });
   const rows = list.data?.results ?? [];
   return (
@@ -30,7 +32,7 @@ export default function PaymentLinksPage() {
         {list.isLoading ? <div className="px-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
           <EmptyState title="No payment links yet">Make one for a deposit, a fixed fee, event tickets, donations or gift vouchers, and share it with anyone.</EmptyState>
         ) : (
-          <Table head={["Link", "For", "Price", "Paid", "Collected", "Status"]}>
+          <><Table head={["Link", "For", "Price", "Paid", "Collected", "Status"]}>
             {rows.map((l) => {
               const expired = l.expires_on && l.expires_on < new Date().toISOString().slice(0, 10);
               return (
@@ -45,7 +47,7 @@ export default function PaymentLinksPage() {
                 </tr>
               );
             })}
-          </Table>
+          </Table><Pager page={listPage} setPage={setListPage} count={list.data?.count} pageSize={100} /></>
         )}
       </Card>
     </div>

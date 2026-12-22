@@ -5,9 +5,10 @@ import { Building2, LogOut, ShieldCheck, UserRound, Download } from "lucide-reac
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import toast from "react-hot-toast";
 
+import { AnchoredPanel } from "@/components/popover";
 import { useInstall } from "@/components/pwa";
 import { PresenceDot, presenceLabel, type Presence } from "@/components/presence";
 import { api, unwrap } from "@/lib/api/client";
@@ -18,6 +19,8 @@ const CLOCK_DONE: Record<ClockAction, string> = { in: "Clocked in", out: "Clocke
 export function UserMenu() {
   const { data } = useSession();
   const [open, setOpen] = useState(false);
+  const anchor = useRef<HTMLButtonElement>(null);
+  const closeMenu = useCallback(() => setOpen(false), []);
   const me = useQuery({ queryKey: ["me"], enabled: Boolean(data), staleTime: 300000, queryFn: async () => unwrap(await api.GET("/api/v1/auth/me/")) });
   // your name once it's known: no stand-in letter while the session loads
   const name = me.data?.full_name || data?.user?.name || me.data?.email || data?.user?.email || "";
@@ -53,6 +56,7 @@ export function UserMenu() {
   return (
     <div className="relative">
       <button
+        ref={anchor}
         onClick={() => setOpen(!open)}
         className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-stone-700 hover:bg-stone-100"
         aria-expanded={open}
@@ -63,8 +67,7 @@ export function UserMenu() {
         </span>
         <span className="hidden max-w-40 truncate lg:inline">{name}</span>
       </button>
-      {open && (
-        <div className="absolute right-0 z-40 mt-1 w-56 rounded-md border border-stone-200 bg-white py-1 shadow-lg" onMouseLeave={() => setOpen(false)}>
+      <AnchoredPanel anchor={anchor} open={open} onClose={closeMenu} width={224} className="py-1">
           {status && (
             <div className="mb-1 border-b border-stone-100 px-3 pb-2 pt-1">
               <p className="flex items-center gap-2 text-sm text-stone-700"><PresenceDot p={status} you />{presenceLabel(status, true)}</p>
@@ -105,8 +108,7 @@ export function UserMenu() {
           >
             <LogOut className="h-4 w-4" /> Sign out
           </button>
-        </div>
-      )}
+      </AnchoredPanel>
     </div>
   );
 }

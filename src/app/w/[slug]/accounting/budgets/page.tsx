@@ -12,6 +12,7 @@ import { api, unwrap } from "@/lib/api/client";
 import { BUDGET_STATUS, monthLabel } from "@/lib/api/control";
 import { fmt } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
+import { Pager, usePage } from "@/components/pager";
 
 export default function BudgetsPage() {
   const { slug, can, context } = useWorkspace();
@@ -21,9 +22,10 @@ export default function BudgetsPage() {
   const own: { id: string; name: string }[] | null = context.limited_department ? [context.limited_department]
     : !can("budgets.manage") ? (context.headed_departments ?? []).map((d) => ({ id: d.id, name: d.name })) : null;
   const mayCreate = own ? own.length > 0 : can("budgets.manage");
+  const [listPage, setListPage] = usePage(["budgets", slug]);
   const list = useQuery({
-    queryKey: ["budgets", slug],
-    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/budgets/", { params: { path: { workspace: slug }, query: { page_size: 100 } } })),
+    queryKey: ["budgets", slug, listPage],
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/budgets/", { params: { path: { workspace: slug }, query: { page: listPage, page_size: 100 } } })),
   });
   const [creating, setCreating] = useState(false);
   const [f, setF] = useState({ name: "Operating budget", fiscal_year_id: "", month: "" });
@@ -53,7 +55,7 @@ export default function BudgetsPage() {
         {list.isLoading ? <div className="px-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
           <EmptyState title="No budgets yet">Start one for this financial year. You can copy last year&apos;s figures and add a percentage.</EmptyState>
         ) : (
-          <Table head={["Budget", "Year", "For", "Income", "Spending", "Status"]}>
+          <><Table head={["Budget", "Year", "For", "Income", "Spending", "Status"]}>
             {rows.map((b) => (
               <tr key={b.id} className="hover:bg-stone-50">
                 <Td><Link className="font-medium hover:underline" href={`/w/${slug}/accounting/budgets/${b.id}`}>{b.name}</Link></Td>
@@ -64,7 +66,7 @@ export default function BudgetsPage() {
                 <Td><Badge tone={BUDGET_STATUS[b.status ?? "draft"].tone}>{BUDGET_STATUS[b.status ?? "draft"].label}</Badge>{b.closed_at && <span className="ml-1"><Badge>Closed</Badge></span>}</Td>
               </tr>
             ))}
-          </Table>
+          </Table><Pager page={listPage} setPage={setListPage} count={list.data?.count} pageSize={100} /></>
         )}
       </Card>
       <Modal open={creating} title="New budget" onClose={() => setCreating(false)}>

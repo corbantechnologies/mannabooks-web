@@ -632,6 +632,40 @@ export interface paths {
         patch: operations["platform_coupons_partial_update"];
         trace?: never;
     };
+    "/api/v1/platform/emails/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Every email MannaBooks sent, held or skipped, newest first. Filter by kind, status or address (search). */
+        get: operations["platform_emails_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/emails/summary/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The email catalog with today's and this month's numbers for each kind, and the daily limit for automatic emails. */
+        get: operations["platform_emails_summary_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/founding/": {
         parameters: {
             query?: never;
@@ -17135,6 +17169,56 @@ export interface components {
             new_email: string;
             password?: string;
         };
+        EmailKind: {
+            key: string;
+            label: string;
+            module: string;
+            protected: boolean;
+            automated: boolean;
+            delivery: string;
+            sent_today: number;
+            sent_month: number;
+            /** @description Waiting for the morning digest */
+            held: number;
+            failed_month: number;
+            skipped_month: number;
+        };
+        EmailLog: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: email */
+            readonly to_email: string;
+            readonly subject: string;
+            readonly kind: string;
+            readonly kind_label: string;
+            readonly automated: boolean;
+            readonly status: components["schemas"]["EmailLogStatusEnum"];
+            readonly error: string;
+            /** Format: uuid */
+            readonly workspace: string | null;
+            readonly workspace_name: string;
+        };
+        /**
+         * @description * `sent` - Sent
+         *     * `failed` - Failed
+         *     * `queued` - Held for the digest
+         *     * `digested` - Sent in a digest
+         *     * `skipped` - Not sent: daily limit reached
+         * @enum {string}
+         */
+        EmailLogStatusEnum: "sent" | "failed" | "queued" | "digested" | "skipped";
+        EmailSummary: {
+            /** @description Automatic emails a day before they stop (blank: no limit) */
+            daily_cap: number | null;
+            sent_today: number;
+            automated_today: number;
+            sent_month: number;
+            held: number;
+            failed_month: number;
+            kinds: components["schemas"]["EmailKind"][];
+        };
         Employee: {
             /** Format: uuid */
             readonly id: string;
@@ -21511,6 +21595,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Document"][];
         };
+        PaginatedEmailLogList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["EmailLog"][];
+        };
         PaginatedEmployeeList: {
             /** @example 123 */
             count: number;
@@ -24581,8 +24680,16 @@ export interface components {
         PayItem: {
             name: string;
             kind: components["schemas"]["PayItemKindEnum"];
-            /** Format: decimal */
+            /**
+             * Format: decimal
+             * @default 0.00
+             */
             amount: string;
+            /**
+             * Format: decimal
+             * @description A share of the basic salary instead of a fixed amount (a 10% bonus)
+             */
+            percent?: string | null;
             /** @default true */
             taxable: boolean;
             /**
@@ -24590,6 +24697,16 @@ export interface components {
              * @description A salary advance this line takes back (set by MannaBooks)
              */
             advance?: string | null;
+            /**
+             * Format: uuid
+             * @description An expense claim this line pays back (set by MannaBooks)
+             */
+            claim?: string | null;
+            /**
+             * @description Comes from the employee's monthly items (set by MannaBooks)
+             * @default false
+             */
+            recurring: boolean;
         };
         /**
          * @description * `earning` - earning
@@ -24600,8 +24717,16 @@ export interface components {
         PayItemRequest: {
             name: string;
             kind: components["schemas"]["PayItemKindEnum"];
-            /** Format: decimal */
+            /**
+             * Format: decimal
+             * @default 0.00
+             */
             amount: string;
+            /**
+             * Format: decimal
+             * @description A share of the basic salary instead of a fixed amount (a 10% bonus)
+             */
+            percent?: string | null;
             /** @default true */
             taxable: boolean;
             /**
@@ -24609,6 +24734,16 @@ export interface components {
              * @description A salary advance this line takes back (set by MannaBooks)
              */
             advance?: string | null;
+            /**
+             * Format: uuid
+             * @description An expense claim this line pays back (set by MannaBooks)
+             */
+            claim?: string | null;
+            /**
+             * @description Comes from the employee's monthly items (set by MannaBooks)
+             * @default false
+             */
+            recurring: boolean;
         };
         /**
          * @description * `bank` - Bank transfer
@@ -32307,6 +32442,64 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Coupon"];
+                };
+            };
+        };
+    };
+    platform_emails_list: {
+        parameters: {
+            query?: {
+                automated?: boolean;
+                kind?: string;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+                /**
+                 * @description * `sent` - Sent
+                 *     * `failed` - Failed
+                 *     * `queued` - Held for the digest
+                 *     * `digested` - Sent in a digest
+                 *     * `skipped` - Not sent: daily limit reached
+                 */
+                status?: "digested" | "failed" | "queued" | "sent" | "skipped";
+                workspace?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedEmailLogList"];
+                };
+            };
+        };
+    };
+    platform_emails_summary_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailSummary"];
                 };
             };
         };

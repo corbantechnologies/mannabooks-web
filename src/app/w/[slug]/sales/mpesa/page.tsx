@@ -11,16 +11,18 @@ import { MPESA_STATUS, useCustomers, useOpenInvoices } from "@/lib/api/sales";
 import type { MpesaTransaction } from "@/lib/api/types";
 import { fmt, fmtDate } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
+import { Pager, usePage } from "@/components/pager";
 
 export default function MpesaPaymentsPage() {
   const { slug, can } = useWorkspace();
   const [tab, setTab] = useState<"unmatched" | "all">("unmatched");
   const [search, setSearch] = useState("");
   const [applying, setApplying] = useState<MpesaTransaction | null>(null);
+  const [listPage, setListPage] = usePage(["mpesa-transactions", slug, tab, search]);
   const list = useQuery({
-    queryKey: ["mpesa-transactions", slug, tab, search],
+    queryKey: ["mpesa-transactions", slug, tab, search, listPage],
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/mpesa/transactions/", {
-      params: { path: { workspace: slug }, query: { matched: tab === "unmatched" ? "false" : undefined, search: search || undefined, page_size: 100 } as never },
+      params: { path: { workspace: slug }, query: { page: listPage, matched: tab === "unmatched" ? "false" : undefined, search: search || undefined, page_size: 100 } as never },
     })),
   });
   const rows = list.data?.results ?? [];
@@ -41,7 +43,7 @@ export default function MpesaPaymentsPage() {
         {list.isLoading ? <div className="px-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
           <EmptyState title={tab === "unmatched" ? "Nothing to apply" : "No M-Pesa payments yet"} />
         ) : (
-          <Table head={["Date", "Code", "From", "Account no.", "Amount", "Recorded as", ""]}>
+          <><Table head={["Date", "Code", "From", "Account no.", "Amount", "Recorded as", ""]}>
             {rows.map((t) => (
               <tr key={t.id}>
                 <Td className="whitespace-nowrap">{fmtDate(t.paid_at ?? t.created_at)}</Td>
@@ -57,7 +59,7 @@ export default function MpesaPaymentsPage() {
                 <Td>{t.status === "completed" && !t.is_matched && can("payments.create") && <Button variant="secondary" className="px-2 py-1" onClick={() => setApplying(t)}>Apply</Button>}</Td>
               </tr>
             ))}
-          </Table>
+          </Table><Pager page={listPage} setPage={setListPage} count={list.data?.count} pageSize={100} /></>
         )}
       </Card>
       {applying && <ApplyModal tx={applying} onClose={() => setApplying(null)} />}

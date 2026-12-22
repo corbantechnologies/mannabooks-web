@@ -10,6 +10,7 @@ import { ActionMenu } from "@/components/action-menu";
 import { Badge, Card, EmptyState, ErrorState, Input, PageHeader, Spinner, Table, Td } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { useWorkspace } from "@/lib/workspace";
+import { Pager, usePage } from "@/components/pager";
 
 const STATUS_TONE = { active: "green", on_leave: "amber", exited: "stone" } as const;
 
@@ -19,9 +20,10 @@ export default function EmployeesPage() {
   const [search, setSearch] = useState("");
   const manage = can("employees.manage");
   const viewAll = can("employees.view");
+  const [listPage, setListPage] = usePage(["employees", slug, search]);
   const list = useQuery({
-    queryKey: ["employees", slug, search],
-    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/employees/", { params: { path: { workspace: slug }, query: { search: search || undefined, page_size: 200 } } })),
+    queryKey: ["employees", slug, search, listPage],
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/employees/", { params: { path: { workspace: slug }, query: { page: listPage, search: search || undefined, page_size: 200 } } })),
   });
   const rows = list.data?.results ?? [];
   const profile = (id: string) => `/w/${slug}/employees/${id}`;
@@ -49,7 +51,7 @@ export default function EmployeesPage() {
         {list.isLoading ? <div className="px-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
           <EmptyState title={search ? "No employees match" : "No employees yet"} />
         ) : (
-          <Table head={["Staff no.", "Name", "Job title", "Department", "Reports to", "Login", "Status"]}>
+          <><Table head={["Staff no.", "Name", "Job title", "Department", "Reports to", "Login", "Status"]}>
             {rows.map((e) => (
               <tr key={e.id} className="cursor-pointer hover:bg-stone-50" onClick={() => router.push(profile(e.id))}>
                 <Td className="font-mono text-xs">{e.staff_number}</Td>
@@ -61,7 +63,7 @@ export default function EmployeesPage() {
                 <Td><Badge tone={STATUS_TONE[e.status ?? "active"]}>{(e.status ?? "active").replace("_", " ")}</Badge></Td>
               </tr>
             ))}
-          </Table>
+          </Table><Pager page={listPage} setPage={setListPage} count={list.data?.count} pageSize={200} /></>
         )}
       </Card>
     </div>

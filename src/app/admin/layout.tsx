@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
-import { Building2, CreditCard, History, LayoutDashboard, LifeBuoy, Puzzle, Tag, Sparkles, Ticket, Users } from "lucide-react";
+import { Building2, CreditCard, History, Mail, LayoutDashboard, LifeBuoy, Puzzle, Tag, Sparkles, Ticket, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -20,6 +20,7 @@ const NAV = [
   { href: "/admin/add-ons", label: "Add-ons", icon: Puzzle },
   { href: "/admin/coupons", label: "Coupons", icon: Ticket },
   { href: "/admin/founding", label: "Founding customers", icon: Sparkles },
+  { href: "/admin/emails", label: "Emails", icon: Mail },
   { href: "/admin/log", label: "Admin log", icon: History },
 ];
 

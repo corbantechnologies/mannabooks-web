@@ -13,6 +13,7 @@ import { fmt, fmtDate } from "@/lib/format";
 import { useDateQuery } from "@/lib/period";
 import { TaxBadge } from "@/components/tax-certified";
 import { useWorkspace } from "@/lib/workspace";
+import { Pager, usePage } from "@/components/pager";
 
 const PSEUDO = ["", "details", "not_certified", "certified"];  // filters that aren't a status
 
@@ -21,10 +22,11 @@ export default function BillsPage() {
   const dates = useDateQuery("bill_date");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
+  const [listPage, setListPage] = usePage([dates,"bills", slug, search, status]);
   const list = useQuery({
-    queryKey: [dates,"bills", slug, search, status],
+    queryKey: [dates,"bills", slug, search, status, listPage],
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/bills/", {
-      params: { path: { workspace: slug }, query: { ...dates, search: search || undefined, status: (!PSEUDO.includes(status) ? status || undefined : undefined) as never,
+      params: { path: { workspace: slug }, query: { page: listPage, ...dates, search: search || undefined, status: (!PSEUDO.includes(status) ? status || undefined : undefined) as never,
         needs_details: status === "details" ? true : undefined, tax_certified: status === "not_certified" ? false : status === "certified" ? true : undefined, page_size: 100 } },
     })),
   });
@@ -38,7 +40,7 @@ export default function BillsPage() {
         {list.isLoading ? <div className="px-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
           <EmptyState title="Nothing here yet" />
         ) : (
-          <Table head={["Date", "Supplier", "Their invoice", "Due", "Total", "Balance", "Status", "Tax"]}>
+          <><Table head={["Date", "Supplier", "Their invoice", "Due", "Total", "Balance", "Status", "Tax"]}>
             {rows.map((r) => (
               <tr key={r.id} className="hover:bg-stone-50">
                 <Td className="whitespace-nowrap">{fmtDate(r.bill_date)}</Td>
@@ -51,7 +53,7 @@ export default function BillsPage() {
                 <Td><TaxBadge number={r.supplier_etims_number} status={r.status} /></Td>
               </tr>
             ))}
-          </Table>
+          </Table><Pager page={listPage} setPage={setListPage} count={list.data?.count} pageSize={100} /></>
         )}
       </Card>
     </div>

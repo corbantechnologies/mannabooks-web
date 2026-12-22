@@ -10,6 +10,7 @@ import { api, unwrap } from "@/lib/api/client";
 import { fmt, fmtDate } from "@/lib/format";
 import { useDateQuery } from "@/lib/period";
 import { useWorkspace } from "@/lib/workspace";
+import { Pager, usePage } from "@/components/pager";
 
 const STATUS_TONE = { draft: "amber", posted: "green", reversed: "stone" } as const;
 
@@ -18,11 +19,12 @@ export default function JournalsPage() {
   const dates = useDateQuery("entry_date");
   const [status, setStatus] = useState("");
   const [search, setSearch] = useState("");
+  const [listPage, setListPage] = usePage([dates,"journals", slug, status, search]);
   const list = useQuery({
-    queryKey: [dates,"journals", slug, status, search],
+    queryKey: [dates,"journals", slug, status, search, listPage],
     queryFn: async () =>
       unwrap(await api.GET("/api/v1/w/{workspace}/journals/", {
-        params: { path: { workspace: slug }, query: { ...dates, status: (status || undefined) as "draft" | "posted" | "reversed" | undefined, search: search || undefined } },
+        params: { path: { workspace: slug }, query: { page: listPage, ...dates, status: (status || undefined) as "draft" | "posted" | "reversed" | undefined, search: search || undefined } },
       })),
   });
   const rows = list.data?.results ?? [];
@@ -45,7 +47,7 @@ export default function JournalsPage() {
         {list.isLoading ? <div className="px-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
           <EmptyState title="No journal entries yet" />
         ) : (
-          <Table head={["Date", "Number", "Description", "Source", "Amount", "Status"]}>
+          <><Table head={["Date", "Number", "Description", "Source", "Amount", "Status"]}>
             {rows.map((j) => (
               <tr key={j.id} className="hover:bg-stone-50">
                 <Td className="whitespace-nowrap">{fmtDate(j.entry_date)}</Td>
@@ -56,7 +58,7 @@ export default function JournalsPage() {
                 <Td><Badge tone={STATUS_TONE[j.status]}>{j.status}</Badge></Td>
               </tr>
             ))}
-          </Table>
+          </Table><Pager page={listPage} setPage={setListPage} count={list.data?.count} pageSize={50} /></>
         )}
       </Card>
     </div>

@@ -11,12 +11,14 @@ import { api, unwrap } from "@/lib/api/client";
 import { fmt, fmtDate, startDate } from "@/lib/format";
 import { useWorkspace, wsPath } from "@/lib/workspace";
 import { ask } from "@/components/confirm";
+import { Pager, usePage } from "@/components/pager";
 
 export default function TransfersPage() {
   const { slug, can } = useWorkspace();
   const accounts = useBankAccounts(slug);
   const active = (accounts.data?.results ?? []).filter((a) => a.is_active);
-  const list = useQuery({ queryKey: ["bank-transfers", slug], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/bank-transfers/", { params: { path: { workspace: slug }, query: { page_size: 100 } } })) });
+  const [listPage, setListPage] = usePage(["bank-transfers", slug]);
+  const list = useQuery({ queryKey: ["bank-transfers", slug, listPage], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/bank-transfers/", { params: { path: { workspace: slug }, query: { page: listPage, page_size: 100 } } })) });
   const [open, setOpen] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("form") === "new");  // from a month page
   const [form, setForm] = useState({ transfer_date: startDate(), from_account_id: "", to_account_id: "", amount: "", fee: "0", reference: "", to_amount: "" });
   const save = useMutation({
@@ -38,7 +40,7 @@ export default function TransfersPage() {
         actions={can("banking.transfer") && <Button onClick={() => { save.reset(); setOpen(true); }}><Plus className="h-4 w-4" /> New transfer</Button>} />
       <Card>
         {rows.length === 0 ? <EmptyState title="No transfers yet" /> : (
-          <Table head={["Date", "Number", "From", "To", "Amount", "Charge", ""]}>
+          <><Table head={["Date", "Number", "From", "To", "Amount", "Charge", ""]}>
             {rows.map((t) => (
               <tr key={t.id}>
                 <Td>{fmtDate(t.transfer_date)}</Td><Td className="font-mono text-xs">{t.number}</Td><Td>{t.from_account_name}</Td><Td>{t.to_account_name}</Td>
@@ -46,7 +48,7 @@ export default function TransfersPage() {
                 <Td>{t.status === "void" ? <Badge>Void</Badge> : can("banking.transfer") && <Button variant="ghost" className="px-2 py-1 text-red-600" onClick={() => void ask("Void this transfer?").then((ok) => ok && voidIt.mutate(t.id))}>Void</Button>}</Td>
               </tr>
             ))}
-          </Table>
+          </Table><Pager page={listPage} setPage={setListPage} count={list.data?.count} pageSize={100} /></>
         )}
       </Card>
       <Modal open={open} title="Move money" onClose={() => setOpen(false)}>

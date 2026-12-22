@@ -12,6 +12,7 @@ import { ASSET_STATUS, AVAILABILITY, downloadFile, useAssetLocations } from "@/l
 import { api, unwrap } from "@/lib/api/client";
 import { downloadCsv, fmt, fmtDate, todayIso } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
+import { Pager, usePage } from "@/components/pager";
 
 /** The asset register: what the business owns, in the books or tracked only, where it is and who has it. */
 export default function FixedAssetsPage() {
@@ -24,10 +25,11 @@ export default function FixedAssetsPage() {
   const [availability, setAvailability] = useState("");
   const [books, setBooks] = useState("");
   const places = useAssetLocations(slug, addon);
+  const [listPage, setListPage] = usePage(["fixed-assets", slug, search, status, place, availability, books]);
   const list = useQuery({
-    queryKey: ["fixed-assets", slug, search, status, place, availability, books],
+    queryKey: ["fixed-assets", slug, search, status, place, availability, books, listPage],
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/fixed-assets/", {
-      params: { path: { workspace: slug }, query: { search: search || undefined, status: (status || undefined) as never, place: place || undefined,
+      params: { path: { workspace: slug }, query: { page: listPage, search: search || undefined, status: (status || undefined) as never, place: place || undefined,
         availability: (availability || undefined) as never, capitalised: books ? books === "books" : undefined, page_size: 500 } as never },
     })),
   });
@@ -78,7 +80,7 @@ export default function FixedAssetsPage() {
         {list.isLoading ? <div className="px-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
           <EmptyState title="No assets yet">Add the vehicles, computers, furniture, machinery and equipment the business owns.</EmptyState>
         ) : (
-          <Table head={["Number", "Asset", addon ? "Where" : "Bought", "Held by", "Cost", "Depreciation", "Book value", "Status"]}>
+          <><Table head={["Number", "Asset", addon ? "Where" : "Bought", "Held by", "Cost", "Depreciation", "Book value", "Status"]}>
             {rows.map((r) => (
               <tr key={r.id} className="hover:bg-stone-50">
                 <Td className="font-mono text-xs"><Link className="hover:underline" href={`${base}/${r.id}`}>{r.number}</Link></Td>
@@ -95,7 +97,7 @@ export default function FixedAssetsPage() {
             ))}
             <tr className="bg-stone-50 font-semibold"><Td colSpan={4}>Total in the books (excluding disposed)</Td><Td className="text-right font-mono">{fmt(sum("cost"))}</Td>
               <Td className="text-right font-mono">{fmt(sum("accumulated_depreciation"))}</Td><Td className="text-right font-mono">{fmt(sum("book_value"))}</Td><Td /></tr>
-          </Table>
+          </Table><Pager page={listPage} setPage={setListPage} count={list.data?.count} pageSize={500} /></>
         )}
       </Card>
     </div>

@@ -16,6 +16,7 @@ import { useSuppliers } from "@/lib/api/purchasing";
 import { useCustomers } from "@/lib/api/sales";
 import { fmtDate } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
+import { openFile } from "@/lib/download";
 
 type Values = Record<string, unknown>;
 
@@ -58,7 +59,7 @@ export default function DocumentPage() {
   if (q.isLoading) return <Spinner />;
   if (q.error || !d) return <ErrorState error={q.error} />;
   const draft = d.status === "draft";
-  const file = (as: string) => window.open(`/api/backend/api/v1/w/${slug}/documents/${d.id}/file/?as=${as}`, "_blank");
+  const file = (as: string) => void openFile(`/api/backend/api/v1/w/${slug}/documents/${d.id}/file/?as=${as}`);
   return (
     <div className="w-full space-y-4">
       <Link href={`/w/${slug}/documents`} className="text-sm text-stone-500 hover:underline">&larr; Documents</Link>

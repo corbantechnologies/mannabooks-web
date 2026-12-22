@@ -6,6 +6,7 @@ import React from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { AnchoredPanel } from "./popover";
 
 type ButtonVariant = "primary" | "secondary" | "danger" | "ghost";
 
@@ -194,14 +195,7 @@ const isPrimary = (el: React.ReactElement) => {
 function HeaderActions({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const outside = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-    document.addEventListener("mousedown", outside);
-    document.addEventListener("keydown", esc);
-    return () => { document.removeEventListener("mousedown", outside); document.removeEventListener("keydown", esc); };
-  }, [open]);
+  const close = React.useCallback(() => setOpen(false), []);
   const buttons = headerButtons(children);
   if (!buttons || buttons.length < 3) return <>{children}</>;
   let main = -1;
@@ -222,12 +216,10 @@ function HeaderActions({ children }: { children: React.ReactNode }) {
         <Button type="button" variant="secondary" onClick={() => setOpen((v) => !v)} aria-haspopup="menu" aria-expanded={open}>
           More <ChevronDown className="h-4 w-4" />
         </Button>
-        {open && (
-          <div role="menu" onClickCapture={() => window.setTimeout(() => setOpen(false), 0)}
-            className="absolute right-0 z-30 mt-1 flex w-60 flex-col gap-0.5 rounded-md border border-stone-200 bg-white p-1 shadow-lg max-sm:fixed max-sm:inset-x-3 max-sm:bottom-3 max-sm:top-auto max-sm:mt-0 max-sm:w-auto max-sm:rounded-xl max-sm:shadow-2xl">
-            {rest.map((el, i) => <React.Fragment key={i}>{wide(el)}</React.Fragment>)}
-          </div>
-        )}
+        <AnchoredPanel anchor={box} open={open} onClose={close} role="menu" onClickCapture={() => window.setTimeout(close, 0)}
+          className="flex flex-col gap-0.5 p-1">
+          {rest.map((el, i) => <React.Fragment key={i}>{wide(el)}</React.Fragment>)}
+        </AnchoredPanel>
       </div>
       {buttons[main]}
     </>

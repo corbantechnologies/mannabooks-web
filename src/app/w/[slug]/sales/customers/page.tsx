@@ -11,14 +11,16 @@ import { Badge, Button, Card, EmptyState, ErrorState, Input, Modal, PageHeader, 
 import { api, unwrap } from "@/lib/api/client";
 import { fmt } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
+import { Pager, usePage } from "@/components/pager";
 
 export default function CustomersPage() {
   const { slug, can, context } = useWorkspace();
   const [search, setSearch] = useState("");
   const [creating, setCreating] = useState(false);
+  const [listPage, setListPage] = usePage(["customers", slug, "all", search]);
   const list = useQuery({
-    queryKey: ["customers", slug, "all", search],
-    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/customers/", { params: { path: { workspace: slug }, query: { search: search || undefined, page_size: 200 } } })),
+    queryKey: ["customers", slug, "all", search, listPage],
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/customers/", { params: { path: { workspace: slug }, query: { page: listPage, search: search || undefined, page_size: 200 } } })),
   });
   const rows = list.data?.results ?? [];
 
@@ -38,7 +40,7 @@ export default function CustomersPage() {
         {list.isLoading ? <div className="px-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
           <EmptyState title={search ? "No customers match" : "No customers yet"} />
         ) : (
-          <Table head={["Number", "Name", "Phone", "KRA PIN", "Balance"]}>
+          <><Table head={["Number", "Name", "Phone", "KRA PIN", "Balance"]}>
             {rows.map((c) => (
               <tr key={c.id} className="hover:bg-stone-50">
                 <Td className="font-mono text-xs">{c.number}</Td>
@@ -48,7 +50,7 @@ export default function CustomersPage() {
                 <Td className={`text-right font-mono ${Number(c.balance) < 0 ? "text-emerald-700" : ""}`}>{fmt(c.balance)}</Td>
               </tr>
             ))}
-          </Table>
+          </Table><Pager page={listPage} setPage={setListPage} count={list.data?.count} pageSize={200} /></>
         )}
       </Card>
       <Modal size="lg" open={creating} title="New customer" onClose={() => setCreating(false)}>

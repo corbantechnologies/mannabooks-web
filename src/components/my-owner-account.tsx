@@ -7,6 +7,7 @@ import { api, unwrap } from "@/lib/api/client";
 import { presetRange } from "@/lib/date-presets";
 import { fmt, fmtDate } from "@/lib/format";
 import { useWorkspace, wsPath } from "@/lib/workspace";
+import { openFile } from "@/lib/download";
 
 /** A director's or owner's own account with the business (shown only when their login is linked to one). Read-only. */
 export function MyOwnerAccount() {
@@ -26,8 +27,8 @@ export function MyOwnerAccount() {
           <span className="flex gap-3 text-sm">
             {([["this_month", "This month's statement"], ["this_year", "This year's"]] as const).map(([p, label]) => {
               const [from, to] = presetRange(p);
-              return <a key={p} className="font-medium text-brand-700 hover:underline" target="_blank" rel="noopener"
-                href={`/api/backend/api/v1/w/${slug}/owners/mine/statement/pdf/?from=${from}&to=${to}`}>{label} (PDF)</a>;
+              return <button key={p} type="button" className="font-medium text-brand-700 hover:underline"
+                onClick={() => void openFile(`/api/backend/api/v1/w/${slug}/owners/mine/statement/pdf/?from=${from}&to=${to}`)}>{label} (PDF)</button>;
             })}
           </span>
         )}

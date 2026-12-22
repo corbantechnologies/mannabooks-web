@@ -10,13 +10,14 @@ import { fmtDate } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
 
 import { Badge, Button, Field, FormError, Input, Modal, Textarea } from "./ui";
+import { openFile } from "@/lib/download";
 
 export type EmailDocType = "invoice" | "quotation" | "credit_note" | "cash_sale" | "purchase_order" | "payment" | "delivery_note"
   | "supplier_payment" | "service_order";
 
 /** Opens the document's PDF (made by the PDF service) in a new tab. */
 export function openPdf(slug: string, docType: EmailDocType, id: string) {
-  window.open(`/api/backend/api/v1/w/${slug}/document-emails/pdf/?document_type=${docType}&object_id=${id}`, "_blank", "noopener");
+  void openFile(`/api/backend/api/v1/w/${slug}/document-emails/pdf/?document_type=${docType}&object_id=${id}`);
 }
 
 /** A "PDF" button, shown only when the PDF service is set up. */

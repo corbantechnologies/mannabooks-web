@@ -7,15 +7,17 @@ import { useState } from "react";
 import { Button, Card, EmptyState, ErrorState, PageHeader, Spinner } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { useWorkspace, wsPath } from "@/lib/workspace";
+import { Pager, usePage } from "@/components/pager";
 
 /** Every message MannaBooks has sent you about this workspace, newest first. The same as your emails, in one place. */
 export default function MessagesPage() {
   const { slug } = useWorkspace();
   const qc = useQueryClient();
   const [unreadOnly, setUnreadOnly] = useState(false);
+  const [listPage, setListPage] = usePage([unreadOnly]);
   const q = useQuery({
-    queryKey: ["messages", slug, "page", unreadOnly],
-    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/messages/", { params: { path: { workspace: slug }, query: { page_size: 100, ...(unreadOnly ? { unread: true } : {}) } as never } })),
+    queryKey: ["messages", slug, "page", unreadOnly, listPage],
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/messages/", { params: { path: { workspace: slug }, query: { page: listPage, page_size: 100, ...(unreadOnly ? { unread: true } : {}) } as never } })),
   });
   const mark = useMutation({
     mutationFn: async (ids?: string[]) => unwrap(await api.POST("/api/v1/w/{workspace}/messages/read/", { ...wsPath(slug), body: ids ? { ids } : {} })),
@@ -50,7 +52,7 @@ export default function MessagesPage() {
             ))}
           </ul>
         )}
-      </Card>
+      <Pager page={listPage} setPage={setListPage} count={q.data?.count} pageSize={100} /></Card>
     </div>
   );
 }

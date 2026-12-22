@@ -8,7 +8,7 @@ import toast from "react-hot-toast";
 
 import { ApprovalPanel } from "@/components/approval-panel";
 import { Meta } from "@/components/document-view";
-import { PayItemsEditor } from "@/components/pay-items";
+import { cleanPayItems, PayItemsEditor } from "@/components/pay-items";
 import { ActionMenu } from "@/components/action-menu";
 import { Badge, Button, Card, ErrorState, Field, FormError, Input, Modal, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
 import { useBankAccounts } from "@/lib/api/banking";
@@ -19,6 +19,7 @@ import type { Payslip } from "@/lib/api/types";
 import { downloadCsv, fmt, fmtDate, todayIso } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
 import { ask } from "@/components/confirm";
+import { Pager, usePage } from "@/components/pager";
 
 export default function PayRunPage() {
   const { slug, can } = useWorkspace();
@@ -31,9 +32,10 @@ export default function PayRunPage() {
   const [paying, setPaying] = useState<null | "pay" | "paye" | "shif" | "nssf" | "housing_levy">(null);
   const [payForm, setPayForm] = useState({ bank_account_id: "", date: todayIso(), reference: "" });
   const run = useQuery({ queryKey: ["pay-run", slug, id], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/pay-runs/{id}/", path)) });
+  const [listPage, setListPage] = usePage(["payslips", slug, id]);
   const slips = useQuery({
-    queryKey: ["payslips", slug, id],
-    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/payslips/", { params: { path: { workspace: slug }, query: { pay_run: id, page_size: 500 } } })),
+    queryKey: ["payslips", slug, id, listPage],
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/payslips/", { params: { path: { workspace: slug }, query: { page: listPage, pay_run: id, page_size: 500 } } })),
   });
   const act = useMutation({
     mutationFn: async (body: Record<string, unknown>) => unwrap(await api.POST("/api/v1/w/{workspace}/pay-runs/{id}/action/", { ...path, body: body as never })),
@@ -117,7 +119,7 @@ export default function PayRunPage() {
       </Card>
       </>}
       <Card className="overflow-x-auto">
-        <Table head={["Employee", "Gross", "PAYE", "SHIF", "NSSF", "Housing", "Other", "Net pay", ""]}>
+        <><Table head={["Employee", "Gross", "PAYE", "SHIF", "NSSF", "Housing", "Other", "Net pay", ""]}>
           {rows.map((s) => (
             <tr key={s.id}>
               <Td><span className="font-medium">{s.employee_name}</span><div className="text-xs text-stone-500">{s.staff_number}{wageText(s)}{Number(s.unpaid_leave_days) ? ` · ${Number(s.unpaid_leave_days)} unpaid days` : ""}</div></Td>
@@ -136,7 +138,7 @@ export default function PayRunPage() {
               </Td>
             </tr>
           ))}
-        </Table>
+        </Table><Pager page={listPage} setPage={setListPage} count={slips.data?.count} pageSize={500} /></>
       </Card>
       {editing && <EditSlip slip={editing} casual={r.kind === "casual"} statutory={r.apply_statutory ?? true} onClose={() => setEditing(null)} />}
       <Modal open={adding} title="Add someone to this payroll" onClose={() => setAdding(false)}>
@@ -189,7 +191,7 @@ function EditSlip({ slip, casual, statutory, onClose }: { slip: Payslip; casual:
       body: {
         ...(wage ? { units: form.units || "0", rate: form.rate || "0" } : { basic_salary: form.basic_salary || "0", unpaid_leave_days: form.unpaid_leave_days || "0" }),
         deduct_paye: form.deduct_paye, deduct_nssf: form.deduct_nssf, deduct_shif: form.deduct_shif, deduct_housing_levy: form.deduct_housing_levy,
-        items: form.items.filter((i) => i.name && Number(i.amount)).map((i) => ({ ...i, amount: String(i.amount), taxable: i.taxable ?? true })),
+        items: cleanPayItems(form.items),
       } as never,
     })),
     onSuccess: (s) => { toast.success(`${s.employee_name}: net pay ${fmt(s.net_pay)}`); onClose(); },

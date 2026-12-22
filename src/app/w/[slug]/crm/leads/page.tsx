@@ -14,6 +14,7 @@ import { LEAD_SOURCES, LEAD_STATUS, useAssignees } from "@/lib/api/crm";
 import { fmt, fmtDate } from "@/lib/format";
 import { useWorkspace, wsPath } from "@/lib/workspace";
 import { useFormFlag } from "@/lib/page-form";
+import { Pager, usePage } from "@/components/pager";
 
 const BLANK = { name: "", company: "", phone: "", email: "", source: "walk_in", interest: "", estimated_value: "", assigned_to_id: "", notes: "" };
 
@@ -25,10 +26,11 @@ export default function LeadsPage() {
   const [adding, setAdding] = useFormFlag("new");
   const [form, setForm] = useState(BLANK);
   const assignees = useAssignees(slug);
+  const [listPage, setListPage] = usePage(["leads", slug, search, status]);
   const list = useQuery({
-    queryKey: ["leads", slug, search, status],
+    queryKey: ["leads", slug, search, status, listPage],
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/leads/", {
-      params: { path: { workspace: slug }, query: { search: search || undefined, status: (status || undefined) as never, page_size: 100 } },
+      params: { path: { workspace: slug }, query: { page: listPage, search: search || undefined, status: (status || undefined) as never, page_size: 100 } },
     })),
   });
   const save = useMutation({
@@ -74,7 +76,7 @@ export default function LeadsPage() {
         {list.isLoading ? <div className="px-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
           <EmptyState title={search || status ? "No leads match" : "No leads yet"}>Add the next person who asks about your products.</EmptyState>
         ) : (
-          <Table head={["Lead", "Wants", "Source", "Value", "With", "Status", "Added"]}>
+          <><Table head={["Lead", "Wants", "Source", "Value", "With", "Status", "Added"]}>
             {rows.map((l) => (
               <tr key={l.id} className="hover:bg-stone-50">
                 <Td>
@@ -89,7 +91,7 @@ export default function LeadsPage() {
                 <Td className="text-stone-500">{fmtDate(l.created_at)}</Td>
               </tr>
             ))}
-          </Table>
+          </Table><Pager page={listPage} setPage={setListPage} count={list.data?.count} pageSize={100} /></>
         )}
       </Card>
     </div>

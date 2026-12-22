@@ -11,6 +11,7 @@ import { PeriodBar, ReportFilters, ReportTable, presetRange, type Preset, type R
 import { Card, ErrorState, PageHeader, Spinner } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { useWorkspace } from "@/lib/workspace";
+import { openFile } from "@/lib/download";
 
 type Item = { key: string; title: string; description: string; link: string; period: string; filters: string[] };
 
@@ -44,7 +45,7 @@ export default function ReportPage() {
   if (!item) return <ErrorState error={new Error("This report isn't there, or your role can't see it.")} />;
   if (item.link) return <Card className="p-6 text-sm">{item.title} has its own page. <Link className="text-brand-700 hover:underline" href={`/w/${slug}/${item.link}`}>Open it</Link></Card>;
   const qs = new URLSearchParams(Object.entries(query).map(([k, v]) => [k, String(v)])).toString();
-  const download = (format: string) => window.open(`/api/backend/api/v1/w/${slug}/report-center/run/${key}/?${qs}&format=${format}`, "_blank");
+  const download = (format: string) => void openFile(`/api/backend/api/v1/w/${slug}/report-center/run/${key}/?${qs}&format=${format}`);
   const drill = (report: string, f: Record<string, string>) => router.push(`/w/${slug}/reports/${report}?${new URLSearchParams({ from: range.from, to: range.to, ...f }).toString()}`);
   return (
     <div className="w-full space-y-4">

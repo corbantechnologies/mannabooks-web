@@ -14,6 +14,7 @@ import { useAssignees } from "@/lib/api/crm";
 import { useCustomers } from "@/lib/api/sales";
 import { fmt } from "@/lib/format";
 import { useWorkspace, wsPath } from "@/lib/workspace";
+import { openFile } from "@/lib/download";
 
 /** Every client's account: what you provide them, what it earns, what it costs you, and what's due. */
 export default function PortfoliosPage() {
@@ -85,7 +86,7 @@ export default function PortfoliosPage() {
                   {r.due_soon > 0 && <Badge tone="amber">{r.due_soon} due soon</Badge>}
                   {context.pdf_enabled && r.services > 0 && (
                     <button type="button" title="Statement for the client (PDF)" className="inline-flex items-center gap-1 text-xs text-brand-700 hover:underline"
-                      onClick={() => window.open(`/api/backend/api/v1/w/${slug}/portfolios/reports/statement/pdf/?portfolio=${r.id}`, "_blank")}>
+                      onClick={() => void openFile(`/api/backend/api/v1/w/${slug}/portfolios/reports/statement/pdf/?portfolio=${r.id}`)}>
                       <FileDown className="h-3.5 w-3.5" /> Statement
                     </button>
                   )}

@@ -13,6 +13,7 @@ import { ADVANCE_STATUS } from "@/lib/api/people";
 import type { components } from "@/lib/api/schema";
 import { fmt, fmtDate, todayIso } from "@/lib/format";
 import { useWorkspace, wsPath } from "@/lib/workspace";
+import { Pager, usePage } from "@/components/pager";
 
 type Advance = components["schemas"]["SalaryAdvance"];
 const OPEN = "pending,recommended,approved,paid";
@@ -26,10 +27,11 @@ export default function AdvancesPage() {
   const [deciding, setDeciding] = useState<Advance | null>(null);
   const [paying, setPaying] = useState<Advance | null>(null);
   const [rules, setRules] = useState(false);
+  const [listPage, setListPage] = usePage(["advances", slug, status]);
   const list = useQuery({
-    queryKey: ["advances", slug, status],
+    queryKey: ["advances", slug, status, listPage],
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/advances/", {
-      params: { path: { workspace: slug }, query: { ...(status.includes(",") ? { status__in: status } : status ? { status } : {}), page_size: 200 } as never },
+      params: { path: { workspace: slug }, query: { page: listPage, ...(status.includes(",") ? { status__in: status } : status ? { status } : {}), page_size: 200 } as never },
     })),
   });
   const act = useMutation({
@@ -56,7 +58,7 @@ export default function AdvancesPage() {
       </div>
       <Card>
         {list.isLoading ? <div className="px-4"><Spinner /></div> : rows.length === 0 ? <EmptyState title="No advances here" /> : (
-          <Table head={["Employee", "Asked", "Approved", "Over", "Still to recover", "Reason", "Status", ""]}>
+          <><Table head={["Employee", "Asked", "Approved", "Over", "Still to recover", "Reason", "Status", ""]}>
             {rows.map((r) => (
               <tr key={r.id}>
                 <Td className="font-medium">{r.employee_name}<p className="text-xs font-normal text-stone-500">{fmtDate(r.created_at)}{r.department ? ` · ${r.department}` : ""}</p></Td>
@@ -78,7 +80,7 @@ export default function AdvancesPage() {
                 </Td>
               </tr>
             ))}
-          </Table>
+          </Table><Pager page={listPage} setPage={setListPage} count={list.data?.count} pageSize={200} /></>
         )}
       </Card>
       {asking && <AskAdvance onClose={() => setAsking(false)} />}

@@ -12,6 +12,7 @@ import { QUOTE_STATUS } from "@/lib/api/sales";
 import { fmt, fmtDate } from "@/lib/format";
 import { useDateQuery } from "@/lib/period";
 import { useWorkspace } from "@/lib/workspace";
+import { Pager, usePage } from "@/components/pager";
 
 type Status = keyof typeof QUOTE_STATUS;
 
@@ -20,10 +21,11 @@ export default function QuotationsPage() {
   const dates = useDateQuery("issue_date");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
+  const [listPage, setListPage] = usePage([dates,"quotations", slug, search, status]);
   const list = useQuery({
-    queryKey: [dates,"quotations", slug, search, status],
+    queryKey: [dates,"quotations", slug, search, status, listPage],
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/quotations/", {
-      params: { path: { workspace: slug }, query: { ...dates, search: search || undefined, status: (status || undefined) as Status | undefined, page_size: 100 } },
+      params: { path: { workspace: slug }, query: { page: listPage, ...dates, search: search || undefined, status: (status || undefined) as Status | undefined, page_size: 100 } },
     })),
   });
   const rows = list.data?.results ?? [];
@@ -40,7 +42,7 @@ export default function QuotationsPage() {
         {list.isLoading ? <div className="px-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
           <EmptyState title="No quotations found" />
         ) : (
-          <Table head={["Date", "Number", "Customer", "Valid until", "Total", "Status"]}>
+          <><Table head={["Date", "Number", "Customer", "Valid until", "Total", "Status"]}>
             {rows.map((q) => (
               <tr key={q.id} className="hover:bg-stone-50">
                 <Td className="whitespace-nowrap">{fmtDate(q.issue_date)}</Td>
@@ -51,7 +53,7 @@ export default function QuotationsPage() {
                 <Td><Badge tone={QUOTE_STATUS[q.status].tone}>{QUOTE_STATUS[q.status].label}</Badge>{q.is_expired && <span className="ml-1"><Badge tone="red">Expired</Badge></span>}</Td>
               </tr>
             ))}
-          </Table>
+          </Table><Pager page={listPage} setPage={setListPage} count={list.data?.count} pageSize={100} /></>
         )}
       </Card>
     </div>

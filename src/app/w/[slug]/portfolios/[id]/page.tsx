@@ -20,6 +20,7 @@ import { useAssignees } from "@/lib/api/crm";
 import { fmt, fmtDate } from "@/lib/format";
 import { type PortfolioDetail, type PortfolioGroup, type PortfolioService } from "@/lib/portfolios";
 import { useWorkspace } from "@/lib/workspace";
+import { openFile } from "@/lib/download";
 
 const TABS = [["groups", "Groups"], ["services", "Services"], ["repricing", "What if"], ["documents", "Documents"], ["work", "Tasks and notes"], ["history", "History"], ["invoices", "Invoices"]] as const;
 
@@ -79,7 +80,7 @@ export default function PortfolioPage() {
         actions={
           <ActionMenu actions={[
               { label: "Make the invoice", onClick: () => setInvoicing(true), hidden: !(d.can_manage && can("invoices.create")) },
-              { label: "Statement for the client (PDF)", onClick: () => window.open(`/api/backend/api/v1/w/${slug}/portfolios/reports/statement/pdf/?portfolio=${id}`, "_blank"), hidden: !context.pdf_enabled },
+              { label: "Statement for the client (PDF)", onClick: () => void openFile(`/api/backend/api/v1/w/${slug}/portfolios/reports/statement/pdf/?portfolio=${id}`), hidden: !context.pdf_enabled },
               { label: "Add a service", onClick: () => addService(), hidden: !d.can_manage },
               { label: "Record a past month", onClick: () => setPastMonth(true), hidden: !d.can_manage },
               { label: "New group", onClick: () => setGroup(null), hidden: !d.can_manage },

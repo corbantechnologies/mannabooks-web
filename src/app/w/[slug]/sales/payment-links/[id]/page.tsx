@@ -12,6 +12,7 @@ import { api, unwrap } from "@/lib/api/client";
 import { fmt, fmtDate } from "@/lib/format";
 import { LINK_PURPOSE } from "@/lib/payment-links";
 import { useWorkspace } from "@/lib/workspace";
+import { Pager, usePage } from "@/components/pager";
 
 export default function PaymentLinkPage() {
   const { slug, can, context } = useWorkspace();
@@ -20,9 +21,10 @@ export default function PaymentLinkPage() {
   const qc = useQueryClient();
   const path = { params: { path: { workspace: slug, id } } };
   const link = useQuery({ queryKey: ["payment-link", slug, id], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/payment-links/{id}/", path)) });
+  const [listPage, setListPage] = usePage(["payment-link-payments", slug, id]);
   const payments = useQuery({
-    queryKey: ["payment-link-payments", slug, id],
-    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/payment-links/{id}/payments/", { params: { path: { workspace: slug, id }, query: { page_size: 100 } as never } })),
+    queryKey: ["payment-link-payments", slug, id, listPage],
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/payment-links/{id}/payments/", { params: { path: { workspace: slug, id }, query: { page: listPage, page_size: 100 } as never } })),
   });
   const toggle = useMutation({
     mutationFn: async (is_active: boolean) => unwrap(await api.PATCH("/api/v1/w/{workspace}/payment-links/{id}/", { ...path, body: { is_active } as never })),
@@ -88,7 +90,7 @@ export default function PaymentLinkPage() {
         {payments.isLoading ? <div className="px-4"><Spinner /></div> : rows.length === 0 ? (
           <EmptyState title="No payments yet">They appear here as people pay, with the cash sale, deposit or voucher each became.</EmptyState>
         ) : (
-          <Table head={["Date", "Paid by", "Amount", "How", "Recorded as", "Status"]}>
+          <><Table head={["Date", "Paid by", "Amount", "How", "Recorded as", "Status"]}>
             {rows.map((p) => (
               <tr key={p.id}>
                 <Td>{fmtDate(p.paid_at ?? p.created_at)}</Td>
@@ -104,7 +106,7 @@ export default function PaymentLinkPage() {
                 <Td><Badge tone={p.status === "paid" ? "green" : p.status === "failed" ? "red" : "amber"}>{p.status === "paid" ? "Paid" : p.status === "failed" ? "Not paid" : "Waiting"}</Badge></Td>
               </tr>
             ))}
-          </Table>
+          </Table><Pager page={listPage} setPage={setListPage} count={payments.data?.count} pageSize={100} /></>
         )}
       </Card>
     </div>

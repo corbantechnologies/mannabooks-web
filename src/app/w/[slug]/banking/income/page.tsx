@@ -12,16 +12,18 @@ import { fmt, fmtDate } from "@/lib/format";
 import { useDateQuery } from "@/lib/period";
 import { TaxBadge } from "@/components/tax-certified";
 import { useWorkspace } from "@/lib/workspace";
+import { Pager, usePage } from "@/components/pager";
 
 export default function OtherIncomePage() {
   const { slug, can } = useWorkspace();
   const dates = useDateQuery("income_date");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
+  const [listPage, setListPage] = usePage([dates,"other-income", slug, search, status]);
   const list = useQuery({
-    queryKey: [dates,"other-income", slug, search, status],
+    queryKey: [dates,"other-income", slug, search, status, listPage],
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/other-income/", {
-      params: { path: { workspace: slug }, query: { ...dates, search: search || undefined, tax_certified: status === "not_certified" ? false : status === "certified" ? true : undefined, page_size: 100 } as never },
+      params: { path: { workspace: slug }, query: { page: listPage, ...dates, search: search || undefined, tax_certified: status === "not_certified" ? false : status === "certified" ? true : undefined, page_size: 100 } as never },
     })),
   });
   const rows = list.data?.results ?? [];
@@ -39,7 +41,7 @@ export default function OtherIncomePage() {
         {list.isLoading ? <div className="px-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
           <EmptyState title="Nothing here yet" />
         ) : (
-          <Table head={["Date", "Number", "From", "Into", "Amount", "Tax", ""]}>
+          <><Table head={["Date", "Number", "From", "Into", "Amount", "Tax", ""]}>
             {rows.map((r) => (
               <tr key={r.id} className="hover:bg-stone-50">
                 <Td className="whitespace-nowrap">{fmtDate(r.income_date)}</Td>
@@ -51,7 +53,7 @@ export default function OtherIncomePage() {
                 <Td>{r.status === "void" && <Badge>Void</Badge>}</Td>
               </tr>
             ))}
-          </Table>
+          </Table><Pager page={listPage} setPage={setListPage} count={list.data?.count} pageSize={100} /></>
         )}
       </Card>
     </div>

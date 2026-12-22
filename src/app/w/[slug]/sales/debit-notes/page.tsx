@@ -12,6 +12,7 @@ import { INVOICE_STATUS } from "@/lib/api/sales";
 import { fmt, fmtDate } from "@/lib/format";
 import { useDateQuery } from "@/lib/period";
 import { useWorkspace } from "@/lib/workspace";
+import { Pager, usePage } from "@/components/pager";
 
 type Status = keyof typeof INVOICE_STATUS;
 
@@ -20,10 +21,11 @@ export default function DebitNotesPage() {
   const dates = useDateQuery("issue_date");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
+  const [listPage, setListPage] = usePage([dates,"invoices", slug, "debit_note", search, status]);
   const list = useQuery({
-    queryKey: [dates,"invoices", slug, "debit_note", search, status],
+    queryKey: [dates,"invoices", slug, "debit_note", search, status, listPage],
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/invoices/", {
-      params: { path: { workspace: slug }, query: { ...dates, kind: "debit_note", search: search || undefined, status: (status || undefined) as Status | undefined, page_size: 100 } },
+      params: { path: { workspace: slug }, query: { page: listPage, ...dates, kind: "debit_note", search: search || undefined, status: (status || undefined) as Status | undefined, page_size: 100 } },
     })),
   });
   const rows = list.data?.results ?? [];
@@ -40,7 +42,7 @@ export default function DebitNotesPage() {
         {list.isLoading ? <div className="px-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
           <EmptyState title="No debit notes found" />
         ) : (
-          <Table head={["Date", "Number", "Customer", "Original invoice", "Total", "Balance", "Status"]}>
+          <><Table head={["Date", "Number", "Customer", "Original invoice", "Total", "Balance", "Status"]}>
             {rows.map((i) => (
               <tr key={i.id} className="hover:bg-stone-50">
                 <Td className="whitespace-nowrap">{fmtDate(i.issue_date)}</Td>
@@ -52,7 +54,7 @@ export default function DebitNotesPage() {
                 <Td><Badge tone={INVOICE_STATUS[i.status].tone}>{INVOICE_STATUS[i.status].label}</Badge></Td>
               </tr>
             ))}
-          </Table>
+          </Table><Pager page={listPage} setPage={setListPage} count={list.data?.count} pageSize={100} /></>
         )}
       </Card>
     </div>

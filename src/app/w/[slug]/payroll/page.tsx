@@ -12,13 +12,15 @@ import { MONTHS, RUN_STATUS } from "@/lib/api/people";
 import { fmt, fmtDate, todayIso } from "@/lib/format";
 import { useWorkspace, wsPath } from "@/lib/workspace";
 import { useFormFlag } from "@/lib/page-form";
+import { Pager, usePage } from "@/components/pager";
 
 const WAGE = { daily: "a day", hourly: "an hour" } as Record<string, string>;
 
 export default function PayrollPage() {
   const { slug, can } = useWorkspace();
   const router = useRouter();
-  const runs = useQuery({ queryKey: ["pay-runs", slug], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/pay-runs/", wsPath(slug))) });
+  const [listPage, setListPage] = usePage([slug]);
+  const runs = useQuery({ queryKey: ["pay-runs", slug, listPage], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/pay-runs/", { params: { path: { workspace: slug }, query: { page: listPage } as never } })) });
   const now = new Date();
   const [kind, setKind] = useState<"monthly" | "casual">("monthly");
   const [form, setForm] = useState({ year: now.getFullYear(), month: now.getMonth() + 1 });
@@ -128,7 +130,7 @@ export default function PayrollPage() {
             ))}
           </Table>
         )}
-      </Card>
+      <Pager page={listPage} setPage={setListPage} count={runs.data?.count} pageSize={50} /></Card>
     </div>
   );
 }

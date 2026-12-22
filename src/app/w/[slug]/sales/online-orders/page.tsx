@@ -11,16 +11,18 @@ import { api, unwrap } from "@/lib/api/client";
 import { ONLINE_STATUS, PAYMENT_STATUS } from "@/lib/api/shop";
 import { fmt, fmtDate } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
+import { Pager, usePage } from "@/components/pager";
 
 export default function OnlineOrdersPage() {
   const { slug, context } = useWorkspace();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
+  const [listPage, setListPage] = usePage(["online-orders", slug, search, status]);
   const list = useQuery({
-    queryKey: ["online-orders", slug, search, status],
+    queryKey: ["online-orders", slug, search, status, listPage],
     refetchInterval: 60000, // new orders show up without a reload
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/online-orders/", {
-      params: { path: { workspace: slug }, query: { search: search || undefined, status: (status || undefined) as never, page_size: 100 } },
+      params: { path: { workspace: slug }, query: { page: listPage, search: search || undefined, status: (status || undefined) as never, page_size: 100 } },
     })),
   });
   const rows = list.data?.results ?? [];
@@ -39,7 +41,7 @@ export default function OnlineOrdersPage() {
         {list.isLoading ? <div className="px-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
           <EmptyState title="No orders yet">Share your shop link on WhatsApp, Instagram or your website.</EmptyState>
         ) : (
-          <Table head={["Order", "Customer", "Collect or deliver", "Total", "Payment", "Status"]}>
+          <><Table head={["Order", "Customer", "Collect or deliver", "Total", "Payment", "Status"]}>
             {rows.map((o) => (
               <tr key={o.id} className={`hover:bg-stone-50 ${o.status === "new" ? "font-semibold" : ""}`}>
                 <Td><Link href={`/w/${slug}/sales/online-orders/${o.id}`} className="hover:underline">{o.number}</Link><div className="text-xs font-normal text-stone-500">{fmtDate(o.created_at)}</div></Td>
@@ -50,7 +52,7 @@ export default function OnlineOrdersPage() {
                 <Td><Badge tone={ONLINE_STATUS[o.status][1]}>{ONLINE_STATUS[o.status][0]}</Badge></Td>
               </tr>
             ))}
-          </Table>
+          </Table><Pager page={listPage} setPage={setListPage} count={list.data?.count} pageSize={100} /></>
         )}
       </Card>
     </div>

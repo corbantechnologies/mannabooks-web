@@ -4,7 +4,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
-import { PayItemsEditor } from "@/components/pay-items";
+import { cleanPayItems, PayItemsEditor } from "@/components/pay-items";
 import { DayPicker, MON_TO_FRI } from "@/components/working-week";
 import { Button, Card, Field, FormError, Input, PageHeader, Select } from "@/components/ui";
 import { api, fieldError, unwrap } from "@/lib/api/client";
@@ -110,6 +110,7 @@ export function EmployeeEditor({ employee, onClose, onSaved }: { employee: Emplo
         hire_date: form.hire_date || null,
         basic_salary: form.basic_salary || "0",
         pay_rate: form.pay_rate || "0",
+        recurring_items: cleanPayItems(form.recurring_items),
         own_week: undefined,
         working_days: form.own_week && form.working_days.length ? form.working_days : null,
         ...(can("payroll.manage") ? {} : {

@@ -9,6 +9,7 @@ import { api, unwrap } from "@/lib/api/client";
 import type { PayItem } from "@/lib/api/people";
 import { fmt, fmtDate } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
+import { openFile } from "@/lib/download";
 
 function Row({ label, value, strong, minus }: { label: string; value?: string | number; strong?: boolean; minus?: boolean }) {
   return <div className={`flex justify-between gap-4 py-1 ${strong ? "font-semibold" : ""}`}><span>{label}</span><span className="font-mono">{minus ? "-" : ""}{fmt(value)}</span></div>;
@@ -28,7 +29,7 @@ export default function PayslipPage() {
     <div className="mx-auto max-w-md print:max-w-none">
       <div className="mb-3 flex justify-end gap-2 print:hidden">
         <Button variant="secondary" onClick={() => history.back()}>Back</Button>
-        {context.pdf_enabled && <Button variant="secondary" onClick={() => window.open(`/api/backend/api/v1/w/${slug}/payslips/${id}/pdf/`, "_blank")}>Download PDF</Button>}
+        {context.pdf_enabled && <Button variant="secondary" onClick={() => void openFile(`/api/backend/api/v1/w/${slug}/payslips/${id}/pdf/`)}>Download PDF</Button>}
         <Button onClick={() => window.print()}><Printer className="h-4 w-4" /> Print</Button>
       </div>
       <article className="rounded-lg border border-stone-200 bg-white p-5 text-sm shadow-sm print:border-0 print:shadow-none">

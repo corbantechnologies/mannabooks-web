@@ -6,6 +6,14 @@ import type { PayItem } from "@/lib/api/people";
 
 import { Button, Input, Select } from "./ui";
 
+/** Items ready to save: blank rows left out, "1,000" read as 1000, a % item sent as a percent. */
+export function cleanPayItems(items: PayItem[]): PayItem[] {
+  const num = (v: unknown) => String(v ?? "").replace(/[,\s]/g, "");
+  return items.filter((i) => i.name.trim()).map((i) => (i.percent != null
+    ? { ...i, name: i.name.trim(), percent: num(i.percent), amount: "0", taxable: i.taxable ?? true }
+    : { ...i, name: i.name.trim(), amount: num(i.amount) || "0", taxable: i.taxable ?? true }));
+}
+
 /** Allowances (earnings) and deductions, e.g. house allowance, overtime, SACCO, salary advance. */
 export function PayItemsEditor({ items, onChange, hint }: { items: PayItem[]; onChange: (items: PayItem[]) => void; hint?: string }) {
   const update = (i: number, patch: Partial<PayItem>) => onChange(items.map((x, n) => (n === i ? { ...x, ...patch } : x)));
@@ -13,7 +21,7 @@ export function PayItemsEditor({ items, onChange, hint }: { items: PayItem[]; on
     <div className="space-y-2">
       <p className="text-sm font-medium">Allowances and deductions {hint && <span className="font-normal text-stone-500">{hint}</span>}</p>
       {items.map((item, i) => (
-        <div key={i} className="grid grid-cols-[1fr_8rem_7rem_auto_auto] items-center gap-2">
+        <div key={i} className="grid grid-cols-[1fr_auto] items-center gap-2 border-b border-stone-100 pb-2 sm:grid-cols-[1fr_8rem_7rem_auto_auto] sm:border-0 sm:pb-0">
           <Input placeholder="Name" value={item.name} readOnly={!!item.advance} title={item.advance ? "Takes back a salary advance. Change the amount, or remove it to take it back next time." : undefined} onChange={(e) => update(i, { name: e.target.value })} />
           <Select value={item.kind} disabled={!!item.advance} onChange={(e) => update(i, { kind: e.target.value as PayItem["kind"] })}><option value="earning">Allowance</option><option value="deduction">Deduction</option></Select>
           <div className="flex items-center gap-1">

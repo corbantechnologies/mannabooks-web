@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Badge, Card, EmptyState, ErrorState, Input, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { useWorkspace } from "@/lib/workspace";
+import { Pager, usePage } from "@/components/pager";
 
 const TONE = { create: "green", update: "blue", delete: "red", other: "stone" } as const;
 
@@ -13,12 +14,13 @@ export default function AuditLogPage() {
   const { slug } = useWorkspace();
   const [action, setAction] = useState("");
   const [search, setSearch] = useState("");
+  const [listPage, setListPage] = usePage(["audit-logs", slug, action, search]);
   const logs = useQuery({
-    queryKey: ["audit-logs", slug, action, search],
+    queryKey: ["audit-logs", slug, action, search, listPage],
     queryFn: async () =>
       unwrap(
         await api.GET("/api/v1/w/{workspace}/audit-logs/", {
-          params: { path: { workspace: slug }, query: { action: (action || undefined) as "create" | "update" | "delete" | "other" | undefined, search: search || undefined } },
+          params: { path: { workspace: slug }, query: { page: listPage, action: (action || undefined) as "create" | "update" | "delete" | "other" | undefined, search: search || undefined } },
         }),
       ),
   });
@@ -40,7 +42,7 @@ export default function AuditLogPage() {
         {logs.isLoading ? <div className="px-4"><Spinner /></div> : logs.error ? <div className="p-4"><ErrorState error={logs.error} /></div> : rows.length === 0 ? (
           <EmptyState title="No changes found" />
         ) : (
-          <Table head={["When", "Who", "Change", "Record", "Details"]}>
+          <><Table head={["When", "Who", "Change", "Record", "Details"]}>
             {rows.map((log) => (
               <tr key={log.id}>
                 <Td className="whitespace-nowrap text-xs text-stone-500">{new Date(log.created_at).toLocaleString("en-KE")}</Td>
@@ -50,7 +52,7 @@ export default function AuditLogPage() {
                 <Td className="max-w-md text-xs text-stone-600"><Details changes={log.changes} /></Td>
               </tr>
             ))}
-          </Table>
+          </Table><Pager page={listPage} setPage={setListPage} count={logs.data?.count} pageSize={50} /></>
         )}
       </Card>
     </div>

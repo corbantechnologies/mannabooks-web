@@ -13,16 +13,18 @@ import { fmt, fmtDate } from "@/lib/format";
 import { useDateQuery } from "@/lib/period";
 import { TaxBadge } from "@/components/tax-certified";
 import { useWorkspace } from "@/lib/workspace";
+import { Pager, usePage } from "@/components/pager";
 
 export default function CashSalesPage() {
   const { slug, can } = useWorkspace();
   const dates = useDateQuery("issue_date");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
+  const [listPage, setListPage] = usePage([dates,"receipts", slug, search, status]);
   const list = useQuery({
-    queryKey: [dates,"receipts", slug, search, status],
+    queryKey: [dates,"receipts", slug, search, status, listPage],
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/receipts/", {
-      params: { path: { workspace: slug }, query: { ...dates, search: search || undefined, status: (["issued", "void"].includes(status) ? status : undefined) as "issued" | "void" | undefined, tax_certified: status === "not_certified" ? false : status === "certified" ? true : undefined, page_size: 100 } as never },
+      params: { path: { workspace: slug }, query: { page: listPage, ...dates, search: search || undefined, status: (["issued", "void"].includes(status) ? status : undefined) as "issued" | "void" | undefined, tax_certified: status === "not_certified" ? false : status === "certified" ? true : undefined, page_size: 100 } as never },
     })),
   });
   const rows = list.data?.results ?? [];
@@ -39,7 +41,7 @@ export default function CashSalesPage() {
         {list.isLoading ? <div className="px-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
           <EmptyState title="No cash sales found" />
         ) : (
-          <Table head={["Date", "Number", "Customer", "Paid by", "Total", "Tax", ""]}>
+          <><Table head={["Date", "Number", "Customer", "Paid by", "Total", "Tax", ""]}>
             {rows.map((r) => (
               <tr key={r.id} className="hover:bg-stone-50">
                 <Td className="whitespace-nowrap">{fmtDate(r.issue_date)}</Td>
@@ -51,7 +53,7 @@ export default function CashSalesPage() {
                 <Td>{r.status === "void" && <Badge>Void</Badge>}</Td>
               </tr>
             ))}
-          </Table>
+          </Table><Pager page={listPage} setPage={setListPage} count={list.data?.count} pageSize={100} /></>
         )}
       </Card>
     </div>

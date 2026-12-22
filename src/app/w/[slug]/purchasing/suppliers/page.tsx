@@ -12,15 +12,17 @@ import { Badge, Button, Card, EmptyState, ErrorState, Input, Modal, PageHeader, 
 import { api, unwrap } from "@/lib/api/client";
 import { fmt } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
+import { Pager, usePage } from "@/components/pager";
 
 export default function SuppliersPage() {
   const { slug, can, context } = useWorkspace();
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [creating, setCreating] = useState(false);
+  const [listPage, setListPage] = usePage(["suppliers", slug, search]);
   const list = useQuery({
-    queryKey: ["suppliers", slug, search],
-    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/suppliers/", { params: { path: { workspace: slug }, query: { search: search || undefined, page_size: 200 } } })),
+    queryKey: ["suppliers", slug, search, listPage],
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/suppliers/", { params: { path: { workspace: slug }, query: { page: listPage, search: search || undefined, page_size: 200 } } })),
   });
   const rows = list.data?.results ?? [];
   return (
@@ -32,7 +34,7 @@ export default function SuppliersPage() {
         {list.isLoading ? <div className="px-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
           <EmptyState title="No suppliers yet" />
         ) : (
-          <Table head={["No.", "Name", "Phone", "KRA PIN", "You owe"]}>
+          <><Table head={["No.", "Name", "Phone", "KRA PIN", "You owe"]}>
             {rows.map((s) => (
               <tr key={s.id} className="hover:bg-stone-50">
                 <Td className="font-mono text-xs">{s.number}</Td>
@@ -42,7 +44,7 @@ export default function SuppliersPage() {
                 <Td className="text-right font-mono">{fmt(s.balance)}</Td>
               </tr>
             ))}
-          </Table>
+          </Table><Pager page={listPage} setPage={setListPage} count={list.data?.count} pageSize={200} /></>
         )}
       </Card>
       <Modal size="lg" open={creating} title="New supplier" onClose={() => setCreating(false)}>

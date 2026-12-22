@@ -11,16 +11,18 @@ import { api, unwrap } from "@/lib/api/client";
 import { PROJECT_STATUS } from "@/lib/api/control";
 import { fmt, fmtDate } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
+import { Pager, usePage } from "@/components/pager";
 
 export default function ProjectsPage() {
   const { slug, can } = useWorkspace();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("active");
   const [creating, setCreating] = useState(false);
+  const [listPage, setListPage] = usePage(["projects", slug, search, status]);
   const list = useQuery({
-    queryKey: ["projects", slug, search, status],
+    queryKey: ["projects", slug, search, status, listPage],
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/projects/", {
-      params: { path: { workspace: slug }, query: { search: search || undefined, status: (status || undefined) as never, page_size: 100 } },
+      params: { path: { workspace: slug }, query: { page: listPage, search: search || undefined, status: (status || undefined) as never, page_size: 100 } },
     })),
   });
   const rows = list.data?.results ?? [];
@@ -37,7 +39,7 @@ export default function ProjectsPage() {
         {list.isLoading ? <div className="px-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
           <EmptyState title="No projects here" />
         ) : (
-          <Table head={["Code", "Project", "Customer", "Dates", "Contract", "Cost budget", "Status"]}>
+          <><Table head={["Code", "Project", "Customer", "Dates", "Contract", "Cost budget", "Status"]}>
             {rows.map((r) => (
               <tr key={r.id} className="hover:bg-stone-50">
                 <Td className="font-mono text-xs"><Link className="hover:underline" href={`/w/${slug}/projects/${r.id}`}>{r.code}</Link></Td>
@@ -49,7 +51,7 @@ export default function ProjectsPage() {
                 <Td><Badge tone={PROJECT_STATUS[r.status ?? "active"].tone}>{PROJECT_STATUS[r.status ?? "active"].label}</Badge></Td>
               </tr>
             ))}
-          </Table>
+          </Table><Pager page={listPage} setPage={setListPage} count={list.data?.count} pageSize={100} /></>
         )}
       </Card>
       <Modal size="lg" open={creating} title="New project" onClose={() => setCreating(false)}><ProjectForm onDone={() => setCreating(false)} /></Modal>

@@ -11,13 +11,15 @@ import { LEAVE_STATUS } from "@/lib/api/people";
 import { fmtDate } from "@/lib/format";
 import { useWorkspace, wsPath } from "@/lib/workspace";
 import { useFormFlag } from "@/lib/page-form";
+import { Pager, usePage } from "@/components/pager";
 
 export default function LeavePage() {
   const { slug, can } = useWorkspace();
   const [status, setStatus] = useState("pending");
+  const [listPage, setListPage] = usePage(["leave-requests", slug, status]);
   const list = useQuery({
-    queryKey: ["leave-requests", slug, status],
-    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/leave-requests/", { params: { path: { workspace: slug }, query: { status: (status || undefined) as never, page_size: 200 } } })),
+    queryKey: ["leave-requests", slug, status, listPage],
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/leave-requests/", { params: { path: { workspace: slug }, query: { page: listPage, status: (status || undefined) as never, page_size: 200 } } })),
   });
   const balances = useQuery({
     queryKey: ["leave-balances", slug, "all"], enabled: can("leave.view") || can("leave.approve"),
@@ -41,7 +43,7 @@ export default function LeavePage() {
       <div className="w-56"><Select value={status} onChange={(e) => setStatus(e.target.value)}><option value="pending">Waiting for approval</option><option value="approved">Approved</option><option value="rejected">Declined</option><option value="">All</option></Select></div>
       <Card>
         {list.isLoading ? <div className="px-4"><Spinner /></div> : rows.length === 0 ? <EmptyState title="Nothing here" /> : (
-          <Table head={["Employee", "Leave", "From", "To", "Days", "Reason", "Status", ""]}>
+          <><Table head={["Employee", "Leave", "From", "To", "Days", "Reason", "Status", ""]}>
             {rows.map((r) => (
               <tr key={r.id}>
                 <Td className="font-medium">{r.employee_name}</Td><Td>{r.leave_type_label}{r.short_notice && <span className="block"><Badge tone="amber">Short notice</Badge></span>}</Td><Td>{fmtDate(r.start_date)}</Td><Td>{fmtDate(r.end_date)}</Td>
@@ -53,7 +55,7 @@ export default function LeavePage() {
                 </>}</Td>
               </tr>
             ))}
-          </Table>
+          </Table><Pager page={listPage} setPage={setListPage} count={list.data?.count} pageSize={200} /></>
         )}
       </Card>
       {(balances.data ?? []).length > 0 && (

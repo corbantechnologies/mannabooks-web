@@ -13,6 +13,7 @@ import { fmt, fmtDate } from "@/lib/format";
 import { useDateQuery } from "@/lib/period";
 import { TaxBadge } from "@/components/tax-certified";
 import { useWorkspace } from "@/lib/workspace";
+import { Pager, usePage } from "@/components/pager";
 
 type Status = keyof typeof INVOICE_STATUS;
 
@@ -23,10 +24,11 @@ export default function InvoicesPage() {
   const dates = useDateQuery("issue_date");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
+  const [listPage, setListPage] = usePage([dates,"invoices", slug, search, status]);
   const list = useQuery({
-    queryKey: [dates,"invoices", slug, search, status],
+    queryKey: [dates,"invoices", slug, search, status, listPage],
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/invoices/", {
-      params: { path: { workspace: slug }, query: { ...dates, kind: "invoice", search: search || undefined, status: (!PSEUDO.includes(status) ? status || undefined : undefined) as Status | undefined,
+      params: { path: { workspace: slug }, query: { page: listPage, ...dates, kind: "invoice", search: search || undefined, status: (!PSEUDO.includes(status) ? status || undefined : undefined) as Status | undefined,
         needs_details: status === "details" ? true : undefined, tax_certified: status === "not_certified" ? false : status === "certified" ? true : undefined, page_size: 100 } },
     })),
   });
@@ -45,7 +47,7 @@ export default function InvoicesPage() {
         {list.isLoading ? <div className="px-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
           <EmptyState title="No invoices found" />
         ) : (
-          <Table head={["Date", "Number", "Customer", "Due", "Total", "Balance", "Status", "Tax"]}>
+          <><Table head={["Date", "Number", "Customer", "Due", "Total", "Balance", "Status", "Tax"]}>
             {rows.map((i) => (
               <tr key={i.id} className="hover:bg-stone-50">
                 <Td className="whitespace-nowrap">{fmtDate(i.issue_date)}</Td>
@@ -61,7 +63,7 @@ export default function InvoicesPage() {
                 <Td><TaxBadge number={i.etims_cu_invoice_number} status={i.status} /></Td>
               </tr>
             ))}
-          </Table>
+          </Table><Pager page={listPage} setPage={setListPage} count={list.data?.count} pageSize={100} /></>
         )}
       </Card>
     </div>

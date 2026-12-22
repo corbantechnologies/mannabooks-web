@@ -9,6 +9,7 @@ import { api, unwrap } from "@/lib/api/client";
 import { useWarehouses } from "@/lib/api/purchasing";
 import { downloadCsv, fmt } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
+import { Pager, usePage } from "@/components/pager";
 
 export default function StockPage() {
   const { slug, can } = useWorkspace();
@@ -16,10 +17,11 @@ export default function StockPage() {
   const [warehouse, setWarehouse] = useState("");
   const [search, setSearch] = useState("");
   const [low, setLow] = useState(false);
+  const [listPage, setListPage] = usePage(["stock-levels", slug, warehouse, search, low]);
   const levels = useQuery({
-    queryKey: ["stock-levels", slug, warehouse, search, low],
+    queryKey: ["stock-levels", slug, warehouse, search, low, listPage],
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/stock/levels/", {
-      params: { path: { workspace: slug }, query: { warehouse: warehouse || undefined, search: search || undefined, low: low ? "true" : undefined, page_size: 200 } as never },
+      params: { path: { workspace: slug }, query: { page: listPage, warehouse: warehouse || undefined, search: search || undefined, low: low ? "true" : undefined, page_size: 200 } as never },
     })),
   });
   const rows = levels.data?.results ?? [];
@@ -43,7 +45,7 @@ export default function StockPage() {
         {levels.isLoading ? <div className="px-4"><Spinner /></div> : levels.error ? <div className="p-4"><ErrorState error={levels.error} /></div> : rows.length === 0 ? (
           <EmptyState title={low ? "Nothing is low" : "No stock yet"}>Tick &quot;Track stock&quot; on products, then receive goods or enter opening stock.</EmptyState>
         ) : (
-          <Table head={["Product", "Warehouse", "On hand", "Average cost", "Value", ""]}>
+          <><Table head={["Product", "Warehouse", "On hand", "Average cost", "Value", ""]}>
             {rows.map((r) => (
               <tr key={r.id} className="hover:bg-stone-50">
                 <Td><Link href={`/w/${slug}/inventory/products/${r.product_id}`} className="font-medium hover:underline">{r.product_name}</Link>{r.product_code && <span className="ml-1 font-mono text-xs text-stone-400">{r.product_code}</span>}</Td>
@@ -55,7 +57,7 @@ export default function StockPage() {
               </tr>
             ))}
             <tr className="bg-stone-50 font-semibold"><Td colSpan={4}>Total value</Td><Td className="text-right font-mono">{fmt(total)}</Td><Td>{""}</Td></tr>
-          </Table>
+          </Table><Pager page={listPage} setPage={setListPage} count={levels.data?.count} pageSize={200} /></>
         )}
       </Card>
     </div>

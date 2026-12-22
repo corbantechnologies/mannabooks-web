@@ -17,6 +17,8 @@ import { QUOTE_STATUS } from "@/lib/api/sales";
 import { fmt, fmtDate } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
 import { ask } from "@/components/confirm";
+import { openFile } from "@/lib/download";
+import { Pager, usePage } from "@/components/pager";
 
 export default function CataloguePage() {
   const { slug, can, context } = useWorkspace();
@@ -27,9 +29,10 @@ export default function CataloguePage() {
   const path = { params: { path: { workspace: slug, id } } };
   const catalogue = useQuery({ queryKey: ["catalogue", slug, id], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/catalogues/{id}/", path)) });
   const items = useQuery({ queryKey: ["catalogue", slug, id, "items"], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/catalogues/{id}/items/", path)) });
+  const [listPage, setListPage] = usePage(["quotations", slug, "catalogue", id]);
   const quotes = useQuery({
-    queryKey: ["quotations", slug, "catalogue", id],
-    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/quotations/", { params: { path: { workspace: slug }, query: { catalogue: id, page_size: 50 } } })),
+    queryKey: ["quotations", slug, "catalogue", id, listPage],
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/quotations/", { params: { path: { workspace: slug }, query: { page: listPage, catalogue: id, page_size: 50 } } })),
   });
   const remove = useMutation({
     mutationFn: async () => unwrap(await api.DELETE("/api/v1/w/{workspace}/catalogues/{id}/", path)),
@@ -49,7 +52,7 @@ export default function CataloguePage() {
       <PageHeader title={c.name} description={c.intro || undefined} guide="catalogues"
         actions={<>
           {context.pdf_enabled && (
-            <Button variant="secondary" onClick={() => window.open(`/api/backend/api/v1/w/${slug}/catalogues/${c.id}/pdf/`, "_blank", "noopener")}>
+            <Button variant="secondary" onClick={() => void openFile(`/api/backend/api/v1/w/${slug}/catalogues/${c.id}/pdf/`)}>
               <FileDown className="h-4 w-4" /> Download PDF
             </Button>
           )}
@@ -72,7 +75,7 @@ export default function CataloguePage() {
           {quotes.isLoading ? <div className="px-4"><Spinner /></div> : rows.length === 0 ? (
             <EmptyState title="No requests yet">When a client sends their picks, the quotation appears here.</EmptyState>
           ) : (
-            <Table head={["Quotation", "Customer", "Total", "Status"]}>
+            <><Table head={["Quotation", "Customer", "Total", "Status"]}>
               {rows.map((q) => (
                 <tr key={q.id} className="hover:bg-stone-50">
                   <Td><Link href={`/w/${slug}/sales/quotations/${q.id}`} className="hover:underline">{q.number}</Link><div className="text-xs text-stone-500">{fmtDate(q.issue_date)}</div></Td>
@@ -81,7 +84,7 @@ export default function CataloguePage() {
                   <Td><Badge tone={QUOTE_STATUS[q.status].tone}>{q.status === "draft" ? "To review" : QUOTE_STATUS[q.status].label}</Badge></Td>
                 </tr>
               ))}
-            </Table>
+            </Table><Pager page={listPage} setPage={setListPage} count={quotes.data?.count} pageSize={50} /></>
           )}
         </Card>
         <Card>
