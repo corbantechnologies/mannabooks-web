@@ -16,6 +16,10 @@
 
 Under the details, **Show the setup checklist on the overview until it's done** brings back the setup list if someone hid it.
 
+## Reminders and emails
+
+**Settings > More settings > Reminders and emails** chooses how your team gets each kind of automatic reminder (tasks, approvals, renewals, scoring handoffs and the rest): **Email and the bell**, **Morning digest** (one email each morning), **Only the bell**, or **Off**. **Send from** holds emails until an hour you choose. The page shows the automatic emails sent this month against your plan's allowance; once it's used up, the rest of the month's reminders are in the bell only. **Send waiting emails now** sends anything held. Sign-in, invitation and billing emails always go, and each person can stop reminder emails for themselves under their name.
+
 ## Company profile card
 
 **Settings > Company profile card** puts the business on one page: logo, name, registration number, KRA PIN, VAT number, email, phone, address, the main bank account (the first bank in your payment options) and the other ways to pay. **Download PDF** (a full A4 page with your logo), **Send by email** straight from MannaBooks with the PDF attached, or **Copy the details**. Add the **Registration number** under Business details.

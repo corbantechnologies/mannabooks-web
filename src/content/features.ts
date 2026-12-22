@@ -122,6 +122,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       { name: "Cost centres, projects and revenue streams", text: "Tag sales and costs to a branch, crop, vehicle, job or product line and see the profit of each. Bring past documents into a project in a few clicks.", guide: "projects", module: "projects", isNew: true },
       { name: "Fixed assets", text: "A register of vehicles, computers and equipment, with monthly depreciation and the gain or loss when you sell.", guide: "fixed-assets" },
       { name: "Registers", text: "Software and subscriptions, licences, insurance, vehicles or any list of your own: who uses each, seats, cost, renewal reminders, and staff asking for access.", guide: "registers", isNew: true },
+      { name: "Scoring", text: "Film and media scores from contract to final payment: film stages, every cue through its own stages, gate checklists, handoffs and acceptance, and payments that unlock work.", guide: "scoring", isNew: true },
     ],
   },
   {

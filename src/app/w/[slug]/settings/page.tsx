@@ -17,6 +17,7 @@ import { api, fieldError, unwrap } from "@/lib/api/client";
 import { useWorkspace, wsPath } from "@/lib/workspace";
 import { ask } from "@/components/confirm";
 import { useFormParam } from "@/lib/page-form";
+import { ActionMenu } from "@/components/action-menu";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -58,7 +59,10 @@ export default function SettingsPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Settings" description="Your business details appear on documents and KRA submissions." guide="workspace-settings"
-        actions={<Link href={`/w/${slug}/settings/company-card`}><Button variant="secondary">Company profile card</Button></Link>} />
+        actions={<ActionMenu label="More settings" actions={[
+          { label: "Reminders and emails", href: `/w/${slug}/settings/reminders` },
+          { label: "Company profile card", href: `/w/${slug}/settings/company-card` },
+        ]} />} />
       <Card className="p-5">
         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
           <h2 className="font-semibold">Business details</h2>

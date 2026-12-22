@@ -98,3 +98,13 @@ export type InboxMessage = S["InboxMessage"];
 
 export type Catalogue = S["Catalogue"];
 export type CatalogueItem = S["CatalogueItem"];
+// Scoring
+export type ScoringStage = S["ScoringStage"];
+export type ScoreProject = S["ScoreProject"];
+export type ScoreProjectDetail = S["ScoreProjectDetail"];
+export type ScoringMilestone = S["ScoringMilestone"];
+export type ScoringCue = S["ScoringCue"];
+export type ScoringCueDetail = S["ScoringCueDetail"];
+export type ScoringWork = S["ScoringWork"];
+export type ScoringActivity = S["ScoringActivity"];
+export type PlatformJob = S["PlatformJob"];

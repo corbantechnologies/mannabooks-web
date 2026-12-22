@@ -1,0 +1,172 @@
+"use client";
+
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Check, CircleDashed, FileText, Lock, ShieldCheck } from "lucide-react";
+import { useState } from "react";
+import toast from "react-hot-toast";
+
+import { Attachments } from "@/components/attachments";
+import { Badge, Button, Field, Modal, Select, Textarea } from "@/components/ui";
+import { api, unwrap } from "@/lib/api/client";
+import type { ScoringWork } from "@/lib/api/types";
+import clsx from "clsx";
+import { useWorkspace } from "@/lib/workspace";
+
+export const WORK_STATUS: Record<string, { label: string; tone: "stone" | "green" | "amber" | "red" | "blue" }> = {
+  open: { label: "Being worked on", tone: "blue" },
+  handed_off: { label: "Waiting for acceptance", tone: "amber" },
+  sent_back: { label: "Sent back", tone: "red" },
+  accepted: { label: "Accepted", tone: "green" },
+};
+
+export const PROJECT_STATUS: Record<string, string> = { active: "In progress", on_hold: "On hold", done: "Delivered", cancelled: "Cancelled" };
+
+export const TRANSITIONS: [string, string][] = [["", "Not set"], ["hard_cut", "Hard cut (no tail)"], ["bleed_over", "Bleeds over"], ["natural_decay", "Natural decay"]];
+
+export function seconds(n: number | null | undefined): string {
+  const v = n ?? 0;
+  return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}`;
+}
+
+/** The people on the team, for owner and assignee pickers. */
+export function useMembers() {
+  const { slug } = useWorkspace();
+  return useQuery({
+    queryKey: ["members", slug],
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/members/", { params: { path: { workspace: slug }, query: { page_size: 200 } } as never })),
+    staleTime: 60_000,
+  });
+}
+
+const KIND_ICON = { check: CircleDashed, document: FileText, approval: ShieldCheck } as const;
+
+/**
+ * One stage's work on a film or a cue: who has it, the gate checklist, and the handoff. The person working ticks the items
+ * and hands off; the acceptor ticks approvals and accepts or sends it back. Documents need a file attached here.
+ */
+export function WorkCard({ work, onChanged, compact }: { work: ScoringWork; onChanged: () => void; compact?: boolean }) {
+  const { slug, can } = useWorkspace();
+  const qc = useQueryClient();
+  const members = useMembers();
+  const [dialog, setDialog] = useState<"" | "hand_off" | "send_back">("");
+  const [note, setNote] = useState("");
+  const act = useMutation({
+    mutationFn: async (body: { action: string; key?: string; done?: boolean; note?: string; assignee_id?: string | null }) =>
+      unwrap(await api.POST("/api/v1/w/{workspace}/scoring/work/{id}/", { params: { path: { workspace: slug, id: work.id } }, body: body as never })),
+    onSuccess: (_r, body) => {
+      if (body.action !== "tick") toast.success({ hand_off: "Handed off", accept: "Accepted: it has moved on", send_back: "Sent back", recall: "Taken back", assign: "Given to them" }[body.action] ?? "Done");
+      setDialog(""); setNote("");
+      void qc.invalidateQueries({ queryKey: ["scoring-my-work", slug] });
+      onChanged();
+    },
+    onError: (e) => toast.error(e.message),
+  });
+  const st = WORK_STATUS[work.status] ?? WORK_STATUS.open;
+  const checks = (work.checks ?? {}) as Record<string, { done?: boolean; by?: string }>;
+  const items = (work.stage.checklist ?? []) as { key: string; label: string; kind: "check" | "document" | "approval" }[];
+  const locked = Boolean(work.blocked);
+  const done = work.status === "accepted";
+  const canTick = (kind: string) => !done && !locked && (kind === "approval" ? work.can_accept : work.can_work && work.status !== "handed_off");
+  const hasDocs = items.some((i) => i.kind === "document");
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="font-semibold">{work.stage.number}. {work.stage.name}</p>
+          <p className="text-xs text-stone-500">{work.stage.owner_label}{work.assignee_name ? ` · with ${work.assignee_name}` : " · not given to anyone yet"}</p>
+        </div>
+        <Badge tone={st.tone}>{st.label}</Badge>
+      </div>
+      {!compact && work.stage.objective && <p className="text-sm text-stone-600">{work.stage.objective}</p>}
+      {locked && <p className="flex items-center gap-2 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800"><Lock size={14} /> {work.blocked}</p>}
+      {work.note && work.status !== "accepted" && (
+        <p className={clsx("rounded-md px-3 py-2 text-sm", work.status === "sent_back" ? "bg-red-50 text-red-800" : "bg-stone-50 text-stone-700")}>
+          {work.status === "sent_back" ? "Sent back: " : "Handoff note: "}{work.note}
+        </p>
+      )}
+      {items.length > 0 ? (
+        <ul className="space-y-1.5">
+          {items.map((i) => {
+            const c = checks[i.key];
+            const Icon = c?.done ? Check : KIND_ICON[i.kind] ?? CircleDashed;
+            return (
+              <li key={i.key}>
+                <label className={clsx("flex items-start gap-2 text-sm", canTick(i.kind) ? "cursor-pointer" : "cursor-default")}>
+                  <input type="checkbox" className="mt-0.5" checked={Boolean(c?.done)} disabled={!canTick(i.kind) || act.isPending}
+                    onChange={(e) => act.mutate({ action: "tick", key: i.key, done: e.target.checked })} />
+                  <span className="min-w-0 flex-1">
+                    <span className={clsx(c?.done && "text-stone-500 line-through")}>{i.label}</span>
+                    {i.kind !== "check" && <span className="ml-2 inline-flex items-center gap-1 text-xs text-stone-500"><Icon size={12} />{i.kind === "document" ? "file needed" : "approval"}</span>}
+                    {c?.done && c.by && <span className="ml-2 text-xs text-stone-400">{c.by}</span>}
+                  </span>
+                </label>
+              </li>
+            );
+          })}
+        </ul>
+      ) : <p className="text-sm text-stone-500">No gate checklist for this stage.</p>}
+      {!done && work.missing.length > 0 && work.status !== "open" && work.status !== "sent_back" && (
+        <p className="text-xs text-amber-700">Still to do: {work.missing.join("; ")}</p>
+      )}
+      {(hasDocs || work.files > 0) && !compact && (
+        <Attachments docType="score_stage" id={work.id} side="scoring" canAdd={!done && (work.can_work || work.can_accept)} onChange={onChanged} />
+      )}
+      <div className="flex flex-wrap gap-2">
+        {(work.status === "open" || work.status === "sent_back") && work.can_work && !locked && (
+          <Button onClick={() => setDialog("hand_off")}>Hand off</Button>
+        )}
+        {work.status === "handed_off" && work.can_accept && (
+          <>
+            <Button loading={act.isPending} onClick={() => act.mutate({ action: "accept" })}>Accept</Button>
+            <Button variant="secondary" onClick={() => setDialog("send_back")}>Send back</Button>
+          </>
+        )}
+        {work.status === "handed_off" && work.can_work && !work.can_accept && (
+          <Button variant="secondary" loading={act.isPending} onClick={() => act.mutate({ action: "recall" })}>Take it back</Button>
+        )}
+        {!done && can("scoring.manage") && !compact && (
+          <Select className="max-w-60" value={work.assignee_id ?? ""} disabled={act.isPending} aria-label="Give it to"
+            onChange={(e) => act.mutate({ action: "assign", assignee_id: e.target.value || null })}>
+            <option value="">Give it to…</option>
+            {(members.data?.results ?? []).map((m) => <option key={m.id} value={m.id}>{m.user.full_name}</option>)}
+          </Select>
+        )}
+      </div>
+      {done && <p className="text-xs text-stone-500">Accepted{work.accepted_by_name ? ` by ${work.accepted_by_name}` : ""}{work.accepted_at ? ` on ${new Date(work.accepted_at).toLocaleDateString("en-KE", { dateStyle: "medium" })}` : ""}.</p>}
+      <Modal open={dialog !== ""} title={dialog === "hand_off" ? `Hand off: ${work.stage.name}` : `Send back: ${work.stage.name}`} onClose={() => setDialog("")}>
+        <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); act.mutate({ action: dialog, note }); }}>
+          {dialog === "hand_off" && work.missing.length > 0 && (
+            <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">Still open: {work.missing.join("; ")}. Approvals are ticked by whoever accepts.</p>
+          )}
+          <Field label={dialog === "hand_off" ? "Note for whoever accepts (optional)" : "What needs doing before it can be accepted"}>
+            <Textarea rows={4} value={note} required={dialog === "send_back"} onChange={(e) => setNote(e.target.value)} />
+          </Field>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="secondary" onClick={() => setDialog("")}>Cancel</Button>
+            <Button type="submit" loading={act.isPending}>{dialog === "hand_off" ? "Hand off" : "Send back"}</Button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
+
+/** The film's stages in a row: done, current, to come, with who's in charge of each. */
+export function FilmStages({ film }: { film: { number: number; name: string; owner_label: string; state: string; covers_from?: number | null; covers_to?: number | null }[] }) {
+  return (
+    <ol className="grid gap-2 sm:grid-cols-3 xl:grid-cols-9">
+      {film.map((s) => (
+        <li key={s.number} className={clsx("rounded-lg border p-3 text-sm",
+          s.state === "done" ? "border-green-200 bg-green-50" : s.state === "current" ? "border-blue-400 bg-blue-50 ring-1 ring-blue-300" : "border-stone-200 bg-white")}>
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-stone-500">
+            {s.state === "done" ? <Check size={12} className="text-green-700" /> : <span>{s.number}</span>}
+            {s.state === "current" && <span className="text-blue-700">Now</span>}
+          </div>
+          <p className="mt-1 font-medium leading-snug">{s.name}</p>
+          <p className="mt-1 text-xs text-stone-500">{s.owner_label}</p>
+          {s.covers_from != null && <p className="mt-1 text-[11px] text-stone-400">Cue stage{s.covers_to && s.covers_to !== s.covers_from ? `s ${s.covers_from}–${s.covers_to}` : ` ${s.covers_from}`}</p>}
+        </li>
+      ))}
+    </ol>
+  );
+}

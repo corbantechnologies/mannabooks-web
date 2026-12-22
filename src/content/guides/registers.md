@@ -16,6 +16,9 @@
 
 **Add** opens the form: name, supplier, who's responsible, cost and how often it's paid, the renewal or expiry date, how many days before to remind, cost centre, the register's own fields, the departments and people who use it, and seats. Keep notes short and **never store passwords**: use a password manager.
 
+- **Supplier:** pick one of your suppliers, or **Someone else: type the name** for software that comes from elsewhere (an app store, a free tool) without adding a supplier.
+- **Free:** pick **Free** as how often it's paid for something with nothing to pay or renew. Cost and renewal reminders are left out.
+
 - **Renews by itself:** once the date passes, it moves on by its cycle. Untick for something that expires (a permit): it stays overdue until you change it.
 - **Status:** an item is **To buy**, **In use**, **Being repaired**, **Ended** or **Disposed**. Ended and disposed items are kept for the record but not counted. A register's page shows what you have and plan to buy; change **Show** to see the others.
 - **Files:** the contract, policy or receipts, on the item's page.

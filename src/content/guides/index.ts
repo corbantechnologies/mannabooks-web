@@ -99,6 +99,7 @@ export const GUIDES: Guide[] = [
   { slug: "fixed-assets", title: "Fixed assets", summary: "The asset register, monthly depreciation, and selling or scrapping assets.", section: "Accounting", app: "/accounting/fixed-assets" },
   { slug: "cost-centres", title: "Cost centres and revenue streams", summary: "The profit of a shop, vehicle or programme, and of each product or platform that brings in money.", section: "Accounting", app: "/accounting/cost-centres" },
   { slug: "projects", title: "Projects", summary: "Job costing: the income, costs and profit of each job or contract.", section: "Projects", app: "/projects" },
+  { slug: "scoring", title: "Scoring", summary: "Film and media scores from contract to final payment: film stages, cues, gate checklists, handoffs, payment milestones and revisions.", section: "Projects", app: "/scoring" },
   { slug: "financial-reports", title: "Financial reports", summary: "Profit and loss, balance sheet, ageing, sales by category and the VAT summary.", section: "Accounting", app: "/accounting/reports" },
 ];
 

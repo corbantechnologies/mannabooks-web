@@ -16,7 +16,7 @@ import { useWorkspace, wsPath } from "@/lib/workspace";
 type Item = components["schemas"]["RegisterItem"];
 type Register = components["schemas"]["RegisterType"];
 
-export const CYCLES = [["monthly", "Monthly"], ["quarterly", "Every 3 months"], ["half_yearly", "Every 6 months"], ["yearly", "Yearly"], ["one_off", "One-off"]] as const;
+export const CYCLES = [["monthly", "Monthly"], ["quarterly", "Every 3 months"], ["half_yearly", "Every 6 months"], ["yearly", "Yearly"], ["one_off", "One-off"], ["free", "Free (nothing to pay or renew)"]] as const;
 
 /** Adding or changing an item in a register: a page, since it has the core, the people using it and the register's own fields. */
 export function RegisterItemForm({ register, item }: { register: Register; item?: Item }) {
@@ -28,7 +28,7 @@ export function RegisterItemForm({ register, item }: { register: Register; item?
   const depts = useQuery({ queryKey: ["departments", slug], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/departments/", wsPath(slug))) });
   const manager = can("registers.manage");
   const [f, setF] = useState({
-    name: item?.name ?? "", status: item?.status ?? "active", supplier_id: item?.supplier_id ?? "", cost: item?.cost ?? "", cost_cycle: item?.cost_cycle ?? "yearly",
+    name: item?.name ?? "", status: item?.status ?? "active", supplier_id: item?.supplier_id ?? (item?.supplier_text ? "__text" : ""), supplier_text: item?.supplier_text ?? "", cost: item?.cost ?? "", cost_cycle: item?.cost_cycle ?? "yearly",
     renewal_date: item?.renewal_date ?? "", auto_renews: item?.auto_renews ?? true, remind_days: String(item?.remind_days ?? 14), owner_id: item?.owner_id ?? "",
     seats: item?.seats != null ? String(item.seats) : "", cost_center_id: item?.cost_center_id ?? "", notes: item?.notes ?? "",
   });
@@ -40,7 +40,8 @@ export function RegisterItemForm({ register, item }: { register: Register; item?
   const save = useMutation({
     mutationFn: async () => {
       const body = {
-        name: f.name, status: f.status, supplier_id: f.supplier_id || null, cost: f.cost || "0", cost_cycle: f.cost_cycle, renewal_date: f.renewal_date || null,
+        name: f.name, status: f.status, supplier_id: f.supplier_id && f.supplier_id !== "__text" ? f.supplier_id : null,
+        supplier_text: f.supplier_id === "__text" ? f.supplier_text.trim() : "", cost: f.cost_cycle === "free" ? "0" : f.cost || "0", cost_cycle: f.cost_cycle, renewal_date: f.renewal_date || null,
         auto_renews: f.auto_renews, remind_days: Number(f.remind_days || 0), seats: f.seats === "" ? null : Number(f.seats), cost_center_id: f.cost_center_id || null,
         notes: f.notes, department_ids: deptIds, user_ids: userIds, values, ...(manager ? { owner_id: f.owner_id || null } : {}),
       } as never;
@@ -58,7 +59,9 @@ export function RegisterItemForm({ register, item }: { register: Register; item?
         <Card className="space-y-3 p-4 sm:p-5">
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <Field label="Name"><Input required maxLength={160} value={f.name} onChange={set("name")} placeholder="e.g. Canva" /></Field>
-            <Field label="Supplier"><Select value={f.supplier_id} onChange={set("supplier_id")}><option value="">None</option>{(suppliers.data?.results ?? []).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</Select></Field>
+            <Field label="Supplier"><Select value={f.supplier_id} onChange={set("supplier_id")}><option value="">None</option>
+              <option value="__text">Someone else: type the name</option>{(suppliers.data?.results ?? []).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</Select></Field>
+            {f.supplier_id === "__text" && <Field label="Comes from" hint="A free app, a website, anyone not in your suppliers"><Input maxLength={160} value={f.supplier_text} onChange={set("supplier_text")} placeholder="e.g. Google" /></Field>}
             <Field label="Responsible" hint={manager ? "Reminded about renewals; decides who gets access" : "Only someone who manages registers changes this"}>
               <Select value={f.owner_id} onChange={set("owner_id")} disabled={!manager}><option value="">Nobody (register managers)</option>{people.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}</Select>
             </Field>
@@ -68,13 +71,13 @@ export function RegisterItemForm({ register, item }: { register: Register; item?
         <Card className="space-y-3 p-4 sm:p-5">
           <h2 className="text-sm font-semibold">Cost and renewal</h2>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {money && <Field label="Cost"><Input type="number" inputMode="decimal" min="0" step="0.01" value={f.cost} onChange={set("cost")} /></Field>}
+            {money && f.cost_cycle !== "free" && <Field label="Cost"><Input type="number" inputMode="decimal" min="0" step="0.01" value={f.cost} onChange={set("cost")} /></Field>}
             <Field label="Paid"><Select value={f.cost_cycle} onChange={set("cost_cycle")}>{CYCLES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select></Field>
             <Field label="Renews or expires on"><Input type="date" value={f.renewal_date} onChange={set("renewal_date")} /></Field>
             <Field label="Remind (days before)"><Input type="number" min="0" max="365" value={f.remind_days} onChange={set("remind_days")} /></Field>
             {money && <Field label="Cost centre"><Select value={f.cost_center_id} onChange={set("cost_center_id")}><option value="">None</option>{(centres.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.code} {c.name}</option>)}</Select></Field>}
-            <label className="flex items-start gap-2 self-end text-sm"><input type="checkbox" className="mt-1" checked={f.auto_renews} onChange={(e) => setF({ ...f, auto_renews: e.target.checked })} />
-              <span>Renews by itself<span className="block text-xs text-stone-500">Once the date passes, it moves on a cycle. Off: it expires and stays overdue until changed.</span></span></label>
+            {f.cost_cycle !== "free" && <label className="flex items-start gap-2 self-end text-sm"><input type="checkbox" className="mt-1" checked={f.auto_renews} onChange={(e) => setF({ ...f, auto_renews: e.target.checked })} />
+              <span>Renews by itself<span className="block text-xs text-stone-500">Once the date passes, it moves on a cycle. Off: it expires and stays overdue until changed.</span></span></label>}
           </div>
         </Card>
         {(register.fields ?? []).length > 0 && (

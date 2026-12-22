@@ -1,0 +1,154 @@
+"use client";
+
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+import toast from "react-hot-toast";
+
+import { ActionMenu } from "@/components/action-menu";
+import { useMembers } from "@/components/scoring";
+import { AsPage, Badge, Button, Card, ErrorState, Field, FormError, Input, PageHeader, Select, Spinner, Textarea } from "@/components/ui";
+import { api, unwrap } from "@/lib/api/client";
+import type { ScoringStage } from "@/lib/api/types";
+import { useFormParam } from "@/lib/page-form";
+import { useWorkspace } from "@/lib/workspace";
+
+type Item = { key?: string; label: string; kind: "check" | "document" | "approval" };
+
+export default function ScoringStagesPage() {
+  const { slug, can } = useWorkspace();
+  const qc = useQueryClient();
+  const [form, setForm] = useFormParam();
+  const q = useQuery({ queryKey: ["scoring-stages", slug], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/scoring/stages/", { params: { path: { workspace: slug } } })) });
+  const stages = q.data ?? [];
+  const film = stages.filter((s) => s.scope === "film");
+  const cue = stages.filter((s) => s.scope === "cue");
+  const editing = form === "new-film" ? "film" : form === "new-cue" ? "cue" : stages.find((s) => s.id === form);
+  if (form && editing) {
+    return (
+      <AsPage guide="scoring">
+        <StageForm stage={typeof editing === "string" ? undefined : editing} scope={typeof editing === "string" ? editing : editing.scope}
+          onDone={() => { void qc.invalidateQueries({ queryKey: ["scoring-stages", slug] }); setForm(null); }} onCancel={() => setForm(null)} />
+      </AsPage>
+    );
+  }
+  const list = (title: string, rows: ScoringStage[], hint: string) => (
+    <Card>
+      <div className="border-b border-stone-200 px-4 py-3"><p className="text-sm font-semibold">{title}</p><p className="text-xs text-stone-500">{hint}</p></div>
+      <ul className="divide-y divide-stone-100">
+        {rows.map((s) => (
+          <li key={s.id}>
+            <button type="button" disabled={!can("scoring.manage")} className="flex w-full flex-wrap items-start justify-between gap-2 px-4 py-3 text-left hover:bg-stone-50" onClick={() => setForm(s.id)}>
+              <span className="min-w-0">
+                <span className="font-medium">{s.number}. {s.name}</span>{!s.is_active && <span className="ml-2"><Badge>Off</Badge></span>}
+                <span className="block text-xs text-stone-500">{s.owner_label}{s.owner_name ? ` · ${s.owner_name}` : ""}{s.acceptor_name ? ` · accepted by ${s.acceptor_name}` : ""}</span>
+              </span>
+              <span className="flex flex-wrap gap-1 text-xs">
+                <Badge>{(s.checklist ?? []).length} gate items</Badge>
+                {s.needs_milestone && <Badge tone="amber">Waits for milestone {s.needs_milestone}</Badge>}
+                {s.covers_from != null && <Badge tone="blue">Cue stages {s.covers_from}{s.covers_to && s.covers_to !== s.covers_from ? `–${s.covers_to}` : ""}</Badge>}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+  return (
+    <div className="w-full space-y-4">
+      <PageHeader title="Stages and gates" guide="scoring"
+        description="Your own scoring pipeline: each stage's name, who's in charge, the gate checklist that must be done before handing off, who accepts, and the payment it waits for."
+        actions={can("scoring.manage") && <ActionMenu label="Add a stage" actions={[{ label: "Film stage", onClick: () => setForm("new-film") }, { label: "Cue stage", onClick: () => setForm("new-cue") }]} />} />
+      {q.isLoading ? <Spinner /> : q.error ? <ErrorState error={q.error} /> : (
+        <div className="grid gap-4 xl:grid-cols-2">
+          {list("The whole film", film, "A film stage that spans cue stages finishes by itself when every cue is past them.")}
+          {list("Each cue", cue, "Every cue goes through these in order.")}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function StageForm({ stage, scope, onDone, onCancel }: { stage?: ScoringStage; scope: string; onDone: () => void; onCancel: () => void }) {
+  const { slug } = useWorkspace();
+  const members = useMembers();
+  const [f, setF] = useState({
+    name: stage?.name ?? "", objective: stage?.objective ?? "", owner_label: stage?.owner_label ?? "", owner_id: stage?.owner_id ?? "", acceptor_id: stage?.acceptor_id ?? "",
+    needs_acceptance: stage?.needs_acceptance ?? true, needs_milestone: stage?.needs_milestone ? String(stage.needs_milestone) : "",
+    covers_from: stage?.covers_from != null ? String(stage.covers_from) : "", covers_to: stage?.covers_to != null ? String(stage.covers_to) : "",
+    wait_days: String(stage?.wait_days ?? 7), is_active: stage?.is_active ?? true,
+  });
+  const [items, setItems] = useState<Item[]>(((stage?.checklist ?? []) as Item[]).map((i) => ({ ...i })));
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF((p) => ({ ...p, [k]: e.target.value }));
+  const num = (v: string) => (v === "" ? null : Number(v));
+  const save = useMutation({
+    mutationFn: async () => {
+      const body = { ...f, scope, owner_id: f.owner_id || null, acceptor_id: f.acceptor_id || null, needs_milestone: num(f.needs_milestone),
+        covers_from: scope === "film" ? num(f.covers_from) : null, covers_to: scope === "film" ? num(f.covers_to) : null, wait_days: Number(f.wait_days) || 0,
+        checklist: items.filter((i) => i.label.trim()) };
+      return stage
+        ? unwrap(await api.PATCH("/api/v1/w/{workspace}/scoring/stages/{id}/", { params: { path: { workspace: slug, id: stage.id } }, body: body as never }))
+        : unwrap(await api.POST("/api/v1/w/{workspace}/scoring/stages/", { params: { path: { workspace: slug } }, body: body as never }));
+    },
+    onSuccess: () => { toast.success("Saved"); onDone(); },
+    onError: (e) => toast.error(e.message),
+  });
+  const remove = useMutation({
+    mutationFn: async () => unwrap(await api.DELETE("/api/v1/w/{workspace}/scoring/stages/{id}/", { params: { path: { workspace: slug, id: stage!.id } } })),
+    onSuccess: () => { toast.success("Stage removed"); onDone(); },
+    onError: (e) => toast.error(e.message),
+  });
+  const people = members.data?.results ?? [];
+  return (
+    <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+      <h1 className="text-xl font-semibold">{stage ? `${scope === "film" ? "Film" : "Cue"} stage ${stage.number}` : `New ${scope === "film" ? "film" : "cue"} stage`}</h1>
+      <Card className="space-y-3 p-5">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <Field label="Name"><Input required value={f.name} onChange={set("name")} /></Field>
+          <Field label="Who acts, in words" hint="e.g. Lead composer + Music editor"><Input value={f.owner_label} onChange={set("owner_label")} /></Field>
+          <Field label="Given to by default" hint="Each project or cue can have someone else">
+            <Select value={f.owner_id} onChange={set("owner_id")}><option value="">Nobody (the project lead, for film stages)</option>{people.map((m) => <option key={m.id} value={m.id}>{m.user.full_name}</option>)}</Select>
+          </Field>
+          <Field label="Accepted by" hint="Blank: the next stage's owner, else the project lead">
+            <Select value={f.acceptor_id} onChange={set("acceptor_id")}><option value="">As usual</option>{people.map((m) => <option key={m.id} value={m.id}>{m.user.full_name}</option>)}</Select>
+          </Field>
+          <Field label="Waits for payment milestone" hint="Its order in the project: 1, 2, 3">
+            <Select value={f.needs_milestone} onChange={set("needs_milestone")}><option value="">None</option>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>Milestone {n}</option>)}</Select>
+          </Field>
+          <Field label="Remind after (days)" hint="0: never"><Input type="number" min={0} value={f.wait_days} onChange={set("wait_days")} /></Field>
+          {scope === "film" && (
+            <>
+              <Field label="Spans cue stages from" hint="Blank: a stage of its own with its own checklist"><Input type="number" min={1} value={f.covers_from} onChange={set("covers_from")} /></Field>
+              <Field label="to"><Input type="number" min={1} value={f.covers_to} onChange={set("covers_to")} /></Field>
+            </>
+          )}
+        </div>
+        <Field label="What happens in this stage"><Textarea rows={3} value={f.objective} onChange={set("objective")} /></Field>
+        <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-0.5" checked={f.needs_acceptance} onChange={(e) => setF({ ...f, needs_acceptance: e.target.checked })} /> Someone accepts the handoff before it moves on (off: handing off moves it on at once)</label>
+        <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-0.5" checked={f.is_active} onChange={(e) => setF({ ...f, is_active: e.target.checked })} /> In use</label>
+      </Card>
+      <Card className="space-y-2 p-5">
+        <h2 className="font-semibold">The gate</h2>
+        <p className="text-xs text-stone-500">Everything here is done before handing off. A document needs a file attached to the stage; an approval is ticked by whoever accepts.</p>
+        {items.map((i, n) => (
+          <div key={n} className="grid grid-cols-[1fr_auto] gap-2 sm:grid-cols-[1fr_10rem_auto]">
+            <Input value={i.label} onChange={(e) => setItems(items.map((x, j) => (j === n ? { ...x, label: e.target.value } : x)))} placeholder="e.g. IN and OUT timecodes locked" />
+            <Select className="col-span-1 max-sm:order-3 max-sm:col-span-2" value={i.kind} onChange={(e) => setItems(items.map((x, j) => (j === n ? { ...x, kind: e.target.value as Item["kind"] } : x)))}>
+              <option value="check">To tick</option><option value="document">A document</option><option value="approval">An approval</option>
+            </Select>
+            <Button type="button" variant="ghost" aria-label="Remove" onClick={() => setItems(items.filter((_, j) => j !== n))}><Trash2 size={14} /></Button>
+          </div>
+        ))}
+        <Button type="button" variant="secondary" onClick={() => setItems([...items, { key: `k${Date.now().toString(36)}`, label: "", kind: "check" }])}><Plus size={14} /> Add an item</Button>
+      </Card>
+      <FormError error={save.error} />
+      <div className="flex flex-wrap justify-between gap-2">
+        <div>{stage && <Button type="button" variant="ghost" className="text-red-600" loading={remove.isPending} onClick={() => { if (window.confirm("Remove this stage? A stage that work has used can only be switched off.")) remove.mutate(); }}>Remove</Button>}</div>
+        <div className="flex gap-2">
+          <Button type="button" variant="secondary" onClick={onCancel}>Cancel</Button>
+          <Button type="submit" loading={save.isPending}>Save</Button>
+        </div>
+      </div>
+    </form>
+  );
+}

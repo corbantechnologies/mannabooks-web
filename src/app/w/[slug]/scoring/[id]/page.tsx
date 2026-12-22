@@ -1,0 +1,229 @@
+"use client";
+
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { useState } from "react";
+import toast from "react-hot-toast";
+
+import { ActionMenu } from "@/components/action-menu";
+import { FilmStages, PROJECT_STATUS, WORK_STATUS, WorkCard, seconds } from "@/components/scoring";
+import { CueForm } from "@/components/scoring-cue-form";
+import { ScoreProjectForm } from "@/components/scoring-project-form";
+import { AsPage, Badge, Button, Card, EmptyState, ErrorState, Field, Modal, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
+import { api, unwrap } from "@/lib/api/client";
+import type { ScoringCue, ScoringMilestone } from "@/lib/api/types";
+import { fmt, fmtDate } from "@/lib/format";
+import { useFormParam } from "@/lib/page-form";
+import clsx from "clsx";
+import { useWorkspace } from "@/lib/workspace";
+
+export default function ScoreProjectPage() {
+  const { id } = useParams<{ id: string }>();
+  const { slug, can } = useWorkspace();
+  const router = useRouter();
+  const qc = useQueryClient();
+  const manage = can("scoring.manage");
+  const [form, setForm] = useFormParam();
+  const [view, setView] = useState<"ledger" | "board">("ledger");
+  const [linking, setLinking] = useState<ScoringMilestone | null>(null);
+  const path = { params: { path: { workspace: slug, id } } };
+  const p = useQuery({ queryKey: ["scoring-project", slug, id], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/scoring/projects/{id}/", path)) });
+  const cues = useQuery({ queryKey: ["scoring-cues", slug, id], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/scoring/projects/{id}/cues/", path)) });
+  const activity = useQuery({ queryKey: ["scoring-activity", slug, id], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/scoring/projects/{id}/activity/", path)) });
+  const refresh = () => { void qc.invalidateQueries({ queryKey: ["scoring-project", slug, id] }); void qc.invalidateQueries({ queryKey: ["scoring-cues", slug, id] }); void qc.invalidateQueries({ queryKey: ["scoring-activity", slug, id] }); };
+  const milestone = useMutation({
+    mutationFn: async ({ mid, action, invoice_id }: { mid: string; action: string; invoice_id?: string | null }) =>
+      unwrap(await api.POST("/api/v1/w/{workspace}/scoring/milestones/{id}/", { params: { path: { workspace: slug, id: mid } }, body: { action, invoice_id } as never })),
+    onSuccess: () => { toast.success("Saved"); setLinking(null); refresh(); },
+    onError: (e) => toast.error(e.message),
+  });
+  const remove = useMutation({
+    mutationFn: async () => unwrap(await api.DELETE("/api/v1/w/{workspace}/scoring/projects/{id}/", path)),
+    onSuccess: () => { toast.success("Project deleted"); router.replace(`/w/${slug}/scoring`); },
+    onError: (e) => toast.error(e.message),
+  });
+
+  if (p.isLoading) return <Spinner />;
+  if (p.error || !p.data) return <ErrorState error={p.error} />;
+  const d = p.data;
+  const canAddCue = manage || Boolean(d.film_work?.can_work);
+  if (form === "edit" && manage) {
+    return (
+      <AsPage guide="scoring">
+        <h1 className="mb-4 text-xl font-semibold">Change {d.code}</h1>
+        <ScoreProjectForm project={d} onCancel={() => setForm(null)} onDone={() => { refresh(); setForm(null); }} />
+      </AsPage>
+    );
+  }
+  if (form === "cue") {
+    return (
+      <AsPage description="From the spotting session: where it sits, how it comes in and out, and what it sounds like. It starts at the first cue stage." guide="scoring">
+        <h1 className="mb-4 text-xl font-semibold">New cue in {d.code}</h1>
+        <CueForm projectId={id} onCancel={() => setForm(null)} onDone={() => { refresh(); setForm(null); }} />
+      </AsPage>
+    );
+  }
+  const b = d.board;
+  const current = b.film.find((s) => s.state === "current");
+  const rows = (cues.data ?? []) as ScoringCue[];
+  const actions = [
+    ...(canAddCue ? [{ label: "Add a cue", onClick: () => setForm("cue") }] : []),
+    ...(manage ? [{ label: "Change details", onClick: () => setForm("edit") }] : []),
+    ...(manage ? [{ label: "Stages and gates", href: `/w/${slug}/scoring/stages` }] : []),
+    ...(manage ? [{ label: "Delete project", danger: true, onClick: () => { if (window.confirm(`Delete ${d.code}? Only a project with nothing handed off can be deleted.`)) remove.mutate(); } }] : []),
+  ];
+  const contracted = d.contracted_minutes ? Number(d.contracted_minutes) * 60 : null;
+  return (
+    <div className="w-full space-y-4">
+      <PageHeader title={`${d.code} ${d.title}`} guide="scoring"
+        description={<>{d.customer_name ?? "No client set"}{d.director ? ` · Director: ${d.director}` : ""}{d.lead_name ? ` · Lead: ${d.lead_name}` : ""} · <Badge tone={d.status === "active" ? "blue" : d.status === "done" ? "green" : "stone"}>{PROJECT_STATUS[d.status ?? ""] ?? d.status}</Badge></>}
+        actions={actions.length > 0 && <ActionMenu label="Actions" actions={actions} />} />
+
+      <FilmStages film={b.film} />
+
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <Card className="p-4"><p className="text-xs text-stone-500">The film is at</p><p className="break-words text-lg font-semibold">{current ? `${current.number}. ${current.name}` : "Delivered"}</p>
+          {current && <p className="text-xs text-stone-500">{current.owner_label}</p>}</Card>
+        <Card className="p-4"><p className="text-xs text-stone-500">Cues done</p><p className="break-words text-xl tabular-nums sm:text-2xl">{b.done} of {b.cues}</p></Card>
+        <Card className="p-4"><p className="text-xs text-stone-500">Music spotted</p><p className="break-words text-xl tabular-nums sm:text-2xl">{seconds(b.total_seconds)}</p>
+          {contracted != null && <p className={clsx("text-xs", b.total_seconds > contracted ? "text-amber-700" : "text-stone-500")}>of {seconds(contracted)} contracted</p>}</Card>
+        <Card className="p-4"><p className="text-xs text-stone-500">Contract</p><p className="break-words text-xl tabular-nums sm:text-2xl">{d.currency} {fmt(d.contract_value)}</p>
+          <p className="text-xs text-stone-500">{d.frame_rate} fps · 2-pop {d.two_pop} · FFOA {d.first_frame}</p></Card>
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-2">
+        {d.film_work && (
+          <Card className="p-5"><p className="mb-3 text-xs font-semibold uppercase text-stone-500">The film&apos;s stage</p><WorkCard work={d.film_work} onChanged={refresh} /></Card>
+        )}
+        <Card className={clsx("p-5", !d.film_work && "xl:col-span-2")}>
+          <p className="mb-3 text-xs font-semibold uppercase text-stone-500">Payment milestones</p>
+          <ul className="divide-y divide-stone-100">
+            {(d.milestones_list ?? []).map((m) => (
+              <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <div className="min-w-0">
+                  <p className="font-medium">{m.order}. {m.name} <span className="text-sm font-normal text-stone-500">{Number(m.percent)}% · {d.currency} {fmt(m.amount)}</span></p>
+                  <p className="text-xs text-stone-500">{m.invoice_number ? <>Invoice <Link className="underline" href={`/w/${slug}/sales/invoices/${m.invoice}`}>{m.invoice_number}</Link> ({m.invoice_status})</> : "No invoice linked"}{m.due_on ? ` · due ${fmtDate(m.due_on)}` : ""}</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge tone={m.cleared ? "green" : m.status === "invoiced" ? "amber" : "stone"}>{m.cleared ? `Cleared${m.cleared_on ? ` ${fmtDate(m.cleared_on)}` : ""}` : m.status === "invoiced" ? "Invoiced" : "Not invoiced"}</Badge>
+                  {manage && (
+                    <ActionMenu label="More" actions={[
+                      { label: "Link the invoice", onClick: () => setLinking(m) },
+                      ...(m.status === "cleared" ? [{ label: "Mark not cleared", onClick: () => milestone.mutate({ mid: m.id, action: "unclear" }) }] : [{ label: "Mark cleared", onClick: () => milestone.mutate({ mid: m.id, action: "clear" }) }]),
+                    ]} />
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs text-stone-500">A paid linked invoice clears its milestone by itself. Stages that wait for a milestone open once it clears.</p>
+        </Card>
+      </div>
+
+      <Card>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 px-4 py-3">
+          <p className="text-sm font-semibold">Cues</p>
+          <div className="flex gap-1">
+            <Button variant={view === "ledger" ? "secondary" : "ghost"} className="px-3 py-1" onClick={() => setView("ledger")}>Ledger</Button>
+            <Button variant={view === "board" ? "secondary" : "ghost"} className="px-3 py-1" onClick={() => setView("board")}>Board</Button>
+          </div>
+        </div>
+        {cues.isLoading ? <div className="p-4"><Spinner /></div> : rows.length === 0 ? (
+          <div className="p-4"><EmptyState title="No cues yet">Add each cue from the spotting session. The film&apos;s spotting stage finishes once every cue&apos;s time lock is accepted.</EmptyState></div>
+        ) : view === "ledger" ? (
+          <Table head={["Cue", "Title", "IN", "OUT", "Length", "Stage", "With", "Version", "ISRC"]}>
+            {rows.map((c) => (
+              <tr key={c.id} className={clsx("cursor-pointer hover:bg-stone-50", c.status === "omitted" && "opacity-50")} onClick={() => router.push(`/w/${slug}/scoring/${id}/cues/${c.id}`)}>
+                <Td className="whitespace-nowrap font-medium">{c.code}</Td>
+                <Td>{c.title || "—"}</Td>
+                <Td className="whitespace-nowrap font-mono text-xs">{c.smpte_in || "—"}</Td>
+                <Td className="whitespace-nowrap font-mono text-xs">{c.smpte_out || "—"}</Td>
+                <Td className="text-right tabular-nums">{c.duration}</Td>
+                <Td>{c.status === "done" ? <Badge tone="green">Done</Badge> : c.status === "omitted" ? <Badge>Dropped</Badge> : (
+                  <span className="whitespace-nowrap"><span className="text-xs text-stone-500">{c.stage}.</span> {c.stage_name}{c.work_status && c.work_status !== "open" && <span className="ml-1"><Badge tone={WORK_STATUS[c.work_status]?.tone ?? "stone"}>{WORK_STATUS[c.work_status]?.label}</Badge></span>}</span>
+                )}</Td>
+                <Td>{c.assignee_name ?? "—"}</Td>
+                <Td className="tabular-nums">v{String(c.revision).padStart(2, "0")}</Td>
+                <Td className="font-mono text-xs">{c.isrc || "—"}</Td>
+              </tr>
+            ))}
+          </Table>
+        ) : (
+          <div className="flex gap-3 overflow-x-auto p-4">
+            {b.cue_stages.map((s) => (
+              <div key={s.number} className="w-60 shrink-0 rounded-lg bg-stone-50 p-2">
+                <p className="px-1 pb-2 text-xs font-semibold text-stone-600">{s.number}. {s.name} <span className="font-normal text-stone-400">({s.cues})</span></p>
+                <div className="space-y-2">
+                  {rows.filter((c) => c.status === "active" && c.stage === s.number).map((c) => (
+                    <Link key={c.id} href={`/w/${slug}/scoring/${id}/cues/${c.id}`} className="block rounded-md border border-stone-200 bg-white p-2 text-sm hover:border-stone-400">
+                      <p className="font-medium">{c.code} <span className="font-normal text-stone-500">{c.title}</span></p>
+                      <p className="text-xs text-stone-500">{c.duration} · {c.assignee_name ?? "nobody yet"}</p>
+                      {c.work_status && c.work_status !== "open" && <div className="mt-1"><Badge tone={WORK_STATUS[c.work_status]?.tone ?? "stone"}>{WORK_STATUS[c.work_status]?.label}</Badge></div>}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            ))}
+            <div className="w-48 shrink-0 rounded-lg bg-green-50 p-2">
+              <p className="px-1 pb-2 text-xs font-semibold text-green-800">Done ({b.done})</p>
+              {rows.filter((c) => c.status === "done").map((c) => (
+                <Link key={c.id} href={`/w/${slug}/scoring/${id}/cues/${c.id}`} className="mb-2 block rounded-md border border-green-200 bg-white p-2 text-sm">{c.code} <span className="text-stone-500">{c.title}</span></Link>
+              ))}
+            </div>
+          </div>
+        )}
+      </Card>
+
+      <div className="grid gap-4 xl:grid-cols-2">
+        <Card>
+          <p className="border-b border-stone-200 px-4 py-3 text-sm font-semibold">Minutes through each cue stage</p>
+          <Table head={["Cue stage", "Cues there now", "Cues past it", "Minutes past it"]}>
+            {b.cue_stages.map((s) => (
+              <tr key={s.number}><Td>{s.number}. {s.name}</Td><Td className="text-right tabular-nums">{s.cues}</Td><Td className="text-right tabular-nums">{s.past}</Td><Td className="text-right tabular-nums">{seconds(s.past_seconds)}</Td></tr>
+            ))}
+          </Table>
+          <p className="px-4 py-2 text-xs text-stone-500">Use the minutes past a stage to pay contractors by approved minutes.</p>
+        </Card>
+        <Card>
+          <p className="border-b border-stone-200 px-4 py-3 text-sm font-semibold">History</p>
+          <ul className="max-h-96 divide-y divide-stone-100 overflow-y-auto">
+            {(activity.data ?? []).map((a) => (
+              <li key={a.id} className="px-4 py-2 text-sm">
+                <p>{a.text}</p>
+                <p className="text-xs text-stone-400">{new Date(a.created_at).toLocaleString("en-KE", { dateStyle: "medium", timeStyle: "short" })}{a.by ? ` · ${a.by}` : ""}</p>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </div>
+      {linking && <LinkInvoice customerId={d.customer_id ?? null} milestone={linking} pending={milestone.isPending}
+        onClose={() => setLinking(null)} onSave={(invoice_id) => milestone.mutate({ mid: linking.id, action: "link_invoice", invoice_id })} />}
+    </div>
+  );
+}
+
+function LinkInvoice({ customerId, milestone, pending, onClose, onSave }: { customerId: string | null; milestone: ScoringMilestone; pending: boolean; onClose: () => void; onSave: (id: string | null) => void }) {
+  const { slug } = useWorkspace();
+  const [value, setValue] = useState(milestone.invoice ?? "");
+  const q = useQuery({
+    queryKey: ["invoices-pick", slug, customerId],
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/invoices/", { params: { path: { workspace: slug }, query: { customer: customerId ?? undefined, page_size: 100 } as never } })),
+  });
+  return (
+    <Modal open title={`Invoice for ${milestone.name}`} onClose={onClose}>
+      <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); onSave(value || null); }}>
+        <Field label="Invoice" hint={customerId ? "The client's invoices" : "Set the project's client to see only theirs"}>
+          <Select value={value} onChange={(e) => setValue(e.target.value)}>
+            <option value="">None</option>
+            {(q.data?.results ?? []).map((i) => <option key={i.id} value={i.id}>{i.number} · {i.customer_name} · {fmt(i.total)} ({i.status})</option>)}
+          </Select>
+        </Field>
+        <div className="flex justify-end gap-2">
+          <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
+          <Button type="submit" loading={pending}>Save</Button>
+        </div>
+      </form>
+    </Modal>
+  );
+}

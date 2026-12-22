@@ -10,7 +10,7 @@ import { fmt } from "@/lib/format";
 import { useFormParam } from "@/lib/page-form";
 
 const MODULES = ["sales", "pos", "store", "purchasing", "inventory", "manufacturing", "banking", "people", "projects", "crm", "control"];
-type Plan = { id: string; key: string; all_addons?: boolean; addons?: string[]; name: string; description?: string; price_monthly?: string; price_yearly?: string; modules?: unknown; features?: unknown; highlights?: unknown; max_users?: number | null; max_documents_month?: number | null; payroll_per_employee?: string; payroll_minimum?: string; is_free?: boolean; is_public?: boolean; is_active?: boolean };
+type Plan = { id: string; key: string; all_addons?: boolean; addons?: string[]; name: string; description?: string; price_monthly?: string; price_yearly?: string; modules?: unknown; features?: unknown; highlights?: unknown; max_users?: number | null; max_documents_month?: number | null; email_allowance?: number | null; payroll_per_employee?: string; payroll_minimum?: string; is_free?: boolean; is_public?: boolean; is_active?: boolean };
 
 const NEW_PLAN: Plan = { id: "", key: "", name: "", price_monthly: "0", price_yearly: "0", modules: ["sales", "banking"], is_public: false, is_active: true };
 
@@ -57,6 +57,7 @@ function EditPlan({ plan, onClose }: { plan: Plan; onClose: () => void }) {
   const [f, setF] = useState({
     name: plan.name, description: plan.description ?? "", price_monthly: String(Number(plan.price_monthly ?? 0)), price_yearly: String(Number(plan.price_yearly ?? 0)),
     max_users: plan.max_users != null ? String(plan.max_users) : "", max_documents_month: plan.max_documents_month != null ? String(plan.max_documents_month) : "",
+    email_allowance: plan.email_allowance != null ? String(plan.email_allowance) : "",
     payroll_per_employee: String(Number(plan.payroll_per_employee ?? 0)), payroll_minimum: String(Number(plan.payroll_minimum ?? 0)),
     modules: (plan.modules as string[]) ?? [], is_public: plan.is_public ?? true, is_active: plan.is_active ?? true,
     highlights: ((plan.highlights as string[]) ?? []).join(String.fromCharCode(10)),
@@ -67,6 +68,7 @@ function EditPlan({ plan, onClose }: { plan: Plan; onClose: () => void }) {
     mutationFn: async () => {
       const body = {
         ...f, max_users: f.max_users ? Number(f.max_users) : null, max_documents_month: f.max_documents_month ? Number(f.max_documents_month) : null,
+        email_allowance: f.email_allowance ? Number(f.email_allowance) : null,
         highlights: f.highlights.split(String.fromCharCode(10)).map((x) => x.trim()).filter(Boolean), all_addons: extra.all_addons, addon_keys: extra.addon_keys,
       };
       return creating
@@ -89,6 +91,7 @@ function EditPlan({ plan, onClose }: { plan: Plan; onClose: () => void }) {
           </Field>
           <Field label="Team members" hint="Blank: any. Accountants and self-service staff are free."><Input inputMode="numeric" value={f.max_users} onChange={set("max_users")} /></Field>
           <Field label="Documents a month" hint="Blank: any"><Input inputMode="numeric" value={f.max_documents_month} onChange={set("max_documents_month")} /></Field>
+          <Field label="Automatic emails a month" hint="Reminders by email; after that only in the bell. Blank: any"><Input inputMode="numeric" value={f.email_allowance} onChange={set("email_allowance")} /></Field>
           <Field label="Payroll per employee (KES)"><Input inputMode="decimal" value={f.payroll_per_employee} onChange={set("payroll_per_employee")} /></Field>
           <Field label="Payroll minimum (KES)"><Input inputMode="decimal" value={f.payroll_minimum} onChange={set("payroll_minimum")} /></Field>
         </div>

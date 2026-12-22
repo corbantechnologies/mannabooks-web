@@ -666,6 +666,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/emails/switch/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description One kind of automatic email for every business at once: as each chose, the morning digest, only the bell, or off. */
+        post: operations["platform_emails_switch_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/founding/": {
         parameters: {
             query?: never;
@@ -732,6 +749,57 @@ export interface paths {
         head?: never;
         /** @description The offer's settings: open or closed, places per industry, the coupon code and the offer's wording. */
         patch: operations["platform_founding_settings_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/platform/jobs/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Every scheduled job: when it runs, whether it's paused, and its last run. */
+        get: operations["platform_jobs_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/jobs/{key}/pause/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Pause a job for every business (or start it again). */
+        post: operations["platform_jobs_pause_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/jobs/{key}/run/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Run a job now (even a paused one), for every business. It runs in the background; refresh to see the result. */
+        post: operations["platform_jobs_run_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/platform/payments/": {
@@ -10066,6 +10134,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/reminder-settings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description GET: every kind of automatic email with how this business gets it, this month's count and what's waiting.
+         *     PATCH: change one kind: by email, in the morning digest, only in the bell, or off, and an hour to hold emails until.
+         *     Sign-in, invitation and billing emails can't be changed here: they always go.
+         */
+        get: operations["w_reminder_settings_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description GET: every kind of automatic email with how this business gets it, this month's count and what's waiting.
+         *     PATCH: change one kind: by email, in the morning digest, only in the bell, or off, and an hour to hold emails until.
+         *     Sign-in, invitation and billing emails can't be changed here: they always go.
+         */
+        patch: operations["w_reminder_settings_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/reminder-settings/send-held/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Send now the emails held until this business's send time (the morning digest still goes in the morning). */
+        post: operations["w_reminder_settings_send_held_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/reminders/rules/": {
         parameters: {
             query?: never;
@@ -10964,6 +11075,221 @@ export interface paths {
         get: operations["w_roles_permissions_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/scoring/cues/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description A cue: its spotting notes, every stage's checklist and handoff, and its revisions. */
+        get: operations["w_scoring_cues_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description Delete a cue added by mistake (nothing handed off); drop it otherwise (Scoring: manage). */
+        delete: operations["w_scoring_cues_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Change a cue's details (Scoring: manage, the project lead, or whoever has its current stage). */
+        patch: operations["w_scoring_cues_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/scoring/cues/{id}/revisions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Log a round of changes the client asked for: the cue's version goes up (v02, v03...). */
+        post: operations["w_scoring_cues_revisions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/scoring/milestones/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Mark a milestone cleared (or not), or link the invoice for it: a paid invoice clears it by itself (Scoring: manage). */
+        post: operations["w_scoring_milestones_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/scoring/my-work/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description My scoring work: stages with me, and handoffs waiting for me to accept. */
+        get: operations["w_scoring_my_work_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/scoring/projects/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Scoring projects: every one (Scoring: view or manage), or the ones someone leads or has a stage in. */
+        get: operations["w_scoring_projects_list"];
+        put?: never;
+        /** @description Start a project: it begins at the first film stage, with the payment milestones (30/50/20 unless given). */
+        post: operations["w_scoring_projects_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/scoring/projects/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The project: its film stages (done, current, to come, with who's in charge), milestones, and cues by stage. */
+        get: operations["w_scoring_projects_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description Delete a project with no work handed off yet; cancel it otherwise (Scoring: manage). */
+        delete: operations["w_scoring_projects_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Change the project's details (Scoring: manage). The stage moves through handoffs, not here. */
+        patch: operations["w_scoring_projects_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/scoring/projects/{id}/activity/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The project's history, newest first (the last 200). */
+        get: operations["w_scoring_projects_activity_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/scoring/projects/{id}/cues/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The project's cues: the ledger (and the board, grouped by stage). */
+        get: operations["w_scoring_projects_cues_list"];
+        put?: never;
+        /** @description Add a cue from spotting; it starts at the first cue stage (Scoring: manage, or the person with the film's spotting stage). */
+        post: operations["w_scoring_projects_cues_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/scoring/projects/{id}/milestones/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Set the project's payment milestones (they add up to 100%). Stages name the milestone they wait for by its order. */
+        put: operations["w_scoring_projects_milestones_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/scoring/stages/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The film's stages and each cue's stages, in order (the default pipeline until the business changes it). */
+        get: operations["w_scoring_stages_list"];
+        put?: never;
+        /** @description Add a stage at the end of its list (Scoring: manage). */
+        post: operations["w_scoring_stages_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/scoring/stages/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Remove a stage no work has used; switch it off otherwise (Scoring: manage). */
+        delete: operations["w_scoring_stages_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Change a stage: its name, who's in charge, who accepts, its gate checklist, the payment it waits for (Scoring: manage).
+         *     Work already in this stage keeps its ticks; new checklist items start unticked.
+         */
+        patch: operations["w_scoring_stages_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/scoring/work/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description One stage's work: tick a gate item, hand off, accept, send back (with a note), take it back, or give it to someone (Scoring: manage). */
+        post: operations["w_scoring_work_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -14017,9 +14343,10 @@ export interface components {
          *     * `expense` - expense
          *     * `journal` - journal
          *     * `register_item` - register_item
+         *     * `score_stage` - score_stage
          * @enum {string}
          */
-        AttachmentUploadDocumentTypeEnum: "invoice" | "payment" | "bill" | "payment_voucher" | "supplier_payment" | "expense" | "journal" | "register_item";
+        AttachmentUploadDocumentTypeEnum: "invoice" | "payment" | "bill" | "payment_voucher" | "supplier_payment" | "expense" | "journal" | "register_item" | "score_stage";
         AttachmentUploadRequest: {
             document_type: components["schemas"]["AttachmentUploadDocumentTypeEnum"];
             /** Format: uuid */
@@ -16254,7 +16581,7 @@ export interface components {
          *     * `one_off` - One-off
          * @enum {string}
          */
-        CostCycleEnum: "monthly" | "quarterly" | "half_yearly" | "yearly" | "one_off";
+        CostCycleE4aEnum: "monthly" | "quarterly" | "half_yearly" | "yearly" | "one_off";
         Costing: {
             /** Format: decimal */
             batch_cost: string;
@@ -17176,6 +17503,8 @@ export interface components {
             protected: boolean;
             automated: boolean;
             delivery: string;
+            /** @description normal, digest, app or off: set by staff for every business */
+            staff_channel: string;
             sent_today: number;
             sent_month: number;
             /** @description Waiting for the morning digest */
@@ -17205,10 +17534,12 @@ export interface components {
          *     * `failed` - Failed
          *     * `queued` - Held for the digest
          *     * `digested` - Sent in a digest
-         *     * `skipped` - Not sent: daily limit reached
+         *     * `scheduled` - Held until the business's send time
+         *     * `skipped` - Not sent (a limit, or only the bell)
+         *     * `off` - Switched off
          * @enum {string}
          */
-        EmailLogStatusEnum: "sent" | "failed" | "queued" | "digested" | "skipped";
+        EmailLogStatusEnum: "sent" | "failed" | "queued" | "digested" | "scheduled" | "skipped" | "off";
         EmailSummary: {
             /** @description Automatic emails a day before they stop (blank: no limit) */
             daily_cap: number | null;
@@ -18136,6 +18467,15 @@ export interface components {
             /** @description What makes it up, dated (empty for averages and payroll) */
             lines: components["schemas"]["ForecastLine"][];
         };
+        /**
+         * @description * `23.976` - 23.976
+         *     * `24` - 24
+         *     * `25` - 25
+         *     * `29.97` - 29.97
+         *     * `30` - 30
+         * @enum {string}
+         */
+        FrameRateEnum: "23.976" | "24" | "25" | "29.97" | "30";
         /**
          * @description * `pickup` - Pickup
          *     * `delivery` - Delivery
@@ -24024,7 +24364,7 @@ export interface components {
             prepaid_to?: string | null;
             /** Format: decimal */
             cost?: string;
-            cost_cycle?: components["schemas"]["CostCycleEnum"];
+            cost_cycle?: components["schemas"]["CostCycleE4aEnum"];
             /** Format: uuid */
             supplier_id?: string | null;
             /** Format: date */
@@ -24256,9 +24596,11 @@ export interface components {
             status?: components["schemas"]["RegisterItemInStatusEnum"];
             /** Format: uuid */
             supplier_id?: string | null;
+            /** @description Who it comes from, typed in, when they aren't a supplier in the books */
+            supplier_text?: string;
             /** Format: decimal */
             cost?: string;
-            cost_cycle?: components["schemas"]["CostCycleEnum"];
+            cost_cycle?: components["schemas"]["RegisterItemInCostCycleEnum"];
             /** Format: date */
             renewal_date?: string | null;
             auto_renews?: boolean;
@@ -24281,6 +24623,11 @@ export interface components {
             has_seats?: boolean;
             fields?: components["schemas"]["RegisterFieldRequest"][];
             is_active?: boolean;
+        };
+        PatchedReminderChangeRequest: {
+            kind?: components["schemas"]["ReminderChangeKindEnum"];
+            channel?: components["schemas"]["ReminderChangeChannelEnum"];
+            send_hour?: number | null;
         };
         PatchedReminderRuleRequest: {
             name?: string;
@@ -24341,6 +24688,90 @@ export interface components {
             name?: string;
             description?: string;
             permissions?: unknown;
+        };
+        PatchedScoreProjectRequest: {
+            /** @description Internal project code */
+            code?: string;
+            title?: string;
+            /** Format: uuid */
+            customer_id?: string | null;
+            /** Format: uuid */
+            project_id?: string | null;
+            director?: string;
+            /** Format: uuid */
+            lead_id?: string | null;
+            /** @default 24 */
+            frame_rate: components["schemas"]["FrameRateEnum"];
+            sample_rate?: string;
+            two_pop?: string;
+            /** @description First frame of action (FFOA) */
+            first_frame?: string;
+            /** Format: decimal */
+            contracted_minutes?: string | null;
+            /** Format: decimal */
+            contract_value?: string;
+            currency?: string;
+            /** @description Revision passes included per cue */
+            max_revisions?: number;
+            /** @description Where its files live (a drive or vault path) */
+            folder?: string;
+            tonal_matrix?: components["schemas"]["ScoringTonalRowRequest"][];
+            notes?: string;
+            /** Format: date */
+            started_on?: string | null;
+            /** Format: date */
+            due_on?: string | null;
+            status?: components["schemas"]["StatusBe4Enum"];
+            milestones?: components["schemas"]["ScoringMilestoneInRequest"][];
+        };
+        PatchedScoringCueRequest: {
+            /** @description e.g. 1M01: reel 1, music cue 1 */
+            code?: string;
+            title?: string;
+            scene?: string;
+            /** @description HH:MM:SS:FF */
+            smpte_in?: string;
+            smpte_out?: string;
+            /** @description e.g. 92 BPM, or a tempo map */
+            tempo?: string;
+            key_signature?: string;
+            /** @description What happens on screen as it comes in */
+            in_action?: string;
+            hit_points?: string;
+            /** @description Instruments and sounds */
+            palette?: string;
+            transition?: components["schemas"]["TransitionEnum"] | components["schemas"]["BlankEnum"];
+            /** @description Order to work on them; 0 first */
+            priority?: number;
+            isrc?: string;
+            status?: components["schemas"]["StatusEe6Enum"];
+            notes?: string;
+        };
+        PatchedScoringStageRequest: {
+            scope?: components["schemas"]["ScopeEnum"];
+            /** @description Its place in the order, from 1 */
+            number?: number;
+            name?: string;
+            /** @description What happens in this stage */
+            objective?: string;
+            /** @description Who acts, in words, e.g. Lead composer + Music editor */
+            owner_label?: string;
+            /** Format: uuid */
+            owner_id?: string | null;
+            /** Format: uuid */
+            acceptor_id?: string | null;
+            /** @description Off: handing off moves the work on at once */
+            needs_acceptance?: boolean;
+            checklist?: components["schemas"]["ScoringChecklistItemRequest"][];
+            /** @description The payment milestone (1, 2, 3 in the project's order) cleared before work can enter this stage */
+            needs_milestone?: number | null;
+            /** @description Film stages only: the first cue stage it spans */
+            covers_from?: number | null;
+            /** @description Film stages only: the last cue stage it spans */
+            covers_to?: number | null;
+            /** @description Remind whoever has it after this many days in the stage (0: never) */
+            wait_days?: number;
+            is_active?: boolean;
         };
         PatchedSequenceRequest: {
             prefix?: string;
@@ -24432,6 +24863,8 @@ export interface components {
             max_users?: number | null;
             /** @description Invoices, cash sales and quotations a month; blank: no limit */
             max_documents_month?: number | null;
+            /** @description Automatic emails (reminders) a month; after that they show only in the bell. Sign-in, invitations and billing never count. Blank: no limit */
+            email_allowance?: number | null;
             /**
              * Format: decimal
              * @description Payroll add-on, KES per employee a month
@@ -25440,6 +25873,8 @@ export interface components {
             max_users?: number | null;
             /** @description Invoices, cash sales and quotations a month; blank: no limit */
             max_documents_month?: number | null;
+            /** @description Automatic emails (reminders) a month; after that they show only in the bell. Sign-in, invitations and billing never count. Blank: no limit */
+            email_allowance?: number | null;
             /**
              * Format: decimal
              * @description Payroll add-on, KES per employee a month
@@ -25506,6 +25941,39 @@ export interface components {
             readonly details: unknown;
             /** Format: date-time */
             readonly created_at: string;
+        };
+        PlatformEmailSwitch: {
+            kind: string;
+            channel: components["schemas"]["PlatformEmailSwitchChannelEnum"];
+            note?: string;
+        };
+        /**
+         * @description * `normal` - normal
+         *     * `digest` - digest
+         *     * `app` - app
+         *     * `off` - off
+         * @enum {string}
+         */
+        PlatformEmailSwitchChannelEnum: "normal" | "digest" | "app" | "off";
+        PlatformEmailSwitchRequest: {
+            kind: string;
+            channel: components["schemas"]["PlatformEmailSwitchChannelEnum"];
+            note?: string;
+        };
+        PlatformJob: {
+            key: string;
+            label: string;
+            kind: string;
+            schedule: string;
+            paused: boolean;
+            /** Format: date-time */
+            last_run_at: string | null;
+            last_ok: boolean | null;
+            last_result: string;
+            runs_today: number;
+        };
+        PlatformJobPauseRequest: {
+            paused: boolean;
         };
         PlatformUser: {
             /** Format: uuid */
@@ -26145,7 +26613,7 @@ export interface components {
             prepaid_to?: string | null;
             /** Format: decimal */
             cost?: string;
-            cost_cycle?: components["schemas"]["CostCycleEnum"];
+            cost_cycle?: components["schemas"]["CostCycleE4aEnum"];
             /** Format: uuid */
             supplier_id?: string | null;
             /** Format: date */
@@ -27688,7 +28156,9 @@ export interface components {
             events: components["schemas"]["_Event"][];
             /** Format: uuid */
             supplier_id: string | null;
+            /** @description The supplier in the books, or the name typed in */
             supplier_name: string;
+            supplier_text: string;
             /**
              * Format: decimal
              * @description Null: your role doesn't show costs
@@ -27724,14 +28194,26 @@ export interface components {
             /** @description Waiting for a decision (only for whoever decides) */
             requests: components["schemas"]["_Request"][];
         };
+        /**
+         * @description * `monthly` - Monthly
+         *     * `quarterly` - Every 3 months
+         *     * `half_yearly` - Every 6 months
+         *     * `yearly` - Yearly
+         *     * `one_off` - One-off
+         *     * `free` - Free (nothing to pay or renew)
+         * @enum {string}
+         */
+        RegisterItemInCostCycleEnum: "monthly" | "quarterly" | "half_yearly" | "yearly" | "one_off" | "free";
         RegisterItemInRequest: {
             name?: string;
             status?: components["schemas"]["RegisterItemInStatusEnum"];
             /** Format: uuid */
             supplier_id?: string | null;
+            /** @description Who it comes from, typed in, when they aren't a supplier in the books */
+            supplier_text?: string;
             /** Format: decimal */
             cost?: string;
-            cost_cycle?: components["schemas"]["CostCycleEnum"];
+            cost_cycle?: components["schemas"]["RegisterItemInCostCycleEnum"];
             /** Format: date */
             renewal_date?: string | null;
             auto_renews?: boolean;
@@ -27833,6 +28315,50 @@ export interface components {
             path: string;
             current: boolean;
         };
+        /**
+         * @description * `email` - email
+         *     * `digest` - digest
+         *     * `app` - app
+         *     * `off` - off
+         * @enum {string}
+         */
+        ReminderChangeChannelEnum: "email" | "digest" | "app" | "off";
+        /**
+         * @description * `tasks` - tasks
+         *     * `work_overdue` - work_overdue
+         *     * `attendance` - attendance
+         *     * `work_reports` - work_reports
+         *     * `goal_reviews` - goal_reviews
+         *     * `payment_reminders` - payment_reminders
+         *     * `recurring_invoices` - recurring_invoices
+         *     * `gift_vouchers` - gift_vouchers
+         *     * `loyalty` - loyalty
+         *     * `portfolio` - portfolio
+         *     * `low_balances` - low_balances
+         *     * `card_payouts` - card_payouts
+         *     * `scheduled_reports` - scheduled_reports
+         *     * `documents` - documents
+         *     * `supplier_documents` - supplier_documents
+         *     * `registers` - registers
+         *     * `assets` - assets
+         *     * `financial_years` - financial_years
+         *     * `scoring` - scoring
+         * @enum {string}
+         */
+        ReminderChangeKindEnum: "tasks" | "work_overdue" | "attendance" | "work_reports" | "goal_reviews" | "payment_reminders" | "recurring_invoices" | "gift_vouchers" | "loyalty" | "portfolio" | "low_balances" | "card_payouts" | "scheduled_reports" | "documents" | "supplier_documents" | "registers" | "assets" | "financial_years" | "scoring";
+        ReminderKind: {
+            kind: string;
+            label: string;
+            module: string;
+            default_channel: string;
+            /** @description email, digest, app (only the bell) or off */
+            channel: string;
+            send_hour: number | null;
+            /** @description Set by MannaBooks for every business; wins when stricter */
+            staff_channel: string | null;
+            sent_month: number;
+            held: number;
+        };
         ReminderLog: {
             /** Format: uuid */
             readonly id: string;
@@ -27867,6 +28393,12 @@ export interface components {
             subject?: string;
             message?: string;
             is_active?: boolean;
+        };
+        ReminderSettings: {
+            /** @description Automatic emails a month on the plan (blank: no limit) */
+            allowance: number | null;
+            used_month: number;
+            kinds: components["schemas"]["ReminderKind"][];
         };
         Renewal: {
             business: string;
@@ -28694,6 +29226,149 @@ export interface components {
             /** Format: decimal */
             closing: string;
         };
+        /**
+         * @description * `film` - Whole film
+         *     * `cue` - Each cue
+         * @enum {string}
+         */
+        ScopeEnum: "film" | "cue";
+        ScoreProject: {
+            /** Format: uuid */
+            readonly id: string;
+            /** @description Internal project code */
+            code: string;
+            title: string;
+            /** Format: uuid */
+            customer_id?: string | null;
+            readonly customer_name: string;
+            /** Format: uuid */
+            project_id?: string | null;
+            director?: string;
+            /** Format: uuid */
+            lead_id?: string | null;
+            readonly lead_name: string | null;
+            /** @default 24 */
+            frame_rate: components["schemas"]["FrameRateEnum"];
+            sample_rate?: string;
+            two_pop?: string;
+            /** @description First frame of action (FFOA) */
+            first_frame?: string;
+            /** Format: decimal */
+            contracted_minutes?: string | null;
+            /** Format: decimal */
+            contract_value?: string;
+            currency?: string;
+            /** @description Revision passes included per cue */
+            max_revisions?: number;
+            /** @description Where its files live (a drive or vault path) */
+            folder?: string;
+            tonal_matrix?: components["schemas"]["ScoringTonalRow"][];
+            notes?: string;
+            /** Format: date */
+            started_on?: string | null;
+            /** Format: date */
+            due_on?: string | null;
+            /** @description The film stage it is in */
+            readonly stage: number;
+            readonly stage_name: string;
+            /** Format: date-time */
+            readonly stage_entered_at: string | null;
+            status?: components["schemas"]["StatusBe4Enum"];
+            /** @default 0 */
+            readonly cues_count: number;
+            /** @default 0 */
+            readonly cues_done: number;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        ScoreProjectDetail: {
+            /** Format: uuid */
+            readonly id: string;
+            /** @description Internal project code */
+            code: string;
+            title: string;
+            /** Format: uuid */
+            customer_id?: string | null;
+            readonly customer_name: string;
+            /** Format: uuid */
+            project_id?: string | null;
+            director?: string;
+            /** Format: uuid */
+            lead_id?: string | null;
+            readonly lead_name: string | null;
+            /** @default 24 */
+            frame_rate: components["schemas"]["FrameRateEnum"];
+            sample_rate?: string;
+            two_pop?: string;
+            /** @description First frame of action (FFOA) */
+            first_frame?: string;
+            /** Format: decimal */
+            contracted_minutes?: string | null;
+            /** Format: decimal */
+            contract_value?: string;
+            currency?: string;
+            /** @description Revision passes included per cue */
+            max_revisions?: number;
+            /** @description Where its files live (a drive or vault path) */
+            folder?: string;
+            tonal_matrix?: components["schemas"]["ScoringTonalRow"][];
+            notes?: string;
+            /** Format: date */
+            started_on?: string | null;
+            /** Format: date */
+            due_on?: string | null;
+            /** @description The film stage it is in */
+            readonly stage: number;
+            readonly stage_name: string;
+            /** Format: date-time */
+            readonly stage_entered_at: string | null;
+            status?: components["schemas"]["StatusBe4Enum"];
+            /** @default 0 */
+            readonly cues_count: number;
+            /** @default 0 */
+            readonly cues_done: number;
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly milestones_list: components["schemas"]["ScoringMilestone"][];
+            readonly board: components["schemas"]["ScoringBoard"];
+            /** @description The film stage's own work, when the film is in a stage of its own */
+            readonly film_work: components["schemas"]["ScoringWork"] | null;
+        };
+        ScoreProjectRequest: {
+            /** @description Internal project code */
+            code: string;
+            title: string;
+            /** Format: uuid */
+            customer_id?: string | null;
+            /** Format: uuid */
+            project_id?: string | null;
+            director?: string;
+            /** Format: uuid */
+            lead_id?: string | null;
+            /** @default 24 */
+            frame_rate: components["schemas"]["FrameRateEnum"];
+            sample_rate?: string;
+            two_pop?: string;
+            /** @description First frame of action (FFOA) */
+            first_frame?: string;
+            /** Format: decimal */
+            contracted_minutes?: string | null;
+            /** Format: decimal */
+            contract_value?: string;
+            currency?: string;
+            /** @description Revision passes included per cue */
+            max_revisions?: number;
+            /** @description Where its files live (a drive or vault path) */
+            folder?: string;
+            tonal_matrix?: components["schemas"]["ScoringTonalRowRequest"][];
+            notes?: string;
+            /** Format: date */
+            started_on?: string | null;
+            /** Format: date */
+            due_on?: string | null;
+            status?: components["schemas"]["StatusBe4Enum"];
+            milestones?: components["schemas"]["ScoringMilestoneInRequest"][];
+        };
         ScorecardRow: {
             /** Format: uuid */
             supplier_id: string;
@@ -28716,9 +29391,390 @@ export interface components {
             /** @description 0 to 100: delivery on time 40%, quantity 30%, bids answered 20%, papers valid 10% */
             score: number | null;
         };
+        ScoringActivity: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly text: string;
+            readonly by: string;
+            /** Format: uuid */
+            readonly cue: string | null;
+            readonly cue_code: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        ScoringBoard: {
+            film: components["schemas"]["ScoringFilmStage"][];
+            cue_stages: components["schemas"]["ScoringCueStageCount"][];
+            cues: number;
+            done: number;
+            total_seconds: number;
+        };
+        ScoringChecklistItem: {
+            key?: string;
+            label: string;
+            /** @default check */
+            kind: components["schemas"]["ScoringChecklistItemKindEnum"];
+        };
+        /**
+         * @description * `check` - check
+         *     * `document` - document
+         *     * `approval` - approval
+         * @enum {string}
+         */
+        ScoringChecklistItemKindEnum: "check" | "document" | "approval";
+        ScoringChecklistItemRequest: {
+            key?: string;
+            label: string;
+            /** @default check */
+            kind: components["schemas"]["ScoringChecklistItemKindEnum"];
+        };
+        ScoringCue: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly project: string;
+            /** @description e.g. 1M01: reel 1, music cue 1 */
+            code: string;
+            title?: string;
+            scene?: string;
+            /** @description HH:MM:SS:FF */
+            smpte_in?: string;
+            smpte_out?: string;
+            readonly duration_seconds: number;
+            /** @description M:SS */
+            readonly duration: string;
+            /** @description e.g. 92 BPM, or a tempo map */
+            tempo?: string;
+            key_signature?: string;
+            /** @description What happens on screen as it comes in */
+            in_action?: string;
+            hit_points?: string;
+            /** @description Instruments and sounds */
+            palette?: string;
+            transition?: components["schemas"]["TransitionEnum"] | components["schemas"]["BlankEnum"];
+            /** @description Order to work on them; 0 first */
+            priority?: number;
+            /** @description The cue stage it is in */
+            readonly stage: number;
+            readonly stage_name: string;
+            /** Format: date-time */
+            readonly stage_entered_at: string | null;
+            /** @description Its version: 1 is v01 */
+            readonly revision: number;
+            isrc?: string;
+            status?: components["schemas"]["StatusEe6Enum"];
+            notes?: string;
+            /** @description The current stage's work: open, handed_off, sent_back (blank when done) */
+            readonly work_status: string;
+            readonly assignee_name: string | null;
+        };
+        ScoringCueDetail: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly project: string;
+            /** @description e.g. 1M01: reel 1, music cue 1 */
+            code: string;
+            title?: string;
+            scene?: string;
+            /** @description HH:MM:SS:FF */
+            smpte_in?: string;
+            smpte_out?: string;
+            readonly duration_seconds: number;
+            /** @description M:SS */
+            readonly duration: string;
+            /** @description e.g. 92 BPM, or a tempo map */
+            tempo?: string;
+            key_signature?: string;
+            /** @description What happens on screen as it comes in */
+            in_action?: string;
+            hit_points?: string;
+            /** @description Instruments and sounds */
+            palette?: string;
+            transition?: components["schemas"]["TransitionEnum"] | components["schemas"]["BlankEnum"];
+            /** @description Order to work on them; 0 first */
+            priority?: number;
+            /** @description The cue stage it is in */
+            readonly stage: number;
+            readonly stage_name: string;
+            /** Format: date-time */
+            readonly stage_entered_at: string | null;
+            /** @description Its version: 1 is v01 */
+            readonly revision: number;
+            isrc?: string;
+            status?: components["schemas"]["StatusEe6Enum"];
+            notes?: string;
+            /** @description The current stage's work: open, handed_off, sent_back (blank when done) */
+            readonly work_status: string;
+            readonly assignee_name: string | null;
+            readonly work: components["schemas"]["ScoringWork"][];
+            readonly revisions: components["schemas"]["ScoringRevision"][];
+        };
+        ScoringCueRequest: {
+            /** @description e.g. 1M01: reel 1, music cue 1 */
+            code: string;
+            title?: string;
+            scene?: string;
+            /** @description HH:MM:SS:FF */
+            smpte_in?: string;
+            smpte_out?: string;
+            /** @description e.g. 92 BPM, or a tempo map */
+            tempo?: string;
+            key_signature?: string;
+            /** @description What happens on screen as it comes in */
+            in_action?: string;
+            hit_points?: string;
+            /** @description Instruments and sounds */
+            palette?: string;
+            transition?: components["schemas"]["TransitionEnum"] | components["schemas"]["BlankEnum"];
+            /** @description Order to work on them; 0 first */
+            priority?: number;
+            isrc?: string;
+            status?: components["schemas"]["StatusEe6Enum"];
+            notes?: string;
+        };
+        ScoringCueStageCount: {
+            number: number;
+            name: string;
+            /** @description Cues in this stage now */
+            cues: number;
+            /** @description Cues past it */
+            past: number;
+            /** @description Minutes of music past it, in seconds (contractor payouts) */
+            past_seconds: number;
+        };
+        ScoringFilmStage: {
+            number: number;
+            name: string;
+            owner_label: string;
+            covers_from: number | null;
+            covers_to: number | null;
+            /** @description done, current or next */
+            state: string;
+        };
+        ScoringMilestone: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly order: number;
+            readonly name: string;
+            /** Format: decimal */
+            readonly percent: string;
+            /** Format: decimal */
+            readonly amount: string;
+            /** Format: date */
+            readonly due_on: string | null;
+            /** Format: uuid */
+            readonly invoice: string | null;
+            readonly invoice_number: string;
+            readonly invoice_status: string;
+            readonly status: components["schemas"]["ScoringMilestoneStatusEnum"];
+            readonly cleared: boolean;
+            /** Format: date */
+            readonly cleared_on: string | null;
+        };
+        /**
+         * @description * `clear` - clear
+         *     * `unclear` - unclear
+         *     * `link_invoice` - link_invoice
+         * @enum {string}
+         */
+        ScoringMilestoneActionActionEnum: "clear" | "unclear" | "link_invoice";
+        ScoringMilestoneActionRequest: {
+            action: components["schemas"]["ScoringMilestoneActionActionEnum"];
+            /** Format: date */
+            date?: string;
+            /** Format: uuid */
+            invoice_id?: string | null;
+        };
+        ScoringMilestoneIn: {
+            name: string;
+            /** Format: decimal */
+            percent: string;
+            /** Format: decimal */
+            amount?: string | null;
+            /** Format: date */
+            due_on?: string | null;
+        };
+        ScoringMilestoneInRequest: {
+            name: string;
+            /** Format: decimal */
+            percent: string;
+            /** Format: decimal */
+            amount?: string | null;
+            /** Format: date */
+            due_on?: string | null;
+        };
+        /**
+         * @description * `pending` - Not invoiced
+         *     * `invoiced` - Invoiced
+         *     * `cleared` - Cleared
+         * @enum {string}
+         */
+        ScoringMilestoneStatusEnum: "pending" | "invoiced" | "cleared";
+        ScoringMilestonesInRequest: {
+            milestones: components["schemas"]["ScoringMilestoneInRequest"][];
+        };
+        ScoringRevision: {
+            /** Format: uuid */
+            readonly id: string;
+            /** @description The version this round makes: 2 is v02 */
+            readonly version: number;
+            notes: string;
+            /** @description Director, producer... */
+            requested_by?: string;
+            /** Format: date */
+            received_on: string;
+            /** Format: date */
+            done_on?: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        ScoringRevisionRequest: {
+            notes: string;
+            /** @description Director, producer... */
+            requested_by?: string;
+            /** Format: date */
+            received_on: string;
+            /** Format: date */
+            done_on?: string | null;
+        };
+        ScoringStage: {
+            /** Format: uuid */
+            readonly id: string;
+            scope: components["schemas"]["ScopeEnum"];
+            /** @description Its place in the order, from 1 */
+            number: number;
+            name: string;
+            /** @description What happens in this stage */
+            objective?: string;
+            /** @description Who acts, in words, e.g. Lead composer + Music editor */
+            owner_label?: string;
+            /** Format: uuid */
+            owner_id?: string | null;
+            readonly owner_name: string | null;
+            /** Format: uuid */
+            acceptor_id?: string | null;
+            readonly acceptor_name: string | null;
+            /** @description Off: handing off moves the work on at once */
+            needs_acceptance?: boolean;
+            checklist?: components["schemas"]["ScoringChecklistItem"][];
+            /** @description The payment milestone (1, 2, 3 in the project's order) cleared before work can enter this stage */
+            needs_milestone?: number | null;
+            /** @description Film stages only: the first cue stage it spans */
+            covers_from?: number | null;
+            /** @description Film stages only: the last cue stage it spans */
+            covers_to?: number | null;
+            /** @description Remind whoever has it after this many days in the stage (0: never) */
+            wait_days?: number;
+            is_active?: boolean;
+        };
+        ScoringStageRequest: {
+            scope: components["schemas"]["ScopeEnum"];
+            /** @description Its place in the order, from 1 */
+            number: number;
+            name: string;
+            /** @description What happens in this stage */
+            objective?: string;
+            /** @description Who acts, in words, e.g. Lead composer + Music editor */
+            owner_label?: string;
+            /** Format: uuid */
+            owner_id?: string | null;
+            /** Format: uuid */
+            acceptor_id?: string | null;
+            /** @description Off: handing off moves the work on at once */
+            needs_acceptance?: boolean;
+            checklist?: components["schemas"]["ScoringChecklistItemRequest"][];
+            /** @description The payment milestone (1, 2, 3 in the project's order) cleared before work can enter this stage */
+            needs_milestone?: number | null;
+            /** @description Film stages only: the first cue stage it spans */
+            covers_from?: number | null;
+            /** @description Film stages only: the last cue stage it spans */
+            covers_to?: number | null;
+            /** @description Remind whoever has it after this many days in the stage (0: never) */
+            wait_days?: number;
+            is_active?: boolean;
+        };
+        ScoringTonalRow: {
+            force: string;
+            key?: string;
+            palette?: string;
+            behaviour?: string;
+        };
+        ScoringTonalRowRequest: {
+            force: string;
+            key?: string;
+            palette?: string;
+            behaviour?: string;
+        };
+        ScoringWork: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly project: string;
+            readonly project_code: string;
+            readonly project_title: string;
+            /** Format: uuid */
+            readonly cue: string | null;
+            readonly cue_code: string;
+            readonly cue_title: string;
+            readonly stage: components["schemas"]["ScoringStage"];
+            /** Format: uuid */
+            readonly assignee_id: string;
+            readonly assignee_name: string | null;
+            /** @description {item key: {"done", "by", "at", "note"}} */
+            readonly checks: unknown;
+            readonly status: components["schemas"]["ScoringWorkStatusEnum"];
+            /** Format: date-time */
+            readonly handed_off_at: string | null;
+            readonly handed_off_by_name: string;
+            /** Format: date-time */
+            readonly accepted_at: string | null;
+            readonly accepted_by_name: string;
+            /** @description The handoff note, or why it was sent back */
+            readonly note: string;
+            readonly missing: string[];
+            /** @description Why work can't start yet (a payment milestone), or blank */
+            readonly blocked: string;
+            readonly files: number;
+            readonly can_work: boolean;
+            readonly can_accept: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `tick` - tick
+         *     * `hand_off` - hand_off
+         *     * `accept` - accept
+         *     * `send_back` - send_back
+         *     * `recall` - recall
+         *     * `assign` - assign
+         * @enum {string}
+         */
+        ScoringWorkActionActionEnum: "tick" | "hand_off" | "accept" | "send_back" | "recall" | "assign";
+        ScoringWorkActionRequest: {
+            action: components["schemas"]["ScoringWorkActionActionEnum"];
+            key?: string;
+            /** @default true */
+            done: boolean;
+            /** @default  */
+            note: string;
+            /** Format: uuid */
+            assignee_id?: string | null;
+        };
+        /**
+         * @description * `open` - Being worked on
+         *     * `handed_off` - Handed off, waiting for acceptance
+         *     * `accepted` - Accepted
+         *     * `sent_back` - Sent back
+         * @enum {string}
+         */
+        ScoringWorkStatusEnum: "open" | "handed_off" | "accepted" | "sent_back";
         SendCatalogueRequest: {
             to: string[];
             message: string;
+        };
+        SendHeld: {
+            sent: number;
         };
         SendManyRequest: {
             invoice_ids: string[];
@@ -29169,6 +30225,8 @@ export interface components {
             max_users?: number | null;
             /** @description Invoices, cash sales and quotations a month; blank: no limit */
             max_documents_month?: number | null;
+            /** @description Automatic emails (reminders) a month; after that they show only in the bell. Sign-in, invitations and billing never count. Blank: no limit */
+            email_allowance?: number | null;
             /**
              * Format: decimal
              * @description Payroll add-on, KES per employee a month
@@ -29214,6 +30272,8 @@ export interface components {
             max_users?: number | null;
             /** @description Invoices, cash sales and quotations a month; blank: no limit */
             max_documents_month?: number | null;
+            /** @description Automatic emails (reminders) a month; after that they show only in the bell. Sign-in, invitations and billing never count. Blank: no limit */
+            email_allowance?: number | null;
             /**
              * Format: decimal
              * @description Payroll add-on, KES per employee a month
@@ -29394,6 +30454,21 @@ export interface components {
          * @enum {string}
          */
         Status6d8Enum: "active" | "paused" | "ended";
+        /**
+         * @description * `active` - In progress
+         *     * `on_hold` - On hold
+         *     * `done` - Delivered
+         *     * `cancelled` - Cancelled
+         * @enum {string}
+         */
+        StatusBe4Enum: "active" | "on_hold" | "done" | "cancelled";
+        /**
+         * @description * `active` - In progress
+         *     * `done` - Done
+         *     * `omitted` - Dropped
+         * @enum {string}
+         */
+        StatusEe6Enum: "active" | "done" | "omitted";
         StatutoryRate: {
             /** Format: uuid */
             readonly id: string;
@@ -30710,6 +31785,13 @@ export interface components {
             /** Format: decimal */
             quantity: string;
         };
+        /**
+         * @description * `hard_cut` - Hard cut (no tail)
+         *     * `bleed_over` - Bleeds over
+         *     * `natural_decay` - Natural decay
+         * @enum {string}
+         */
+        TransitionEnum: "hard_cut" | "bleed_over" | "natural_decay";
         TrialBalance: {
             /** Format: date */
             as_of: string;
@@ -32464,9 +33546,11 @@ export interface operations {
                  *     * `failed` - Failed
                  *     * `queued` - Held for the digest
                  *     * `digested` - Sent in a digest
-                 *     * `skipped` - Not sent: daily limit reached
+                 *     * `scheduled` - Held until the business's send time
+                 *     * `skipped` - Not sent (a limit, or only the bell)
+                 *     * `off` - Switched off
                  */
-                status?: "digested" | "failed" | "queued" | "sent" | "skipped";
+                status?: "digested" | "failed" | "off" | "queued" | "scheduled" | "sent" | "skipped";
                 workspace?: string;
             };
             header?: never;
@@ -32500,6 +33584,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EmailSummary"];
+                };
+            };
+        };
+    };
+    platform_emails_switch_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlatformEmailSwitchRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PlatformEmailSwitchRequest"];
+                "multipart/form-data": components["schemas"]["PlatformEmailSwitchRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformEmailSwitch"];
                 };
             };
         };
@@ -32623,6 +33732,78 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Programme"];
+                };
+            };
+        };
+    };
+    platform_jobs_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformJob"][];
+                };
+            };
+        };
+    };
+    platform_jobs_pause_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlatformJobPauseRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PlatformJobPauseRequest"];
+                "multipart/form-data": components["schemas"]["PlatformJobPauseRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformJob"];
+                };
+            };
+        };
+    };
+    platform_jobs_run_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformJob"];
                 };
             };
         };
@@ -34652,7 +35833,7 @@ export interface operations {
     w_attachments_list: {
         parameters: {
             query: {
-                document_type: "bill" | "expense" | "invoice" | "journal" | "payment" | "payment_voucher" | "register_item" | "supplier_payment";
+                document_type: "bill" | "expense" | "invoice" | "journal" | "payment" | "payment_voucher" | "register_item" | "score_stage" | "supplier_payment";
                 object_id: string;
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
@@ -50168,6 +51349,75 @@ export interface operations {
             };
         };
     };
+    w_reminder_settings_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderSettings"];
+                };
+            };
+        };
+    };
+    w_reminder_settings_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedReminderChangeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedReminderChangeRequest"];
+                "multipart/form-data": components["schemas"]["PatchedReminderChangeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderSettings"];
+                };
+            };
+        };
+    };
+    w_reminder_settings_send_held_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SendHeld"];
+                };
+            };
+        };
+    };
     w_reminders_rules_list: {
         parameters: {
             query?: {
@@ -51665,6 +52915,529 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PermissionCatalog"];
+                };
+            };
+        };
+    };
+    w_scoring_cues_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringCueDetail"];
+                };
+            };
+        };
+    };
+    w_scoring_cues_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_scoring_cues_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedScoringCueRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedScoringCueRequest"];
+                "multipart/form-data": components["schemas"]["PatchedScoringCueRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringCueDetail"];
+                };
+            };
+        };
+    };
+    w_scoring_cues_revisions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScoringRevisionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ScoringRevisionRequest"];
+                "multipart/form-data": components["schemas"]["ScoringRevisionRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringRevision"];
+                };
+            };
+        };
+    };
+    w_scoring_milestones_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScoringMilestoneActionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ScoringMilestoneActionRequest"];
+                "multipart/form-data": components["schemas"]["ScoringMilestoneActionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringMilestone"];
+                };
+            };
+        };
+    };
+    w_scoring_my_work_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringWork"][];
+                };
+            };
+        };
+    };
+    w_scoring_projects_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                search?: string;
+                status?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoreProject"][];
+                };
+            };
+        };
+    };
+    w_scoring_projects_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScoreProjectRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ScoreProjectRequest"];
+                "multipart/form-data": components["schemas"]["ScoreProjectRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoreProjectDetail"];
+                };
+            };
+        };
+    };
+    w_scoring_projects_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoreProjectDetail"];
+                };
+            };
+        };
+    };
+    w_scoring_projects_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_scoring_projects_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedScoreProjectRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedScoreProjectRequest"];
+                "multipart/form-data": components["schemas"]["PatchedScoreProjectRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoreProjectDetail"];
+                };
+            };
+        };
+    };
+    w_scoring_projects_activity_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringActivity"][];
+                };
+            };
+        };
+    };
+    w_scoring_projects_cues_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringCue"][];
+                };
+            };
+        };
+    };
+    w_scoring_projects_cues_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScoringCueRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ScoringCueRequest"];
+                "multipart/form-data": components["schemas"]["ScoringCueRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringCueDetail"];
+                };
+            };
+        };
+    };
+    w_scoring_projects_milestones_update: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScoringMilestonesInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ScoringMilestonesInRequest"];
+                "multipart/form-data": components["schemas"]["ScoringMilestonesInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringMilestone"][];
+                };
+            };
+        };
+    };
+    w_scoring_stages_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                scope?: "cue" | "film";
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringStage"][];
+                };
+            };
+        };
+    };
+    w_scoring_stages_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScoringStageRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ScoringStageRequest"];
+                "multipart/form-data": components["schemas"]["ScoringStageRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringStage"];
+                };
+            };
+        };
+    };
+    w_scoring_stages_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_scoring_stages_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedScoringStageRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedScoringStageRequest"];
+                "multipart/form-data": components["schemas"]["PatchedScoringStageRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringStage"];
+                };
+            };
+        };
+    };
+    w_scoring_work_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScoringWorkActionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ScoringWorkActionRequest"];
+                "multipart/form-data": components["schemas"]["ScoringWorkActionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringWork"];
                 };
             };
         };
