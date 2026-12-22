@@ -60,7 +60,7 @@ Give people a role with the **Scoring** permissions under **Organisation > Roles
 | Permission | What it allows |
 |---|---|
 | **Scoring: view** | See every project, cue and stage (a producer or the finance team, for example). |
-| **Scoring: work** | Work on stages given to them, and on stages given to nobody. See only the projects where they have a stage or are the lead. Log client revisions. |
+| **Scoring: work** | Work on stages given to them, and on stages given to nobody. See only the projects where they have a stage, have a handoff to accept, or are the lead. Log client revisions. |
 | **Scoring: manage** | Everything: start and change projects, add and delete cues, give work to people, accept any handoff, clear milestones, make the client link, change stages and gates. |
 
 The **lead** of a project always sees it, can add cues, change cues and accept film-stage handoffs when nobody else is named.
