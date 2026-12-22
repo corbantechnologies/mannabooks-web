@@ -1,0 +1,102 @@
+# Scoring gates and handoffs
+
+Work moves from stage to stage only when its **gate** is complete and someone **accepts** it. That way nothing reaches the orchestrator with timecodes still loose, or the mix with QC still open. This guide explains how. For the overview see [Scoring](/guide/scoring).
+
+## The gate
+
+Every stage has a checklist, its gate. Each item is one of three kinds:
+
+| Kind | Who ticks it | What it needs |
+|---|---|---|
+| **To tick** | The person with the stage | Just the tick. *IN and OUT timecodes locked.* |
+| **A document** | The person with the stage | The tick **and a file attached to the stage**. *Pre-flight handoff checklist*, *Stereo reference bounce*. |
+| **An approval** | Whoever accepts the stage (or a studio manager) | The tick, by them. *Approved by the lead composer*, *Client approved the cue*. |
+
+The work card shows each item, its kind, and who ticked it. A ticked document with no file yet shows as *(attach the file)* until one is added.
+
+**Attaching files:** stages with a document item show a **Files** box. Pick the file kind (work file, contract or sign-off, payment proof) and upload. Files stay on that stage of that cue, so the sketch, the MIDI and the bounces are kept where they were made.
+
+## Handing off
+
+When your part is done:
+
+1. Tick every item you can (everything except approvals).
+2. Attach the files the document items ask for.
+3. Choose **Hand off**, and add a note for whoever accepts if you want (*Bars 12–18 rewritten to clear the dialogue*).
+
+If anything other than an approval is still open, MannaBooks won't hand off and lists what's missing.
+
+The stage now shows **Waiting for acceptance**, and the acceptor gets a message.
+
+Until it's accepted, you can **Take it back** to change something.
+
+## Accepting or sending back
+
+The acceptor sees the handoff in **My scoring work**, in the bell, and on the cue. They:
+
+1. Check the work, and the files.
+2. Tick any **approval** items.
+3. Choose **Accept**, or **Send back** with what needs doing.
+
+**Accept** moves the work on: the cue goes to its next cue stage (or is *Done* after the last), and the next stage's owner is told. The person who handed off is thanked. Accepting a film stage of its own moves the film on.
+
+**Send back** needs a note. The stage shows **Sent back** with the note in red, the person who has it is told, and they fix it and hand off again.
+
+### Who accepts
+
+MannaBooks picks the acceptor in this order:
+
+1. The person the stage names as **Accepted by** (under Stages and gates).
+2. Otherwise, the **default owner of the next stage**: the person who takes the work over checks it before taking it. For example, the orchestrator accepts the composer's sketch.
+3. Otherwise, the project's **lead**.
+
+People with **Scoring: manage** can always accept.
+
+A stage can skip acceptance (**Someone accepts the handoff** switched off under Stages and gates). Then handing off moves the work on at once. That suits small internal steps where a second look isn't needed.
+
+## Who has a stage
+
+Each stage of each cue is **with** one person:
+
+- When a cue reaches a stage, it goes to that stage's **default owner**.
+- A film stage with no default owner goes to the project's **lead**.
+- A cue stage with no default owner is with **nobody**. Then anyone with **Scoring: work** can tick and hand it off.
+
+A studio manager can hand it to someone else with **Give it to…** on the work card. The new person is told.
+
+## Work that waits for a payment
+
+A stage can wait for a **payment milestone** (for example client review waits for the mockup payment). Until it clears, the stage shows *Waiting for the ... milestone to clear*, and nothing can be ticked or handed off. When it clears, whoever has the stage is told they can start. See [Scoring payments and the client link](/guide/scoring-payments-and-client-link).
+
+## My scoring work
+
+**Projects > My scoring work** (also under **Scoring > Actions**) lists:
+
+- **Waiting for you to accept**: handoffs where you're the acceptor.
+- **With you**: stages you have, being worked on or sent back.
+
+Each card shows the project and cue, the checklist, and the buttons, so most days you can work from here without opening each cue.
+
+## Reminders
+
+Each stage has **Remind after (days)** (7 to start with). Every morning, a stage that has waited longer than that sends a reminder:
+
+- to whoever has it, if it's being worked on or was sent back;
+- to the acceptor, if it's waiting for acceptance.
+
+It reminds again after the same number of days. Stages waiting for a payment, projects on hold, and stages set to 0 days aren't reminded.
+
+## A cue, start to finish
+
+With the default pipeline, a cue moves like this:
+
+1. **Spotting and time lock**: the music editor locks IN and OUT, notes tempo and hit points, builds the session shell, and hands off. The lead composer (next owner) accepts.
+2. **Piano sketch**: the composer writes the sketch with orchestration notes and attaches the sketch and MIDI (a document item). The orchestrator accepts.
+3. **Orchestration**: the orchestrator expands it, melody untouched, and hands off.
+4. **Reference mockup**: the mockup is balanced around dialogue and the stereo bounce attached.
+5. **Pre-flight QC**: the pre-flight checklist is attached and sync and naming are audited; the lead composer ticks *Approved by the lead composer* and accepts.
+6. **Client review**: opens only once the 50% milestone has cleared. The watermarked preview goes out; when the client approves, the acceptor ticks *Client approved the cue*, the stems are printed, and it's accepted. Revisions asked for along the way are logged on the cue.
+7. **Theatrical re-recording**: the mix engineer prints the masters and stems; the music editor signs off loudness, phase and sync QC.
+8. **PRO registration**: ISRC assigned, cue sheet logged, registration done. On acceptance the cue is **Done**.
+
+As each group of cues finishes a stage, the film's own stage moves on by itself. When the last cue is done, the film reaches **Final settlement and distribution**, which waits for the final payment.

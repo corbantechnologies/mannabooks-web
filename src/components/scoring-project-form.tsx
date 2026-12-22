@@ -24,8 +24,12 @@ export function ScoreProjectForm({ project, onDone, onCancel }: { project?: Scor
     queryKey: ["customers-pick", slug],
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/customers/", { params: { path: { workspace: slug }, query: { page_size: 500 } as never } })),
   });
+  const jobs = useQuery({
+    queryKey: ["projects-pick", slug],
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/projects/", { params: { path: { workspace: slug }, query: { page_size: 500 } as never } })),
+  });
   const [f, setF] = useState({
-    code: project?.code ?? "", title: project?.title ?? "", customer_id: project?.customer_id ?? "", director: project?.director ?? "",
+    code: project?.code ?? "", title: project?.title ?? "", customer_id: project?.customer_id ?? "", project_id: project?.project_id ?? "", director: project?.director ?? "",
     lead_id: project?.lead_id ?? "", frame_rate: project?.frame_rate ?? "24", sample_rate: project?.sample_rate ?? "48 kHz / 24-bit",
     two_pop: project?.two_pop ?? "00:59:58:00", first_frame: project?.first_frame ?? "01:00:00:00", contracted_minutes: project?.contracted_minutes ?? "",
     contract_value: project?.contract_value ?? "", currency: project?.currency ?? "KES", max_revisions: String(project?.max_revisions ?? 2),
@@ -42,7 +46,7 @@ export function ScoreProjectForm({ project, onDone, onCancel }: { project?: Scor
   const save = useMutation({
     mutationFn: async () => {
       const body = {
-        ...f, customer_id: f.customer_id || null, lead_id: f.lead_id || null, contracted_minutes: f.contracted_minutes || null,
+        ...f, customer_id: f.customer_id || null, project_id: f.project_id || null, lead_id: f.lead_id || null, contracted_minutes: f.contracted_minutes || null,
         contract_value: f.contract_value || "0", max_revisions: Number(f.max_revisions) || 0, started_on: f.started_on || null, due_on: f.due_on || null,
         tonal_matrix: tonal.filter((t) => t.force.trim()),
       };
@@ -76,6 +80,12 @@ export function ScoreProjectForm({ project, onDone, onCancel }: { project?: Scor
             <Select value={f.lead_id} onChange={set("lead_id")}>
               <option value="">Not set</option>
               {(members.data?.results ?? []).map((m) => <option key={m.id} value={m.id}>{m.user.full_name}</option>)}
+            </Select>
+          </Field>
+          <Field label="Job in Projects" hint="Collects its income and costs, for its profit">
+            <Select value={f.project_id} onChange={set("project_id")}>
+              <option value="">None</option>
+              {((jobs.data as { results?: { id: string; name: string; code?: string }[] } | undefined)?.results ?? []).map((j) => <option key={j.id} value={j.id}>{j.code ? `${j.code} ` : ""}{j.name}</option>)}
             </Select>
           </Field>
           <Field label="Started"><Input type="date" value={f.started_on} onChange={set("started_on")} /></Field>

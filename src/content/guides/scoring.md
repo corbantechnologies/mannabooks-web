@@ -1,47 +1,109 @@
 # Scoring
 
-**Projects > Scoring** runs music for a film, series or advert from the signed contract to the final payment. It is the **Scoring** add-on: switch it on under **Add-ons**.
+**Projects > Scoring** runs music for a film, series, documentary or advert from the signed contract to the final payment. It keeps every cue moving, shows who has each piece of work, stops work that isn't paid for yet, and gives the client a page that shows where their score stands.
 
-A **project** is one film. The **film** moves through its own stages (contracting, spotting, themes, orchestration, mockups and QC, client approval, the mix, rights registration, final settlement). Spotting produces the **cues** (1M01, 1M02...), and **every cue** moves through the same cue stages on its own (spotting and time lock, piano sketch, orchestration, reference mockup, pre-flight QC, client review, re-recording, rights registration). A film stage that spans cue stages finishes by itself once every cue is past them, so the film's stage always shows where the whole score stands.
+Scoring is an **add-on**: switch it on under **Organisation > Add-ons** (see [Workspace settings](/guide/workspace-settings)).
 
-## Who sees what
+This guide is the overview. The details are in four more guides:
 
-- **Scoring: view** sees every project. **Scoring: work** sees the projects where they have a stage, and works on the stages given to them. **Scoring: manage** starts projects, adds cues, changes stages, clears milestones, gives work to people and can accept any handoff.
-- The project's **lead** sees it and can add cues.
-- Clients don't log in: share the film's stage bar from the project page, which shows each stage and who's in charge.
+- [Scoring projects and cues](/guide/scoring-projects-and-cues): starting a project, spotting, the cue ledger and board, timecodes, revisions.
+- [Scoring gates and handoffs](/guide/scoring-gates-and-handoffs): checklists, handing off, accepting, sending back, My scoring work, reminders.
+- [Scoring payments and the client link](/guide/scoring-payments-and-client-link): milestones that unlock work, linking invoices, the client's read-only page.
+- [Scoring stages setup](/guide/scoring-stages-setup): changing the pipeline to the way your studio works.
 
-## Starting a project
+## How it fits together
 
-**Actions > New project**: the code and title, the client and director, the lead, the frame rate, 2-pop and first frame of action, the contract value and contracted minutes, how many revision passes each cue includes, the **payment milestones** (30% on signing, 50% on mockup approval and 20% on final delivery to start with; change the names and percentages, they add up to 100%), and the **tonal matrix**: each musical force with its key, palette and behaviour.
+There are two levels of work.
 
-The project starts at the first film stage, given to the project lead unless the stage names someone.
+**The film.** Each project (one film) moves through **film stages**. Out of the box there are nine:
 
-## Cues
+| # | Film stage | Who acts | What finishes it |
+|---|---|---|---|
+| 1 | Contracting, setup and calibration | Lead composer + Music editor | Its own checklist, once the retainer clears |
+| 2 | Spotting and cue bible | Lead composer + Music editor | Every cue past cue stage 1 |
+| 3 | Themes and sketching | Lead composer | Every cue past cue stage 2 |
+| 4 | Orchestration | Assistant composer and orchestrator | Every cue past cue stage 3 |
+| 5 | Mockup polish and pre-flight QC | Assistant → Music editor → Lead composer | Every cue past cue stages 4–5 |
+| 6 | Client approval and milestone | Lead composer + Music editor | Every cue past cue stage 6 |
+| 7 | Re-recording mix and mastering | Mix and mastering engineer | Every cue past cue stage 7 |
+| 8 | Rights and cue sheet registration | Lead composer + Company secretary | Every cue past cue stage 8 |
+| 9 | Final settlement and distribution | Lead composer + Company secretary + Music editor | Its own checklist, once the final balance clears |
 
-**Actions > Add a cue** on the project page, for each cue from the spotting session: the cue number, title and scene, the **IN** and **OUT** timecodes (HH:MM:SS:FF; the length works itself out at the project's frame rate), tempo, key, what happens on screen as it comes in, hit points, palette, and how it ends (hard cut, bleeds over, or natural decay).
+**The cues.** Spotting produces the cues (1M01, 1M02…). **Every cue moves through the cue stages on its own:**
 
-The project page shows the cues as a **ledger** (timecodes, length, stage, who has it, version, ISRC) or a **board** with a column per cue stage. **Minutes through each cue stage** adds up the music past each stage, to pay contractors by approved minutes.
+| # | Cue stage | Who acts |
+|---|---|---|
+| 1 | Spotting and time lock | Lead composer + Music editor |
+| 2 | Piano sketch | Lead composer |
+| 3 | Orchestration | Assistant composer and orchestrator |
+| 4 | Reference mockup | Assistant composer and orchestrator |
+| 5 | Pre-flight QC | Assistant → Music editor → Lead composer |
+| 6 | Client review | Music editor + Lead composer → Assistant |
+| 7 | Theatrical re-recording | Mix and mastering engineer → Music editor |
+| 8 | PRO registration | Lead composer + Company secretary + Music editor |
 
-## Gates, handoffs and acceptance
+Film stages 2 to 8 **span** cue stages. They finish by themselves: when the last cue leaves cue stage 3, the film moves from *Orchestration* to *Mockup polish*. Film stages 1 and 9 are stages of their own, with their own checklist. So the film's stage always tells the truth about the whole score, and you never move it by hand.
 
-Each stage has a **gate**: a checklist done before the work moves on. An item is something **to tick**, **a document** (a file attached to the stage, such as the pre-flight checklist or the stereo bounce), or **an approval** (ticked by whoever accepts, such as *Approved by the lead composer*).
+Every stage, film or cue, has:
 
-1. The person with the stage ticks the items and attaches the files, then **Hand off**, with a note if they like.
-2. Whoever accepts gets a message, ticks any approvals and **Accept**s: the cue (or the film) moves to the next stage and its owner is told. Or they **Send back** with what needs doing.
-3. Until it's accepted the person who handed it off can **Take it back** to change something.
+- **someone in charge** (a name in words, such as *Lead composer + Music editor*, and optionally a person on your team who gets the work by default);
+- a **gate**: a checklist that must be complete before the work moves on;
+- someone who **accepts** the handoff;
+- optionally a **payment milestone** that must clear before work can start.
 
-Who accepts: the person the stage names, else the next stage's owner, else the project lead. People with **Scoring: manage** can accept anything. **My scoring work** lists the stages with you and the handoffs waiting for you; the bell and email tell you too (your business chooses how under **Settings > Reminders and emails**). A stage left longer than its **Remind after** days sends a reminder each morning.
+These are only the defaults. Your studio can rename, add, remove and reorder its stages and gates: see [Scoring stages setup](/guide/scoring-stages-setup).
 
-## Payment milestones
+## Who can do what
 
-A stage can **wait for a milestone**: by default contracting waits for the retainer, client review waits for the mockup payment, and final settlement waits for the final balance. Until then the stage shows *Waiting for the ... milestone* and can't be worked on.
+Give people a role with the **Scoring** permissions under **Organisation > Roles**:
 
-On the project page, under **Payment milestones**, **Link the invoice** you raised for each one: once that invoice is paid, the milestone clears by itself and the people waiting are told. Or **Mark cleared** by hand.
+| Permission | What it allows |
+|---|---|
+| **Scoring: view** | See every project, cue and stage (a producer or the finance team, for example). |
+| **Scoring: work** | Work on stages given to them, and on stages given to nobody. See only the projects where they have a stage or are the lead. Log client revisions. |
+| **Scoring: manage** | Everything: start and change projects, add and delete cues, give work to people, accept any handoff, clear milestones, make the client link, change stages and gates. |
 
-## Revisions
+The **lead** of a project always sees it, can add cues, change cues and accept film-stage handoffs when nobody else is named.
 
-On a cue, **Log a client revision** with what the director or producer asked for: the cue's version goes up (v02, v03...). The cue shows how many passes the contract includes and how many it has gone beyond.
+A typical setup: the lead composer and studio manager have **manage**; the music editor, assistant composers, orchestrators and mix engineer have **work**; the finance person has **view**.
 
-## Your own pipeline
+## Setting up, step by step
 
-**Actions > Stages and gates** (Scoring: manage) lists the film stages and the cue stages. Click one to change its name, who acts, who it's given to by default, who accepts, the payment it waits for, how many days before a reminder, which cue stages a film stage spans, and its gate checklist. Add stages at the end, switch off ones you don't use, and remove ones no work has used. Changes apply to work from then on; ticks already made are kept.
+1. **Switch on the add-on** under **Add-ons**.
+2. **Make a role** for your music team with **Scoring: work**, and give it to them under **Team and access**. Studio leads get **Scoring: manage**.
+3. Open **Scoring > Actions > Stages and gates** and check the default pipeline. For each stage, pick who **gets it by default** (for example the music editor for pre-flight QC, the mix engineer for re-recording). Change any wording or checklist items that don't match how you work.
+4. Add the client under **Sales > Customers** if they aren't there yet.
+5. **Start the project** (**Scoring > Actions > New project**): code, title, client, lead, frame rate, contract value and milestones.
+6. Raise the **retainer invoice** and link it to the first milestone. Work on contracting opens once it is paid.
+7. Tick through **contracting** and hand off. The film moves to spotting.
+8. **Add each cue** from the spotting session. Each one starts at cue stage 1, with whoever owns it.
+9. **Make the client link** on the project page and send it to the client.
+
+From then on, people work from **My scoring work** and the bell; you watch the project page.
+
+## The pages
+
+- **Scoring**: every project with its film stage, cues done, lead, contract value, due date and status. Search by code, title, client or director.
+- **A project**: the film's stage bar, the film stage's own work (when it has one), payment milestones, the client link, the cues (ledger or board), minutes through each cue stage, and the history.
+- **A cue**: its timing and spotting notes, the stage it's in now with its checklist, every stage it has been through, and its revisions.
+- **My scoring work**: what's with you, and handoffs waiting for you to accept.
+- **Stages and gates**: your pipeline.
+
+## Notifications
+
+People hear about scoring work in the **bell**, and by **email** unless:
+
+- your business chose otherwise for *Scoring* reminders under **Settings > More settings > Reminders and emails** (the morning digest, the bell only, or off); or
+- the person switched reminder emails off for themselves under their name.
+
+They're told when a stage is given to them, when a handoff waits for them, when their work is accepted or sent back, when a payment they were waiting for clears, and when a stage has waited too long.
+
+## Common questions
+
+**Can a cue go back to an earlier stage?** Not by moving it. If an accepted stage turns out wrong, the next stage's acceptor **sends it back** within that stage, or you log a **client revision**, which bumps the version. The history keeps what happened.
+
+**Can two people work on one stage?** One person *has* each stage at a time. Write both names in the stage's "who acts" wording, and give it to whoever does the handoff.
+
+**Does the client see money or notes?** No. The client link shows the stages, who's in charge, and (if you allow it) each cue's stage and version. Never amounts, milestones, notes or files.
+
+**What happens if the add-on is switched off?** Projects and cues are kept. Nobody can open them until it is switched on again, and the client link stops working meanwhile.

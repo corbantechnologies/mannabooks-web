@@ -1068,6 +1068,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/score-links/{token}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description The client's read-only view of a project, from the link the studio sends (no sign-in): the film's stages, who's in
+         *     charge of each, and each cue's stage if the studio allows. No money and no internal notes.
+         */
+        get: operations["score_links_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/shared/catalogues/{token}/": {
         parameters: {
             query?: never;
@@ -11234,6 +11254,23 @@ export interface paths {
         /** @description Set the project's payment milestones (they add up to 100%). Stages name the milestone they wait for by its order. */
         put: operations["w_scoring_projects_milestones_update"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/scoring/projects/{id}/share/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description The client's read-only link to the film's stages: switch it on, make a new address, or switch it off (Scoring: manage). */
+        post: operations["w_scoring_projects_share_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -29278,6 +29315,10 @@ export interface components {
             readonly cues_count: number;
             /** @default 0 */
             readonly cues_done: number;
+            /** @description The client's read-only link to the film's stages (blank: no link) */
+            readonly share_token: string;
+            /** @description The client's link lists each cue and its stage too */
+            readonly share_cues: boolean;
             /** Format: date-time */
             readonly created_at: string;
         };
@@ -29327,6 +29368,10 @@ export interface components {
             readonly cues_count: number;
             /** @default 0 */
             readonly cues_done: number;
+            /** @description The client's read-only link to the film's stages (blank: no link) */
+            readonly share_token: string;
+            /** @description The client's link lists each cue and its stage too */
+            readonly share_cues: boolean;
             /** Format: date-time */
             readonly created_at: string;
             readonly milestones_list: components["schemas"]["ScoringMilestone"][];
@@ -29637,6 +29682,70 @@ export interface components {
             received_on: string;
             /** Format: date */
             done_on?: string | null;
+        };
+        /**
+         * @description * `on` - on
+         *     * `off` - off
+         *     * `new` - new
+         * @enum {string}
+         */
+        ScoringShareActionActionEnum: "on" | "off" | "new";
+        ScoringShareActionRequest: {
+            /**
+             * @description on: make the link if there's none; new: a new address (the old one stops); off
+             *
+             *     * `on` - on
+             *     * `off` - off
+             *     * `new` - new
+             */
+            action: components["schemas"]["ScoringShareActionActionEnum"];
+            /** @description List each cue and its stage on the link */
+            cues?: boolean;
+        };
+        /** @description The client's read-only view of a project. */
+        ScoringShared: {
+            business: components["schemas"]["ScoringSharedBusiness"];
+            code: string;
+            title: string;
+            director: string;
+            status: string;
+            status_label: string;
+            lead: string;
+            /** @description The film's current stage ('' once delivered) */
+            stage: string;
+            film: components["schemas"]["ScoringSharedStage"][];
+            cue_stages: components["schemas"]["ScoringCueStageCount"][];
+            cues_total: number;
+            cues_done: number;
+            cues: components["schemas"]["ScoringSharedCue"][];
+            /** Format: date-time */
+            updated_at: string;
+        };
+        ScoringSharedBusiness: {
+            name: string;
+            logo_url: string;
+            email: string;
+            phone: string;
+        };
+        ScoringSharedCue: {
+            code: string;
+            title: string;
+            duration: string;
+            stage: number;
+            stage_name: string;
+            done: boolean;
+            version: number;
+        };
+        ScoringSharedStage: {
+            number: number;
+            name: string;
+            owner_label: string;
+            covers_from: number | null;
+            covers_to: number | null;
+            /** @description done, current or next */
+            state: string;
+            /** @description Who's in charge (the person working on it, for the current stage) */
+            person: string;
         };
         ScoringStage: {
             /** Format: uuid */
@@ -34312,6 +34421,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PortalPaymentStatus"];
+                };
+            };
+        };
+    };
+    score_links_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringShared"];
                 };
             };
         };
@@ -53307,6 +53437,34 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScoringMilestone"][];
+                };
+            };
+        };
+    };
+    w_scoring_projects_share_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScoringShareActionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ScoringShareActionRequest"];
+                "multipart/form-data": components["schemas"]["ScoringShareActionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoreProjectDetail"];
                 };
             };
         };

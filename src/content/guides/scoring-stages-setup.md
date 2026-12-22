@@ -1,0 +1,59 @@
+# Scoring stages setup
+
+The default pipeline is a common film-scoring workflow, but every studio works differently. **Scoring > Actions > Stages and gates** (Scoring: manage) is where you make it yours. For the overview and the default stages see [Scoring](/guide/scoring).
+
+The page has two lists:
+
+- **The whole film**: the film stages.
+- **Each cue**: the stages every cue goes through, in order.
+
+Each stage shows who acts, the default person, who accepts, how many gate items it has, the milestone it waits for, and (for film stages) which cue stages it spans. Click one to change it.
+
+The default pipeline is set up the first time anyone opens Scoring, so there's always something to start from.
+
+## Changing a stage
+
+| Setting | What it does |
+|---|---|
+| **Name** | Shown everywhere: the board, the ledger, messages and the client link. |
+| **Who acts, in words** | Roles rather than names, such as *Assistant composer → Music editor*. Shown on the stage bar and the client link. |
+| **Given to by default** | The person who gets this stage when work reaches it. Leave blank for a cue stage that anyone with Scoring: work can pick up; a blank film stage goes to the project's lead. |
+| **Accepted by** | Who accepts handoffs from this stage. Blank: the next stage's default owner, else the project lead. |
+| **Waits for payment milestone** | The milestone, by its order in the project (1, 2, 3…), that must clear before work can start here. |
+| **Remind after (days)** | Send a reminder when work waits here longer than this. 0: never. |
+| **Spans cue stages from … to** | Film stages only. A film stage that spans cue stages finishes by itself when every cue is past the last of them. Leave blank for a film stage with its own checklist, like contracting or final settlement. |
+| **What happens in this stage** | A short description, shown on the work card so everyone knows what's expected. |
+| **Someone accepts the handoff** | Off: handing off moves the work on at once, with no acceptance step. |
+| **In use** | Off: the stage is skipped from now on. Work already in it can still be finished. |
+
+## Writing a good gate
+
+The gate is the checklist done before handing off. **Add an item**, write it as something that's either done or not, and pick its kind:
+
+- **To tick**: a fact the person working confirms. *Low end and low-mids cleaned up.*
+- **A document**: something that must be attached as a file. *Sketch and MIDI exported for the assistant.* MannaBooks won't accept the stage until a file is attached.
+- **An approval**: a sign-off only the acceptor (or a studio manager) can tick. *Approved by the lead composer.*
+
+Tips:
+
+- Keep each gate to the few things that, if missed, cause trouble later. Five sharp items beat fifteen vague ones.
+- Put sign-offs as **approvals**, not ticks, so the person doing the work can't sign off their own work.
+- Use **document** items for anything the next person needs in hand: sketches, MIDI, bounces, QC sheets, signed releases.
+
+Changing a checklist applies from then on. Items already ticked on work in progress stay ticked; new items start unticked.
+
+## Adding, removing and reordering
+
+- **Add a stage > Film stage** or **Cue stage** adds one at the end of its list.
+- **Remove** works only for a stage no work has used yet. Otherwise switch it off (**In use** unticked): it's skipped from then on and its history stays.
+- To insert a step in the middle, add a stage at the end and rename the stages so the order reads right, or fold the step into an existing stage's gate.
+
+If you add or remove cue stages, check that the film stages' **Spans cue stages** numbers still match.
+
+## Examples
+
+**A smaller studio with no separate orchestrator:** switch off *Orchestration* (cue stage 3) and the film stage that spans it, and give *Piano sketch* the gate items for a finished mockup.
+
+**An advert with a single sign-off:** switch off *Client review* acceptance for internal stages, and keep one approval, *Agency approved the final mix*, on the last stage.
+
+**Payment on delivery only:** set a single 100% milestone on each project, and make only the last film stage wait for milestone 1.

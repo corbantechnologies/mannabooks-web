@@ -99,7 +99,11 @@ export const GUIDES: Guide[] = [
   { slug: "fixed-assets", title: "Fixed assets", summary: "The asset register, monthly depreciation, and selling or scrapping assets.", section: "Accounting", app: "/accounting/fixed-assets" },
   { slug: "cost-centres", title: "Cost centres and revenue streams", summary: "The profit of a shop, vehicle or programme, and of each product or platform that brings in money.", section: "Accounting", app: "/accounting/cost-centres" },
   { slug: "projects", title: "Projects", summary: "Job costing: the income, costs and profit of each job or contract.", section: "Projects", app: "/projects" },
-  { slug: "scoring", title: "Scoring", summary: "Film and media scores from contract to final payment: film stages, cues, gate checklists, handoffs, payment milestones and revisions.", section: "Projects", app: "/scoring" },
+  { slug: "scoring", title: "Scoring", summary: "Film and media scores from contract to final payment: how it fits together, who can do what, and setting up step by step.", section: "Projects", app: "/scoring" },
+  { slug: "scoring-projects-and-cues", title: "Scoring projects and cues", summary: "Starting a project, adding cues from spotting, timecodes, the ledger and board, and client revisions.", section: "Projects", app: "/scoring" },
+  { slug: "scoring-gates-and-handoffs", title: "Scoring gates and handoffs", summary: "Gate checklists, handing off, accepting or sending back, who accepts, My scoring work and reminders.", section: "Projects", app: "/scoring/my-work" },
+  { slug: "scoring-payments-and-client-link", title: "Scoring payments and the client link", summary: "Payment milestones that unlock work, linking invoices, and the client's read-only progress page.", section: "Projects", app: "/scoring" },
+  { slug: "scoring-stages-setup", title: "Scoring stages setup", summary: "Make the pipeline yours: stages, owners, acceptors, gates, payments and reminders.", section: "Projects", app: "/scoring/stages" },
   { slug: "financial-reports", title: "Financial reports", summary: "Profit and loss, balance sheet, ageing, sales by category and the VAT summary.", section: "Accounting", app: "/accounting/reports" },
 ];
 

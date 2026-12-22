@@ -20,7 +20,7 @@ import { useWorkspace } from "@/lib/workspace";
 
 export default function ScoreProjectPage() {
   const { id } = useParams<{ id: string }>();
-  const { slug, can } = useWorkspace();
+  const { slug, can, context } = useWorkspace();
   const router = useRouter();
   const qc = useQueryClient();
   const manage = can("scoring.manage");
@@ -47,7 +47,7 @@ export default function ScoreProjectPage() {
   if (p.isLoading) return <Spinner />;
   if (p.error || !p.data) return <ErrorState error={p.error} />;
   const d = p.data;
-  const canAddCue = manage || Boolean(d.film_work?.can_work);
+  const canAddCue = manage || d.lead_id === context.membership_id || Boolean(d.film_work?.can_work);
   if (form === "edit" && manage) {
     return (
       <AsPage guide="scoring">
@@ -120,6 +120,8 @@ export default function ScoreProjectPage() {
           <p className="mt-2 text-xs text-stone-500">A paid linked invoice clears its milestone by itself. Stages that wait for a milestone open once it clears.</p>
         </Card>
       </div>
+
+      {manage && <ClientLink projectId={id} token={d.share_token} cues={d.share_cues} onChanged={refresh} />}
 
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 px-4 py-3">
@@ -225,5 +227,48 @@ function LinkInvoice({ customerId, milestone, pending, onClose, onSave }: { cust
         </div>
       </form>
     </Modal>
+  );
+}
+
+function ClientLink({ projectId, token, cues, onChanged }: { projectId: string; token: string; cues: boolean; onChanged: () => void }) {
+  const { slug } = useWorkspace();
+  const url = token && typeof window !== "undefined" ? `${window.location.origin}/score/${token}` : "";
+  const share = useMutation({
+    mutationFn: async (body: { action: "on" | "off" | "new"; cues?: boolean }) =>
+      unwrap(await api.POST("/api/v1/w/{workspace}/scoring/projects/{id}/share/", { params: { path: { workspace: slug, id: projectId } }, body })),
+    onSuccess: (_r, body) => { toast.success(body.action === "off" ? "Client link switched off" : body.action === "new" ? "New link made: the old one no longer works" : "Saved"); onChanged(); },
+    onError: (e) => toast.error(e.message),
+  });
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(url); toast.success("Link copied"); } catch { toast.error("Couldn't copy: select the link and copy it"); }
+  };
+  return (
+    <Card className="space-y-3 p-5">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase text-stone-500">Client link</p>
+          <p className="text-sm text-stone-600">A read-only page for the client: the film&apos;s stages and who&apos;s in charge of each. No sign-in, no money, no internal notes.</p>
+        </div>
+        {!token && <Button loading={share.isPending} onClick={() => share.mutate({ action: "on" })}>Make a client link</Button>}
+      </div>
+      {token && (
+        <>
+          <div className="flex flex-wrap gap-2">
+            <input readOnly value={url} onFocus={(e) => e.currentTarget.select()} aria-label="Client link"
+              className="min-w-0 flex-1 rounded-md border border-stone-300 bg-stone-50 px-3 py-2 font-mono text-xs" />
+            <Button variant="secondary" onClick={copy}>Copy</Button>
+            <a href={url} target="_blank" rel="noreferrer"><Button variant="secondary">Open</Button></a>
+          </div>
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" className="mt-0.5" checked={cues} disabled={share.isPending} onChange={(e) => share.mutate({ action: "on", cues: e.target.checked })} />
+            Show each cue and its stage too
+          </label>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="ghost" disabled={share.isPending} onClick={() => { if (window.confirm("Make a new link? The one you sent stops working.")) share.mutate({ action: "new" }); }}>Make a new link</Button>
+            <Button variant="ghost" className="text-red-600" disabled={share.isPending} onClick={() => { if (window.confirm("Switch the client link off? It stops working at once.")) share.mutate({ action: "off" }); }}>Switch off</Button>
+          </div>
+        </>
+      )}
+    </Card>
   );
 }
