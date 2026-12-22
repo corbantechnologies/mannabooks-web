@@ -39,6 +39,7 @@ export default function OverviewPage() {
     const perm = CARD_PERM[key];
     if (key === "money" && context.limited_department) return false;
     if (context.own_only && !OWN_CARDS.includes(key)) return false;  // Self-service: their own day, tasks and goals only
+    if (PERFORMANCE_CARDS.includes(key) && !((context.addons_on ?? []) as string[]).includes("performance")) return false;  // the Performance add-on
     return perm === null || perm === undefined || can(perm);
   };
   const cards = (layout.data?.cards ?? []).filter(allowed);
@@ -94,6 +95,8 @@ export default function OverviewPage() {
 }
 
 // what someone who sees only their own records (Self-service) has on the Overview
+// My day and Goals are the Performance add-on
+const PERFORMANCE_CARDS = ["checklist", "goals"];
 const OWN_CARDS = ["checklist", "goals", "tasks", "department_tasks", "role"];
 
 function OverviewCard({ card }: { card: string }) {

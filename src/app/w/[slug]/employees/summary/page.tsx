@@ -43,7 +43,9 @@ function thisMonth() {
 
 /** Everyone you may see, side by side: attendance and clock-ins, leave, work reports, tasks, goals. Click a name for the full profile. */
 export default function EmployeeSummaryPage() {
-  const { slug } = useWorkspace();
+  const { slug, context } = useWorkspace();
+  // goals are the Performance add-on
+  const cols = ((context.addons_on ?? []) as string[]).includes("performance") ? COLS : COLS.filter((c) => c.group !== "Goals");
   const [month, setMonth] = useState(thisMonth());
   const [dept, setDept] = useState("");
   const [find, setFind] = useState("");
@@ -78,7 +80,7 @@ export default function EmployeeSummaryPage() {
       {label}{sort.key === key && (sort.desc ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
     </button>
   );
-  const groups = COLS.reduce<{ group: string; span: number }[]>((g, c) => (g.length && g[g.length - 1].group === c.group ? (g[g.length - 1].span++, g) : [...g, { group: c.group, span: 1 }]), []);
+  const groups = cols.reduce<{ group: string; span: number }[]>((g, c) => (g.length && g[g.length - 1].group === c.group ? (g[g.length - 1].span++, g) : [...g, { group: c.group, span: 1 }]), []);
   return (
     <div className="w-full">
       <Link href={`/w/${slug}/employees`} className="text-sm text-stone-500 hover:underline">&larr; Employees</Link>
@@ -111,7 +113,7 @@ export default function EmployeeSummaryPage() {
                   <th rowSpan={2} className="sticky left-0 z-10 bg-stone-50 px-3 py-2">{head("full_name", "Person")}</th>
                   {groups.map((g) => <th key={g.group} colSpan={g.span} className="border-l border-stone-200 px-3 pt-2 text-center font-semibold uppercase tracking-wide text-stone-500">{g.group}</th>)}
                 </tr>
-                <tr>{COLS.map((c, i) => <th key={c.key} className={`px-3 py-2 ${i === 0 || COLS[i - 1].group !== c.group ? "border-l border-stone-200" : ""}`}>{head(c.key, c.label, c.hint)}</th>)}</tr>
+                <tr>{cols.map((c, i) => <th key={c.key} className={`px-3 py-2 ${i === 0 || cols[i - 1].group !== c.group ? "border-l border-stone-200" : ""}`}>{head(c.key, c.label, c.hint)}</th>)}</tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
                 {rows.map((r) => (
@@ -120,7 +122,7 @@ export default function EmployeeSummaryPage() {
                       <Link href={`/w/${slug}/employees/${r.id}`} className="font-medium text-stone-900 hover:underline">{r.full_name}</Link>
                       <span className="block text-xs text-stone-500">{[r.job_title, r.department].filter(Boolean).join(" · ")}</span>
                     </td>
-                    {COLS.map((c, i) => <td key={c.key} className={`whitespace-nowrap px-3 py-2 tabular-nums ${i === 0 || COLS[i - 1].group !== c.group ? "border-l border-stone-100" : ""}`}>{c.show(r)}</td>)}
+                    {cols.map((c, i) => <td key={c.key} className={`whitespace-nowrap px-3 py-2 tabular-nums ${i === 0 || cols[i - 1].group !== c.group ? "border-l border-stone-100" : ""}`}>{c.show(r)}</td>)}
                   </tr>
                 ))}
               </tbody>

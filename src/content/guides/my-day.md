@@ -2,6 +2,8 @@
 
 **My day** is a checklist at the top of your **Overview**. It shows what to get through each day, and it starts fresh every morning.
 
+My day is part of the **Performance** add-on, together with goals: an admin switches it on under **Organisation > Add-ons**. While it's off, My day isn't on the Overview and **Settings > Daily checklist** is hidden; the business's lines are kept.
+
 ## The lines
 
 Some lines count what is waiting for you and tick themselves when nothing is:

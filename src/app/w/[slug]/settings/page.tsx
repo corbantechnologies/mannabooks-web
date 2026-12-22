@@ -114,7 +114,7 @@ export default function SettingsPage() {
 
       <WorkingWeekCard />
 
-      {can("workspace.manage") && (
+      {can("workspace.manage") && ((context.addons_on ?? []) as string[]).includes("performance") && (
         <Card className="flex flex-wrap items-center justify-between gap-3 p-5">
           <div>
             <h2 className="text-sm font-semibold text-stone-900">Daily checklist</h2>

@@ -211,7 +211,7 @@ const WHOLE_BUSINESS = ["/accounting/chart", "/accounting/journals", "/accountin
 /** Pages that belong to an add-on (People and Documents are handled on their own: admins see them to switch them on). */
 const ADDON_PAGES: Record<string, string> = {
   "/portfolios": "portfolios", "/sales/loyalty": "loyalty", "/sales/gift-vouchers": "loyalty", "/sales/online-orders": "store",
-  "/assets/maintenance": "assets", "/assets/locations": "assets", "/scoring": "scoring", "/scoring/my-work": "scoring",
+  "/assets/maintenance": "assets", "/assets/locations": "assets", "/scoring": "scoring", "/scoring/my-work": "scoring", "/goals": "performance",
 };
 
 function moduleOf(href: string): string | null {

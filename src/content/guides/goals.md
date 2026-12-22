@@ -2,6 +2,8 @@
 
 Goals say where the company, a department or one person means to be by the end of a month, a quarter, a year, or any dates you choose. MannaBooks measures each one as the period goes and tells you whether it is **on track**, **at risk** or **behind**. Open them from **Work > Goals**, or see the ones running now on the **Overview**.
 
+Goals and goal reviews are part of the **Performance** add-on: an admin switches it on under **Organisation > Add-ons** (see [Workspace settings](/guide/workspace-settings)). While it's off, Goals leaves the menu, the Overview and the employee summary, and the goals already set are kept.
+
 ## Setting a goal
 
 **New goal**, then:

@@ -63,6 +63,8 @@ Workspaces created before modules existed have everything switched on.
 - **Customer loyalty:** loyalty points, tiers and rewards, and gift vouchers. It comes with **Duka**.
 - **Online shop:** your own shop page with M-Pesa checkout. It comes with **Duka**.
 - **Asset management:** locations, items tracked outside the books, moves, maintenance plans and repairs. See [Fixed assets](/guide/fixed-assets).
+- **Performance:** goals for the company, departments and each person, goal reviews, and My day (everyone's daily checklist and the tasks they take for the day). See [Goals](/guide/goals) and [My day](/guide/my-day).
+- **Scoring:** film and media scores from contract to final payment. See [Scoring](/guide/scoring).
 
 **Kampuni includes every add-on**, new ones too. On any plan, you switch on only the add-ons you want; one your plan includes costs nothing. Businesses already using one of these have it switched on.
 
