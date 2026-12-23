@@ -30,6 +30,18 @@ The same on **Purchasing > Supplier payments**, **Actions > Record in bulk**. **
 
 For costs with no supplier account (fuel, electricity, shopping), use **Cash and banking > Expenses > Actions > Record in bulk** instead.
 
+## Upload a CSV or Excel file
+
+On either bulk page, choose **Upload a file** instead of typing the rows. A spreadsheet of your own or a statement downloaded from your bank works; there is also a **template** to start from.
+
+1. **Choose the file.** CSV or Excel (.xlsx), up to 1,000 rows and 5 MB.
+2. **Check the columns.** MannaBooks guesses which column is the date, the amount, the customer or supplier, the reference and so on. Change any it got wrong, and set the account to use where the file doesn't say.
+3. **Check the rows.** Each one opens as a normal row. Names are matched to your list; a name it doesn't know is added as someone new when you save. Rows that still need something are marked.
+4. **Save.** Large files are saved 200 rows at a time.
+
+- **A bank statement** has money both ways. The page for money in takes only the money in, and says how many other rows it left out.
+- **Already recorded?** Rows with the same date, amount and reference or name as a payment already in MannaBooks are pointed out, so a file uploaded twice doesn't count twice. Remove them, or keep them if they really are different payments.
+
 ## Details to add
 
 Invoices and bills made this way are marked **Details to add**. Find them with the **Details to add** filter on the invoices and bills lists. On each one, **Add details** lets you fill in:

@@ -13,7 +13,7 @@ import { SendToInbox } from "@/components/send-to-inbox";
 import { DocumentLines, Meta } from "@/components/document-view";
 import { TagsMeta } from "@/components/tag-pickers";
 import { SalesDocForm } from "@/components/sales-doc-form";
-import { Badge, Button, Card, ErrorState, PageHeader, Spinner } from "@/components/ui";
+import { Badge, Card, ErrorState, PageHeader, Spinner } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { fmtDate } from "@/lib/format";
 import { QUOTE_STATUS } from "@/lib/api/sales";
@@ -61,12 +61,12 @@ export default function QuotationPage() {
         description={<PartyLink kind="customer" id={q.customer_id} name={q.customer_name} />}
         guide="quotations"
         actions={
-          <div className="flex flex-wrap gap-2">
-            {can("invoices.create") && ["draft", "sent", "accepted"].includes(q.status) && <Button loading={convert.isPending} onClick={() => convert.mutate()}>Convert to invoice</Button>}
-            {q.status === "converted" && q.invoice_id && <Link href={`/w/${slug}/sales/invoices/${q.invoice_id}`}><Button>Open invoice</Button></Link>}
-            <SendToInbox kind="quotation" id={q.id} disabled={!["sent", "accepted"].includes(q.status)} />
-            <ActionMenu actions={[
+          <SendToInbox kind="quotation" id={q.id} disabled={!["sent", "accepted"].includes(q.status)}>
+            {(inbox) => <ActionMenu label="Actions" primary actions={[
+              { label: "Convert to invoice", onClick: () => convert.mutate(), hidden: !(can("invoices.create") && ["draft", "sent", "accepted"].includes(q.status)) },
+              { label: "Open invoice", href: `/w/${slug}/sales/invoices/${q.invoice_id}`, hidden: !(q.status === "converted" && q.invoice_id) },
               { label: "Download PDF", onClick: () => openPdf(slug, "quotation", q.id), hidden: !context.pdf_enabled },
+              inbox,
               { label: "Send by email", onClick: () => setEmailing(true), hidden: !manage },
               { label: "Copy link for the customer", onClick: () => share.mutate(), hidden: !manage },
               { label: "Print or save as PDF", href: `/w/${slug}/sales/quotations/${q.id}/print` },
@@ -76,8 +76,8 @@ export default function QuotationPage() {
               { label: "Customer declined", onClick: () => act.mutate("decline"), hidden: !(manage && ["draft", "sent"].includes(q.status)) },
               { label: "Reopen", onClick: () => act.mutate("reopen"), hidden: !(manage && ["accepted", "declined"].includes(q.status)) },
               { label: "Delete", danger: true, onClick: () => { void ask("Delete this quotation?").then((ok) => { if (ok) remove.mutate(); }); }, hidden: !(manage && ["draft", "declined"].includes(q.status)) },
-            ]} />
-          </div>
+            ]} />}
+          </SendToInbox>
         }
       />
       <RelatedDocuments kind="quotation" id={id} />

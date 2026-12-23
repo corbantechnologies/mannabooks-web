@@ -15,7 +15,7 @@ type Business = { name: string; phone?: string; email?: string; logo_url?: strin
 /** The page a payment link opens: no sign-in. One thing to pay for, by M-Pesa or card. */
 export default function PayPage() {
   const { token } = useParams<{ token: string }>();
-  // back from Paystack: ?payment=<id>
+  // back from the card page: ?payment=<id>
   const [returned] = useState(() => (typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("payment")));
   const [paymentId, setPaymentId] = useState<string | null>(returned);
   const link = useQuery({
@@ -61,7 +61,7 @@ function PayForm({ token, link: l, onStarted }: { token: string; link: PublicLin
       body: { method, payer_name: form.payer_name, phone: form.phone, email: form.email, quantity: qty, amount: unit === null ? form.amount : null, note: form.note },
     })),
     onSuccess: (r) => {
-      if (r.method === "card" && r.authorization_url) window.location.href = r.authorization_url;  // Paystack's page takes the card
+      if (r.method === "card" && r.authorization_url) window.location.href = r.authorization_url;  // the card company's page takes the card
       else onStarted(r.id);
     },
   });
@@ -113,7 +113,7 @@ function PayForm({ token, link: l, onStarted }: { token: string; link: PublicLin
         <Button type="submit" className="w-full justify-center" loading={pay.isPending} disabled={total <= 0}>
           Pay {l.currency} {fmt(method === "mpesa" && unit !== null ? Math.ceil(total) : total)} {method === "mpesa" ? "with M-Pesa" : "by card"}
         </Button>
-        {method === "card" && <p className="text-center text-xs text-stone-500">You enter your card on Paystack&apos;s secure page.</p>}
+        {method === "card" && <p className="text-center text-xs text-stone-500">You enter your card on the card company&apos;s secure page.</p>}
       </form>
     </Card>
   );

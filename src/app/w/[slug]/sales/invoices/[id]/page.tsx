@@ -113,13 +113,13 @@ export default function InvoicePage() {
           {inv.group_id && <> · in <Link href={`/w/${slug}/sales/invoice-groups/${inv.group_id}`} className="text-brand-700 hover:underline">{inv.group_name}</Link></>}</>}
         guide="invoices"
         actions={
-          <div className="flex flex-wrap gap-2">
-            {inv.status === "draft" && can("invoices.issue") && <Button loading={issue.isPending} onClick={() => issue.mutate()}>Issue invoice</Button>}
-            {open && can("payments.create") && <Button onClick={openPayment}>Record payment</Button>}
-            {!debit && <SendToInbox kind="invoice" id={inv.id} disabled={!issued} />}
-            <ActionMenu actions={[
+          <SendToInbox kind="invoice" id={inv.id} disabled={!issued || debit}>
+            {(inbox) => <ActionMenu label="Actions" primary actions={[
+              { label: "Issue invoice", onClick: () => issue.mutate(), hidden: !(inv.status === "draft" && can("invoices.issue")) },
+              { label: "Record payment", onClick: openPayment, hidden: !(open && can("payments.create")) },
               { label: "Download PDF", onClick: () => openPdf(slug, "invoice", inv.id), hidden: !context.pdf_enabled || inv.status === "draft" },
               { label: "Edit", onClick: () => setEditing(true), hidden: !(inv.status === "draft" && can("invoices.create")) },
+              inbox,
               { label: "Send by email", onClick: () => setEmailing(true), hidden: !(issued && can("invoices.create")) },
               { label: inv.group_id ? "Move to another group" : "Add to a group", onClick: () => setGrouping(true), hidden: !(inv.status !== "void" && can("invoices.create")) },
               { label: "Print or save as PDF", href: `/w/${slug}/sales/invoices/${inv.id}/print`, hidden: inv.status === "draft" },
@@ -131,8 +131,8 @@ export default function InvoicePage() {
               { label: "Delivery note", href: `/w/${slug}/sales/delivery-notes/new?invoice=${inv.id}`, hidden: !(issued && can("deliverynotes.manage")) },
               { label: "Void invoice", danger: true, onClick: () => { voidIt.reset(); setVoiding(true); }, hidden: !(open && can("invoices.void") && Number(inv.amount_paid) === 0) },
               { label: "Delete draft", danger: true, onClick: () => { void ask("Delete this draft?").then((ok) => { if (ok) remove.mutate(); }); }, hidden: !(inv.status === "draft" && can("invoices.create")) },
-            ]} />
-          </div>
+            ]} />}
+          </SendToInbox>
         }
       />
       {inv.needs_details && inv.status !== "void" && <DetailsToAdd kind="invoice" doc={inv as never} canEdit={can("invoices.create")} />}

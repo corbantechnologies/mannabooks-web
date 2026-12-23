@@ -552,6 +552,23 @@ export interface paths {
         patch: operations["platform_addons_partial_update"];
         trace?: never;
     };
+    "/api/v1/platform/analytics/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Sign-ups, activity, payments and what businesses use. */
+        get: operations["platform_analytics_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/businesses/": {
         parameters: {
             query?: never;
@@ -1234,6 +1251,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/store/{slug}/orders/{token}/card/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Pay for an order by card: the gateway's page to send the customer to. */
+        post: operations["store_orders_card_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/store/{slug}/orders/{token}/pay/": {
         parameters: {
             query?: never;
@@ -1244,6 +1278,23 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["store_orders_pay_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/{slug}/promo/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description What a code takes off this basket. Checked again when the order is placed. */
+        post: operations["store_promo_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1657,6 +1708,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/assets/checklists/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Checklists for services, inspections and repairs. A job gets its own copy. */
+        get: operations["w_assets_checklists_list"];
+        put?: never;
+        /** @description Checklists for services, inspections and repairs. A job gets its own copy. */
+        post: operations["w_assets_checklists_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/assets/checklists/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        get: operations["w_assets_checklists_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        delete: operations["w_assets_checklists_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        patch: operations["w_assets_checklists_partial_update"];
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/assets/jobs/": {
         parameters: {
             query?: never;
@@ -1722,6 +1828,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/assets/jobs/{id}/checklist/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Tick the job's checklist (send every step), or start it from one of your checklists. */
+        patch: operations["w_assets_jobs_checklist_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/assets/jobs/{id}/parts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description A spare part from stock onto the job, at its average cost. */
+        post: operations["w_assets_jobs_parts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/assets/jobs/{id}/parts/{row}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Something on a job; each answers with the whole job. */
+        delete: operations["w_assets_jobs_parts_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/assets/jobs/{id}/step/": {
         parameters: {
             query?: never;
@@ -1734,6 +1891,40 @@ export interface paths {
         /** @description POST {step: send | done | cancel | reopen, date, expected_back, contractor_id, actual_cost, outcome, condition_after}. */
         post: operations["w_assets_jobs_step_create"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/assets/jobs/{id}/time/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Your own technician's hours on a job. */
+        post: operations["w_assets_jobs_time_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/assets/jobs/{id}/time/{row}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Something on a job; each answers with the whole job. */
+        delete: operations["w_assets_jobs_time_destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3104,7 +3295,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Check the secret key with Paystack. */
+        /** @description Check the keys with the gateway (for Pesapal, this also registers where it reports payments). */
         post: operations["w_cards_connection_test_create"];
         delete?: never;
         options?: never;
@@ -3402,6 +3593,23 @@ export interface paths {
         get: operations["w_cost_centers_summary_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/cost-centers/bulk/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Anyone in the workspace can read cost centres (documents pick them); budgets.manage changes them. */
+        post: operations["w_cost_centers_bulk_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4156,6 +4364,29 @@ export interface paths {
          *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_departments_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/departments/bulk/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        post: operations["w_departments_bulk_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/w/{workspace}/departments/groups/": {
@@ -4929,6 +5160,26 @@ export interface paths {
         get: operations["w_employees_profile_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/employees/bulk/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description `employees.view` sees everyone; `employees.view_own` (Self-service) sees only their own record.
+         *     Changes need `employees.manage`.
+         */
+        post: operations["w_employees_bulk_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6765,6 +7016,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/journals/recurring/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Journals that repeat. A start date of today or earlier raises the first entries now. */
+        get: operations["w_journals_recurring_list"];
+        put?: never;
+        /** @description Journals that repeat. A start date of today or earlier raises the first entries now. */
+        post: operations["w_journals_recurring_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/journals/recurring/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Deleting one keeps the entries it raised. */
+        get: operations["w_journals_recurring_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description Deleting one keeps the entries it raised. */
+        delete: operations["w_journals_recurring_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Deleting one keeps the entries it raised. */
+        patch: operations["w_journals_recurring_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/journals/recurring/{id}/action/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        post: operations["w_journals_recurring_action_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/leads/": {
         parameters: {
             query?: never;
@@ -7003,6 +7314,29 @@ export interface paths {
         get: operations["w_ledger_accounts_ledger_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/ledger-accounts/bulk/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        post: operations["w_ledger_accounts_bulk_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7518,6 +7852,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/online-orders/promo-codes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Promo codes for the online shop, with how often each was used. */
+        get: operations["w_online_orders_promo_codes_list"];
+        put?: never;
+        /** @description Promo codes for the online shop, with how often each was used. */
+        post: operations["w_online_orders_promo_codes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/online-orders/promo-codes/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Deleting a code keeps the orders that used it, and their discounts. */
+        get: operations["w_online_orders_promo_codes_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description Deleting a code keeps the orders that used it, and their discounts. */
+        delete: operations["w_online_orders_promo_codes_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Deleting a code keeps the orders that used it, and their discounts. */
+        patch: operations["w_online_orders_promo_codes_partial_update"];
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/opening-balances/": {
         parameters: {
             query?: never;
@@ -7764,6 +8135,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/owners/interest/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description A month's interest on everyone's loans, worked out from each day's balance; POST adds it to the loans. */
+        get: operations["w_owners_interest_list"];
+        put?: never;
+        /** @description A month's interest on everyone's loans, worked out from each day's balance; POST adds it to the loans. */
+        post: operations["w_owners_interest_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/owners/logins/": {
         parameters: {
             query?: never;
@@ -7810,6 +8199,148 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/owners/shares/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The register of members on a date (today when none). */
+        get: operations["w_owners_shares_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/owners/shares/bring-in/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put the shares issued before the register existed into it. */
+        post: operations["w_owners_shares_bring_in_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/owners/shares/classes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        get: operations["w_owners_shares_classes_list"];
+        put?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        post: operations["w_owners_shares_classes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/owners/shares/classes/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        get: operations["w_owners_shares_classes_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        delete: operations["w_owners_shares_classes_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        patch: operations["w_owners_shares_classes_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/owners/shares/movements/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Every movement in the register. POST records one: shares issued without money recorded here, a transfer, or shares cancelled. */
+        get: operations["w_owners_shares_movements_list"];
+        put?: never;
+        /** @description Every movement in the register. POST records one: shares issued without money recorded here, a transfer, or shares cancelled. */
+        post: operations["w_owners_shares_movements_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/owners/shares/movements/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        delete: operations["w_owners_shares_movements_destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -8206,6 +8737,41 @@ export interface paths {
         put?: never;
         /** @description Money already received from customers, in bulk: each sale becomes a paid invoice (not sent to eTIMS), marked details to add. */
         post: operations["w_payments_bulk_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/payments/bulk/check/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Which of these rows look recorded already (the same reference and amount, or the same person, day and amount). */
+        post: operations["w_payments_bulk_check_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/payments/bulk/file/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description POST a file: its columns and rows, to map and check on the page. Nothing is saved. GET: a template to fill in. */
+        get: operations["w_payments_bulk_file_retrieve"];
+        put?: never;
+        /** @description POST a file: its columns and rows, to map and check on the page. Nothing is saved. GET: a template to fill in. */
+        post: operations["w_payments_bulk_file_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -12485,6 +13051,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/supplier-payments/bulk/check/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Which of these rows look recorded already (the same reference and amount, or the same person, day and amount). */
+        post: operations["w_supplier_payments_bulk_check_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/supplier-payments/bulk/file/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description POST a file: its columns and rows, to map and check on the page. Nothing is saved. GET: a template to fill in. */
+        get: operations["w_supplier_payments_bulk_file_retrieve"];
+        put?: never;
+        /** @description POST a file: its columns and rows, to map and check on the page. Nothing is saved. GET: a template to fill in. */
+        post: operations["w_supplier_payments_bulk_file_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/suppliers/": {
         parameters: {
             query?: never;
@@ -13622,6 +14223,14 @@ export interface components {
          * @enum {string}
          */
         ActionActionEnum: "finish" | "sign" | "send_back" | "new_version" | "cancel";
+        /**
+         * @description * `pause` - pause
+         *     * `resume` - resume
+         *     * `end` - end
+         *     * `run` - run
+         * @enum {string}
+         */
+        ActionFdcEnum: "pause" | "resume" | "end" | "run";
         ActionRequest: {
             action: components["schemas"]["ActionActionEnum"];
             /** @default  */
@@ -13952,6 +14561,67 @@ export interface components {
             /** Format: decimal */
             amount: string;
         };
+        Analytics: {
+            /** @description The days the features list covers */
+            days: number;
+            businesses: number;
+            active_7: number;
+            active_30: number;
+            paying: number;
+            /** Format: decimal */
+            paying_percent: string;
+            /** Format: decimal */
+            mrr: string;
+            months: components["schemas"]["AnalyticsMonth"][];
+            funnel: components["schemas"]["AnalyticsStep"][];
+            plans: components["schemas"]["AnalyticsPlan"][];
+            features: components["schemas"]["AnalyticsFeature"][];
+            addons: components["schemas"]["AnalyticsAddOn"][];
+            /** @description Paying, but nothing done in 30 days */
+            quiet_payers: components["schemas"]["AnalyticsQuiet"][];
+        };
+        AnalyticsAddOn: {
+            key: string;
+            label: string;
+            on: number;
+            how: components["schemas"]["AnalyticsAddOnStatus"][];
+        };
+        AnalyticsAddOnStatus: {
+            status: string;
+            businesses: number;
+        };
+        AnalyticsFeature: {
+            label: string;
+            businesses: number;
+            records: number;
+        };
+        AnalyticsMonth: {
+            /** Format: date */
+            month: string;
+            signed_up: number;
+            /** @description Of those, used in the last 30 days */
+            still_active: number;
+            /** @description Of those, paying now */
+            now_paying: number;
+            /** @description Businesses that did something that month */
+            businesses_active: number;
+            /** Format: decimal */
+            collected: string;
+        };
+        AnalyticsPlan: {
+            plan: string;
+            status: string;
+            businesses: number;
+        };
+        AnalyticsQuiet: {
+            slug: string;
+            name: string;
+            plan: string;
+        };
+        AnalyticsStep: {
+            label: string;
+            businesses: number;
+        };
         Application: {
             /** Format: uuid */
             readonly id: string;
@@ -14281,6 +14951,28 @@ export interface components {
             account: string;
             below_threshold: boolean;
         };
+        AssetChecklist: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            /** @description repair, service, inspection or upgrade; blank: any job */
+            kind?: string;
+            steps: string[];
+            /** @description A job can't be marked done until every step is ticked */
+            must_finish?: boolean;
+            is_active?: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        AssetChecklistRequest: {
+            name: string;
+            /** @description repair, service, inspection or upgrade; blank: any job */
+            kind?: string;
+            steps: string[];
+            /** @description A job can't be marked done until every step is ticked */
+            must_finish?: boolean;
+            is_active?: boolean;
+        };
         /**
          * @description * `bill` - bill
          *     * `expense` - expense
@@ -14354,6 +15046,26 @@ export interface components {
             outcome?: string;
             condition_after?: components["schemas"]["ConditionAfterEnum"] | components["schemas"]["BlankEnum"];
             readonly days_away: number | null;
+            /** Format: uuid */
+            technician_id?: string | null;
+            readonly technician_name: string;
+            readonly checklist_name: string;
+            readonly checklist: components["schemas"]["AssetJobStepLine"][];
+            /** @description Every step must be ticked before the job is done */
+            readonly checklist_required: boolean;
+            readonly times: components["schemas"]["AssetJobTime"][];
+            readonly parts: components["schemas"]["AssetJobPart"][];
+            /** Format: decimal */
+            readonly labour_hours: string;
+            /** Format: decimal */
+            readonly labour_cost: string;
+            /** Format: decimal */
+            readonly parts_cost: string;
+            /**
+             * Format: decimal
+             * @description Contractor, your technicians' time and parts from stock
+             */
+            readonly total_cost: string;
             /** Format: date-time */
             readonly created_at: string;
         };
@@ -14365,6 +15077,35 @@ export interface components {
          * @enum {string}
          */
         AssetJobKindEnum: "repair" | "service" | "inspection" | "upgrade";
+        AssetJobPart: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            product_id: string;
+            readonly product_name: string;
+            readonly unit: string;
+            /** Format: uuid */
+            warehouse_id?: string | null;
+            readonly warehouse_name: string;
+            /** Format: date */
+            used_on?: string;
+            /** Format: decimal */
+            quantity: string;
+            /** Format: decimal */
+            readonly unit_cost: string;
+            /** Format: decimal */
+            readonly value: string;
+        };
+        AssetJobPartRequest: {
+            /** Format: uuid */
+            product_id: string;
+            /** Format: uuid */
+            warehouse_id?: string | null;
+            /** Format: date */
+            used_on?: string;
+            /** Format: decimal */
+            quantity: string;
+        };
         AssetJobRequest: {
             /** Format: uuid */
             asset_id: string;
@@ -14396,6 +15137,10 @@ export interface components {
             /** @description What was done, parts replaced */
             outcome?: string;
             condition_after?: components["schemas"]["ConditionAfterEnum"] | components["schemas"]["BlankEnum"];
+            /** Format: uuid */
+            technician_id?: string | null;
+            /** Format: uuid */
+            checklist_id?: string | null;
         };
         /**
          * @description * `reported` - Reported
@@ -14405,6 +15150,19 @@ export interface components {
          * @enum {string}
          */
         AssetJobStatusEnum: "reported" | "sent" | "done" | "cancelled";
+        AssetJobStepLine: {
+            text: string;
+            /** @default false */
+            done: boolean;
+            readonly by: string;
+            /** Format: date */
+            readonly on: string | null;
+        };
+        AssetJobStepLineRequest: {
+            text: string;
+            /** @default false */
+            done: boolean;
+        };
         AssetJobStepRequest: {
             step: components["schemas"]["StepEnum"];
             /** Format: date */
@@ -14417,6 +15175,39 @@ export interface components {
             actual_cost?: string;
             outcome?: string;
             condition_after?: components["schemas"]["ConditionAfterEnum"] | components["schemas"]["BlankEnum"];
+        };
+        AssetJobTime: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            employee_id: string;
+            readonly employee_name: string;
+            /** Format: date */
+            worked_on?: string;
+            /** Format: decimal */
+            hours: string;
+            /**
+             * Format: decimal
+             * @description Blank: the rate in the asset settings
+             */
+            hourly_cost?: string;
+            /** Format: decimal */
+            readonly cost: string;
+            note?: string;
+        };
+        AssetJobTimeRequest: {
+            /** Format: uuid */
+            employee_id: string;
+            /** Format: date */
+            worked_on?: string;
+            /** Format: decimal */
+            hours: string;
+            /**
+             * Format: decimal
+             * @description Blank: the rate in the asset settings
+             */
+            hourly_cost?: string;
+            note?: string;
         };
         AssetLocation: {
             /** Format: uuid */
@@ -14476,6 +15267,11 @@ export interface components {
             capitalise_from?: string;
             /** Format: uuid */
             repairs_account_id?: string | null;
+            /**
+             * Format: decimal
+             * @description What an hour of your own technician's time costs, filled in on jobs; it can be changed on each entry
+             */
+            technician_hourly_cost?: string;
             /** @description Default reminder for new maintenance plans */
             maintenance_remind_days?: number;
             /** @description Remind this many days before a warranty or insurance ends */
@@ -14557,7 +15353,7 @@ export interface components {
             readonly document_type: string;
             /** Format: uuid */
             readonly object_id: string;
-            kind?: components["schemas"]["KindA2fEnum"];
+            kind?: components["schemas"]["KindC33Enum"];
             readonly kind_label: string;
             readonly name: string;
             readonly size: number;
@@ -14576,10 +15372,11 @@ export interface components {
          *     * `expense` - expense
          *     * `journal` - journal
          *     * `register_item` - register_item
+         *     * `asset_job` - asset_job
          *     * `score_stage` - score_stage
          * @enum {string}
          */
-        AttachmentUploadDocumentTypeEnum: "invoice" | "payment" | "bill" | "payment_voucher" | "supplier_payment" | "expense" | "journal" | "register_item" | "score_stage";
+        AttachmentUploadDocumentTypeEnum: "invoice" | "payment" | "bill" | "payment_voucher" | "supplier_payment" | "expense" | "journal" | "register_item" | "asset_job" | "score_stage";
         AttachmentUploadRequest: {
             document_type: components["schemas"]["AttachmentUploadDocumentTypeEnum"];
             /** Format: uuid */
@@ -14587,7 +15384,7 @@ export interface components {
             /** Format: binary */
             file: string;
             /** @default other */
-            kind: components["schemas"]["KindA2fEnum"];
+            kind: components["schemas"]["KindC33Enum"];
             /**
              * @description Send it with the document when it is emailed to the customer
              * @default false
@@ -15787,6 +16584,36 @@ export interface components {
             income: components["schemas"]["BudgetTotals"];
             expense: components["schemas"]["BudgetTotals"];
         };
+        BulkCheckRequest: {
+            rows: components["schemas"]["BulkCheckRowRequest"][];
+        };
+        BulkCheckRowRequest: {
+            /** Format: date */
+            date: string;
+            /** Format: decimal */
+            amount: string;
+            /** @default  */
+            reference: string;
+            /** @default  */
+            name: string;
+        };
+        BulkFile: {
+            readonly headers: string[];
+            readonly rows: string[][];
+        };
+        BulkFileRequest: {
+            /**
+             * Format: binary
+             * @description CSV or Excel (.xlsx), up to 5 MB and 1,000 rows
+             */
+            file: string;
+        };
+        BulkRepeat: {
+            /** @description Which row, from 0 */
+            index: number;
+            /** @description The payment that looks the same */
+            number: string;
+        };
         BulkResult: {
             kind: string;
             /** Format: uuid */
@@ -16004,8 +16831,11 @@ export interface components {
             /** Format: uuid */
             readonly id: string;
             provider?: components["schemas"]["ProviderEnum"];
+            /** @description Pesapal: the consumer key */
             public_key?: string;
             readonly has_secret_key: boolean;
+            /** @description Pesapal: use its test system. Paystack's keys say which they are */
+            test_mode?: boolean;
             readonly is_test: boolean;
             readonly webhook_url: string | null;
             /** Format: uuid */
@@ -16026,9 +16856,12 @@ export interface components {
         };
         CardConnectionRequest: {
             provider?: components["schemas"]["ProviderEnum"];
+            /** @description Pesapal: the consumer key */
             public_key?: string;
-            /** @description Paystack secret key (sk_test_... or sk_live_...) */
+            /** @description Paystack: the secret key (sk_test_... or sk_live_...). Pesapal: the consumer secret */
             secret_key?: string;
+            /** @description Pesapal: use its test system. Paystack's keys say which they are */
+            test_mode?: boolean;
             /** Format: uuid */
             deposit_account_id?: string | null;
             /**
@@ -16039,6 +16872,17 @@ export interface components {
             /** @description Record a payout in the bank by itself when it matches its card payments exactly. Off: finance records each one after checking it */
             auto_record_payouts?: boolean;
             is_active?: boolean;
+        };
+        CardPage: {
+            /**
+             * Format: uri
+             * @description Send the customer here to pay
+             */
+            readonly authorization_url: string;
+        };
+        CardPageRequest: {
+            /** @description Needed when the order has none */
+            email?: string;
         };
         CardPayout: {
             /** Format: uuid */
@@ -16122,6 +16966,9 @@ export interface components {
         CardTransaction: {
             /** Format: uuid */
             readonly id: string;
+            readonly provider: string;
+            /** @description Blank: an invoice. payment_link: a payment link. online_order: the shop */
+            readonly source: string;
             readonly reference: string;
             /** Format: uuid */
             readonly invoice: string | null;
@@ -16797,6 +17644,10 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        CostCenterBulkRequest: {
+            /** @description Up to 100 new cost centres; saved together or not at all */
+            rows: components["schemas"]["CostCenterRequest"][];
+        };
         /** @description For a ModelSerializer with a `code` field: a blank code gets the next one from the `code_key` sequence. */
         CostCenterRequest: {
             /** @description Blank: numbered for you (CC-001) */
@@ -17318,6 +18169,10 @@ export interface components {
             employee_ids?: string[];
             /** Format: date-time */
             readonly created_at: string;
+        };
+        DepartmentBulkRequest: {
+            /** @description Up to 100 new departments; saved together or not at all */
+            rows: components["schemas"]["DepartmentRequest"][];
         };
         DepartmentCounts: {
             total: number;
@@ -17866,6 +18721,10 @@ export interface components {
             deduct_shif?: boolean;
             /** @description Deduct the Housing Levy (employee and employer) */
             deduct_housing_levy?: boolean;
+        };
+        EmployeeBulkRequest: {
+            /** @description Up to 100 new employees; saved together or not at all */
+            rows: components["schemas"]["EmployeeRequest"][];
         };
         /** @description Give an employee a login: an invitation to their email, with the Self-service role by default. */
         EmployeeInviteRequest: {
@@ -18710,6 +19569,14 @@ export interface components {
          * @enum {string}
          */
         FrameRateEnum: "23.976" | "24" | "25" | "29.97" | "30";
+        /**
+         * @description * `weekly` - Weekly
+         *     * `monthly` - Monthly
+         *     * `quarterly` - Every 3 months
+         *     * `yearly` - Yearly
+         * @enum {string}
+         */
+        FrequencyB5aEnum: "weekly" | "monthly" | "quarterly" | "yearly";
         /**
          * @description * `pickup` - Pickup
          *     * `delivery` - Delivery
@@ -19563,6 +20430,39 @@ export interface components {
         IntercompanyVoidRequest: {
             reason: string;
         };
+        InterestPostRequest: {
+            /**
+             * Format: date
+             * @description Any day in the month
+             */
+            month: string;
+            /** @description Only these people; blank: everyone */
+            owner_ids?: string[];
+        };
+        InterestRow: {
+            /** Format: uuid */
+            owner_id: string;
+            owner_name: string;
+            /** @description interest_owed: the business owes them; interest_due: they owe the business */
+            kind: string;
+            readonly kind_label: string;
+            /** Format: decimal */
+            rate: string;
+            /** Format: decimal */
+            average_balance: string;
+            /** Format: decimal */
+            interest: string;
+            /** Format: decimal */
+            tax_withheld: string;
+            /**
+             * Format: decimal
+             * @description Added to the loan
+             */
+            net: string;
+            posted_number?: string | null;
+            /** Format: decimal */
+            posted_amount?: string | null;
+        };
         Invitation: {
             /** Format: uuid */
             readonly id: string;
@@ -19985,10 +20885,12 @@ export interface components {
          *     * `delivery` - Proof of delivery
          *     * `contract` - Contract
          *     * `withholding` - Withholding certificate
+         *     * `photo` - Photo
+         *     * `report` - Service report
          *     * `other` - Other
          * @enum {string}
          */
-        KindA2fEnum: "etims" | "supplier_invoice" | "receipt" | "payment_proof" | "lpo" | "delivery" | "contract" | "withholding" | "other";
+        KindC33Enum: "etims" | "supplier_invoice" | "receipt" | "payment_proof" | "lpo" | "delivery" | "contract" | "withholding" | "photo" | "report" | "other";
         /**
          * @description * `contract` - Contract
          *     * `agreement` - Agreement
@@ -20216,6 +21118,10 @@ export interface components {
             readonly credit_total: string;
             /** @description On the account's normal side: positive is normal. */
             readonly balance: string;
+        };
+        LedgerAccountBulkRequest: {
+            /** @description Up to 100 new accounts; saved together or not at all */
+            rows: components["schemas"]["LedgerAccountRequest"][];
         };
         LedgerAccountRequest: {
             code: string;
@@ -20526,6 +21432,12 @@ export interface components {
             /** Format: uuid */
             contractor_id?: string | null;
             readonly contractor_name: string;
+            /** Format: uuid */
+            technician_id?: string | null;
+            readonly technician_name: string;
+            /** Format: uuid */
+            checklist_id?: string | null;
+            readonly checklist_name: string;
             /** Format: decimal */
             estimated_cost?: string;
             remind_days?: number;
@@ -20548,6 +21460,10 @@ export interface components {
             next_due: string;
             /** Format: uuid */
             contractor_id?: string | null;
+            /** Format: uuid */
+            technician_id?: string | null;
+            /** Format: uuid */
+            checklist_id?: string | null;
             /** Format: decimal */
             estimated_cost?: string;
             remind_days?: number;
@@ -21211,6 +22127,8 @@ export interface components {
             store_delivery_fee?: string;
             /** @description Let customers pay when they collect or receive the order */
             store_pay_on_delivery?: boolean;
+            /** @description Let customers pay by card when they order, once card payments are switched on */
+            store_card_payments?: boolean;
             /** @description Standard terms by document: {"invoice": "...", "quotation": "...", ...} */
             document_terms?: unknown;
             /** Format: uuid */
@@ -21262,12 +22180,22 @@ export interface components {
             readonly subtotal: string;
             /** Format: decimal */
             readonly delivery_fee: string;
+            /**
+             * Format: decimal
+             * @description Taken off the items by the promo code, VAT included
+             */
+            readonly discount: string;
+            /** @description As the customer typed it, kept if the code is deleted */
+            readonly promo_code: string;
             /** Format: decimal */
             readonly total: string;
             readonly status: components["schemas"]["OnlineOrderStatusEnum"];
             readonly payment_method: components["schemas"]["OnlinePaymentMethodEnum"];
             readonly payment_status: string;
+            /** @description mpesa or card; blank when not paid online */
+            readonly paid_by: string;
             readonly mpesa_receipt: string;
+            readonly card_reference: string;
             /** Format: uuid */
             readonly receipt_id: string | null;
             readonly receipt_number: string;
@@ -21301,6 +22229,11 @@ export interface components {
             /** Format: uuid */
             deposit_account_id?: string | null;
             reason?: string;
+            /**
+             * @description Cancel a paid order: the customer has been given their money back
+             * @default false
+             */
+            refunded: boolean;
         };
         OnlineOrderLine: {
             product_id: string;
@@ -21322,10 +22255,11 @@ export interface components {
         OnlineOrderStatusEnum: "new" | "confirmed" | "ready" | "completed" | "cancelled";
         /**
          * @description * `mpesa` - M-Pesa now
+         *     * `card` - Card now
          *     * `on_delivery` - Pay on pickup or delivery
          * @enum {string}
          */
-        OnlinePaymentMethodEnum: "mpesa" | "on_delivery";
+        OnlinePaymentMethodEnum: "mpesa" | "card" | "on_delivery";
         /**
          * @description * `open` - Open
          *     * `closed` - Closed
@@ -21559,6 +22493,25 @@ export interface components {
              */
             membership_id?: string | null;
             readonly membership_name: string;
+            /**
+             * Format: decimal
+             * @description % a year the business pays on what it owes them
+             */
+            loan_rate?: string;
+            /**
+             * Format: decimal
+             * @description % a year they pay on what they owe the business
+             */
+            lent_rate?: string;
+            /**
+             * Format: decimal
+             * @description Withholding tax kept back from the interest the business pays them, in %
+             */
+            interest_tax_percent?: string;
+            /** @description Interest is also charged on interest not yet paid */
+            interest_compounds?: boolean;
+            /** @description Post each month's interest by itself on the 1st of the next month */
+            interest_auto?: boolean;
             /** Format: date-time */
             readonly created_at: string;
         };
@@ -21614,6 +22567,25 @@ export interface components {
              * @description Their MannaBooks login, if any
              */
             membership_id?: string | null;
+            /**
+             * Format: decimal
+             * @description % a year the business pays on what it owes them
+             */
+            loan_rate?: string;
+            /**
+             * Format: decimal
+             * @description % a year they pay on what they owe the business
+             */
+            lent_rate?: string;
+            /**
+             * Format: decimal
+             * @description Withholding tax kept back from the interest the business pays them, in %
+             */
+            interest_tax_percent?: string;
+            /** @description Interest is also charged on interest not yet paid */
+            interest_compounds?: boolean;
+            /** @description Post each month's interest by itself on the 1st of the next month */
+            interest_auto?: boolean;
         };
         OwnerStatement: {
             owner: components["schemas"]["Owner"];
@@ -21670,6 +22642,25 @@ export interface components {
              */
             membership_id?: string | null;
             readonly membership_name: string;
+            /**
+             * Format: decimal
+             * @description % a year the business pays on what it owes them
+             */
+            loan_rate?: string;
+            /**
+             * Format: decimal
+             * @description % a year they pay on what they owe the business
+             */
+            lent_rate?: string;
+            /**
+             * Format: decimal
+             * @description Withholding tax kept back from the interest the business pays them, in %
+             */
+            interest_tax_percent?: string;
+            /** @description Interest is also charged on interest not yet paid */
+            interest_compounds?: boolean;
+            /** @description Post each month's interest by itself on the 1st of the next month */
+            interest_auto?: boolean;
             /** Format: date-time */
             readonly created_at: string;
             readonly balances: components["schemas"]["OwnerBalances"];
@@ -21718,6 +22709,16 @@ export interface components {
              * @description A loan: when it is to be repaid, if agreed
              */
             repay_by?: string | null;
+            /**
+             * Format: decimal
+             * @description Interest: the withholding tax kept back (the amount is after it)
+             */
+            readonly tax_withheld: string;
+            /**
+             * Format: date
+             * @description Interest: the first day of the month it is for
+             */
+            readonly interest_month: string | null;
             reference?: string;
             notes?: string;
             readonly money_in: boolean;
@@ -21733,6 +22734,7 @@ export interface components {
              * @description A foreign bank account: the rate the bank gave; blank uses the day's rate
              */
             exchange_rate?: string | null;
+            /** @default posted */
             readonly status: components["schemas"]["PaymentStatusEnum"];
             /** Format: date-time */
             readonly created_at: string;
@@ -21749,10 +22751,12 @@ export interface components {
          *     * `loan_out` - Lent to them by the business
          *     * `loan_out_repaid` - Loan repaid by them
          *     * `drawings` - Drawings
+         *     * `interest_owed` - Interest on their loan
+         *     * `interest_due` - Interest on what they owe
          *     * `opening` - Balance brought forward
          * @enum {string}
          */
-        OwnerTransactionKindEnum: "capital" | "shares" | "loan_in" | "loan_in_repaid" | "loan_out" | "loan_out_repaid" | "drawings" | "opening";
+        OwnerTransactionKindEnum: "capital" | "shares" | "loan_in" | "loan_in_repaid" | "loan_out" | "loan_out_repaid" | "drawings" | "interest_owed" | "interest_due" | "opening";
         OwnerTransactionRequest: {
             /** Format: uuid */
             owner_id: string;
@@ -21783,6 +22787,13 @@ export interface components {
              * @description Shares issued: the part paid above the shares' face value
              */
             share_premium?: string;
+            /**
+             * Format: uuid
+             * @description Shares issued: which class; blank uses the first one
+             */
+            share_class_id?: string | null;
+            /** @description Shares issued: the certificate number */
+            certificate?: string;
             /**
              * Format: date
              * @description A loan: when it is to be repaid, if agreed
@@ -22986,6 +23997,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["RecurringInvoice"][];
         };
+        PaginatedRecurringJournalList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["RecurringJournal"][];
+        };
         PaginatedReminderLogList: {
             /** @example 123 */
             count: number;
@@ -23506,6 +24532,21 @@ export interface components {
             is_preferred?: boolean;
             notes?: string;
         };
+        PatchedAssetChecklistRequest: {
+            name?: string;
+            /** @description repair, service, inspection or upgrade; blank: any job */
+            kind?: string;
+            steps?: string[];
+            /** @description A job can't be marked done until every step is ticked */
+            must_finish?: boolean;
+            is_active?: boolean;
+        };
+        /** @description Tick, add or reword steps; or start from one of your checklists (replaces what is there). */
+        PatchedAssetJobChecklistRequest: {
+            steps?: components["schemas"]["AssetJobStepLineRequest"][];
+            /** Format: uuid */
+            checklist_id?: string;
+        };
         PatchedAssetJobRequest: {
             /** Format: uuid */
             asset_id?: string;
@@ -23537,6 +24578,10 @@ export interface components {
             /** @description What was done, parts replaced */
             outcome?: string;
             condition_after?: components["schemas"]["ConditionAfterEnum"] | components["schemas"]["BlankEnum"];
+            /** Format: uuid */
+            technician_id?: string | null;
+            /** Format: uuid */
+            checklist_id?: string | null;
         };
         PatchedAssetLocationRequest: {
             name?: string;
@@ -23560,6 +24605,11 @@ export interface components {
             capitalise_from?: string;
             /** Format: uuid */
             repairs_account_id?: string | null;
+            /**
+             * Format: decimal
+             * @description What an hour of your own technician's time costs, filled in on jobs; it can be changed on each entry
+             */
+            technician_hourly_cost?: string;
             /** @description Default reminder for new maintenance plans */
             maintenance_remind_days?: number;
             /** @description Remind this many days before a warranty or insurance ends */
@@ -23568,7 +24618,7 @@ export interface components {
             tax_classes?: unknown;
         };
         PatchedAttachmentRequest: {
-            kind?: components["schemas"]["KindA2fEnum"];
+            kind?: components["schemas"]["KindC33Enum"];
             /** @description Sent with the document when it is emailed to the customer */
             for_customer?: boolean;
         };
@@ -24382,6 +25432,10 @@ export interface components {
             next_due?: string;
             /** Format: uuid */
             contractor_id?: string | null;
+            /** Format: uuid */
+            technician_id?: string | null;
+            /** Format: uuid */
+            checklist_id?: string | null;
             /** Format: decimal */
             estimated_cost?: string;
             remind_days?: number;
@@ -24440,6 +25494,25 @@ export interface components {
              * @description Their MannaBooks login, if any
              */
             membership_id?: string | null;
+            /**
+             * Format: decimal
+             * @description % a year the business pays on what it owes them
+             */
+            loan_rate?: string;
+            /**
+             * Format: decimal
+             * @description % a year they pay on what they owe the business
+             */
+            lent_rate?: string;
+            /**
+             * Format: decimal
+             * @description Withholding tax kept back from the interest the business pays them, in %
+             */
+            interest_tax_percent?: string;
+            /** @description Interest is also charged on interest not yet paid */
+            interest_compounds?: boolean;
+            /** @description Post each month's interest by itself on the 1st of the next month */
+            interest_auto?: boolean;
         };
         PatchedPaymentLinkRequest: {
             title?: string;
@@ -24749,6 +25822,31 @@ export interface components {
             cost_budget?: string;
             description?: string;
         };
+        PatchedPromoCodeRequest: {
+            /** @description Capitals and spaces don't matter to the customer */
+            code?: string;
+            /** @description For your team; customers don't see it */
+            description?: string;
+            /** Format: decimal */
+            percent?: string;
+            /** Format: decimal */
+            amount?: string;
+            free_delivery?: boolean;
+            /**
+             * Format: decimal
+             * @description Items must come to at least this (VAT included, before delivery)
+             */
+            minimum_order?: string;
+            /** Format: date */
+            starts_on?: string | null;
+            /** Format: date */
+            ends_on?: string | null;
+            /** @description How many orders may use it; blank: no limit */
+            max_uses?: number | null;
+            /** @description Orders for each phone number; blank: no limit */
+            max_per_customer?: number | null;
+            is_active?: boolean;
+        };
         PatchedPurchaseOrderRequest: {
             /** Format: uuid */
             supplier_id?: string;
@@ -24813,7 +25911,7 @@ export interface components {
             name?: string;
             /** Format: uuid */
             customer_id?: string;
-            frequency?: components["schemas"]["RecurringInvoiceFrequencyEnum"];
+            frequency?: components["schemas"]["FrequencyB5aEnum"];
             /** Format: date */
             start_date?: string;
             /**
@@ -24831,6 +25929,27 @@ export interface components {
             project_id?: string | null;
             /** Format: uuid */
             cost_center_id?: string | null;
+        };
+        PatchedRecurringJournalRequest: {
+            name?: string;
+            /** @description On each entry; {month} becomes the month it is for */
+            description?: string;
+            reference?: string;
+            frequency?: components["schemas"]["FrequencyB5aEnum"];
+            /** Format: date */
+            start_date?: string;
+            /** @description Date each entry on the last day of its month */
+            month_end?: boolean;
+            /**
+             * Format: date
+             * @description Blank: until stopped
+             */
+            end_date?: string | null;
+            /** @description Post each entry; otherwise it waits as a draft */
+            auto_post?: boolean;
+            /** @description An accrual: reversed the day after each entry (posted entries only) */
+            reverse_next_day?: boolean;
+            lines?: components["schemas"]["RecurringJournalLineRequest"][];
         };
         PatchedRegisterItemInRequest: {
             name?: string;
@@ -25171,6 +26290,21 @@ export interface components {
             /** @description Day of the next month each monthly tax is due */
             due_days?: unknown;
         };
+        PatchedShareClassRequest: {
+            name?: string;
+            /**
+             * Format: decimal
+             * @description The face value of one share
+             */
+            nominal_value?: string;
+            /**
+             * Format: int64
+             * @description The most that may be issued; blank: no limit
+             */
+            authorised?: number | null;
+            has_votes?: boolean;
+            is_active?: boolean;
+        };
         PatchedSignatoryRequest: {
             /** Format: uuid */
             membership_id?: string;
@@ -25440,6 +26574,8 @@ export interface components {
             store_delivery_fee?: string;
             /** @description Let customers pay when they collect or receive the order */
             store_pay_on_delivery?: boolean;
+            /** @description Let customers pay by card when they order, once card payments are switched on */
+            store_card_payments?: boolean;
             /** @description Standard terms by document: {"invoice": "...", "quotation": "...", ...} */
             document_terms?: unknown;
         };
@@ -26185,7 +27321,53 @@ export interface components {
             address?: string;
             notes?: string;
             payment_method: components["schemas"]["OnlinePaymentMethodEnum"];
+            promo_code?: string;
             lines: components["schemas"]["PlaceLineRequest"][];
+        };
+        /** @description The answer to placing an order (only for the API's description: the view adds these two). */
+        PlacedOrder: {
+            readonly number: string;
+            /** @description The customer's private link to the order */
+            readonly token: string;
+            readonly shop_name: string;
+            readonly shop_phone: string;
+            readonly customer_name: string;
+            readonly phone: string;
+            readonly fulfilment: components["schemas"]["FulfilmentEnum"];
+            /** @description Where to deliver */
+            readonly address: string;
+            readonly lines: components["schemas"]["OnlineOrderLine"][];
+            /** Format: decimal */
+            readonly subtotal: string;
+            /** Format: decimal */
+            readonly delivery_fee: string;
+            /**
+             * Format: decimal
+             * @description Taken off the items by the promo code, VAT included
+             */
+            readonly discount: string;
+            /** @description As the customer typed it, kept if the code is deleted */
+            readonly promo_code: string;
+            /** Format: decimal */
+            readonly total: string;
+            readonly status: components["schemas"]["OnlineOrderStatusEnum"];
+            readonly payment_method: components["schemas"]["OnlinePaymentMethodEnum"];
+            readonly payment_status: string;
+            /** @description mpesa or card; blank when not paid online */
+            readonly paid_by: string;
+            /** @description Whether the card page needs to ask for one. */
+            readonly has_email: boolean;
+            readonly can_pay_by_card: boolean;
+            readonly cancel_reason: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /**
+             * Format: uri
+             * @description Paying by card: send the customer here
+             */
+            readonly card_url: string;
+            /** @description The order stands, but the payment couldn't be started */
+            readonly payment_error: string;
         };
         Places: {
             industry: string;
@@ -27663,11 +28845,89 @@ export interface components {
             by_account: components["schemas"]["ProjectLine"][];
             recent: components["schemas"]["ProjectRecent"][];
         };
+        PromoCheck: {
+            code: string;
+            /** Format: decimal */
+            readonly discount: string;
+            readonly free_delivery: boolean;
+        };
+        PromoCheckRequest: {
+            code: string;
+            /** Format: decimal */
+            subtotal: string;
+            phone?: string;
+        };
+        PromoCode: {
+            /** Format: uuid */
+            readonly id: string;
+            /** @description Capitals and spaces don't matter to the customer */
+            code: string;
+            /** @description For your team; customers don't see it */
+            description?: string;
+            /** Format: decimal */
+            percent?: string;
+            /** Format: decimal */
+            amount?: string;
+            free_delivery?: boolean;
+            /**
+             * Format: decimal
+             * @description Items must come to at least this (VAT included, before delivery)
+             */
+            minimum_order?: string;
+            /** Format: date */
+            starts_on?: string | null;
+            /** Format: date */
+            ends_on?: string | null;
+            /** @description How many orders may use it; blank: no limit */
+            max_uses?: number | null;
+            /** @description Orders for each phone number; blank: no limit */
+            max_per_customer?: number | null;
+            is_active?: boolean;
+            /**
+             * @description Orders that used it, cancelled ones left out
+             * @default 0
+             */
+            readonly used: number;
+            /**
+             * Format: decimal
+             * @description Taken off those orders in all
+             * @default 0.00
+             */
+            readonly given: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        PromoCodeRequest: {
+            /** @description Capitals and spaces don't matter to the customer */
+            code: string;
+            /** @description For your team; customers don't see it */
+            description?: string;
+            /** Format: decimal */
+            percent?: string;
+            /** Format: decimal */
+            amount?: string;
+            free_delivery?: boolean;
+            /**
+             * Format: decimal
+             * @description Items must come to at least this (VAT included, before delivery)
+             */
+            minimum_order?: string;
+            /** Format: date */
+            starts_on?: string | null;
+            /** Format: date */
+            ends_on?: string | null;
+            /** @description How many orders may use it; blank: no limit */
+            max_uses?: number | null;
+            /** @description Orders for each phone number; blank: no limit */
+            max_per_customer?: number | null;
+            is_active?: boolean;
+        };
         /**
          * @description * `paystack` - Paystack
+         *     * `pesapal` - Pesapal
          * @enum {string}
          */
-        ProviderEnum: "paystack";
+        ProviderEnum: "paystack" | "pesapal";
         /** @description An add-on as the pricing page shows it. */
         PublicAddOn: {
             /** @description A key of core.catalog.ADDONS */
@@ -27767,11 +29027,23 @@ export interface components {
             readonly subtotal: string;
             /** Format: decimal */
             readonly delivery_fee: string;
+            /**
+             * Format: decimal
+             * @description Taken off the items by the promo code, VAT included
+             */
+            readonly discount: string;
+            /** @description As the customer typed it, kept if the code is deleted */
+            readonly promo_code: string;
             /** Format: decimal */
             readonly total: string;
             readonly status: components["schemas"]["OnlineOrderStatusEnum"];
             readonly payment_method: components["schemas"]["OnlinePaymentMethodEnum"];
             readonly payment_status: string;
+            /** @description mpesa or card; blank when not paid online */
+            readonly paid_by: string;
+            /** @description Whether the card page needs to ask for one. */
+            readonly has_email: boolean;
+            readonly can_pay_by_card: boolean;
             readonly cancel_reason: string;
             /** Format: date-time */
             readonly created_at: string;
@@ -28318,16 +29590,8 @@ export interface components {
          * @enum {string}
          */
         ReconciliationStatusEnum: "in_progress" | "completed";
-        /**
-         * @description * `pause` - pause
-         *     * `resume` - resume
-         *     * `end` - end
-         *     * `run` - run
-         * @enum {string}
-         */
-        RecurringActionActionEnum: "pause" | "resume" | "end" | "run";
         RecurringActionRequest: {
-            action: components["schemas"]["RecurringActionActionEnum"];
+            action: components["schemas"]["ActionFdcEnum"];
         };
         RecurringInvoice: {
             /** Format: uuid */
@@ -28336,7 +29600,7 @@ export interface components {
             /** Format: uuid */
             customer_id: string;
             readonly customer_name: string;
-            frequency?: components["schemas"]["RecurringInvoiceFrequencyEnum"];
+            frequency?: components["schemas"]["FrequencyB5aEnum"];
             /** Format: date */
             start_date: string;
             /** Format: date */
@@ -28366,19 +29630,11 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
-        /**
-         * @description * `weekly` - Weekly
-         *     * `monthly` - Monthly
-         *     * `quarterly` - Every 3 months
-         *     * `yearly` - Yearly
-         * @enum {string}
-         */
-        RecurringInvoiceFrequencyEnum: "weekly" | "monthly" | "quarterly" | "yearly";
         RecurringInvoiceRequest: {
             name: string;
             /** Format: uuid */
             customer_id: string;
-            frequency?: components["schemas"]["RecurringInvoiceFrequencyEnum"];
+            frequency?: components["schemas"]["FrequencyB5aEnum"];
             /** Format: date */
             start_date: string;
             /**
@@ -28396,6 +29652,94 @@ export interface components {
             project_id?: string | null;
             /** Format: uuid */
             cost_center_id?: string | null;
+        };
+        RecurringJournal: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            /** @description On each entry; {month} becomes the month it is for */
+            description: string;
+            reference?: string;
+            frequency?: components["schemas"]["FrequencyB5aEnum"];
+            /** Format: date */
+            start_date: string;
+            /** @description Date each entry on the last day of its month */
+            month_end?: boolean;
+            /**
+             * Format: date
+             * @description Blank: until stopped
+             */
+            end_date?: string | null;
+            /** @description Post each entry; otherwise it waits as a draft */
+            auto_post?: boolean;
+            /** @description An accrual: reversed the day after each entry (posted entries only) */
+            reverse_next_day?: boolean;
+            /** Format: date */
+            readonly next_run_date: string;
+            readonly status: components["schemas"]["Status6d8Enum"];
+            readonly entries_created: number;
+            /** Format: uuid */
+            readonly last_entry_id: string | null;
+            readonly last_entry_number: string;
+            readonly last_error: string;
+            readonly total: string;
+            lines?: components["schemas"]["RecurringJournalLine"][];
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        RecurringJournalActionRequest: {
+            action: components["schemas"]["ActionFdcEnum"];
+        };
+        RecurringJournalLine: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            account_id: string;
+            readonly account_code: string;
+            readonly account_name: string;
+            description?: string;
+            /** Format: decimal */
+            debit?: string;
+            /** Format: decimal */
+            credit?: string;
+            /** Format: uuid */
+            cost_center_id?: string | null;
+            /** Format: uuid */
+            project_id?: string | null;
+        };
+        RecurringJournalLineRequest: {
+            /** Format: uuid */
+            account_id: string;
+            description?: string;
+            /** Format: decimal */
+            debit?: string;
+            /** Format: decimal */
+            credit?: string;
+            /** Format: uuid */
+            cost_center_id?: string | null;
+            /** Format: uuid */
+            project_id?: string | null;
+        };
+        RecurringJournalRequest: {
+            name: string;
+            /** @description On each entry; {month} becomes the month it is for */
+            description: string;
+            reference?: string;
+            frequency?: components["schemas"]["FrequencyB5aEnum"];
+            /** Format: date */
+            start_date: string;
+            /** @description Date each entry on the last day of its month */
+            month_end?: boolean;
+            /**
+             * Format: date
+             * @description Blank: until stopped
+             */
+            end_date?: string | null;
+            /** @description Post each entry; otherwise it waits as a draft */
+            auto_post?: boolean;
+            /** @description An accrual: reversed the day after each entry (posted entries only) */
+            reverse_next_day?: boolean;
+            lines?: components["schemas"]["RecurringJournalLineRequest"][];
         };
         RecurringLine: {
             /** Format: uuid */
@@ -28677,6 +30021,7 @@ export interface components {
          *     * `goal_reviews` - goal_reviews
          *     * `payment_reminders` - payment_reminders
          *     * `recurring_invoices` - recurring_invoices
+         *     * `accounting_jobs` - accounting_jobs
          *     * `gift_vouchers` - gift_vouchers
          *     * `loyalty` - loyalty
          *     * `portfolio` - portfolio
@@ -28691,7 +30036,7 @@ export interface components {
          *     * `scoring` - scoring
          * @enum {string}
          */
-        ReminderChangeKindEnum: "tasks" | "work_overdue" | "attendance" | "work_reports" | "goal_reviews" | "payment_reminders" | "recurring_invoices" | "gift_vouchers" | "loyalty" | "portfolio" | "low_balances" | "card_payouts" | "scheduled_reports" | "documents" | "supplier_documents" | "registers" | "assets" | "financial_years" | "scoring";
+        ReminderChangeKindEnum: "tasks" | "work_overdue" | "attendance" | "work_reports" | "goal_reviews" | "payment_reminders" | "recurring_invoices" | "accounting_jobs" | "gift_vouchers" | "loyalty" | "portfolio" | "low_balances" | "card_payouts" | "scheduled_reports" | "documents" | "supplier_documents" | "registers" | "assets" | "financial_years" | "scoring";
         ReminderKind: {
             kind: string;
             label: string;
@@ -30986,8 +32331,123 @@ export interface components {
             /** @description Day of the next month each monthly tax is due */
             due_days?: unknown;
         };
+        ShareClass: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            /**
+             * Format: decimal
+             * @description The face value of one share
+             */
+            nominal_value?: string;
+            /**
+             * Format: int64
+             * @description The most that may be issued; blank: no limit
+             */
+            authorised?: number | null;
+            has_votes?: boolean;
+            is_active?: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        ShareClassRequest: {
+            name: string;
+            /**
+             * Format: decimal
+             * @description The face value of one share
+             */
+            nominal_value?: string;
+            /**
+             * Format: int64
+             * @description The most that may be issued; blank: no limit
+             */
+            authorised?: number | null;
+            has_votes?: boolean;
+            is_active?: boolean;
+        };
+        ShareHolder: {
+            /** Format: uuid */
+            owner_id: string;
+            name: string;
+            shares: number;
+            /** Format: decimal */
+            percent: string;
+            /** Format: decimal */
+            nominal: string;
+            certificates: string[];
+            /** Format: date */
+            since: string;
+        };
         ShareLink: {
             url: string;
+        };
+        ShareMovement: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            share_class_id: string;
+            readonly share_class_name: string;
+            kind: components["schemas"]["ShareMovementKindEnum"];
+            readonly kind_label: string;
+            /** Format: date */
+            moved_on?: string;
+            /** Format: uuid */
+            from_owner_id?: string | null;
+            readonly from_owner_name: string;
+            /** Format: uuid */
+            to_owner_id?: string | null;
+            readonly to_owner_name: string;
+            /** Format: int64 */
+            shares: number;
+            /**
+             * Format: decimal
+             * @description The total paid for them, for the record; the register posts nothing
+             */
+            price?: string;
+            /** @description The new holder's share certificate number */
+            certificate?: string;
+            notes?: string;
+            readonly transaction_number: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `allotment` - Issued
+         *     * `transfer` - Transferred
+         *     * `cancelled` - Bought back or cancelled
+         * @enum {string}
+         */
+        ShareMovementKindEnum: "allotment" | "transfer" | "cancelled";
+        ShareMovementRequest: {
+            /** Format: uuid */
+            share_class_id: string;
+            kind: components["schemas"]["ShareMovementKindEnum"];
+            /** Format: date */
+            moved_on?: string;
+            /** Format: uuid */
+            from_owner_id?: string | null;
+            /** Format: uuid */
+            to_owner_id?: string | null;
+            /** Format: int64 */
+            shares: number;
+            /**
+             * Format: decimal
+             * @description The total paid for them, for the record; the register posts nothing
+             */
+            price?: string;
+            /** @description The new holder's share certificate number */
+            certificate?: string;
+            notes?: string;
+        };
+        ShareRegister: {
+            classes: components["schemas"]["ShareRegisterClass"][];
+            /** @description Shares issued and recorded as money that aren't in the register yet */
+            waiting: number;
+        };
+        ShareRegisterClass: {
+            share_class: components["schemas"]["ShareClass"];
+            issued: number;
+            holders: components["schemas"]["ShareHolder"][];
         };
         SharedQuote: {
             business: components["schemas"]["CatalogueBusiness"];
@@ -31043,6 +32503,10 @@ export interface components {
             pay_on_delivery: boolean;
             /** @description Customers can pay by M-Pesa prompt when they order */
             mpesa: boolean;
+            /** @description Customers can pay by card when they order */
+            card: boolean;
+            /** @description Show the box for a promo code */
+            promo_codes: boolean;
             products: components["schemas"]["ShopProduct"][];
         };
         ShopProduct: {
@@ -31603,10 +33067,11 @@ export interface components {
          *     * `stock_take` - Stock take
          *     * `production_in` - Produced
          *     * `production_out` - Used in production
+         *     * `job_part` - Used on a repair
          *     * `reversal` - Cancelled
          * @enum {string}
          */
-        StockMovementKindEnum: "purchase" | "sale" | "sale_return" | "transfer_out" | "transfer_in" | "adjustment" | "stock_take" | "production_in" | "production_out" | "reversal";
+        StockMovementKindEnum: "purchase" | "sale" | "sale_return" | "transfer_out" | "transfer_in" | "adjustment" | "stock_take" | "production_in" | "production_out" | "job_part" | "reversal";
         StockTake: {
             /** Format: uuid */
             readonly id: string;
@@ -33065,6 +34530,8 @@ export interface components {
             store_delivery_fee?: string;
             /** @description Let customers pay when they collect or receive the order */
             store_pay_on_delivery?: boolean;
+            /** @description Let customers pay by card when they order, once card payments are switched on */
+            store_card_payments?: boolean;
             /** @description Standard terms by document: {"invoice": "...", "quotation": "...", ...} */
             document_terms?: unknown;
             /** Format: uuid */
@@ -33200,6 +34667,8 @@ export interface components {
             store_delivery_fee?: string;
             /** @description Let customers pay when they collect or receive the order */
             store_pay_on_delivery?: boolean;
+            /** @description Let customers pay by card when they order, once card payments are switched on */
+            store_card_payments?: boolean;
             /** @description Standard terms by document: {"invoice": "...", "quotation": "...", ...} */
             document_terms?: unknown;
         };
@@ -34317,6 +35786,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AddOn"];
+                };
+            };
+        };
+    };
+    platform_analytics_retrieve: {
+        parameters: {
+            query?: {
+                days?: number;
+                months?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Analytics"];
                 };
             };
         };
@@ -35488,7 +36979,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PublicOrder"];
+                    "application/json": components["schemas"]["PlacedOrder"];
                 };
             };
         };
@@ -35511,6 +37002,34 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicOrder"];
+                };
+            };
+        };
+    };
+    store_orders_card_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CardPageRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CardPageRequest"];
+                "multipart/form-data": components["schemas"]["CardPageRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardPage"];
                 };
             };
         };
@@ -35539,6 +37058,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicOrder"];
+                };
+            };
+        };
+    };
+    store_promo_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PromoCheckRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PromoCheckRequest"];
+                "multipart/form-data": components["schemas"]["PromoCheckRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromoCheck"];
                 };
             };
         };
@@ -36394,6 +37940,132 @@ export interface operations {
             };
         };
     };
+    w_assets_checklists_list: {
+        parameters: {
+            query?: {
+                is_active?: boolean;
+                kind?: string;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetChecklist"][];
+                };
+            };
+        };
+    };
+    w_assets_checklists_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetChecklistRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AssetChecklistRequest"];
+                "multipart/form-data": components["schemas"]["AssetChecklistRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetChecklist"];
+                };
+            };
+        };
+    };
+    w_assets_checklists_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetChecklist"];
+                };
+            };
+        };
+    };
+    w_assets_checklists_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_assets_checklists_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAssetChecklistRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAssetChecklistRequest"];
+                "multipart/form-data": components["schemas"]["PatchedAssetChecklistRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetChecklist"];
+                };
+            };
+        };
+    };
     w_assets_jobs_list: {
         parameters: {
             query?: {
@@ -36421,6 +38093,7 @@ export interface operations {
                  *     * `cancelled` - Cancelled
                  */
                 status?: "cancelled" | "done" | "reported" | "sent";
+                technician?: string;
             };
             header?: never;
             path: {
@@ -36539,6 +38212,85 @@ export interface operations {
             };
         };
     };
+    w_assets_jobs_checklist_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAssetJobChecklistRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAssetJobChecklistRequest"];
+                "multipart/form-data": components["schemas"]["PatchedAssetJobChecklistRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetJob"];
+                };
+            };
+        };
+    };
+    w_assets_jobs_parts_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetJobPartRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AssetJobPartRequest"];
+                "multipart/form-data": components["schemas"]["AssetJobPartRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetJob"];
+                };
+            };
+        };
+    };
+    w_assets_jobs_parts_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                row: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetJob"];
+                };
+            };
+        };
+    };
     w_assets_jobs_step_create: {
         parameters: {
             query?: never;
@@ -36556,6 +38308,57 @@ export interface operations {
                 "multipart/form-data": components["schemas"]["AssetJobStepRequest"];
             };
         };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetJob"];
+                };
+            };
+        };
+    };
+    w_assets_jobs_time_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetJobTimeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AssetJobTimeRequest"];
+                "multipart/form-data": components["schemas"]["AssetJobTimeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetJob"];
+                };
+            };
+        };
+    };
+    w_assets_jobs_time_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                row: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {
@@ -36824,7 +38627,7 @@ export interface operations {
     w_attachments_list: {
         parameters: {
             query: {
-                document_type: "bill" | "expense" | "invoice" | "journal" | "payment" | "payment_voucher" | "register_item" | "score_stage" | "supplier_payment";
+                document_type: "asset_job" | "bill" | "expense" | "invoice" | "journal" | "payment" | "payment_voucher" | "register_item" | "score_stage" | "supplier_payment";
                 object_id: string;
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
@@ -39751,6 +41554,38 @@ export interface operations {
             };
         };
     };
+    w_cost_centers_bulk_create: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CostCenterBulkRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CostCenterBulkRequest"];
+                "multipart/form-data": components["schemas"]["CostCenterBulkRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostCenter"][];
+                };
+            };
+        };
+    };
     w_credit_notes_list: {
         parameters: {
             query?: {
@@ -41206,6 +43041,38 @@ export interface operations {
             };
         };
     };
+    w_departments_bulk_create: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepartmentBulkRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DepartmentBulkRequest"];
+                "multipart/form-data": components["schemas"]["DepartmentBulkRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Department"][];
+                };
+            };
+        };
+    };
     w_departments_groups_list: {
         parameters: {
             query?: {
@@ -42586,6 +44453,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EmployeeProfile"];
+                };
+            };
+        };
+    };
+    w_employees_bulk_create: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmployeeBulkRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EmployeeBulkRequest"];
+                "multipart/form-data": components["schemas"]["EmployeeBulkRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Employee"][];
                 };
             };
         };
@@ -45885,6 +47784,175 @@ export interface operations {
             };
         };
     };
+    w_journals_recurring_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `weekly` - Weekly
+                 *     * `monthly` - Monthly
+                 *     * `quarterly` - Every 3 months
+                 *     * `yearly` - Yearly
+                 */
+                frequency?: "monthly" | "quarterly" | "weekly" | "yearly";
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+                /**
+                 * @description * `active` - Active
+                 *     * `paused` - Paused
+                 *     * `ended` - Ended
+                 */
+                status?: "active" | "ended" | "paused";
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedRecurringJournalList"];
+                };
+            };
+        };
+    };
+    w_journals_recurring_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecurringJournalRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RecurringJournalRequest"];
+                "multipart/form-data": components["schemas"]["RecurringJournalRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringJournal"];
+                };
+            };
+        };
+    };
+    w_journals_recurring_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringJournal"];
+                };
+            };
+        };
+    };
+    w_journals_recurring_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_journals_recurring_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedRecurringJournalRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedRecurringJournalRequest"];
+                "multipart/form-data": components["schemas"]["PatchedRecurringJournalRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringJournal"];
+                };
+            };
+        };
+    };
+    w_journals_recurring_action_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecurringJournalActionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RecurringJournalActionRequest"];
+                "multipart/form-data": components["schemas"]["RecurringJournalActionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringJournal"];
+                };
+            };
+        };
+    };
     w_leads_list: {
         parameters: {
             query?: {
@@ -46420,6 +48488,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AccountLedger"];
+                };
+            };
+        };
+    };
+    w_ledger_accounts_bulk_create: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LedgerAccountBulkRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["LedgerAccountBulkRequest"];
+                "multipart/form-data": components["schemas"]["LedgerAccountBulkRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerAccount"][];
                 };
             };
         };
@@ -47299,9 +49399,10 @@ export interface operations {
                 page_size?: number;
                 /**
                  * @description * `mpesa` - M-Pesa now
+                 *     * `card` - Card now
                  *     * `on_delivery` - Pay on pickup or delivery
                  */
-                payment_method?: "mpesa" | "on_delivery";
+                payment_method?: "card" | "mpesa" | "on_delivery";
                 /** @description A search term. */
                 search?: string;
                 /**
@@ -47377,6 +49478,131 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OnlineOrder"];
+                };
+            };
+        };
+    };
+    w_online_orders_promo_codes_list: {
+        parameters: {
+            query?: {
+                is_active?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromoCode"][];
+                };
+            };
+        };
+    };
+    w_online_orders_promo_codes_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PromoCodeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PromoCodeRequest"];
+                "multipart/form-data": components["schemas"]["PromoCodeRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromoCode"];
+                };
+            };
+        };
+    };
+    w_online_orders_promo_codes_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromoCode"];
+                };
+            };
+        };
+    };
+    w_online_orders_promo_codes_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_online_orders_promo_codes_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPromoCodeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPromoCodeRequest"];
+                "multipart/form-data": components["schemas"]["PatchedPromoCodeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromoCode"];
                 };
             };
         };
@@ -47815,6 +50041,65 @@ export interface operations {
             };
         };
     };
+    w_owners_interest_list: {
+        parameters: {
+            query: {
+                month: string;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterestRow"][];
+                };
+            };
+        };
+    };
+    w_owners_interest_create: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InterestPostRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["InterestPostRequest"];
+                "multipart/form-data": components["schemas"]["InterestPostRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterestRow"][];
+                };
+            };
+        };
+    };
     w_owners_logins_list: {
         parameters: {
             query?: {
@@ -47893,6 +50178,255 @@ export interface operations {
             };
         };
     };
+    w_owners_shares_retrieve: {
+        parameters: {
+            query?: {
+                as_at?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareRegister"];
+                };
+            };
+        };
+    };
+    w_owners_shares_bring_in_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareRegister"];
+                };
+            };
+        };
+    };
+    w_owners_shares_classes_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareClass"][];
+                };
+            };
+        };
+    };
+    w_owners_shares_classes_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShareClassRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ShareClassRequest"];
+                "multipart/form-data": components["schemas"]["ShareClassRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareClass"];
+                };
+            };
+        };
+    };
+    w_owners_shares_classes_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareClass"];
+                };
+            };
+        };
+    };
+    w_owners_shares_classes_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_owners_shares_classes_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedShareClassRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedShareClassRequest"];
+                "multipart/form-data": components["schemas"]["PatchedShareClassRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareClass"];
+                };
+            };
+        };
+    };
+    w_owners_shares_movements_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `allotment` - Issued
+                 *     * `transfer` - Transferred
+                 *     * `cancelled` - Bought back or cancelled
+                 */
+                kind?: "allotment" | "cancelled" | "transfer";
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+                share_class?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareMovement"][];
+                };
+            };
+        };
+    };
+    w_owners_shares_movements_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShareMovementRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ShareMovementRequest"];
+                "multipart/form-data": components["schemas"]["ShareMovementRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareMovement"];
+                };
+            };
+        };
+    };
+    w_owners_shares_movements_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     w_owners_transactions_list: {
         parameters: {
             query?: {
@@ -47905,9 +50439,11 @@ export interface operations {
                  *     * `loan_out` - Lent to them by the business
                  *     * `loan_out_repaid` - Loan repaid by them
                  *     * `drawings` - Drawings
+                 *     * `interest_owed` - Interest on their loan
+                 *     * `interest_due` - Interest on what they owe
                  *     * `opening` - Balance brought forward
                  */
-                kind?: "capital" | "drawings" | "loan_in" | "loan_in_repaid" | "loan_out" | "loan_out_repaid" | "opening" | "shares";
+                kind?: "capital" | "drawings" | "interest_due" | "interest_owed" | "loan_in" | "loan_in_repaid" | "loan_out" | "loan_out_repaid" | "opening" | "shares";
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
                 owner?: string;
@@ -48748,6 +51284,84 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BulkResult"][];
+                };
+            };
+        };
+    };
+    w_payments_bulk_check_create: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkCheckRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["BulkCheckRequest"];
+                "multipart/form-data": components["schemas"]["BulkCheckRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkRepeat"][];
+                };
+            };
+        };
+    };
+    w_payments_bulk_file_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    w_payments_bulk_file_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["BulkFileRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkFile"];
                 };
             };
         };
@@ -56458,9 +59072,10 @@ export interface operations {
                  *     * `stock_take` - Stock take
                  *     * `production_in` - Produced
                  *     * `production_out` - Used in production
+                 *     * `job_part` - Used on a repair
                  *     * `reversal` - Cancelled
                  */
-                kind?: "adjustment" | "production_in" | "production_out" | "purchase" | "reversal" | "sale" | "sale_return" | "stock_take" | "transfer_in" | "transfer_out";
+                kind?: "adjustment" | "job_part" | "production_in" | "production_out" | "purchase" | "reversal" | "sale" | "sale_return" | "stock_take" | "transfer_in" | "transfer_out";
                 movement_date__gte?: string;
                 movement_date__lte?: string;
                 /** @description Which field to use when ordering the results. */
@@ -56665,6 +59280,84 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BulkResult"][];
+                };
+            };
+        };
+    };
+    w_supplier_payments_bulk_check_create: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkCheckRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["BulkCheckRequest"];
+                "multipart/form-data": components["schemas"]["BulkCheckRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkRepeat"][];
+                };
+            };
+        };
+    };
+    w_supplier_payments_bulk_file_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    w_supplier_payments_bulk_file_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["BulkFileRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkFile"];
                 };
             };
         };

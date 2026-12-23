@@ -47,6 +47,7 @@ export default function MaintenancePage() {
         description="Repairs, services, inspections and upgrades for every asset: who has it, since when, the contractor, the supplier in charge and what it cost. Maintenance plans remind you before each is due."
         actions={<ActionMenu primary label="Actions" actions={[
           { label: "Report a repair or book a service", href: `/w/${slug}/assets/maintenance/new`, hidden: !can("assets.manage") },
+          { label: "Checklists", href: `/w/${slug}/assets/checklists` },
           { label: "Locations", href: `/w/${slug}/assets/locations` },
         ]} />} />
       {(registers.data ?? []).map((r) => (
@@ -77,16 +78,16 @@ export default function MaintenancePage() {
             </Table>
           )
         ) : jobs.isLoading ? <Spinner /> : jobs.error ? <ErrorState error={jobs.error} /> : !rows.length ? <EmptyState title="No jobs here">Report a repair or book a service from Actions.</EmptyState> : (
-          <Table head={["Job", "Asset", "What", "Contractor", "Away", "Cost", "Status"]}>
+          <Table head={["Job", "Asset", "What", "Who", "Away", "Cost", "Status"]}>
             {rows.map((j) => (
               <tr key={j.id} className="hover:bg-stone-50">
                 <Td className="font-mono text-xs"><Link className="hover:underline" href={`/w/${slug}/assets/maintenance/${j.id}`}>{j.number}</Link></Td>
                 <Td><Link className="hover:underline" href={`/w/${slug}/accounting/fixed-assets/${j.asset_id}`}>{j.asset_number} {j.asset_name}</Link>{j.asset_place && <span className="block text-xs text-stone-500">{j.asset_place}</span>}</Td>
                 <Td>{j.title}<span className="block text-xs text-stone-500">{j.kind_label}{j.under_warranty ? ", under warranty" : ""}</span></Td>
-                <Td className="text-xs">{j.contractor_name ?? "-"}</Td>
+                <Td className="text-xs">{[j.contractor_name, j.technician_name].filter(Boolean).join(", ") || "-"}</Td>
                 <Td className={`whitespace-nowrap text-xs ${j.status === "sent" && j.expected_back && j.expected_back < todayIso() ? "font-semibold text-red-700" : ""}`}>
                   {j.days_away != null ? `${j.days_away} day${j.days_away === 1 ? "" : "s"}` : "-"}{j.status === "sent" && j.expected_back ? <span className="block text-stone-500">back {fmtDate(j.expected_back)}</span> : null}</Td>
-                <Td className="text-right font-mono">{fmt(Number(j.actual_cost) ? j.actual_cost : j.estimated_cost)}</Td>
+                <Td className="text-right font-mono">{fmt(Number(j.total_cost) ? j.total_cost : j.estimated_cost)}</Td>
                 <Td><Badge tone={JOB_STATUS[j.status ?? "reported"].tone}>{JOB_STATUS[j.status ?? "reported"].label}</Badge></Td>
               </tr>
             ))}

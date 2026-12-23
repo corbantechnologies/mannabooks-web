@@ -1,11 +1,11 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
+import { ActionMenu } from "@/components/action-menu";
 import { Badge, Button, Card, ErrorState, Field, FormError, Input, Modal, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
 import { ACCOUNT_TYPES, SUBTYPES, useAccounts } from "@/lib/api/accounting";
 import { api, fieldError, unwrap } from "@/lib/api/client";
@@ -54,7 +54,10 @@ export default function ChartOfAccountsPage() {
         title="Chart of accounts"
         description={`Every account the business records money in, with its balance today in ${context.workspace.currency}. Click an account to see its entries.`}
         guide="chart-of-accounts"
-        actions={manage && <Button onClick={() => open("new")}><Plus className="h-4 w-4" /> New account</Button>}
+        actions={manage && <ActionMenu label="Actions" primary actions={[
+          { label: "New account", onClick: () => open("new") },
+          { label: "Add many accounts", href: `/w/${slug}/accounting/chart/bulk` },
+        ]} />}
       />
       <label className="mb-3 flex items-center gap-2 text-sm text-stone-600">
         <input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} /> Show inactive accounts

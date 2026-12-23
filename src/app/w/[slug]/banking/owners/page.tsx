@@ -30,9 +30,11 @@ export default function OwnersPage() {
     <div className="space-y-6">
       <PageHeader title="Owners and directors" guide="owners"
         description="Money between the business and the people who own or run it: capital, shares, loans either way and drawings. Each person has their own account."
-        actions={can("owners.record") && <ActionMenu label="Actions" primary actions={[
-          { label: "Record money", onClick: () => setRecording(true), hidden: !rows.length },
-          { label: "Add a person", onClick: () => setAdding(true) },
+        actions={<ActionMenu label="Actions" primary actions={[
+          { label: "Record money", onClick: () => setRecording(true), hidden: !can("owners.record") || !rows.length },
+          { label: "Add a person", onClick: () => setAdding(true), hidden: !can("owners.record") },
+          { label: "Share register", href: `/w/${slug}/banking/owners/shares` },
+          { label: "Interest on loans", href: `/w/${slug}/banking/owners/interest` },
         ]} />} />
       {owners.isLoading ? <Spinner /> : owners.error ? <ErrorState error={owners.error} /> : rows.length === 0 ? (
         <Card><EmptyState title="No owners or directors yet">Add the people who own or run the business, then record what they put in, lend or take out.</EmptyState></Card>

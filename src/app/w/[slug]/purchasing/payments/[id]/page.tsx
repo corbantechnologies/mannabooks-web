@@ -6,7 +6,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
-import { SendEmailButton } from "@/components/send-email";
+import { DocumentMenu } from "@/components/send-email";
 import { ApplyToBills } from "@/components/supplier-advance";
 import { RelatedDocuments } from "@/components/related-documents";
 import { Meta } from "@/components/document-view";
@@ -18,10 +18,10 @@ import { api, unwrap } from "@/lib/api/client";
 import { PAY_METHODS } from "@/lib/api/purchasing";
 import { fmt, fmtDate } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
-import { useFormParam } from "@/lib/page-form";
+import { useFormFlag } from "@/lib/page-form";
 
 export default function SupplierPaymentPage() {
-  const [applying] = useFormParam();
+  const [applying, setApplying] = useFormFlag("apply");
   const { slug, can } = useWorkspace();
   const { id } = useParams<{ id: string }>();
   const path = { params: { path: { workspace: slug, id } } };
@@ -35,18 +35,17 @@ export default function SupplierPaymentPage() {
   if (payment.isLoading) return <Spinner />;
   if (payment.error) return <ErrorState error={payment.error} />;
   const p = payment.data!;
-  if (applying === "apply") return <ApplyToBills paymentId={p.id} supplierId={p.supplier_id} unapplied={p.unallocated_amount ?? "0"} />;  // as a page
+  if (applying) return <ApplyToBills paymentId={p.id} supplierId={p.supplier_id} unapplied={p.unallocated_amount ?? "0"} onClose={() => setApplying(false)} />;  // as a page
   return (
     <div className="w-full">
       <Link href={`/w/${slug}/purchasing/payments`} className="text-sm text-stone-500 hover:underline">&larr; Supplier payments</Link>
       <PageHeader title={`Payment ${p.number}`} description={<PartyLink kind="supplier" id={p.supplier_id} name={p.supplier_name} />} guide="supplier-payments"
         actions={p.status === "posted" && (
-          <div className="flex flex-wrap gap-2">
-            {can("supplierpayments.create") && Number(p.unallocated_amount) > 0 && <ApplyToBills paymentId={p.id} supplierId={p.supplier_id} unapplied={p.unallocated_amount ?? "0"} />}
-            {can("supplierpayments.create") && <SendEmailButton docType="supplier_payment" id={p.id} label="Email remittance" />}
-            {can("supplierpayments.view") && <SendToInbox kind="remittance" id={p.id} />}
-            {can("supplierpayments.void") && <Button variant="secondary" onClick={() => { voidIt.reset(); setVoiding(true); }}>Void</Button>}
-          </div>
+          <SendToInbox kind="remittance" id={p.id} disabled={!can("supplierpayments.view")}>
+            {(inbox) => <DocumentMenu docType="supplier_payment" id={p.id} canSend={can("supplierpayments.create")} sendLabel="Email the remittance"
+              first={[{ label: "Apply to bills", onClick: () => setApplying(true), hidden: !can("supplierpayments.create") || !(Number(p.unallocated_amount) > 0) }]}
+              actions={[inbox, { label: "Void", danger: true, onClick: () => { voidIt.reset(); setVoiding(true); }, hidden: !can("supplierpayments.void") }]} />}
+          </SendToInbox>
         )} />
       <RelatedDocuments kind="supplier_payment" id={id} />
       <Attachments docType="supplier_payment" id={id} side="purchase" canAdd={can("supplierpayments.create")} />

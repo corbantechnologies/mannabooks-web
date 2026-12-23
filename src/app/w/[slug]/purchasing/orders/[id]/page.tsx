@@ -15,7 +15,7 @@ import { Meta } from "@/components/document-view";
 import { TagsMeta } from "@/components/tag-pickers";
 import { PurchaseDocForm } from "@/components/purchase-doc-form";
 import { PurchaseLinesView } from "@/components/purchase-lines";
-import { Badge, Button, Card, ErrorState, PageHeader, Spinner, Table, Td } from "@/components/ui";
+import { Badge, Card, ErrorState, PageHeader, Spinner, Table, Td } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { useApprovalStatus } from "@/lib/api/control";
 import { PO_STATUS, POSTED_STATUS } from "@/lib/api/purchasing";
@@ -51,20 +51,20 @@ export default function PurchaseOrderPage() {
       <Link href={`/w/${slug}/purchasing/orders`} className="text-sm text-stone-500 hover:underline">&larr; Purchase orders</Link>
       <PageHeader title={`Purchase order ${o.number}`} description={<PartyLink kind="supplier" id={o.supplier_id} name={o.supplier_name} />} guide="purchase-orders"
         actions={
-          <div className="flex flex-wrap gap-2">
-            {o.status === "draft" && can("purchaseorders.approve") && !approval.data?.required && <Button loading={act.isPending} onClick={() => act.mutate("approve")}>Approve</Button>}
-            {receivable && can("goodsreceipts.manage") && <Link href={`/w/${slug}/purchasing/receipts/new?order=${o.id}`}><Button>Receive goods</Button></Link>}
-            <SendToInbox kind="purchase_order" id={o.id} disabled={o.status === "draft" || o.status === "cancelled"} />
-            <ActionMenu actions={[
+          <SendToInbox kind="purchase_order" id={o.id} disabled={o.status === "draft" || o.status === "cancelled"}>
+            {(inbox) => <ActionMenu label="Actions" primary actions={[
+              { label: "Approve", onClick: () => act.mutate("approve"), hidden: !(o.status === "draft" && can("purchaseorders.approve") && !approval.data?.required) },
+              { label: "Receive goods", href: `/w/${slug}/purchasing/receipts/new?order=${o.id}`, hidden: !(receivable && can("goodsreceipts.manage")) },
               { label: "Download PDF", onClick: () => openPdf(slug, "purchase_order", o.id), hidden: !context.pdf_enabled || o.status === "draft" },
+              inbox,
               { label: "Send to supplier by email", onClick: () => setEmailing(true), hidden: !(o.status !== "draft" && o.status !== "cancelled" && can("purchaseorders.create")) },
               { label: "Print LPO or save as PDF", href: `/w/${slug}/purchasing/orders/${o.id}/print`, hidden: o.status === "draft" },
               { label: "Edit", onClick: () => setEditing(true), hidden: !(o.status === "draft" && can("purchaseorders.create")) },
               { label: "Enter the bill", href: `/w/${slug}/purchasing/bills/new?order=${o.id}`, hidden: !(receivable && !(receipts.data?.results ?? []).some((g) => g.status === "posted") && can("bills.create")) },
               { label: "Close (stop waiting for the rest)", onClick: () => { void ask("Stop waiting for the rest?").then((ok) => { if (ok) act.mutate("close"); }); }, hidden: !(o.status === "partially_received" && can("purchaseorders.create")) },
               { label: "Cancel order", danger: true, onClick: () => { void ask("Cancel this order?").then((ok) => { if (ok) act.mutate("cancel"); }); }, hidden: !((o.status === "draft" || o.status === "approved") && can("purchaseorders.create")) },
-            ]} />
-          </div>
+            ]} />}
+          </SendToInbox>
         } />
       <RelatedDocuments kind="purchase_order" id={id} />
       <SendEmailDialog docType="purchase_order" id={o.id} open={emailing} onClose={() => setEmailing(false)} />

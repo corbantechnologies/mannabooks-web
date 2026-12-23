@@ -23,7 +23,7 @@ export function OwnerMoneyModal({ ownerId, onClose }: { ownerId?: string; onClos
   const banks = useBankAccounts(slug);
   const [form, setForm] = useState({
     owner_id: ownerId ?? "", kind: "loan_in", opening_balance: "owed_to", transaction_date: todayIso(), bank_account_id: "", amount: "",
-    share_count: "", share_premium: "", repay_by: "", reference: "", notes: "", allow_over: false, exchange_rate: "",
+    share_count: "", share_premium: "", share_class_id: "", certificate: "", repay_by: "", reference: "", notes: "", allow_over: false, exchange_rate: "",
   });
   const chosen = (banks.data?.results ?? []).find((b) => b.id === form.bank_account_id);
   const foreign = form.kind !== "opening" && chosen?.currency ? chosen.currency.toUpperCase() : "";
@@ -33,6 +33,7 @@ export function OwnerMoneyModal({ ownerId, onClose }: { ownerId?: string; onClos
       body: {
         ...form, bank_account_id: form.kind === "opening" ? null : form.bank_account_id || null, opening_balance: form.kind === "opening" ? form.opening_balance : "",
         share_count: form.kind === "shares" && form.share_count ? Number(form.share_count) : null, share_premium: form.kind === "shares" ? form.share_premium || "0" : "0",
+        share_class_id: form.kind === "shares" ? form.share_class_id || null : null, certificate: form.kind === "shares" ? form.certificate : "",
         repay_by: form.kind === "loan_in" || form.kind === "loan_out" ? form.repay_by || null : null, exchange_rate: foreign ? form.exchange_rate || null : null,
       } as never,
     })),
@@ -94,8 +95,10 @@ export function OwnerMoneyModal({ ownerId, onClose }: { ownerId?: string; onClos
           <Field label="Date"><Input type="date" value={form.transaction_date} onChange={set("transaction_date")} /></Field>
           <Field label="Reference" hint="Bank or M-Pesa reference, resolution number..."><Input value={form.reference} onChange={set("reference")} /></Field>
           {form.kind === "shares" && <>
-            <Field label="Number of shares"><Input inputMode="numeric" value={form.share_count} onChange={set("share_count")} /></Field>
+            <Field label="Number of shares" hint="Give it and they join the share register."><Input inputMode="numeric" value={form.share_count} onChange={set("share_count")} /></Field>
             <Field label="Share premium" hint="The part of the amount paid above the shares' face value. Blank: none."><Input inputMode="decimal" value={form.share_premium} onChange={set("share_premium")} /></Field>
+            <ShareClassField value={form.share_class_id} onChange={(v) => setForm((p) => ({ ...p, share_class_id: v }))} />
+            <Field label="Certificate no."><Input value={form.certificate} onChange={set("certificate")} /></Field>
           </>}
           {(form.kind === "loan_in" || form.kind === "loan_out") && <Field label="To be repaid by" hint="If a date was agreed."><Input type="date" value={form.repay_by} onChange={set("repay_by")} /></Field>}
         </div>
@@ -112,13 +115,24 @@ export function OwnerMoneyModal({ ownerId, onClose }: { ownerId?: string; onClos
   );
 }
 
+/** Which class of shares, when the company has more than one. */
+function ShareClassField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const { slug } = useWorkspace();
+  const classes = useQuery({ queryKey: ["share-classes", slug], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/owners/shares/classes/", wsPath(slug))) });
+  const active = (classes.data ?? []).filter((c) => c.is_active);
+  if (active.length < 2) return null;
+  return <Field label="Class of shares"><Select required value={value} onChange={(e) => onChange(e.target.value)}><option value="">Choose</option>{active.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field>;
+}
+
 /** Add or edit an owner, partner, director or shareholder. */
 export function OwnerEditor({ owner, onClose }: { owner: Owner | "new"; onClose: () => void }) {
   const { slug } = useWorkspace();
   const qc = useQueryClient();
   const o = owner === "new" ? null : owner;
   const [form, setForm] = useState({ name: o?.name ?? "", role: o?.role ?? "director", phone: o?.phone ?? "", email: o?.email ?? "", id_number: o?.id_number ?? "",
-    kra_pin: o?.kra_pin ?? "", notes: o?.notes ?? "", is_active: o?.is_active ?? true, membership_id: o?.membership_id ?? "" });
+    kra_pin: o?.kra_pin ?? "", notes: o?.notes ?? "", is_active: o?.is_active ?? true, membership_id: o?.membership_id ?? "",
+    loan_rate: o?.loan_rate ?? "0", lent_rate: o?.lent_rate ?? "0", interest_tax_percent: o?.interest_tax_percent ?? "0", interest_compounds: o?.interest_compounds ?? false, interest_auto: o?.interest_auto ?? false });
+  const body = { ...form, membership_id: form.membership_id || null, loan_rate: form.loan_rate || "0", lent_rate: form.lent_rate || "0", interest_tax_percent: form.interest_tax_percent || "0" } as never;
   const logins = useQuery({ queryKey: ["owner-logins", slug], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/owners/logins/", wsPath(slug))) });
   const link = (id: string) => {
     const m = (logins.data ?? []).find((x) => x.id === id);
@@ -126,8 +140,8 @@ export function OwnerEditor({ owner, onClose }: { owner: Owner | "new"; onClose:
   };
   const save = useMutation({
     mutationFn: async () => o
-      ? unwrap(await api.PATCH("/api/v1/w/{workspace}/owners/{id}/", { params: { path: { workspace: slug, id: o.id } }, body: { ...form, membership_id: form.membership_id || null } as never }))
-      : unwrap(await api.POST("/api/v1/w/{workspace}/owners/", { ...wsPath(slug), body: { ...form, membership_id: form.membership_id || null } as never })),
+      ? unwrap(await api.PATCH("/api/v1/w/{workspace}/owners/{id}/", { params: { path: { workspace: slug, id: o.id } }, body }))
+      : unwrap(await api.POST("/api/v1/w/{workspace}/owners/", { ...wsPath(slug), body })),
     onSuccess: () => { toast.success("Saved"); void qc.invalidateQueries({ queryKey: ["owners", slug] }); void qc.invalidateQueries({ queryKey: ["owner-statement", slug] }); onClose(); },
   });
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setForm((p) => ({ ...p, [key]: e.target.value }));
@@ -153,6 +167,17 @@ export function OwnerEditor({ owner, onClose }: { owner: Owner | "new"; onClose:
           <Field label="ID or passport number"><Input value={form.id_number} onChange={set("id_number")} /></Field>
           <Field label="KRA PIN"><Input value={form.kra_pin} onChange={set("kra_pin")} /></Field>
         </div>
+        <fieldset className="space-y-3 rounded-md border border-stone-200 p-4">
+          <legend className="px-1 text-sm font-semibold">Interest on loans</legend>
+          <p className="text-xs text-stone-500">Leave at 0 when loans carry no interest. It is worked out each month on each day&apos;s balance.</p>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Field label="They earn, % a year" hint="On what they lent the business" error={fieldError(save.error, "loan_rate")}><Input type="number" min="0" max="100" step="any" value={form.loan_rate} onChange={set("loan_rate")} /></Field>
+            <Field label="They pay, % a year" hint="On what the business lent them" error={fieldError(save.error, "lent_rate")}><Input type="number" min="0" max="100" step="any" value={form.lent_rate} onChange={set("lent_rate")} /></Field>
+            <Field label="Tax kept back, %" hint="Withholding tax on interest they earn. Ask your tax adviser for the rate." error={fieldError(save.error, "interest_tax_percent")}><Input type="number" min="0" max="100" step="any" value={form.interest_tax_percent} onChange={set("interest_tax_percent")} /></Field>
+          </div>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.interest_compounds} onChange={(e) => setForm((p) => ({ ...p, interest_compounds: e.target.checked }))} /> Interest already added also earns interest</label>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.interest_auto} onChange={(e) => setForm((p) => ({ ...p, interest_auto: e.target.checked }))} /> Post it by itself on the 1st of each month</label>
+        </fieldset>
         <Field label="Notes"><Textarea rows={2} value={form.notes} onChange={set("notes")} /></Field>
         {o && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.is_active} onChange={(e) => setForm((p) => ({ ...p, is_active: e.target.checked }))} /> Still involved in the business</label>}
         <FormError error={save.error} />

@@ -6,7 +6,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
-import { SendEmailButton } from "@/components/send-email";
+import { DocumentMenu } from "@/components/send-email";
 import { RelatedDocuments } from "@/components/related-documents";
 import { ApprovalPanel } from "@/components/approval-panel";
 import { Meta } from "@/components/document-view";
@@ -56,15 +56,14 @@ export default function ServiceOrderPage() {
       <Link href={`/w/${slug}/purchasing/service-orders`} className="text-sm text-stone-500 hover:underline">&larr; Service orders</Link>
       <PageHeader title={`Service order ${o.number}`} description={<PartyLink kind="supplier" id={o.supplier_id} name={o.supplier_name} />} guide="service-orders"
         actions={
-          <div className="flex flex-wrap gap-2">
-            {o.status !== "draft" && o.status !== "cancelled" && can("purchaseorders.create") && <SendEmailButton docType="service_order" id={o.id} />}
-            {o.status === "draft" && can("purchaseorders.create") && <Button variant="secondary" onClick={() => setEditing(true)}>Edit</Button>}
-            {(o.status === "draft" || o.status === "approved") && can("purchaseorders.create") && <Button variant="ghost" className="text-red-600" onClick={() => void ask("Cancel this order?").then((ok) => ok && act.mutate("cancel"))}>Cancel order</Button>}
-            {o.status === "draft" && can("purchaseorders.approve") && !approval.data?.required && <Button onClick={() => act.mutate("approve")}>Approve</Button>}
-            {o.status === "approved" && can("purchaseorders.create") && <Button onClick={() => setCompleting(true)}>Confirm work done</Button>}
-            {o.status !== "draft" && o.status !== "cancelled" && can("bills.create") && <Link href={`/w/${slug}/purchasing/bills/new?service=${o.id}`}><Button variant="secondary">Enter bill</Button></Link>}
-          </div>
-        } />
+          <DocumentMenu docType="service_order" id={o.id} canSend={o.status !== "draft" && o.status !== "cancelled" && can("purchaseorders.create")}
+            first={[
+              { label: "Approve", onClick: () => act.mutate("approve"), hidden: !(o.status === "draft" && can("purchaseorders.approve") && !approval.data?.required) },
+              { label: "Confirm work done", onClick: () => setCompleting(true), hidden: !(o.status === "approved" && can("purchaseorders.create")) },
+              { label: "Enter the bill", href: `/w/${slug}/purchasing/bills/new?service=${o.id}`, hidden: !(o.status !== "draft" && o.status !== "cancelled" && can("bills.create")) },
+              { label: "Edit", onClick: () => setEditing(true), hidden: !(o.status === "draft" && can("purchaseorders.create")) },
+            ]}
+            actions={[{ label: "Cancel order", danger: true, onClick: () => void ask("Cancel this order?").then((ok) => ok && act.mutate("cancel")), hidden: !((o.status === "draft" || o.status === "approved") && can("purchaseorders.create")) }]} />} />
       <RelatedDocuments kind="service_order" id={id} />
       <ApprovalPanel docType="service_order" id={id} />
       <Card className="mb-4 grid gap-4 p-4 sm:grid-cols-4">

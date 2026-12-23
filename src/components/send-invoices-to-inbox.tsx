@@ -1,10 +1,10 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Send } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
+import type { MenuAction } from "@/components/action-menu";
 import { RecipientChoice } from "@/components/send-to-inbox";
 import { Badge, Button, Field, FormError, Modal, Spinner, Textarea } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
@@ -14,7 +14,7 @@ import { useWorkspace } from "@/lib/workspace";
 const SENT: Record<string, [string, "amber" | "green" | "red"]> = { new: ["In their inbox", "amber"], accepted: ["Accepted", "green"], declined: ["Declined", "red"] };
 
 /** On a customer who is on MannaBooks: send many of their invoices to their Business inbox at once, paid ones with their payments. */
-export function SendInvoicesToInbox({ customerId }: { customerId: string }) {
+export function SendInvoicesToInbox({ customerId, children }: { customerId: string; children: (action: MenuAction) => React.ReactNode }) {
   const { slug, can } = useWorkspace();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -36,14 +36,14 @@ export function SendInvoicesToInbox({ customerId }: { customerId: string }) {
       if (!r.skipped.length) setOpen(false);
     },
   });
-  if (!allowed || !q.data?.available) return null;
+  if (!allowed || !q.data?.available) return <>{children({ label: "", hidden: true })}</>;
   const rows = q.data.invoices;
   const fresh = rows.filter((r) => !r.sent_status || r.sent_status === "declined").map((r) => r.id);
   const name = q.data.choices.find((c) => c.id === to)?.name ?? (q.data.recipient_name || "their business");
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   return (
     <>
-      <span title={`Send invoices to ${name} on MannaBooks`}><Button variant="secondary" onClick={() => { setPicked(fresh); send.reset(); setTo(q.data.recipient_id ?? ""); setOpen(true); }}><Send className="h-4 w-4" /> Send to their inbox</Button></span>
+      {children({ label: "Send invoices to their MannaBooks inbox", onClick: () => { setPicked(fresh); send.reset(); setTo(q.data.recipient_id ?? ""); setOpen(true); } })}
       <Modal open={open} size="lg" title={`Send invoices to ${name} on MannaBooks`} onClose={() => setOpen(false)}>
         {q.isLoading ? <Spinner /> : (
           <div className="space-y-4 text-sm">

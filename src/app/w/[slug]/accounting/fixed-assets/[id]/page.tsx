@@ -10,20 +10,22 @@ import { ActionMenu } from "@/components/action-menu";
 import { AssetForm } from "@/components/asset-form";
 import { ask } from "@/components/confirm";
 import { Meta } from "@/components/document-view";
-import { Badge, Button, Card, EmptyState, ErrorState, Field, FormError, Input, Modal, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
+import { AsPage, Badge, Button, Card, EmptyState, ErrorState, Field, FormError, Input, Modal, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
+import { useAssetChecklists, useTechnicians } from "@/components/job-work";
 import { ASSET_STATUS, AVAILABILITY, CONDITIONS, JOB_STATUS, METHODS, type AssetJob, type MaintenancePlan, useAssetLocations } from "@/lib/api/assets";
 import { useBankAccounts } from "@/lib/api/banking";
 import { api, unwrap } from "@/lib/api/client";
 import { useSuppliers } from "@/lib/api/purchasing";
 import { fmt, fmtDate, todayIso } from "@/lib/format";
+import { useFormItem } from "@/lib/page-form";
 import { useWorkspace } from "@/lib/workspace";
 
 type Move = { id: string; moved_on: string; from_place?: string | null; to_place?: string | null; from_branch?: string | null; to_branch?: string | null;
   from_custodian?: string | null; to_custodian?: string | null; note: string; by?: string | null };
 type Change = { id: string; kind: string; kind_label: string; changed_on: string; amount: string; book_before: string; book_after: string; reason: string; job_number?: string | null };
 type Activity = { addon: boolean; value_changes: Change[]; moves?: Move[]; plans?: MaintenancePlan[]; jobs?: AssetJob[];
-  costs?: { jobs: number; cost: string; days_away: number }; parts?: { id: string; number: string; name: string; status: string }[] };
-type Dialog = null | "dispose" | "value" | "move" | "plan" | "split";
+  costs?: { jobs: number; cost: string; contractors?: string; labour?: string; parts?: string; days_away: number }; parts?: { id: string; number: string; name: string; status: string }[] };
+type Dialog = null | "dispose" | "value" | "move" | "split";
 
 export default function AssetPage() {
   const { slug, can } = useWorkspace();
@@ -36,6 +38,7 @@ export default function AssetPage() {
   const asset = useQuery({ queryKey: ["fixed-asset", slug, id], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/fixed-assets/{id}/", path)) });
   const schedule = useQuery({ queryKey: ["fixed-asset-schedule", slug, id], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/fixed-assets/{id}/schedule/", path)) });
   const activity = useQuery({ queryKey: ["fixed-asset-activity", slug, id], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/fixed-assets/{id}/activity/", path)) as unknown as Activity });
+  const [planning, setPlanning] = useFormItem<MaintenancePlan>(activity.data?.plans, undefined, "plan");
   const refresh = () => { void qc.invalidateQueries({ queryKey: ["fixed-asset", slug, id] }); void qc.invalidateQueries({ queryKey: ["fixed-asset-activity", slug, id] }); void qc.invalidateQueries({ queryKey: ["fixed-asset-schedule", slug, id] }); };
   const act = useMutation({
     mutationFn: async (body: Record<string, unknown>) => unwrap(await api.POST("/api/v1/w/{workspace}/fixed-assets/{id}/action/", { ...path, body: body as never })),
@@ -55,6 +58,7 @@ export default function AssetPage() {
   if (asset.error) return <ErrorState error={asset.error} />;
   const a = asset.data!;
   if (editing) return <div className="w-full"><PageHeader title={`Edit ${a.number}`} guide="fixed-assets" /><AssetForm existing={a} /></div>;
+  if (planning) return <AsPage guide="fixed-assets"><PlanDialog assetId={a.id} plan={planning === "new" ? undefined : planning} onDone={() => { setPlanning(null); refresh(); }} onClose={() => setPlanning(null)} /></AsPage>;
   const s = schedule.data;
   const x = activity.data;
   const manage = can("fixedassets.manage");
@@ -69,7 +73,7 @@ export default function AssetPage() {
           { label: "Edit", onClick: () => setEditing(true), hidden: !manage },
           { label: "Move or hand over", onClick: () => { act.reset(); setDialog("move"); }, hidden: !addon || !assetsManage || disposed },
           { label: "Report a repair or book a service", href: `/w/${slug}/assets/maintenance/new?asset=${a.id}`, hidden: !addon || !can("assets.manage") || disposed },
-          { label: "Add a maintenance plan", onClick: () => setDialog("plan"), hidden: !addon || !can("assets.manage") || disposed },
+          { label: "Add a maintenance plan", onClick: () => setPlanning("new"), hidden: !addon || !can("assets.manage") || disposed },
           { label: "Revalue or impair", onClick: () => setDialog("value"), hidden: !manage || !a.capitalised || disposed },
           { label: "Split off a part", onClick: () => { act.reset(); setDialog("split"); }, hidden: !manage || disposed },
           { label: "Sell or scrap", onClick: () => { act.reset(); setDialog("dispose"); }, hidden: !manage || disposed },
@@ -85,7 +89,8 @@ export default function AssetPage() {
           <Card className="p-4"><p className="text-xs uppercase text-stone-500">Book value</p><p className="mt-1 break-words font-mono text-xl font-semibold tabular-nums sm:text-2xl">{fmt(a.book_value)}</p></Card>
         </> : <Card className="p-4"><p className="text-xs uppercase text-stone-500">Where</p><p className="mt-1 text-lg font-semibold">{a.place_name ?? a.location_name ?? "Not set"}</p></Card>}
         {addon && <Card className="p-4"><p className="text-xs uppercase text-stone-500">Repairs and servicing</p><p className="mt-1 break-words font-mono text-xl font-semibold tabular-nums sm:text-2xl">{fmt(x?.costs?.cost ?? 0)}</p>
-          <p className="text-xs text-stone-500">{x?.costs?.jobs ?? 0} job{x?.costs?.jobs === 1 ? "" : "s"}, {x?.costs?.days_away ?? 0} days away</p></Card>}
+          <p className="text-xs text-stone-500">{x?.costs?.jobs ?? 0} job{x?.costs?.jobs === 1 ? "" : "s"}, {x?.costs?.days_away ?? 0} days away</p>
+          {(Number(x?.costs?.labour) > 0 || Number(x?.costs?.parts) > 0) && <p className="text-xs text-stone-500">Contractors {fmt(x?.costs?.contractors ?? 0)}, own time {fmt(x?.costs?.labour ?? 0)}, parts {fmt(x?.costs?.parts ?? 0)}</p>}</Card>}
       </div>
       <Card className="mb-4 grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-4">
         <Meta label="Status"><span className="space-x-1"><Badge tone={ASSET_STATUS[a.status ?? "active"].tone}>{ASSET_STATUS[a.status ?? "active"].label}</Badge>
@@ -143,7 +148,8 @@ export default function AssetPage() {
                     <Td className="text-xs">{p.every_months ? `Every ${p.every_months} month${p.every_months === 1 ? "" : "s"}` : `Every ${p.every_days} days`}</Td>
                     <Td className={`text-xs ${p.next_due < todayIso() ? "font-semibold text-red-700" : ""}`}>{fmtDate(p.next_due)}</Td>
                     <Td className="text-xs">{p.contractor_name ?? "-"}</Td>
-                    <Td>{can("assets.manage") && <Link className="text-xs text-brand-700 hover:underline" href={`/w/${slug}/assets/maintenance/new?asset=${a.id}&plan=${p.id}`}>Book it</Link>}</Td>
+                    <Td>{can("assets.manage") && <Link className="text-xs text-brand-700 hover:underline" href={`/w/${slug}/assets/maintenance/new?asset=${a.id}&plan=${p.id}`}>Book it</Link>}
+                      {can("assets.manage") && <button type="button" className="ml-3 text-xs text-brand-700 hover:underline" onClick={() => setPlanning(p)}>Change</button>}</Td>
                   </tr>
                 ))}
               </Table>
@@ -216,7 +222,6 @@ export default function AssetPage() {
       {dialog === "split" && <SplitDialog a={a} act={act} onClose={() => setDialog(null)} />}
       {dialog === "move" && <MoveDialog a={a} act={act} onClose={() => setDialog(null)} />}
       {dialog === "value" && <ValueDialog a={a} onDone={() => { setDialog(null); refresh(); }} onClose={() => setDialog(null)} />}
-      {dialog === "plan" && <PlanDialog assetId={a.id} onDone={() => { setDialog(null); refresh(); }} onClose={() => setDialog(null)} />}
     </div>
   );
 }
@@ -311,12 +316,15 @@ function ValueDialog({ a, onDone, onClose }: { a: A; onDone: () => void; onClose
 function PlanDialog({ assetId, plan, onDone, onClose }: { assetId: string; plan?: MaintenancePlan; onDone: () => void; onClose: () => void }) {
   const { slug } = useWorkspace();
   const suppliers = useSuppliers(slug);
+  const staff = useTechnicians(slug);
+  const checklists = useAssetChecklists(slug);
   const [p, setP] = useState({ name: plan?.name ?? "Service", every: String(plan?.every_months || plan?.every_days || 6), unit: plan && !plan.every_months ? "days" : "months",
-    next_due: plan?.next_due ?? todayIso(), contractor_id: plan?.contractor_id ?? "", estimated_cost: plan?.estimated_cost ?? "0" });
+    next_due: plan?.next_due ?? todayIso(), contractor_id: plan?.contractor_id ?? "", estimated_cost: plan?.estimated_cost ?? "0",
+    technician_id: plan?.technician_id ?? "", checklist_id: plan?.checklist_id ?? "", is_active: plan?.is_active ?? true });
   const save = useMutation({
     mutationFn: async () => {
       const body = { asset_id: assetId, name: p.name, every_months: p.unit === "months" ? Number(p.every) : 0, every_days: p.unit === "days" ? Number(p.every) : 0,
-        next_due: p.next_due, contractor_id: p.contractor_id || null, estimated_cost: p.estimated_cost || "0" };
+        next_due: p.next_due, contractor_id: p.contractor_id || null, estimated_cost: p.estimated_cost || "0", technician_id: p.technician_id || null, checklist_id: p.checklist_id || null, is_active: p.is_active };
       return plan
         ? unwrap(await api.PATCH("/api/v1/w/{workspace}/assets/plans/{id}/", { params: { path: { workspace: slug, id: plan.id } }, body: body as never }))
         : unwrap(await api.POST("/api/v1/w/{workspace}/assets/plans/", { params: { path: { workspace: slug } }, body: body as never }));
@@ -326,6 +334,7 @@ function PlanDialog({ assetId, plan, onDone, onClose }: { assetId: string; plan?
   return (
     <Modal open title={plan ? "Change the maintenance plan" : "Add a maintenance plan"} onClose={onClose}>
       <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Field label="What"><Input required value={p.name} onChange={(e) => setP((x) => ({ ...x, name: e.target.value }))} placeholder="Service, gas refill, filter change" /></Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Every"><Input type="number" min="1" required value={p.every} onChange={(e) => setP((x) => ({ ...x, every: e.target.value }))} /></Field>
@@ -334,7 +343,13 @@ function PlanDialog({ assetId, plan, onDone, onClose }: { assetId: string; plan?
         <Field label="Next due"><Input type="date" required value={p.next_due} onChange={(e) => setP((x) => ({ ...x, next_due: e.target.value }))} /></Field>
         <Field label="Usual contractor"><Select value={p.contractor_id} onChange={(e) => setP((x) => ({ ...x, contractor_id: e.target.value }))}><option value="">Not set</option>
           {(suppliers.data?.results ?? []).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</Select></Field>
+        <Field label="Your technician"><Select value={p.technician_id} onChange={(e) => setP((x) => ({ ...x, technician_id: e.target.value }))}><option value="">Not set</option>
+          {(staff.data?.results ?? []).map((e) => <option key={e.id} value={e.id}>{e.full_name}</option>)}</Select></Field>
+        <Field label="Checklist" hint="Copied onto each job it books"><Select value={p.checklist_id} onChange={(e) => setP((x) => ({ ...x, checklist_id: e.target.value }))}><option value="">None</option>
+          {(checklists.data ?? []).filter((c) => c.is_active).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field>
         <Field label="Usual cost"><Input type="number" min="0" step="0.01" value={p.estimated_cost} onChange={(e) => setP((x) => ({ ...x, estimated_cost: e.target.value }))} /></Field>
+        </div>
+        {plan && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={p.is_active} onChange={(e) => setP((x) => ({ ...x, is_active: e.target.checked }))} /> In use: remind when it is due</label>}
         <FormError error={save.error} />
         <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={onClose}>Cancel</Button><Button type="submit" loading={save.isPending}>Save</Button></div>
       </form>

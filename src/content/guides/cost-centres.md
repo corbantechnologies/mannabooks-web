@@ -6,6 +6,10 @@ A **cost centre** is a part of the business you want to see a separate profit an
 
 Open **Accounting > Cost centres** and choose **New cost centre**. Give it a short code (such as *VAN1*) and a name. You can link it to a department.
 
+## Adding many at once
+
+**Actions > Add many cost centres** opens a page with a row for each. Type them, or copy rows from Excel and paste them into the first box; the columns are named at the top. Everything is saved together: if a row has a problem it is marked and nothing is saved until it is right. Up to 100 at a time. A blank code is numbered for you.
+
 ## Tagging
 
 Once you have a cost centre, invoices, quotations, bills, orders, expenses and other income get a **Cost centre** box. Pick one and MannaBooks puts it on the income and expense lines of what the document posts. Bills made from an order and credit notes made from an invoice keep the tag.

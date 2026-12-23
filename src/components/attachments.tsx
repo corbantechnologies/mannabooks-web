@@ -12,17 +12,19 @@ import { fmtDate } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
 import { ask } from "@/components/confirm";
 
-export type AttachDoc = "invoice" | "payment" | "bill" | "payment_voucher" | "supplier_payment" | "expense" | "journal" | "register_item" | "score_stage";
+export type AttachDoc = "invoice" | "payment" | "bill" | "payment_voucher" | "supplier_payment" | "expense" | "journal" | "register_item" | "score_stage" | "asset_job";
 
 const KINDS = {
   sales: [["etims", "eTIMS invoice"], ["lpo", "LPO / purchase order"], ["delivery", "Proof of delivery"], ["contract", "Contract"],
     ["withholding", "Withholding certificate"], ["payment_proof", "Payment proof"], ["other", "Other"]],
   purchase: [["etims", "eTIMS invoice"], ["supplier_invoice", "Supplier invoice"], ["receipt", "Receipt"], ["payment_proof", "Payment proof"], ["other", "Other"]],
   register: [["contract", "Contract or policy"], ["supplier_invoice", "Supplier invoice"], ["receipt", "Receipt"], ["other", "Other"]],
+  asset: [["photo", "Photo"], ["report", "Service report"], ["supplier_invoice", "Contractor's invoice"], ["receipt", "Receipt"], ["contract", "Quote or contract"], ["other", "Other"]],
   scoring: [["other", "Work file"], ["contract", "Contract or sign-off"], ["payment_proof", "Payment proof"]],
 } as const;
 const EMAILED: AttachDoc[] = ["invoice", "payment", "supplier_payment"];
 
+const isPicture = (name: string) => /\.(jpe?g|png|gif|webp)$/i.test(name);
 const size = (n: number) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 
 /**
@@ -30,9 +32,9 @@ const size = (n: number) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} 
  * withholding certificate. Always optional. On documents that are emailed, a file can be marked to go with the email.
  * `missingEtims` shows a gentle reminder while the document has neither an eTIMS number nor an eTIMS file.
  */
-export function Attachments({ docType, id, side, canAdd, missingEtims, onChange }: { docType: AttachDoc; id: string; side: "sales" | "purchase" | "register" | "scoring"; canAdd: boolean; missingEtims?: boolean; onChange?: () => void }) {
+export function Attachments({ docType, id, side, canAdd, missingEtims, onChange }: { docType: AttachDoc; id: string; side: "sales" | "purchase" | "register" | "scoring" | "asset"; canAdd: boolean; missingEtims?: boolean; onChange?: () => void }) {
   const { slug } = useWorkspace();
-  const [kind, setKind] = useState<string>(side === "register" ? "contract" : side === "scoring" ? "other" : "etims");
+  const [kind, setKind] = useState<string>(side === "register" ? "contract" : side === "scoring" ? "other" : side === "asset" ? "photo" : "etims");
   const input = useRef<HTMLInputElement>(null);
   const q = useQuery({
     queryKey: ["attachments", slug, docType, id],
@@ -73,8 +75,8 @@ export function Attachments({ docType, id, side, canAdd, missingEtims, onChange 
             <Select aria-label="What the file is" className="w-48 py-1.5 text-sm" value={kind} onChange={(e) => setKind(e.target.value)}>
               {KINDS[side].map(([k, label]) => <option key={k} value={k}>{label}</option>)}
             </Select>
-            <input ref={input} type="file" className="hidden" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.csv,.txt"
-              onChange={(e) => { const f = e.target.files?.[0]; if (f) upload.mutate(f); e.target.value = ""; }} />
+            <input ref={input} type="file" multiple={side === "asset"} className="hidden" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.csv,.txt"
+              onChange={(e) => { const list = [...(e.target.files ?? [])]; e.target.value = ""; void (async () => { for (const f of list) await upload.mutateAsync(f).catch(() => undefined); })(); }} />
             <button type="button" disabled={upload.isPending} onClick={() => input.current?.click()}
               className="rounded-md border border-stone-200 bg-white px-3 py-1.5 text-sm font-medium text-stone-800 hover:bg-stone-50 disabled:opacity-60">
               {upload.isPending ? "Uploading…" : "Add a file"}
@@ -84,6 +86,16 @@ export function Attachments({ docType, id, side, canAdd, missingEtims, onChange 
       </div>
       {showReminder && (
         <p className="mt-2 flex items-center gap-1.5 text-xs text-amber-800"><CircleAlert className="h-3.5 w-3.5" /> No eTIMS invoice yet: add its number or upload it. Optional, but some {side === "sales" ? "customers won't pay" : "VAT claims need it"} without it.</p>
+      )}
+      {side === "asset" && files.some((f) => f.kind === "photo" && isPicture(f.name)) && (
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+          {files.filter((f) => f.kind === "photo" && isPicture(f.name)).map((f) => (
+            <a key={f.id} href={`/api/backend/api/v1/w/${slug}/attachments/${f.id}/`} target="_blank" rel="noreferrer" title={f.name}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- a private file, served only to people allowed to see it */}
+              <img src={`/api/backend/api/v1/w/${slug}/attachments/${f.id}/`} alt={f.name} loading="lazy" className="aspect-square w-full rounded-md border border-stone-200 object-cover" />
+            </a>
+          ))}
+        </div>
       )}
       {files.length > 0 && (
         <ul className="mt-3 divide-y divide-stone-100">
@@ -105,7 +117,7 @@ export function Attachments({ docType, id, side, canAdd, missingEtims, onChange 
           ))}
         </ul>
       )}
-      {!files.length && canAdd && <p className="mt-2 text-xs text-stone-500">Optional: the eTIMS invoice, a receipt, the M-Pesa message or bank slip. On a phone you can take a photo.</p>}
+      {!files.length && canAdd && <p className="mt-2 text-xs text-stone-500">{side === "asset" ? "Photos before and after the work, the service report, or the contractor's invoice. On a phone you can take a photo." : "Optional: the eTIMS invoice, a receipt, the M-Pesa message or bank slip. On a phone you can take a photo."}</p>}
     </Card>
   );
 }

@@ -21,25 +21,35 @@ export default function ShopPage() {
   const [category, setCategory] = useState("");
   const [checkout, setCheckout] = useState(false);
   const [form, setForm] = useState({ customer_name: "", phone: "", email: "", fulfilment: "", address: "", notes: "", payment_method: "" });
+  const [code, setCode] = useState("");
+  const [promo, setPromo] = useState<{ code: string; discount: string; free_delivery: boolean; subtotal: number } | null>(null);
   const place = useMutation({
     mutationFn: async () => unwrap(await api.POST("/api/v1/store/{slug}/orders/", {
       params: { path: { slug } },
-      body: { ...form, fulfilment: (form.fulfilment || defaults.fulfilment) as never, payment_method: (form.payment_method || defaults.payment) as never,
+      body: { ...form, fulfilment: (form.fulfilment || defaults.fulfilment) as never, payment_method: (form.payment_method || defaults.payment) as never, promo_code: promo?.code ?? "",
               lines: Object.entries(basket).map(([product_id, quantity]) => ({ product_id, quantity: String(quantity) })) },
     })),
-    onSuccess: (o) => router.push(`/shop/${slug}/order/${o.token}`),
+    onSuccess: (o) => { if (o.card_url) window.location.href = o.card_url; else router.push(`/shop/${slug}/order/${o.token}`); },
+  });
+  const check = useMutation({
+    mutationFn: async (total: number) => ({ ...unwrap(await api.POST("/api/v1/store/{slug}/promo/", { params: { path: { slug } }, body: { code, subtotal: total.toFixed(2), phone: form.phone } as never })), subtotal: total }),
+    onSuccess: (r) => setPromo({ code: r.code, discount: String(r.discount), free_delivery: Boolean(r.free_delivery), subtotal: r.subtotal }), onError: () => setPromo(null),
   });
   if (shop.isLoading) return <div className="p-8"><Spinner label="Opening the shop" /></div>;
   if (shop.error) return <div className="mx-auto max-w-lg p-8"><ErrorState error={shop.error} /></div>;
   const s = shop.data!;
   const products = s.products as Product[];
-  const defaults = { fulfilment: s.allow_pickup ? "pickup" : "delivery", payment: s.mpesa ? "mpesa" : "on_delivery" };
+  const defaults = { fulfilment: s.allow_pickup ? "pickup" : "delivery", payment: s.mpesa ? "mpesa" : s.card && !s.pay_on_delivery ? "card" : "on_delivery" };
+  const paying = form.payment_method || defaults.payment;
+  const ways = [s.mpesa, s.card, s.pay_on_delivery].filter(Boolean).length;
   const fulfilment = form.fulfilment || defaults.fulfilment;
   const categories = [...new Set(products.map((p) => p.category).filter(Boolean))].sort();
   const shown = products.filter((p) => (!category || p.category === category) && (!search || p.name.toLowerCase().includes(search.toLowerCase())));
   const lines = Object.entries(basket).map(([id, q]) => ({ p: products.find((x) => x.id === id)!, q })).filter((l) => l.p);
   const subtotal = lines.reduce((t, l) => t + Number(l.p.price) * l.q, 0);
-  const fee = fulfilment === "delivery" ? Number(s.delivery_fee) : 0;
+  const fee = fulfilment === "delivery" && !promo?.free_delivery ? Number(s.delivery_fee) : 0;
+  const off = promo ? Math.min(Number(promo.discount), subtotal) : 0;
+  const stale = Boolean(promo) && Math.abs(promo!.subtotal - subtotal) > 0.001; // the basket changed since the code was checked
   const add = (id: string, by: number) => setBasket((b) => {
     const next = { ...b, [id]: Math.max((b[id] ?? 0) + by, 0) };
     if (!next[id]) delete next[id];
@@ -115,7 +125,7 @@ export default function ShopPage() {
               <form className="space-y-3 border-t border-stone-100 pt-3" onSubmit={(e) => { e.preventDefault(); place.mutate(); }}>
                 <Field label="Your name"><Input required value={form.customer_name} onChange={set("customer_name")} /></Field>
                 <Field label="Phone (M-Pesa)"><Input required value={form.phone} onChange={set("phone")} placeholder="0712 345 678" /></Field>
-                <Field label="Email (optional)"><Input type="email" value={form.email} onChange={set("email")} /></Field>
+                <Field label={paying === "card" ? "Email" : "Email (optional)"} hint={paying === "card" ? "Your card receipt goes here." : undefined}><Input type="email" required={paying === "card"} value={form.email} onChange={set("email")} /></Field>
                 {s.allow_pickup && s.allow_delivery && (
                   <Field label="Collect or deliver?">
                     <Select value={fulfilment} onChange={set("fulfilment")}>
@@ -125,23 +135,37 @@ export default function ShopPage() {
                   </Field>
                 )}
                 {fulfilment === "delivery" && <Field label="Deliver to"><Textarea required rows={2} value={form.address} onChange={set("address")} placeholder="Estate, road, building, landmark" /></Field>}
-                {s.mpesa && s.pay_on_delivery && (
+                {ways > 1 && (
                   <Field label="Pay">
                     <Select value={form.payment_method || defaults.payment} onChange={set("payment_method")}>
-                      <option value="mpesa">M-Pesa now (a prompt comes to your phone)</option>
-                      <option value="on_delivery">When I {fulfilment === "delivery" ? "receive" : "collect"} it</option>
+                      {s.mpesa && <option value="mpesa">M-Pesa now (a prompt comes to your phone)</option>}
+                      {s.card && <option value="card">Card now</option>}
+                      {s.pay_on_delivery && <option value="on_delivery">When I {fulfilment === "delivery" ? "receive" : "collect"} it</option>}
                     </Select>
                   </Field>
                 )}
-                {!s.mpesa && <p className="text-xs text-stone-500">You pay when you {fulfilment === "delivery" ? "receive" : "collect"} your order.</p>}
+                {ways === 1 && !s.mpesa && !s.card && <p className="text-xs text-stone-500">You pay when you {fulfilment === "delivery" ? "receive" : "collect"} your order.</p>}
                 <Field label="Anything we should know? (optional)"><Textarea rows={2} value={form.notes} onChange={set("notes")} /></Field>
+                {s.promo_codes && (
+                  <div>
+                    <div className="flex items-end gap-2">
+                      <div className="min-w-0 flex-1"><Field label="Promo code"><Input value={code} onChange={(e) => { setCode(e.target.value.toUpperCase()); setPromo(null); }} /></Field></div>
+                      <Button type="button" variant="secondary" disabled={!code.trim()} loading={check.isPending} onClick={() => check.mutate(subtotal)}>Use it</Button>
+                    </div>
+                    {promo && !stale && <p className="mt-1 text-xs text-green-700">{promo.code} added{promo.free_delivery ? ": free delivery" : ""}.</p>}
+                    {stale && <p className="mt-1 text-xs text-amber-700">Your basket changed. Choose Use it again to see the new discount.</p>}
+                    <FormError error={check.error} />
+                  </div>
+                )}
                 <dl className="grid grid-cols-[1fr_auto] gap-y-1 text-sm">
                   <dt className="text-stone-500">Items</dt><dd className="text-right font-mono">{fmt(subtotal)}</dd>
+                  {off > 0 && <><dt className="text-stone-500">Discount</dt><dd className="text-right font-mono">-{fmt(off)}</dd></>}
                   {fee > 0 && <><dt className="text-stone-500">Delivery</dt><dd className="text-right font-mono">{fmt(fee)}</dd></>}
-                  <dt className="font-semibold">Total {s.currency}</dt><dd className="text-right font-mono font-semibold">{fmt(subtotal + fee)}</dd>
+                  <dt className="font-semibold">Total {s.currency}</dt><dd className="text-right font-mono font-semibold">{fmt(subtotal - off + fee)}</dd>
                 </dl>
                 <FormError error={place.error} />
-                <Button type="submit" className="w-full" loading={place.isPending}>Place order</Button>
+                <Button type="submit" className="w-full" loading={place.isPending} disabled={stale}>{paying === "card" ? "Place order and pay by card" : "Place order"}</Button>
+                {paying === "card" && <p className="text-center text-xs text-stone-500">You enter your card on the card company&apos;s secure page. The shop never sees it.</p>}
                 <p className="text-center text-xs text-stone-400">Prices include VAT where it applies.</p>
               </form>
             )}

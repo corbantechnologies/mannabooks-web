@@ -12,7 +12,7 @@ import { api, unwrap } from "@/lib/api/client";
 import { useWorkspace } from "@/lib/workspace";
 
 /** How the business runs its assets: automatic depreciation, the repairs account, reminders, and its KRA wear and tear classes. */
-type Form = { auto_depreciate: boolean; auto_depreciate_day: string; capitalise_from: string; repairs_account_id: string; maintenance_remind_days: string;
+type Form = { auto_depreciate: boolean; auto_depreciate_day: string; capitalise_from: string; repairs_account_id: string; technician_hourly_cost: string; maintenance_remind_days: string;
   warranty_remind_days: string; tax_classes: TaxClass[] };
 
 export default function AssetSettingsPage() {
@@ -22,7 +22,7 @@ export default function AssetSettingsPage() {
   if (!settings.data) return <Spinner />;
   const s = settings.data;
   return <SettingsForm initial={{ auto_depreciate: s.auto_depreciate ?? true, auto_depreciate_day: String(s.auto_depreciate_day ?? 1), capitalise_from: String(s.capitalise_from ?? "0"),
-    repairs_account_id: s.repairs_account_id ?? "", maintenance_remind_days: String(s.maintenance_remind_days ?? 7), warranty_remind_days: String(s.warranty_remind_days ?? 30),
+    repairs_account_id: s.repairs_account_id ?? "", technician_hourly_cost: String(s.technician_hourly_cost ?? "0"), maintenance_remind_days: String(s.maintenance_remind_days ?? 7), warranty_remind_days: String(s.warranty_remind_days ?? 30),
     tax_classes: (s.tax_classes ?? []) as unknown as TaxClass[] }} />;
 }
 
@@ -35,7 +35,7 @@ function SettingsForm({ initial }: { initial: Form }) {
   const save = useMutation({
     mutationFn: async () => unwrap(await api.PATCH("/api/v1/w/{workspace}/fixed-assets/settings/", { params: { path: { workspace: slug } }, body: {
       ...f, auto_depreciate_day: Number(f.auto_depreciate_day), maintenance_remind_days: Number(f.maintenance_remind_days), warranty_remind_days: Number(f.warranty_remind_days),
-      repairs_account_id: f.repairs_account_id || null,
+      repairs_account_id: f.repairs_account_id || null, technician_hourly_cost: f.technician_hourly_cost || "0",
     } as never })),
     onSuccess: () => { toast.success("Saved"); void qc.invalidateQueries({ queryKey: ["asset-settings", slug] }); },
   });
@@ -61,6 +61,7 @@ function SettingsForm({ initial }: { initial: Form }) {
             <Field label="Repairs and servicing go to"><Select value={f.repairs_account_id} onChange={set("repairs_account_id")}><option value="">Repairs and maintenance (usual)</option>
               {expense.map((a) => <option key={a.id} value={a.id}>{a.code} {a.name}</option>)}</Select></Field>
             {addon && <>
+              <Field label="What an hour of your own technician costs" hint="Filled in on jobs, and can be changed on each entry."><Input type="number" min="0" step="0.01" value={f.technician_hourly_cost} onChange={set("technician_hourly_cost")} /></Field>
               <Field label="Remind before maintenance is due (days)" hint="For new maintenance plans."><Input type="number" min="0" value={f.maintenance_remind_days} onChange={set("maintenance_remind_days")} /></Field>
               <Field label="Remind before a warranty or insurance ends (days)"><Input type="number" min="0" value={f.warranty_remind_days} onChange={set("warranty_remind_days")} /></Field>
             </>}

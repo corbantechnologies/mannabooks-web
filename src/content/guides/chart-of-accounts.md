@@ -22,6 +22,10 @@ Choose **New account**, give it a code and a name, and pick its type and detail 
 
 An account that has entries can't be deleted. Untick **Active** to stop using it; its history stays.
 
+## Adding many at once
+
+**Actions > Add many accounts** opens a page with a row for each. Type them, or copy rows from Excel and paste them into the first box; the columns are named at the top. Everything is saved together: if a row has a problem it is marked and nothing is saved until it is right. Up to 100 at a time.
+
 ## An account's entries
 
 Click an account's name to see every posted entry in it, with an opening balance, a running balance and a closing balance for the dates you choose.

@@ -16,17 +16,19 @@ const compact = (n: number) => {
  * Bars and lines over months, drawn in SVG (no chart library): bars side by side for amounts like income and costs, a
  * line for a running figure like cash. A dashed line from `dashedFrom` marks a projection. `floor` draws a red line.
  */
-export function MonthChart({ rows, series, floor, height = 240 }: { rows: (Record<string, number | string> & { label: string })[]; series: Series[]; floor?: number | null; height?: number }) {
+export function MonthChart({ rows, series, floor, height = 240, whole = false, width = 720 }: { rows: (Record<string, number | string> & { label: string })[]; series: Series[]; floor?: number | null; height?: number; /** counts of things: whole numbers on the scale and in the label */ whole?: boolean; /** the drawing's own width: smaller for a chart in a narrow card, so its labels stay readable */ width?: number }) {
   const [hover, setHover] = useState<number | null>(null);
-  const W = 720, H = height, padL = 52, padR = 12, padT = 12, padB = 28;
+  const W = width, H = height, padL = 52, padR = 12, padT = 12, padB = 28;
   const values = rows.flatMap((r) => series.map((s) => Number(r[s.key]) || 0)).concat(floor != null ? [floor] : []).concat([0]);
-  const max = Math.max(...values), min = Math.min(...values);
+  const top = Math.max(...values);
+  const max = whole ? Math.max(4, Math.ceil(top / 4) * 4) : top, min = Math.min(...values);
   const span = max - min || 1;
+  const every = Math.ceil(rows.length / Math.max(1, Math.floor((W - padL - padR) / 30))); // months named, so the names never touch
   const y = (v: number) => padT + (H - padT - padB) * (1 - (v - min) / span);
   const step = (W - padL - padR) / Math.max(rows.length, 1);
   const bars = series.filter((s) => s.kind === "bar");
   const barW = Math.min(28, (step * 0.7) / Math.max(bars.length, 1));
-  const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => min + span * t);
+  const ticks = max === min ? [0] : [0, 0.25, 0.5, 0.75, 1].map((t) => min + span * t);
   return (
     <div className="relative">
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Chart by month" onMouseLeave={() => setHover(null)}>
@@ -53,7 +55,7 @@ export function MonthChart({ rows, series, floor, height = 240 }: { rows: (Recor
                 const x = cx - (bars.length * barW) / 2 + k * barW;
                 return <rect key={s.key} x={x} y={Math.min(y(v), y(0))} width={barW - 2} height={Math.max(1, Math.abs(y(v) - y(0)))} rx={2} fill={s.color} />;
               })}
-              <text x={cx} y={H - 10} textAnchor="middle" fontSize={10} fill="#78716c">{r.label.replace(/ \d{4}$/, (m) => (rows.length > 8 ? "" : m))}</text>
+              {i % every === 0 && <text x={cx} y={H - 10} textAnchor="middle" fontSize={10} fill="#78716c">{r.label.replace(/ \d{4}$/, (m) => (rows.length > 8 ? "" : m))}</text>}
             </g>
           );
         })}
@@ -72,13 +74,13 @@ export function MonthChart({ rows, series, floor, height = 240 }: { rows: (Recor
           );
         })}
       </svg>
-      <div className="mt-1 flex flex-wrap gap-3 text-xs text-stone-600">
+      {series.length > 1 && <div className="mt-1 flex flex-wrap gap-3 text-xs text-stone-600">
         {series.map((s) => <span key={s.key} className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: s.color }} />{s.label}</span>)}
-      </div>
+      </div>}
       {hover !== null && rows[hover] && (
         <div className="pointer-events-none absolute right-2 top-2 rounded-md border border-stone-200 bg-white px-3 py-2 text-xs shadow-sm">
           <p className="mb-1 font-semibold">{rows[hover].label}</p>
-          {series.map((s) => <p key={s.key} className="flex justify-between gap-4"><span>{s.label}</span><span className="font-mono">{fmt(Number(rows[hover][s.key]) || 0)}</span></p>)}
+          {series.map((s) => <p key={s.key} className="flex justify-between gap-4"><span>{s.label}</span><span className="font-mono">{whole ? (Number(rows[hover][s.key]) || 0).toLocaleString("en-KE") : fmt(Number(rows[hover][s.key]) || 0)}</span></p>)}
         </div>
       )}
     </div>

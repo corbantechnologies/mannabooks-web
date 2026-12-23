@@ -13,6 +13,7 @@ import { useCostCenters } from "@/lib/api/control";
 import { fmt, fmtDate, fmtNonZero, todayIso } from "@/lib/format";
 import { sourceLink } from "@/lib/source-links";
 import { useWorkspace } from "@/lib/workspace";
+import { ActionMenu } from "@/components/action-menu";
 import { ask } from "@/components/confirm";
 import { Attachments } from "@/components/attachments";
 
@@ -65,20 +66,13 @@ export default function JournalDetailPage() {
         title={e.number || "Draft entry"}
         description={e.description}
         guide="journal-entries"
-        actions={
-          <div className="flex flex-wrap gap-2">
-            {e.status === "draft" && can("journals.create") && (
-              <>
-                <Button variant="ghost" className="text-red-600" loading={remove.isPending} onClick={() => void ask("Delete this draft?").then((ok) => ok && remove.mutate())}>Delete</Button>
-                <Button variant="secondary" onClick={() => setEditing(true)}>Edit</Button>
-              </>
-            )}
-            {e.status === "draft" && can("journals.post") && <Button loading={post.isPending} onClick={() => post.mutate()}>Post</Button>}
-            {e.status === "posted" && e.source === "manual" && !e.reversal_of_number && can("journals.reverse") && (
-              <Button variant="secondary" onClick={() => { reverse.reset(); setReversing(true); }}>Reverse</Button>
-            )}
-          </div>
-        }
+        actions={<ActionMenu label="Actions" primary actions={[
+          { label: "Post", onClick: () => post.mutate(), hidden: e.status !== "draft" || !can("journals.post") },
+          { label: "Edit", onClick: () => setEditing(true), hidden: e.status !== "draft" || !can("journals.create") },
+          { label: "Make it repeat", href: `/w/${slug}/accounting/journals/recurring/new?from=${e.id}`, hidden: e.source !== "manual" || !can("journals.create") },
+          { label: "Reverse", onClick: () => { reverse.reset(); setReversing(true); }, hidden: !(e.status === "posted" && e.source === "manual" && !e.reversal_of_number && can("journals.reverse")) },
+          { label: "Delete", danger: true, onClick: () => void ask("Delete this draft?").then((ok) => ok && remove.mutate()), hidden: e.status !== "draft" || !can("journals.create") },
+        ]} />}
       />
       <Attachments docType="journal" id={id} side="purchase" canAdd={can("journals.create")} />
       <Card className="mb-4 grid gap-4 p-4 text-sm sm:grid-cols-4">

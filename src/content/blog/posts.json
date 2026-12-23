@@ -1,5 +1,18 @@
 [
   {
+    "next": [
+      "Attendance on a shared kiosk at the door, and clock-in location"
+    ],
+    "kind": "What's new",
+    "slug": "whats-new-25-december-2026",
+    "title": "Upload past payments, promo codes, Pesapal and smarter repairs",
+    "date": "2026-12-25",
+    "week": "Week to Friday 25 December",
+    "summary": "Catch up on your books from a CSV or Excel file, take cards and promo codes in your online shop, and see the full cost of every repair.",
+    "description": "Upload past payments from CSV or Excel, card payments and promo codes in the online shop, Pesapal, repair checklists, repeating journals and a share register.",
+    "body": "Here's what's new in MannaBooks this week.\n\n## Catch up from a file\n\n- **Upload a CSV or Excel file** of past money in or out, or your bank's own statement. MannaBooks finds the columns, matches the names, points out payments you already recorded, and makes the paid invoices and bills. [Guide](/guide/bulk-money)\n- **Add many at once:** departments, cost centres, employees and accounts, typed or pasted from Excel.\n\n## Asset management\n\n- **Your own technicians:** give a repair to an employee and record their hours.\n- **Parts from stock:** what you use on a repair comes out of stock at its cost.\n- **Checklists** for services and inspections, with who ticked each step.\n- **Photos** before and after, straight from your phone.\n- Every job shows its full cost: contractor, time and parts. [Guide](/guide/fixed-assets)\n\n## Online shop and cards\n\n- **Card payments in your shop,** as well as M-Pesa.\n- **Promo codes:** a percentage, an amount or free delivery, with dates and limits. [Guide](/guide/online-shop)\n- **Pesapal** can now take your card payments, as well as Paystack. [Guide](/guide/card-payments)\n\n## Accounting\n\n- **Journals that repeat:** recharges, accruals and prepaid costs entered each month by themselves. [Guide](/guide/journal-entries)\n- **Share register:** who holds how many shares on any date, with transfers and certificates.\n- **Interest on directors' loans,** worked out each month from the daily balance. [Guide](/guide/owners)\n\n## One button on each page\n\nEach page now has a single **Actions** button with everything you can do there, on a computer or a phone."
+  },
+  {
     "slug": "whats-new-4-december-2026",
     "title": "Documents add-on, invoice groups, meetings and an employee summary",
     "kind": "What's new",

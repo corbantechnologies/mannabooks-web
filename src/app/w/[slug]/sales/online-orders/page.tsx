@@ -1,12 +1,12 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
+import { ActionMenu } from "@/components/action-menu";
 import { ListFilters } from "@/components/doc-list";
-import { Badge, Button, Card, EmptyState, ErrorState, PageHeader, Spinner, Table, Td } from "@/components/ui";
+import { Badge, Card, EmptyState, ErrorState, PageHeader, Spinner, Table, Td } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { ONLINE_STATUS, PAYMENT_STATUS } from "@/lib/api/shop";
 import { fmt, fmtDate } from "@/lib/format";
@@ -31,9 +31,11 @@ export default function OnlineOrdersPage() {
     <div className="w-full">
       <PageHeader title="Online orders" guide="online-shop"
         description="Orders from your online shop. Confirm them, get them ready, then complete them to record the sale and take the stock out."
-        actions={open
-          ? <a href={`/shop/${slug}`} target="_blank" rel="noreferrer"><Button variant="secondary"><ExternalLink className="h-4 w-4" /> Open my shop</Button></a>
-          : <Link href={`/w/${slug}/settings`}><Button variant="secondary">Open the shop in Settings</Button></Link>} />
+        actions={<ActionMenu label="Actions" primary actions={[
+          { label: "See my shop", onClick: () => { window.open(`/shop/${slug}`, "_blank", "noopener"); }, hidden: !open },
+          { label: "Promo codes", href: `/w/${slug}/sales/online-orders/promo-codes` },
+          { label: "Shop settings", href: `/w/${slug}/settings` },
+        ]} />} />
       {!open && <div className="mb-4 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">Your shop is closed. Switch it on in Settings and tick Sell online on the products to show.</div>}
       <ListFilters search={search} setSearch={setSearch} status={status} setStatus={setStatus} placeholder="Search number, name or phone"
         statuses={Object.entries(ONLINE_STATUS).map(([k, [l]]) => [k, l])} />

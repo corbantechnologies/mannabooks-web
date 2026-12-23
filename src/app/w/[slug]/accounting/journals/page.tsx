@@ -1,11 +1,11 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
-import { Badge, Button, Card, EmptyState, ErrorState, Input, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
+import { ActionMenu } from "@/components/action-menu";
+import { Badge, Card, EmptyState, ErrorState, Input, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { fmt, fmtDate } from "@/lib/format";
 import { useDateQuery } from "@/lib/period";
@@ -35,7 +35,10 @@ export default function JournalsPage() {
         title="Journal entries"
         description="Every entry in the books. Most come from sales, purchases and payroll; record anything else here as a manual entry."
         guide="journal-entries"
-        actions={can("journals.create") && <Link href={`/w/${slug}/accounting/journals/new`}><Button><Plus className="h-4 w-4" /> New entry</Button></Link>}
+        actions={<ActionMenu label="Actions" primary actions={[
+          { label: "New entry", href: `/w/${slug}/accounting/journals/new`, hidden: !can("journals.create") },
+          { label: "Journals that repeat", href: `/w/${slug}/accounting/journals/recurring` },
+        ]} />}
       />
       <div className="mb-4 flex flex-wrap gap-2">
         <Select className="max-w-40" value={status} onChange={(e) => setStatus(e.target.value)}>

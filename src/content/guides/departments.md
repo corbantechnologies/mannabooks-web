@@ -28,6 +28,10 @@ A module can belong to **one** department only, so there is never doubt about wh
 
 A department with employees can't be deleted; move them first.
 
+## Adding many at once
+
+**Actions > Add many departments** opens a page with a row for each. Type them, or copy rows from Excel and paste them into the first box; the columns are named at the top. Everything is saved together: if a row has a problem it is marked and nothing is saved until it is right. Up to 100 at a time. Then open each one to choose its head, modules and people.
+
 ## My department (for heads)
 
 A department's head sees **My department** in the menu. It shows, for each department they head:

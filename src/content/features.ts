@@ -40,12 +40,12 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
   },
   {
     id: "mpesa", icon: Smartphone, title: "M-Pesa and cards", module: "sales",
-    summary: "Your own paybill, till and Paystack account, so the money goes straight to you, from invoices or payment links.",
+    summary: "Your own paybill, till and Paystack or Pesapal account, so the money goes straight to you, from invoices or payment links.",
     items: [
       { name: "Payment prompts", text: "Send a prompt to the customer's phone from an invoice or the till. They enter their PIN and it is marked paid.", guide: "mpesa" },
       { name: "Paybill payments that find their invoice", text: "Customers pay with the invoice number as the account number, and the payment matches itself.", guide: "mpesa" },
       { name: "Payment links", text: "A link or QR code that takes one payment by M-Pesa or card, with no invoice: a sale, a deposit, a donation or a gift voucher. Recorded as the right thing in the books.", guide: "payment-links", isNew: true },
-      { name: "Card payments", text: "Customers pay invoices by card from their link, through your own Paystack account. Recorded against the invoice, with the fee booked.", guide: "card-payments", isNew: true },
+      { name: "Card payments", text: "Customers pay invoices by card from their link, through your own Paystack or Pesapal account. Recorded against the invoice, with the fee booked.", guide: "card-payments", isNew: true },
       { name: "No reading SMS", text: "Payments come in from Safaricom, not from screenshots, so nobody has to check messages by hand.", guide: "payments" },
     ],
   },
@@ -57,7 +57,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       { name: "Sell by the piece or the carton", text: "Products in several units, each with its own price, taking the right amount out of stock.", guide: "products" },
       { name: "Gift vouchers", text: "Sell vouchers or give them away. They are spent at the till or against an invoice, in parts if needed, and print with a QR code.", guide: "gift-vouchers", isNew: true, module: "sales" },
       { name: "Loyalty points", text: "Customers earn points as they buy and spend them as a discount at the till, with tiers for your best regulars.", guide: "loyalty" },
-      { name: "Online shop", text: "Your own shop page for pickup or delivery orders, paid by M-Pesa or on delivery.", guide: "online-shop" },
+      { name: "Online shop", text: "Your own shop page for pickup or delivery orders, paid by M-Pesa, card or on delivery.", guide: "online-shop" },
     ],
   },
   {
@@ -85,6 +85,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       { name: "Statement import and reconciliation", text: "Bring in any bank's or M-Pesa's statement, or fill our template. The obvious lines match the books by themselves; match the rest and close the month. Matched transactions are protected.", guide: "bank-reconciliation" },
       { name: "Expenses and other income", text: "Rent, fuel and small costs with their VAT, one at a time or a week of them in bulk, and income that isn't a sale.", guide: "expenses" },
       { name: "Owners and directors", text: "Capital and shares kept apart, director loans either way, and drawings, with a running account for each person. Record a month of their money in bulk.", guide: "owners", isNew: true },
+      { name: "Share register and loan interest", text: "Who holds how many shares on any date, with transfers and certificates, and monthly interest on directors' loans worked out for you.", guide: "owners", isNew: true },
     ],
   },
   {
@@ -121,6 +122,8 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       { name: "Stand-ins and department groups", text: "Name someone to be in charge while you are on leave: your team, approvals and work, for those dates. Group departments under an executive head.", guide: "departments", isNew: true },
       { name: "Cost centres, projects and revenue streams", text: "Tag sales and costs to a branch, crop, vehicle, job or product line and see the profit of each. Bring past documents into a project in a few clicks.", guide: "projects", module: "projects", isNew: true },
       { name: "Fixed assets", text: "A register of vehicles, computers and equipment, with monthly depreciation and the gain or loss when you sell.", guide: "fixed-assets" },
+      { name: "Asset management (add-on)", text: "Every laptop, AC, fridge and generator: where it is and who has it, planned maintenance with checklists, and repairs with photos, your technicians' hours, parts from stock and what each cost.", guide: "fixed-assets", isNew: true },
+      { name: "Journals that repeat", text: "Recharges, accruals and prepaid costs entered by themselves each month, posted or as drafts to check, with accruals reversed the next day.", guide: "journal-entries", isNew: true },
       { name: "Registers", text: "Software and subscriptions, licences, insurance, vehicles or any list of your own: who uses each, seats, cost, renewal reminders, and staff asking for access.", guide: "registers", isNew: true },
       { name: "Scoring", text: "Film and media scores from contract to final payment: film stages, every cue through its own stages, gate checklists, handoffs and acceptance, and payments that unlock work.", guide: "scoring", isNew: true },
     ],

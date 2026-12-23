@@ -80,6 +80,18 @@ The classes and rates start from Kenya's Second Schedule and can be changed in *
 
 **Warranty and insurance:** enter the dates on the asset. You are reminded before either ends (30 days by default, set in Settings).
 
+## The work on a repair (Asset management)
+
+Open a job to record how the work went:
+
+- **Your technician:** choose the employee in charge under **Actions > Give it to a technician**. If they have a login they are told.
+- **Hours:** **Add hours** for each person, with what an hour costs. The usual rate is in the asset **Settings**. Hours count in the job's cost only and post nothing, because their pay is already in payroll.
+- **Parts from stock:** **Add a part** takes it out of your stock at its cost and charges *Repairs*. **Put back** returns it.
+- **Photos and papers:** photos before and after, the service report, the contractor's invoice. On a phone you can take the photo there and then.
+- **Total cost** is the contractor, your people's time and the parts together. The asset's page adds up every job.
+
+**Checklists** (**Maintenance and repairs > Actions > Checklists**) hold the steps of a service, inspection or repair. Choose one on a job, or on a maintenance plan so every job it books starts with it. Each step ticked keeps who did it and when. A checklist can insist that every step is ticked before the job is marked done. Changing a checklist later doesn't change jobs already open.
+
 ## The register for your auditor
 
 **Actions > Download the register** gives a PDF as at today (assets in the books first, with totals) or a CSV of everything.

@@ -58,23 +58,21 @@ export default function CustomerPage() {
         description={`${c.number}${c.city ? ` · ${c.city}` : ""}`}
         guide="customers"
         actions={
-          <div className="flex flex-wrap gap-2">
-            <SendInvoicesToInbox customerId={c.id} />
-            <ActionMenu actions={[
+          <SendInvoicesToInbox customerId={c.id}>
+            {(inbox) => <ActionMenu label="Actions" primary actions={[
+              { label: "New invoice", href: `/w/${slug}/sales/invoices/new?customer=${c.id}`, hidden: !can("invoices.create") },
+              { label: "New quotation", href: `/w/${slug}/sales/quotations/new?customer=${c.id}`, hidden: !can("quotations.create") && !can("quotations.manage") },
+              { label: "Record a payment", href: `/w/${slug}/sales/payments/new?customer=${c.id}`, hidden: !can("payments.create") },
+              { label: "Record payments in bulk", href: `/w/${slug}/sales/payments/bulk?customer=${c.id}`, hidden: !can("payments.create") },
+              { label: "New cash sale", href: `/w/${slug}/sales/cash-sales/new?customer=${c.id}`, hidden: !can("receipts.create") },
+              { label: "New delivery note", href: `/w/${slug}/sales/delivery-notes/new?customer=${c.id}`, hidden: !can("deliverynotes.manage") },
+              inbox,
               { label: "Edit", onClick: () => setEditing(true), hidden: !can("customers.manage") },
               { label: "Share statement", onClick: () => setSharing(true), hidden: !can("customers.manage") },
               { label: "Client portfolio", href: portfolio.data ? `/w/${slug}/portfolios/${portfolio.data.id}` : undefined, hidden: !portfolio.data },
               { label: "Start a client portfolio", onClick: () => startPortfolio.mutate(), hidden: !!portfolio.data || portfolio.isLoading || !can("portfolios.manage") },
-            ]} />
-            <ActionMenu label="New" primary actions={[
-              { label: "Invoice", href: `/w/${slug}/sales/invoices/new?customer=${c.id}`, hidden: !can("invoices.create") },
-              { label: "Quotation", href: `/w/${slug}/sales/quotations/new?customer=${c.id}`, hidden: !can("quotations.create") && !can("quotations.manage") },
-              { label: "Payment received", href: `/w/${slug}/sales/payments/new?customer=${c.id}`, hidden: !can("payments.create") },
-              { label: "Payments received, in bulk", href: `/w/${slug}/sales/payments/bulk?customer=${c.id}`, hidden: !can("payments.create") },
-              { label: "Cash sale", href: `/w/${slug}/sales/cash-sales/new?customer=${c.id}`, hidden: !can("receipts.create") },
-              { label: "Delivery note", href: `/w/${slug}/sales/delivery-notes/new?customer=${c.id}`, hidden: !can("deliverynotes.manage") },
-            ]} />
-          </div>
+            ]} />}
+          </SendInvoicesToInbox>
         }
       />
       <Card className="mb-6 grid gap-4 p-4 sm:grid-cols-4">

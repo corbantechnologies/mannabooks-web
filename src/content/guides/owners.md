@@ -41,6 +41,30 @@ Choose the bank, M-Pesa or cash account the money went through, then the amount 
 - **A repayment can't be more than the balance.** MannaBooks stops you, so a typo doesn't make a director owe money. If it really is more, tick **I've checked: record it anyway**.
 - **For a loan**, you can note the date it is to be repaid. MannaBooks doesn't charge interest on director loans.
 
+## Interest on loans
+
+Edit a person and fill in **Interest on loans**: the yearly rate they earn on what they lent the business, and the rate they pay on what the business lent them. Leave a rate at 0 for no interest.
+
+**Actions > Interest on loans** works out a month: each day's loan balance at the yearly rate. Check the figures, then **Actions > Add this month's interest to the loans**. A month can be posted once it is over.
+
+- **What they earn** is an expense (*Interest expense*) and is added to what the business owes them.
+- **What they pay** is income (*Interest income*) and is added to what they owe.
+- **Tax kept back:** if tax must be withheld on what they earn, enter the percentage. That part goes to *Withholding tax payable* instead of the loan. Ask your tax adviser whether it applies, and the rate.
+- **Interest on interest** is off unless you tick it for that person.
+- **Post it by itself on the 1st** does last month's interest for you. If it can't, the people who record owners' money are told.
+
+No money moves: pay the interest with **Record money**, as a loan repaid. To correct a month, void it on the person's statement and post it again.
+
+## Share register
+
+**Actions > Share register** lists who holds how many shares, their percentage and certificates, on any date you choose.
+
+1. **Add a class of shares**, usually *Ordinary shares*, with its face value and, if your articles set one, the number authorised.
+2. **New shares paid for:** use **Record money > Shares issued** and give the number of shares. The money and the register are done together. Issues recorded earlier are offered under **Bring them in**.
+3. **Transfers and cancellations:** **Record an issue, transfer or cancellation**. The register posts nothing to the books, because the money passes between the shareholders. Nobody can transfer more than they hold.
+
+The register can be downloaded as a CSV file. It is your own record: changes still have to be filed with the Registrar of Companies.
+
 ## From the bank statement
 
 In the bank reconciliation, open a statement line that isn't in the books yet. Under **Or: money from an owner or director** (or **to**, for money out), choose the person and what it was, then **Record and match**. The record is made from the line, and the line is matched in one step.

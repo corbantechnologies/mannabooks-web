@@ -128,8 +128,8 @@ export function Select(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
   return <select {...props} className={boxClass(props.className)} />;
 }
 
-export function Card({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <div className={clsx("rounded-lg border border-stone-200 bg-white shadow-sm", className)}>{children}</div>;
+export function Card({ id, className, children }: { id?: string; className?: string; children: React.ReactNode }) {
+  return <div id={id} className={clsx("rounded-lg border border-stone-200 bg-white shadow-sm", className)}>{children}</div>;
 }
 
 export function PageHeader({
@@ -191,40 +191,42 @@ const isPrimary = (el: React.ReactElement) => {
   return !b.props.variant || b.props.variant === "primary";
 };
 
+/** A main (filled) button looks like the others inside the menu. */
+const menuLook = (el: React.ReactElement) => (isPrimary(el) ? { variant: "secondary" as const } : {});
+
 /**
- * Page header buttons: with three or more, the main one stays and the rest go into a "More" popover, so the header
- * stays calm. The buttons themselves are untouched, so what they do doesn't change.
+ * Page header buttons: two or more become one "Actions" menu, the main one first, so every page has a single button.
+ * The buttons themselves are untouched, so what they do doesn't change.
  */
 function HeaderActions({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const close = React.useCallback(() => setOpen(false), []);
   const buttons = headerButtons(children);
-  if (!buttons || buttons.length < 3) return <>{children}</>;
+  if (!buttons || buttons.length < 2) return <>{children}</>;
   let main = -1;
   buttons.forEach((b, i) => { if (isPrimary(b)) main = i; });
   if (main < 0) main = buttons.length - 1;
-  const rest = buttons.filter((_, i) => i !== main);
+  const items = [buttons[main], ...buttons.filter((_, i) => i !== main)];  // the main one first
   const wide = (el: React.ReactElement): React.ReactElement => {
     if (el.type === Link) {
       const inner = React.Children.only((el.props as { children: React.ReactNode }).children) as React.ReactElement<{ className?: string }>;
       return React.cloneElement(el as React.ReactElement<{ className?: string; children?: React.ReactNode }>, { className: "block" },
-        React.cloneElement(inner, { className: clsx(inner.props.className, "w-full justify-start border-0 shadow-none") }));
+        React.cloneElement(inner, { ...menuLook(inner), className: clsx(inner.props.className, "w-full justify-start border-0 shadow-none") }));
     }
-    return React.cloneElement(el as React.ReactElement<{ className?: string }>, { className: clsx((el.props as { className?: string }).className, "w-full justify-start border-0 shadow-none") });
+    return React.cloneElement(el as React.ReactElement<{ className?: string }>, { ...menuLook(el), className: clsx((el.props as { className?: string }).className, "w-full justify-start border-0 shadow-none") });
   };
   return (
     <>
       <div className="relative" ref={box}>
-        <Button type="button" variant="secondary" onClick={() => setOpen((v) => !v)} aria-haspopup="menu" aria-expanded={open}>
-          More <ChevronDown className="h-4 w-4" />
+        <Button type="button" onClick={() => setOpen((v) => !v)} aria-haspopup="menu" aria-expanded={open}>
+          Actions <ChevronDown className="h-4 w-4" />
         </Button>
         <AnchoredPanel anchor={box} open={open} onClose={close} role="menu" onClickCapture={() => window.setTimeout(close, 0)}
           className="flex flex-col gap-0.5 p-1">
-          {rest.map((el, i) => <React.Fragment key={i}>{wide(el)}</React.Fragment>)}
+          {items.map((el, i) => <React.Fragment key={i}>{wide(el)}</React.Fragment>)}
         </AnchoredPanel>
       </div>
-      {buttons[main]}
     </>
   );
 }

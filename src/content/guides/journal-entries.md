@@ -29,6 +29,19 @@ Example: paying KES 25,000 rent from the bank.
 
 Posted entries can't be edited or deleted, so the history stays true. Instead, **Reverse** it: MannaBooks posts the same lines with debits and credits swapped on the date you choose, then you post a correct entry. Entries made by other modules are corrected in those modules, not here.
 
+## Journals that repeat
+
+**Actions > Journals that repeat** makes the same entry every week, month, quarter or year: a recharge between departments, a standing accrual, or spreading a cost paid in advance. To start from an entry you already have, open it and choose **Actions > Make it repeat**.
+
+- **{month}** in the description becomes the month of the entry, such as *January 2027*.
+- **Date it on the month's last day** suits month-end entries.
+- **Post each one by itself**, or leave it off and each waits as a draft for someone to check. Only people who may post journals can turn it on.
+- **Reverse it the day after** is for accruals: the entry is undone on the next day.
+- Entries are made each morning. A start date in the past also makes the entries missed since, up to 12 at a time.
+- If one can't be made, because its month is closed for example, the page says why and it is tried again each morning.
+
+**Pause**, **Resume** or **End** it at any time. The entries it made stay in the books.
+
 ## Who can do what
 
 *Journal entries: create* writes and edits drafts, *post* posts them, *reverse* reverses them. The Accountant role has all three.

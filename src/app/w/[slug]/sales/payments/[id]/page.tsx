@@ -6,7 +6,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
-import { SendEmailButton } from "@/components/send-email";
+import { DocumentMenu } from "@/components/send-email";
 import { RelatedDocuments } from "@/components/related-documents";
 import { Meta } from "@/components/document-view";
 import { Badge, Button, Card, ErrorState, Field, FormError, Input, Modal, PageHeader, Spinner, Table, Td } from "@/components/ui";
@@ -39,10 +39,8 @@ export default function PaymentPage() {
         description={<PartyLink kind="customer" id={p.customer_id} name={p.customer_name} />}
         guide="payments"
         actions={p.status === "posted" && (
-          <div className="flex flex-wrap gap-2">
-            {can("payments.create") && <SendEmailButton docType="payment" id={p.id} label="Email receipt" />}
-            {can("payments.void") && <Button variant="secondary" onClick={() => { voidIt.reset(); setVoiding(true); }}>Void</Button>}
-          </div>
+          <DocumentMenu docType="payment" id={p.id} canSend={can("payments.create")} sendLabel="Email the receipt"
+            actions={[{ label: "Void", danger: true, onClick: () => { voidIt.reset(); setVoiding(true); }, hidden: !can("payments.void") }]} />
         )}
       />
       <RelatedDocuments kind="payment" id={id} />

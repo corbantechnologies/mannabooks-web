@@ -10,6 +10,10 @@ Choose **New employee**. Their **staff number** is given automatically (EMP-0001
 - **Reports to**: their supervisor. Approvals and work reports follow this reporting line, so set it for everyone. MannaBooks stops you making a loop (A reports to B who reports to A).
 - **Status**: Active, On leave or Exited.
 
+## Adding many at once
+
+**Actions > Add many employees** opens a page with a row for each. Type them, or copy rows from Excel and paste them into the first box; the columns are named at the top. Everything is saved together: if a row has a problem it is marked and nothing is saved until it is right. Up to 100 at a time. Each gets the next staff number. Payroll staff can enter a monthly salary too, which puts the person on the payroll.
+
 ## The employee profile
 
 Click a name in **Employees**, **My department** or **My team** to open their profile: everything about them on one page.

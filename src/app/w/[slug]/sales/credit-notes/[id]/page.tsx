@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Printer } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -9,7 +8,7 @@ import toast from "react-hot-toast";
 
 import { TaxCertified } from "@/components/tax-certified";
 import { RelatedDocuments } from "@/components/related-documents";
-import { SendEmailButton } from "@/components/send-email";
+import { DocumentMenu } from "@/components/send-email";
 import { DocumentLines, EtimsMeta, Meta } from "@/components/document-view";
 import { Button, Card, ErrorState, Field, FormError, Input, Modal, PageHeader, Spinner } from "@/components/ui";
 import { PartyLink } from "@/components/party-link";
@@ -39,11 +38,10 @@ export default function CreditNotePage() {
         description={<PartyLink kind="customer" id={c.customer_id} name={c.customer_name} />}
         guide="credit-notes"
         actions={
-          <div className="flex flex-wrap gap-2">
-            {c.status === "issued" && can("creditnotes.create") && <SendEmailButton docType="credit_note" id={c.id} />}
-            <Link href={`/w/${slug}/sales/credit-notes/${c.id}/print`}><Button variant="secondary"><Printer className="h-4 w-4" /> Print</Button></Link>
-            {c.status === "issued" && can("creditnotes.void") && <Button variant="secondary" onClick={() => { voidIt.reset(); setVoiding(true); }}>Void</Button>}
-          </div>
+          <DocumentMenu docType="credit_note" id={c.id} canSend={c.status === "issued" && can("creditnotes.create")} actions={[
+            { label: "Print", href: `/w/${slug}/sales/credit-notes/${c.id}/print` },
+            { label: "Void", danger: true, onClick: () => { voidIt.reset(); setVoiding(true); }, hidden: !(c.status === "issued" && can("creditnotes.void")) },
+          ]} />
         }
       />
       {c.status !== "void" && <TaxCertified docType="credit_note" id={id} side="sales" />}

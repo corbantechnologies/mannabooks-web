@@ -27,15 +27,17 @@ export default function CardPaymentsPage() {
   const conn = useQuery({ queryKey: ["card-connection", slug], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/cards/connection/", wsPath(slug))) });
   return (
     <div className="space-y-6">
-      <PageHeader title="Card payments (Paystack)" guide="card-payments"
+      <PageHeader title="Card payments" guide="card-payments"
         description="Let customers pay their invoices by card from the link you send them. Payments are recorded against the invoice by themselves." />
       <div className="rounded-md border border-stone-200 bg-white px-4 py-3 text-sm text-stone-600">
-        You need your own Paystack account (paystack.com), approved for live payments. Paystack pays the money to your bank, less its fee; MannaBooks never holds it.
+        You need your own account with Paystack (paystack.com) or Pesapal (pesapal.com), approved for live payments. They pay the money to your bank, less their fee; MannaBooks never holds it.
         Until it is paid out, card money waits in <span className="font-medium">Card payments in transit</span>, and the fee is recorded as a bank charge.
-        Every morning MannaBooks fetches Paystack&apos;s payouts and checks each one against these payments, ready for you to record in the bank.
+        {conn.data?.provider === "pesapal"
+          ? " Pesapal doesn't share its payouts, so when one reaches your bank, record it as a bank transfer out of Card payments in transit."
+          : " With Paystack, MannaBooks fetches the payouts every morning and checks each one against these payments, ready for you to record in the bank."}
       </div>
       {conn.isLoading ? <Spinner /> : conn.error ? <ErrorState error={conn.error} /> : <ConnectionForm conn={conn.data!} />}
-      {can("cardpayments.view") && <Payouts />}
+      {can("cardpayments.view") && conn.data && conn.data.provider !== "pesapal" && <Payouts />}
       {can("cardpayments.view") && <RecentPayments />}
     </div>
   );
@@ -48,19 +50,23 @@ function ConnectionForm({ conn }: { conn: CardConnection }) {
   const deposits = useDepositAccounts(slug);
   const banks = useBankAccounts(slug);
   const [form, setForm] = useState({
+    provider: conn.provider ?? "paystack", test_mode: conn.test_mode ?? false,
     public_key: conn.public_key ?? "", secret_key: "", deposit_account_id: conn.deposit_account_id ?? "", payout_account_id: conn.payout_account_id ?? "",
     auto_record_payouts: conn.auto_record_payouts ?? false, is_active: conn.is_active ?? false,
   });
+  const pesapal = form.provider === "pesapal";
+  const name = pesapal ? "Pesapal" : "Paystack";
+  const same = form.provider === (conn.provider ?? "paystack"); // the saved keys belong to the saved provider
   const refresh = () => void qc.invalidateQueries({ queryKey: ["card-connection", slug] });
   const save = useMutation({
     mutationFn: async () => unwrap(await api.PUT("/api/v1/w/{workspace}/cards/connection/", {
-      ...wsPath(slug), body: { provider: "paystack", ...form, deposit_account_id: form.deposit_account_id || null, payout_account_id: form.payout_account_id || null },
+      ...wsPath(slug), body: { ...form, deposit_account_id: form.deposit_account_id || null, payout_account_id: form.payout_account_id || null },
     })),
     onSuccess: () => { toast.success("Card payment settings saved"); setForm((p) => ({ ...p, secret_key: "" })); refresh(); void qc.invalidateQueries({ queryKey: ["card-payouts", slug] }); },
   });
   const test = useMutation({
     mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/cards/connection/test/", wsPath(slug))),
-    onSuccess: () => { toast.success("Paystack accepted your key"); refresh(); },
+    onSuccess: () => { toast.success(`${name} accepted your key`); refresh(); },
     onError: (e) => toast.error(e.message),
   });
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm((p) => ({ ...p, [key]: e.target.value }));
@@ -68,32 +74,39 @@ function ConnectionForm({ conn }: { conn: CardConnection }) {
     <Card className="p-5">
       <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="mr-auto font-semibold">Your Paystack account</h2>
-          {conn.has_secret_key && <Badge tone={conn.is_test ? "amber" : "green"}>{conn.is_test ? "Test keys" : "Live keys"}</Badge>}
+          <h2 className="mr-auto font-semibold">Your {name} account</h2>
+          {same && conn.has_secret_key && <Badge tone={conn.is_test ? "amber" : "green"}>{conn.is_test ? "Test" : "Live"}</Badge>}
           {conn.verified_at && <Badge tone="green">Key checked {fmtDate(conn.verified_at)}</Badge>}
           {conn.last_error && <Badge tone="red">{conn.last_error}</Badge>}
         </div>
         <fieldset disabled={!manage} className="grid gap-3 sm:grid-cols-2">
-          <Field label="Public key" hint="On Paystack: Settings > API Keys and Webhooks. Starts with pk_test_ or pk_live_." error={fieldError(save.error, "public_key")}>
-            <Input autoComplete="off" value={form.public_key} onChange={set("public_key")} placeholder="pk_live_..." />
+          <Field label="Card company" hint={same ? undefined : "Enter this account's keys. Payments already taken with the other one stay as they are."}>
+            <Select value={form.provider} onChange={(e) => setForm((p) => ({ ...p, provider: e.target.value as typeof p.provider, public_key: e.target.value === conn.provider ? conn.public_key ?? "" : "", secret_key: "" }))}>
+              <option value="paystack">Paystack</option><option value="pesapal">Pesapal</option>
+            </Select>
           </Field>
-          <Field label="Secret key" hint={conn.has_secret_key ? "Saved. Enter a new one only to replace it." : "Starts with sk_test_ or sk_live_. Stored encrypted."} error={fieldError(save.error, "secret_key")}>
+          {pesapal ? <Field label="Which Pesapal" hint="The sandbox is Pesapal's practice system: no real money moves."><Select value={form.test_mode ? "test" : "live"} onChange={(e) => setForm((p) => ({ ...p, test_mode: e.target.value === "test" }))}><option value="live">Live</option><option value="test">Sandbox (practice)</option></Select></Field> : <div className="hidden sm:block" />}
+          <Field label={pesapal ? "Consumer key" : "Public key"} hint={pesapal ? "Pesapal emails it when your business account is approved." : "On Paystack: Settings > API Keys and Webhooks. Starts with pk_test_ or pk_live_."} error={fieldError(save.error, "public_key")}>
+            <Input autoComplete="off" value={form.public_key} onChange={set("public_key")} placeholder={pesapal ? "" : "pk_live_..."} />
+          </Field>
+          <Field label={pesapal ? "Consumer secret" : "Secret key"} hint={same && conn.has_secret_key ? "Saved. Enter a new one only to replace it." : pesapal ? "Comes with the consumer key. Stored encrypted." : "Starts with sk_test_ or sk_live_. Stored encrypted."} error={fieldError(save.error, "secret_key")}>
             <PasswordInput autoComplete="off" value={form.secret_key} onChange={set("secret_key")} />
           </Field>
-          <Field label="Card money waits in" hint="Blank: Card payments in transit, until Paystack pays it to your bank." error={fieldError(save.error, "deposit_account_id")}>
+          <Field label="Card money waits in" hint="Blank: Card payments in transit, until it is paid to your bank." error={fieldError(save.error, "deposit_account_id")}>
             <Select value={form.deposit_account_id} onChange={set("deposit_account_id")}>
               <option value="">Card payments in transit</option>
               {deposits.data.map((a) => <option key={a.id} value={a.id}>{a.code} {a.name}</option>)}
             </Select>
           </Field>
-          <Field label="Paystack pays out to" hint="The bank account on your Paystack payout settings. Payouts are recorded into it by themselves." error={fieldError(save.error, "payout_account_id")}>
+          {!pesapal && <Field label="Paystack pays out to" hint="The bank account on your Paystack payout settings. Payouts are recorded into it by themselves." error={fieldError(save.error, "payout_account_id")}>
             <Select value={form.payout_account_id} onChange={set("payout_account_id")}>
               <option value="">Choose the bank</option>
               {(banks.data?.results ?? []).filter((b) => b.is_active !== false && b.id !== conn.transit_bank_account_id).map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
             </Select>
-          </Field>
+          </Field>}
         </fieldset>
-        {conn.webhook_url && (
+        {pesapal && <p className="rounded-md bg-stone-50 p-3 text-sm text-stone-600">After saving, choose Check key with Pesapal. That also tells Pesapal where to report payments, so there is nothing to paste on their side.</p>}
+        {!pesapal && same && conn.webhook_url && (
           <div className="rounded-md bg-stone-50 p-3 text-sm">
             <p className="font-medium text-stone-900">Webhook URL</p>
             <p className="mt-0.5 text-stone-600">Paste this on Paystack under Settings &gt; API Keys and Webhooks, so payments are recorded even if the customer closes the page.</p>
@@ -105,20 +118,20 @@ function ConnectionForm({ conn }: { conn: CardConnection }) {
         )}
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" disabled={!manage} checked={form.is_active} onChange={(e) => setForm((p) => ({ ...p, is_active: e.target.checked }))} />
-          Show &quot;Pay by card&quot; on the links customers open
+          Show &quot;Pay by card&quot; on the links customers open and in your online shop
         </label>
-        <label className="flex items-start gap-2 text-sm">
+        {!pesapal && <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" className="mt-1" disabled={!manage} checked={form.auto_record_payouts} onChange={(e) => setForm((p) => ({ ...p, auto_record_payouts: e.target.checked }))} />
           <span>
             Record payouts in the bank by themselves when they match
             <span className="block text-xs text-stone-500">Only a payout whose payments all came through MannaBooks and add up to the cent. Anything else, such as a refund Paystack kept back, waits for you. Off: you record each payout after checking it.</span>
           </span>
-        </label>
+        </label>}
         <FormError error={save.error} />
         {manage && (
           <div className="flex flex-wrap gap-2">
             <Button type="submit" loading={save.isPending}>Save</Button>
-            <Button type="button" variant="secondary" disabled={!conn.has_secret_key} loading={test.isPending} onClick={() => test.mutate()}>Check key with Paystack</Button>
+            <Button type="button" variant="secondary" disabled={!conn.has_secret_key || !same} loading={test.isPending} onClick={() => test.mutate()}>Check key with {name}</Button>
           </div>
         )}
       </form>
@@ -238,14 +251,14 @@ function RecentPayments() {
     <Card>
       <h2 className="border-b border-stone-200 px-4 py-3 font-semibold">Recent card payments</h2>
       {list.isLoading ? <div className="px-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
-        <EmptyState title="No card payments yet">They appear here when customers choose Pay by card on their invoice link.</EmptyState>
+        <EmptyState title="No card payments yet">They appear here when customers pay by card on their invoice link, a payment link or in your online shop.</EmptyState>
       ) : (
-        <Table head={["Date", "Customer", "Invoice", "Amount", "Fee", "Status"]}>
+        <Table head={["Date", "Customer", "For", "Amount", "Fee", "Status"]}>
           {rows.map((t) => (
             <tr key={t.id}>
               <Td>{fmtDate(t.paid_at ?? t.created_at)}</Td>
               <Td>{t.customer_name ?? t.email}<span className="block text-xs text-stone-500">{t.card_summary || t.reference}</span></Td>
-              <Td>{t.invoice ? <Link className="hover:underline" href={`/w/${slug}/sales/invoices/${t.invoice}`}>{t.invoice_number}</Link> : "-"}</Td>
+              <Td>{t.invoice ? <Link className="hover:underline" href={`/w/${slug}/sales/invoices/${t.invoice}`}>{t.invoice_number}</Link> : t.source === "online_order" ? "Online order" : t.source ? "Payment link" : "-"}</Td>
               <Td className="text-right font-mono">{fmt(t.amount)}</Td>
               <Td className="text-right font-mono">{Number(t.fees) ? fmt(t.fees) : "-"}</Td>
               <Td>

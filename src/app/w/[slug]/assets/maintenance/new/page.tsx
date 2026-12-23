@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
+import { useAssetChecklists } from "@/components/job-work";
 import { Button, Card, Field, FormError, Input, PageHeader, Select, Spinner, Textarea } from "@/components/ui";
 import { JOB_KINDS, type MaintenancePlan } from "@/lib/api/assets";
 import { api, unwrap } from "@/lib/api/client";
@@ -29,9 +30,10 @@ function JobForm({ assetId, plan, plans }: { assetId: string; plan?: Maintenance
   const suppliers = useSuppliers(slug);
   const assets = useQuery({ queryKey: ["fixed-assets", slug, "picker"], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/fixed-assets/", { params: { path: { workspace: slug }, query: { page_size: 500 } } })) });
   const staff = useQuery({ queryKey: ["employees", slug, "picker"], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/employees/", { params: { path: { workspace: slug }, query: { page_size: 200 } } })) });
+  const checklists = useAssetChecklists(slug);
   const [f, setF] = useState({
     asset_id: assetId, plan_id: plan?.id ?? "", kind: plan ? "service" : "repair", title: plan?.name ?? "", problem: "",
-    reported_on: todayIso(), reported_by_id: "", contractor_id: plan?.contractor_id ?? "", supplier_in_charge_id: "", under_warranty: false,
+    reported_on: todayIso(), reported_by_id: "", technician_id: plan?.technician_id ?? "", checklist_id: plan?.checklist_id ?? "", contractor_id: plan?.contractor_id ?? "", supplier_in_charge_id: "", under_warranty: false,
     estimated_cost: plan?.estimated_cost ?? "0", expected_back: "", takes_away: !plan, capitalise: false,
   });
   const asset = (assets.data?.results ?? []).find((a) => a.id === f.asset_id);
@@ -39,6 +41,7 @@ function JobForm({ assetId, plan, plans }: { assetId: string; plan?: Maintenance
   const save = useMutation({
     mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/assets/jobs/", { params: { path: { workspace: slug } }, body: {
       ...f, plan_id: f.plan_id || null, reported_by_id: f.reported_by_id || null, contractor_id: f.contractor_id || null, supplier_in_charge_id: f.supplier_in_charge_id || null,
+      technician_id: f.technician_id || null, checklist_id: f.checklist_id || null,
       expected_back: f.expected_back || null, estimated_cost: f.estimated_cost || "0",
     } as never })),
     onSuccess: (j) => { toast.success(`${j.number} opened`); router.push(`/w/${slug}/assets/maintenance/${j.id}`); },
@@ -63,6 +66,8 @@ function JobForm({ assetId, plan, plans }: { assetId: string; plan?: Maintenance
         <Card className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
           <h2 className="text-sm font-semibold sm:col-span-2 lg:col-span-4">Who does it and what it costs</h2>
           <Field label="Repair contractor"><Select value={f.contractor_id} onChange={set("contractor_id")}><option value="">Not chosen yet</option>{supplierOptions}</Select></Field>
+          <Field label="Your technician" hint="When your own people do it."><Select value={f.technician_id} onChange={set("technician_id")}><option value="">Nobody</option>{(staff.data?.results ?? []).map((e) => <option key={e.id} value={e.id}>{e.full_name}</option>)}</Select></Field>
+          <Field label="Checklist"><Select value={f.checklist_id} onChange={set("checklist_id")}><option value="">None</option>{(checklists.data ?? []).filter((c) => c.is_active && (!c.kind || c.kind === f.kind)).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field>
           <Field label="Supplier in charge" hint={asset?.service_supplier_name ? `Usually ${asset.service_supplier_name}.` : "The seller or warranty holder."}>
             <Select value={f.supplier_in_charge_id} onChange={set("supplier_in_charge_id")}><option value="">{asset?.service_supplier_name ? `${asset.service_supplier_name} (usual)` : "Not set"}</option>{supplierOptions}</Select></Field>
           <Field label="Expected cost"><Input type="number" min="0" step="0.01" value={f.estimated_cost} onChange={set("estimated_cost")} /></Field>

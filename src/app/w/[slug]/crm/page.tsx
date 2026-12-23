@@ -1,13 +1,13 @@
 "use client";
 
+import { ActionMenu } from "@/components/action-menu";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
 import { DealForm } from "@/components/deal-form";
-import { AsPage, Button, Card, ErrorState, PageHeader, Spinner } from "@/components/ui";
+import { AsPage, Card, ErrorState, PageHeader, Spinner } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { STAGES } from "@/lib/api/crm";
 import type { Deal } from "@/lib/api/types";
@@ -44,10 +44,8 @@ export default function PipelinePage() {
   return (
     <div className="w-full">
       <PageHeader title="Pipeline" description="Every open deal by stage. Move a deal along as it progresses; won and lost close it." guide="crm"
-        actions={<div className="flex flex-wrap gap-2">
-          <label className="flex items-center gap-2 text-sm text-stone-600"><input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} /> My deals</label>
-          {manage && <Button onClick={() => setAdding(true)}><Plus className="h-4 w-4" /> New deal</Button>}
-        </div>} />
+        actions={manage && <ActionMenu label="Actions" primary actions={[{ label: "New deal", onClick: () => setAdding(true) }]} />} />
+      <label className="mb-4 flex items-center gap-2 text-sm text-stone-600"><input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} /> Only my deals</label>
       {summary.isLoading ? <Spinner /> : summary.error ? <ErrorState error={summary.error} /> : s && (
         <div className="mb-6 grid gap-3 sm:grid-cols-4">
           <Card className="p-4"><p className="text-xs uppercase text-stone-500">Open pipeline</p><p className="mt-1 font-mono text-xl font-semibold">{fmt(s.open_value)}</p></Card>

@@ -72,8 +72,9 @@ export default function DepartmentsPage() {
         title="Departments"
         description="Each department runs one or more modules. Its head is the in-charge of those modules and receives their approvals and alerts. Open one to see its people, documents and spending."
         guide="departments"
-        actions={<ActionMenu actions={[
+        actions={<ActionMenu label="Actions" primary actions={[
           { label: "New department", onClick: () => open("new"), hidden: !manage },
+          { label: "Add many departments", href: `/w/${slug}/departments/bulk`, hidden: !manage },
           { label: "New department group", onClick: () => setGroupEditing("new"), hidden: !manage },
           { label: "Stand-ins", href: `/w/${slug}/stand-ins` },
         ]} />}

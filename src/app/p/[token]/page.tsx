@@ -18,8 +18,8 @@ interface PortalInvoice {
 /** What a customer sees from a shared link: no sign-in. */
 export default function PortalPage() {
   const { token } = useParams<{ token: string }>();
-  // Paystack sends the customer back here with ?reference=...
-  const [cardRef] = useState(() => (typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("reference")));
+  // the card company sends the customer back here: Paystack with ?reference=, Pesapal with ?OrderMerchantReference=
+  const [cardRef] = useState(() => (typeof window === "undefined" ? null : ((q) => q.get("reference") ?? q.get("OrderMerchantReference"))(new URLSearchParams(window.location.search))));
   const portal = useQuery({
     queryKey: ["portal", token],
     queryFn: async () => unwrap(await api.GET("/api/v1/portal/{token}/", { params: { path: { token } } })),
@@ -67,7 +67,7 @@ export default function PortalPage() {
   );
 }
 
-/** Back from Paystack: wait for the payment to be confirmed, then show the invoices as they now stand. */
+/** Back from the card page: wait for the payment to be confirmed, then show the invoices as they now stand. */
 function CardReturn({ token, reference }: { token: string; reference: string }) {
   const qc = useQueryClient();
   const [tries, setTries] = useState(0);
@@ -88,7 +88,7 @@ function CardReturn({ token, reference }: { token: string; reference: string }) 
   return (
     <Card className="p-4 text-sm">
       {state === "success" ? (
-        <p className="flex items-center gap-2 text-green-700"><CheckCircle2 className="h-5 w-5" /> Paid {fmt(status.data!.amount)} by card for {status.data!.invoice_number}. Thank you! Your bank or card statement shows Paystack.</p>
+        <p className="flex items-center gap-2 text-green-700"><CheckCircle2 className="h-5 w-5" /> Paid {fmt(status.data!.amount)} by card for {status.data!.invoice_number}. Thank you!</p>
       ) : state === "failed" || state === "abandoned" ? (
         <p className="flex items-center gap-2 text-red-600"><XCircle className="h-5 w-5" /> The card payment didn&apos;t go through{status.data!.message ? ` (${status.data!.message})` : ""}. Nothing was taken. Try again below.</p>
       ) : state === "pending" && tries >= 20 ? (
@@ -108,7 +108,7 @@ function PortalInvoiceCard({ token, invoice, mpesa, card, email: knownEmail }: {
     mutationFn: async () => unwrap(await api.POST("/api/v1/portal/{token}/card/", {
       params: { path: { token } }, body: { invoice_id: invoice.id, amount: invoice.balance_due, email },
     })),
-    onSuccess: (r) => { window.location.href = r.authorization_url; },  // Paystack's own page takes the card details
+    onSuccess: (r) => { window.location.href = r.authorization_url; },  // the card company's own page takes the card details
   });
   const [phone, setPhone] = useState("");
   const [paymentId, setPaymentId] = useState<string | null>(null);
@@ -163,7 +163,7 @@ function PortalInvoiceCard({ token, invoice, mpesa, card, email: knownEmail }: {
               <Button type="submit" loading={cardPay.isPending}>Continue to card payment</Button>
             </form>
           )}
-          <p className="mt-2 text-xs text-stone-500">You enter your card on Paystack&apos;s secure page; this business never sees your card number.</p>
+          <p className="mt-2 text-xs text-stone-500">You enter your card on the card company&apos;s secure page; this business never sees your card number.</p>
           <FormError error={cardPay.error} />
         </div>
       )}

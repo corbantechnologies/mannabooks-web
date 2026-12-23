@@ -1,11 +1,11 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
+import { ActionMenu } from "@/components/action-menu";
 import { Badge, Button, Card, EmptyState, ErrorState, Field, FormError, Input, Modal, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
 import { api, fieldError, unwrap } from "@/lib/api/client";
 import { type CostCenter, useCostCenters } from "@/lib/api/control";
@@ -42,7 +42,10 @@ export default function CostCentresPage() {
     <div className="w-full">
       <PageHeader title="Cost centres" guide="cost-centres"
         description="Parts of the business you want a separate profit and loss for: a shop, a vehicle, a farm, a donor programme. Tag sales and costs with one, then filter reports by it."
-        actions={can("budgets.manage") && <Button onClick={() => open("new")}><Plus className="h-4 w-4" /> New cost centre</Button>} />
+        actions={can("budgets.manage") && <ActionMenu label="Actions" primary actions={[
+          { label: "New cost centre", onClick: () => open("new") },
+          { label: "Add many cost centres", href: `/w/${slug}/accounting/cost-centres/bulk` },
+        ]} />} />
       <Card>
         {centres.isLoading ? <div className="px-4"><Spinner /></div> : centres.error ? <div className="p-4"><ErrorState error={centres.error} /></div> : rows.length === 0 ? (
           <EmptyState title="No cost centres yet">Once you add one, invoices, bills and expenses get a Cost centre box.</EmptyState>

@@ -1,13 +1,12 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Printer } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
-import { SendEmailButton } from "@/components/send-email";
+import { DocumentMenu } from "@/components/send-email";
 import { RelatedDocuments } from "@/components/related-documents";
 import { Meta } from "@/components/document-view";
 import { Badge, Button, Card, ErrorState, Field, FormError, Input, Modal, PageHeader, Spinner, Table, Td } from "@/components/ui";
@@ -45,13 +44,15 @@ export default function DeliveryNotePage() {
         description={<PartyLink kind="customer" id={d.customer_id} name={d.customer_name} />}
         guide="delivery-notes"
         actions={
-          <div className="flex flex-wrap gap-2">
-            {d.status !== "void" && manage && <SendEmailButton docType="delivery_note" id={d.id} />}
-            <Link href={`/w/${slug}/sales/delivery-notes/${d.id}/print`}><Button variant="secondary"><Printer className="h-4 w-4" /> Print</Button></Link>
-            {manage && live && <Button variant="ghost" className="text-red-600" onClick={() => void ask("Void this delivery note?").then((ok) => ok && act.mutate("void"))}>Void</Button>}
-            {manage && d.status === "draft" && <Button variant="secondary" loading={act.isPending} onClick={() => act.mutate("dispatch")}>Mark dispatched</Button>}
-            {manage && live && <Button onClick={() => { act.reset(); setReceiving(true); }}>Mark delivered</Button>}
-          </div>
+          <DocumentMenu docType="delivery_note" id={d.id} canSend={d.status !== "void" && manage}
+            first={[
+              { label: "Mark delivered", onClick: () => { act.reset(); setReceiving(true); }, hidden: !(manage && live) },
+              { label: "Mark dispatched", onClick: () => act.mutate("dispatch"), hidden: !(manage && d.status === "draft") },
+            ]}
+            actions={[
+              { label: "Print", href: `/w/${slug}/sales/delivery-notes/${d.id}/print` },
+              { label: "Void", danger: true, onClick: () => void ask("Void this delivery note?").then((ok) => ok && act.mutate("void")), hidden: !(manage && live) },
+            ]} />
         }
       />
       <RelatedDocuments kind="delivery_note" id={id} />

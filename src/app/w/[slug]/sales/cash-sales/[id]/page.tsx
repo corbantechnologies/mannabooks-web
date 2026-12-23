@@ -1,13 +1,12 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Printer } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
-import { SendEmailButton } from "@/components/send-email";
+import { DocumentMenu } from "@/components/send-email";
 import { DocumentLines, EtimsMeta, Meta } from "@/components/document-view";
 import { Button, Card, ErrorState, Field, FormError, Input, Modal, PageHeader, Spinner } from "@/components/ui";
 import { PartyLink } from "@/components/party-link";
@@ -38,11 +37,10 @@ export default function CashSalePage() {
         description={<PartyLink kind="customer" id={r.customer_id} name={r.customer_name} fallback="Walk-in customer" />}
         guide="cash-sales"
         actions={
-          <div className="flex flex-wrap gap-2">
-            {r.status === "issued" && can("receipts.create") && <SendEmailButton docType="cash_sale" id={r.id} />}
-            <Link href={`/w/${slug}/sales/cash-sales/${r.id}/print`}><Button variant="secondary"><Printer className="h-4 w-4" /> Print</Button></Link>
-            {r.status === "issued" && can("receipts.void") && <Button variant="secondary" onClick={() => { voidIt.reset(); setVoiding(true); }}>Void</Button>}
-          </div>
+          <DocumentMenu docType="cash_sale" id={r.id} canSend={r.status === "issued" && can("receipts.create")} actions={[
+            { label: "Print", href: `/w/${slug}/sales/cash-sales/${r.id}/print` },
+            { label: "Void", danger: true, onClick: () => { voidIt.reset(); setVoiding(true); }, hidden: !(r.status === "issued" && can("receipts.void")) },
+          ]} />
         }
       />
       <Card className="mb-4 grid gap-4 p-4 sm:grid-cols-4">

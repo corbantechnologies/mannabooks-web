@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
+import type { MenuAction } from "@/components/action-menu";
 import { api, unwrap } from "@/lib/api/client";
 import { useWorkspace, wsPath } from "@/lib/workspace";
 
@@ -15,7 +16,7 @@ type Kind = "invoice" | "quotation" | "purchase_order" | "remittance";
  * "Send to their MannaBooks": shown only when the customer's or supplier's KRA PIN matches another business on MannaBooks.
  * The document lands in their Business inbox, where one click turns it into their bill, LPO or invoice.
  */
-export function SendToInbox({ kind, id, disabled }: { kind: Kind; id: string; disabled?: boolean }) {
+export function SendToInbox({ kind, id, disabled, children }: { kind: Kind; id: string; disabled?: boolean; children: (action: MenuAction) => React.ReactNode }) {
   const { slug, can } = useWorkspace();
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
@@ -33,17 +34,14 @@ export function SendToInbox({ kind, id, disabled }: { kind: Kind; id: string; di
     },
   });
   const p = preview.data;
-  if (!p?.available || disabled) return null;
+  if (!p?.available || disabled) return <>{children({ label: "Send on MannaBooks", hidden: true })}</>;
   const waiting = p.last_status === "new" || p.last_status === "accepted";
   const name = p.choices.find((c) => c.id === to)?.name ?? (p.recipient_name || "their business");
   return (
     <>
-      {/* short label: a long business name made the button push the page sideways; the name is in the tooltip and the form */}
-      <Button variant="secondary" disabled={waiting} className="max-w-full"
-        title={waiting ? `Already in ${p.recipient_name}'s inbox (${p.last_status})` : `Send to ${p.recipient_name}'s Business inbox on MannaBooks`}
-        onClick={() => { send.reset(); setTo(p.recipient_id ?? ""); setOpen(true); }}>
-        <span className="truncate">{waiting ? "In their inbox" : "Send on MannaBooks"}</span>
-      </Button>
+      {children(waiting
+        ? { label: `Already in ${p.recipient_name || "their"}${p.recipient_name ? "'s" : ""} inbox`, onClick: () => toast(`${p.recipient_name || "They"} ${p.last_status === "accepted" ? "accepted it" : "haven't answered yet"}.`) }
+        : { label: "Send to their MannaBooks inbox", onClick: () => { send.reset(); setTo(p.recipient_id ?? ""); setOpen(true); } })}
       <Modal open={open} title={`Send to ${name}`} onClose={() => setOpen(false)}>
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); send.mutate(); }}>
           <RecipientChoice choices={p.choices} value={to} onChange={setTo} />

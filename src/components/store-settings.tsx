@@ -18,6 +18,7 @@ export function StoreSettings() {
   const [form, setForm] = useState({
     store_enabled: !!ws.store_enabled, store_intro: ws.store_intro ?? "", store_allow_pickup: ws.store_allow_pickup ?? true,
     store_allow_delivery: ws.store_allow_delivery ?? true, store_delivery_fee: String(Number(ws.store_delivery_fee ?? 0)), store_pay_on_delivery: ws.store_pay_on_delivery ?? true,
+    store_card_payments: ws.store_card_payments ?? true,
   });
   const save = useMutation({
     mutationFn: async () => {
@@ -28,7 +29,7 @@ export function StoreSettings() {
   });
   if (!can("workspace.manage")) return null;
   const link = typeof window !== "undefined" ? `${window.location.origin}/shop/${slug}` : `/shop/${slug}`;
-  const tick = (k: "store_enabled" | "store_allow_pickup" | "store_allow_delivery" | "store_pay_on_delivery") => (e: React.ChangeEvent<HTMLInputElement>) => setForm((p) => ({ ...p, [k]: e.target.checked }));
+  const tick = (k: "store_enabled" | "store_allow_pickup" | "store_allow_delivery" | "store_pay_on_delivery" | "store_card_payments") => (e: React.ChangeEvent<HTMLInputElement>) => setForm((p) => ({ ...p, [k]: e.target.checked }));
   return (
     <Card className="p-5">
       <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
@@ -37,6 +38,7 @@ export function StoreSettings() {
           <p className="mt-1 text-sm text-stone-600">
             A public page where customers order the products you mark <strong>Sell online</strong>. Orders arrive in Sales &gt; Online orders.
             With M-Pesa connected (<Link className="underline" href={`/w/${slug}/mpesa`}>M-Pesa</Link>), customers can pay when they order.
+            Discounts for customers are under <Link className="underline" href={`/w/${slug}/sales/online-orders/promo-codes`}>Promo codes</Link>.
           </p>
         </div>
         <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={form.store_enabled} onChange={tick("store_enabled")} /> Shop is open</label>
@@ -55,6 +57,7 @@ export function StoreSettings() {
             <label className="flex items-center gap-2"><input type="checkbox" checked={form.store_allow_pickup} onChange={tick("store_allow_pickup")} /> Customers can collect</label>
             <label className="flex items-center gap-2"><input type="checkbox" checked={form.store_allow_delivery} onChange={tick("store_allow_delivery")} /> You deliver</label>
             <label className="flex items-center gap-2"><input type="checkbox" checked={form.store_pay_on_delivery} onChange={tick("store_pay_on_delivery")} /> They can pay on pickup or delivery</label>
+            <label className="flex items-center gap-2"><input type="checkbox" checked={form.store_card_payments} onChange={tick("store_card_payments")} /> They can pay by card, once <Link className="underline" href={`/w/${slug}/card-payments`}>Card payments</Link> is on</label>
           </div>
           {form.store_allow_delivery && (
             <Field label="Delivery fee" error={fieldError(save.error, "store_delivery_fee")}><Input inputMode="decimal" value={form.store_delivery_fee} onChange={(e) => setForm((p) => ({ ...p, store_delivery_fee: e.target.value }))} /></Field>

@@ -1,8 +1,8 @@
-# Card payments (Paystack)
+# Card payments
 
 Customers can pay their invoices by card (Visa or Mastercard) from the link you send them. The payment is recorded against the invoice by itself, the same way M-Pesa prompts are.
 
-MannaBooks connects to **your own Paystack account**. Paystack takes the card and pays the money into your bank, less its fee. MannaBooks never holds the money and never sees the card number.
+MannaBooks connects to **your own Paystack or Pesapal account**. The steps below are for Paystack; [Pesapal](#using-pesapal) has its own section. Paystack takes the card and pays the money into your bank, less its fee. MannaBooks never holds the money and never sees the card number.
 
 ## Before you start
 
@@ -58,6 +58,20 @@ Each payout is checked against the card payments recorded in MannaBooks:
 Card payments in transit also shows under **Banking** as an account, so you can move any odd amount out of it with an ordinary **Bank transfer**.
 
 Test keys usually have no payouts, so you will only see them once you use live keys.
+
+## Using Pesapal
+
+1. Open a business account at pesapal.com and wait for it to be approved. Pesapal emails you a **consumer key** and a **consumer secret**.
+2. In **Card payments**, set **Card company** to **Pesapal**, paste both, and **Save**. Choose **Sandbox** only with Pesapal's practice keys.
+3. Choose **Check key with Pesapal**. This also tells Pesapal where to report payments, so there is nothing to paste on their side.
+4. Tick **Show "Pay by card"** and save.
+
+Two things differ from Paystack:
+
+- **The fee:** Pesapal doesn't tell MannaBooks its fee, so record it when the payout reaches your bank.
+- **Payouts:** Pesapal doesn't share its payouts. When one arrives, record a **bank transfer** from *Card payments in transit* into your bank for the amount received, and the fee as a bank charge from the same account.
+
+A business uses one card company at a time. Payments already taken with the other one stay as they are.
 
 ## Checking card payments
 

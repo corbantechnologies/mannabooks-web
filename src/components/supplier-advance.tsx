@@ -9,7 +9,6 @@ import { AsPage, Button, Card, FormError, Input, Modal, Spinner, Table, Td } fro
 import { api, unwrap } from "@/lib/api/client";
 import { fmt, fmtDate } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
-import { useFormFlag } from "@/lib/page-form";
 
 /**
  * Money paid to a supplier before their bill existed (a deposit) is "not applied" on the payment.
@@ -28,12 +27,11 @@ function useApply(slug: string, paymentId: string) {
 }
 
 /** On a supplier payment with money not yet applied: choose which of the supplier's bills it pays. */
-export function ApplyToBills({ paymentId, supplierId, unapplied }: { paymentId: string; supplierId: string; unapplied: string }) {
+export function ApplyToBills({ paymentId, supplierId, unapplied, onClose }: { paymentId: string; supplierId: string; unapplied: string; onClose: () => void }) {
   const { slug } = useWorkspace();
-  const [open, setOpen] = useFormFlag("apply");
   const [amounts, setAmounts] = useState<Record<string, string>>({});
   const bills = useQuery({
-    queryKey: ["bills", slug, "open-for", supplierId], enabled: open,
+    queryKey: ["bills", slug, "open-for", supplierId],
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/bills/", {
       params: { path: { workspace: slug }, query: { supplier: supplierId, status__in: "posted,partially_paid", ordering: "bill_date", page_size: 100 } as never },
     })),
@@ -51,10 +49,9 @@ export function ApplyToBills({ paymentId, supplierId, unapplied }: { paymentId: 
     setAmounts(fill);
   };
   const total = Object.values(amounts).reduce((s, v) => s + (Number(v) || 0), 0);
-  if (open) {
-    return (
+  return (
       <AsPage guide="supplier-payments">
-      <Modal open size="lg" title="Apply this payment to bills" onClose={() => setOpen(false)}>
+      <Modal open size="lg" title="Apply this payment to bills" onClose={() => onClose()}>
         {bills.isLoading ? <Spinner /> : (
           <div className="space-y-4 text-sm">
             <p className="text-stone-600">{fmt(unapplied)} of this payment isn&apos;t applied yet. Choose how much goes to each posted bill. A bill still in draft must be posted first.</p>
@@ -78,9 +75,9 @@ export function ApplyToBills({ paymentId, supplierId, unapplied }: { paymentId: 
             )}
             <FormError error={apply.error} />
             <div className="flex justify-end gap-2">
-              <Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
+              <Button variant="secondary" onClick={() => onClose()}>Cancel</Button>
               <Button loading={apply.isPending} disabled={total <= 0 || total > Number(unapplied)}
-                onClick={() => apply.mutate(Object.entries(amounts).filter(([, v]) => Number(v) > 0).map(([bill_id, amount]) => ({ bill_id, amount })), { onSuccess: () => setOpen(false) })}>
+                onClick={() => apply.mutate(Object.entries(amounts).filter(([, v]) => Number(v) > 0).map(([bill_id, amount]) => ({ bill_id, amount })), { onSuccess: () => onClose() })}>
                 Apply {fmt(total)}
               </Button>
             </div>
@@ -88,12 +85,6 @@ export function ApplyToBills({ paymentId, supplierId, unapplied }: { paymentId: 
         )}
       </Modal>
       </AsPage>
-    );
-  }
-  return (
-    <>
-      <Button onClick={() => { apply.reset(); setAmounts({}); setOpen(true); }}>Apply to bills</Button>
-    </>
   );
 }
 

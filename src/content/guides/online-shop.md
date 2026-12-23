@@ -35,6 +35,25 @@ Completing records a **cash sale** at the products' prices, with delivery as its
 
 **Cancel** an order you can't fill, with a reason the customer sees. An order already paid by M-Pesa must be refunded first.
 
+## Paying by card
+
+When [card payments](/guide/card-payments) are connected and on, customers can choose **Card now**. They enter the card on the card company's page and come back to their order. If they close the page, their order page has a button to try again. Switch this off with **They can pay by card** in the shop's settings.
+
+The fee is recorded when the payment arrives. The sale is recorded when you complete the order, as with M-Pesa.
+
+**Cancelling a paid order:** give the customer their money back first, through Paystack, Pesapal or M-Pesa, then tick that you have. MannaBooks doesn't send money back itself.
+
+## Promo codes
+
+**Online orders > Actions > Promo codes > Add a code**. A code can:
+
+- take off a percentage or an amount, make delivery free, or both;
+- need a smallest order;
+- start and end on dates you choose;
+- be limited to a number of uses in all, and to a number for each phone number.
+
+The box for a code shows in your shop only while you have a code that is on. The discount comes off the items, not the delivery fee, and shows on the order and the cash sale. The list shows how often each code was used and how much it gave away. Orders you cancel don't count.
+
 ## Good to know
 
 - Stock is checked when the order is placed and again when you complete it; the shop never sells what you have marked out of stock.

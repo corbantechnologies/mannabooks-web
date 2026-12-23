@@ -16,7 +16,7 @@ import { useWorkspace, wsPath } from "@/lib/workspace";
 
 import { Button, Card, Field, FormError, Input, Select } from "./ui";
 
-interface Line {
+export interface JournalLineInput {
   account_id: string;
   description: string;
   debit: string;
@@ -24,60 +24,37 @@ interface Line {
   cost_center_id: string;
 }
 
-const blankLine = (): Line => ({ account_id: "", description: "", debit: "", credit: "", cost_center_id: "" });
+export const blankLine = (): JournalLineInput => ({ account_id: "", description: "", debit: "", credit: "", cost_center_id: "" });
 
-export function JournalForm({ entry }: { entry?: JournalEntry }) {
+export const toInput = (l: { account_id: string; description?: string; debit?: string; credit?: string; cost_center_id?: string | null }): JournalLineInput =>
+  ({ account_id: l.account_id, description: l.description ?? "", debit: Number(l.debit) ? String(l.debit) : "", credit: Number(l.credit) ? String(l.credit) : "", cost_center_id: l.cost_center_id ?? "" });
+
+export const journalBody = (lines: JournalLineInput[]) => lines.filter((l) => l.account_id)
+  .map((l) => ({ account_id: l.account_id, description: l.description, debit: l.debit || "0", credit: l.credit || "0", cost_center_id: l.cost_center_id || null }));
+
+export function journalTotals(lines: JournalLineInput[]) {
+  const totalDebit = lines.reduce((s, l) => s + (Number(l.debit) || 0), 0);
+  const totalCredit = lines.reduce((s, l) => s + (Number(l.credit) || 0), 0);
+  const difference = Math.round((totalDebit - totalCredit) * 100) / 100;
+  return { totalDebit, totalCredit, difference };
+}
+
+/** The debit and credit lines of a journal, or of one that repeats. */
+export function JournalLines({ lines, setLines, warning = "You can save a draft, but it can only be posted once debits equal credits." }: {
+  lines: JournalLineInput[]; setLines: (lines: JournalLineInput[]) => void; warning?: string;
+}) {
   const { slug, can } = useWorkspace();
-  const router = useRouter();
   const accounts = useAccounts(slug);
   // a cost centre on a line puts it in that department's column of the reports (internal recharges, shared costs)
   const centres = useCostCenters(slug);
   const centreList = can("budgets.view") ? (centres.data ?? []).filter((c) => c.is_active !== false) : [];
   const tagged = centreList.length > 0;
-  const [head, setHead] = useState({
-    entry_date: entry?.entry_date ?? startDate(),
-    description: entry?.description ?? "",
-    reference: entry?.reference ?? "",
-  });
-  const [lines, setLines] = useState<Line[]>(
-    entry?.lines.map((l) => ({ account_id: l.account_id, description: l.description ?? "", debit: Number(l.debit) ? String(l.debit) : "", credit: Number(l.credit) ? String(l.credit) : "", cost_center_id: l.cost_center_id ?? "" })) ?? [blankLine(), blankLine()],
-  );
-
-  const totalDebit = lines.reduce((s, l) => s + (Number(l.debit) || 0), 0);
-  const totalCredit = lines.reduce((s, l) => s + (Number(l.credit) || 0), 0);
-  const difference = Math.round((totalDebit - totalCredit) * 100) / 100;
-
-  const save = useMutation({
-    mutationFn: async (andPost: boolean) => {
-      const body = {
-        ...head,
-        lines: lines
-          .filter((l) => l.account_id)
-          .map((l) => ({ account_id: l.account_id, description: l.description, debit: l.debit || "0", credit: l.credit || "0", cost_center_id: l.cost_center_id || null })),
-      };
-      const saved = entry
-        ? unwrap(await api.PATCH("/api/v1/w/{workspace}/journals/{id}/", { params: { path: { workspace: slug, id: entry.id } }, body }))
-        : unwrap(await api.POST("/api/v1/w/{workspace}/journals/", { ...wsPath(slug), body }));
-      if (andPost) unwrap(await api.POST("/api/v1/w/{workspace}/journals/{id}/post/", { params: { path: { workspace: slug, id: saved.id } } }));
-      return { saved, andPost };
-    },
-    onSuccess: ({ saved, andPost }) => {
-      toast.success(andPost ? "Entry posted" : "Draft saved");
-      router.push(`/w/${slug}/accounting/journals/${saved.id}`);
-    },
-  });
-
-  function setLine(i: number, patch: Partial<Line>) {
+  const { totalDebit, totalCredit, difference } = journalTotals(lines);
+  function setLine(i: number, patch: Partial<JournalLineInput>) {
     setLines(lines.map((l, n) => (n === i ? { ...l, ...patch } : l)));
   }
 
   return (
-    <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate(false); }}>
-      <Card className="grid gap-3 p-4 sm:grid-cols-4">
-        <Field label="Date" error={fieldError(save.error, "entry_date")}><Input type="date" required value={head.entry_date} onChange={(e) => setHead((prev) => ({ ...prev, entry_date: e.target.value }))} /></Field>
-        <div className="sm:col-span-2"><Field label="Description" error={fieldError(save.error, "description")}><Input required value={head.description} onChange={(e) => setHead((prev) => ({ ...prev, description: e.target.value }))} placeholder="What this entry records" /></Field></div>
-        <Field label="Reference" error={fieldError(save.error, "reference")}><Input value={head.reference} onChange={(e) => setHead((prev) => ({ ...prev, reference: e.target.value }))} placeholder="Receipt or bank ref" /></Field>
-      </Card>
       <Card className="overflow-x-auto">
         <table className={stack.table}>
           <thead className={stack.head}>
@@ -116,11 +93,54 @@ export function JournalForm({ entry }: { entry?: JournalEntry }) {
               <td className="max-md:hidden" />
             </tr>
             {difference !== 0 && (
-              <tr className="max-md:block"><td colSpan={tagged ? 6 : 5} className="px-3 pb-3 text-right text-sm font-normal text-amber-700 max-md:block max-md:text-left">Out of balance by {fmt(Math.abs(difference))}. You can save a draft, but it can only be posted once debits equal credits.</td></tr>
+              <tr className="max-md:block"><td colSpan={tagged ? 6 : 5} className="px-3 pb-3 text-right text-sm font-normal text-amber-700 max-md:block max-md:text-left">Out of balance by {fmt(Math.abs(difference))}. {warning}</td></tr>
             )}
           </tfoot>
         </table>
       </Card>
+  );
+}
+
+export function JournalForm({ entry }: { entry?: JournalEntry }) {
+  const { slug } = useWorkspace();
+  const router = useRouter();
+  const [head, setHead] = useState({
+    entry_date: entry?.entry_date ?? startDate(),
+    description: entry?.description ?? "",
+    reference: entry?.reference ?? "",
+  });
+  const [lines, setLines] = useState<JournalLineInput[]>(
+    entry?.lines.map(toInput) ?? [blankLine(), blankLine()],
+  );
+
+  const { totalDebit, difference } = journalTotals(lines);
+
+  const save = useMutation({
+    mutationFn: async (andPost: boolean) => {
+      const body = {
+        ...head,
+        lines: journalBody(lines),
+      };
+      const saved = entry
+        ? unwrap(await api.PATCH("/api/v1/w/{workspace}/journals/{id}/", { params: { path: { workspace: slug, id: entry.id } }, body }))
+        : unwrap(await api.POST("/api/v1/w/{workspace}/journals/", { ...wsPath(slug), body }));
+      if (andPost) unwrap(await api.POST("/api/v1/w/{workspace}/journals/{id}/post/", { params: { path: { workspace: slug, id: saved.id } } }));
+      return { saved, andPost };
+    },
+    onSuccess: ({ saved, andPost }) => {
+      toast.success(andPost ? "Entry posted" : "Draft saved");
+      router.push(`/w/${slug}/accounting/journals/${saved.id}`);
+    },
+  });
+
+  return (
+    <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate(false); }}>
+      <Card className="grid gap-3 p-4 sm:grid-cols-4">
+        <Field label="Date" error={fieldError(save.error, "entry_date")}><Input type="date" required value={head.entry_date} onChange={(e) => setHead((prev) => ({ ...prev, entry_date: e.target.value }))} /></Field>
+        <div className="sm:col-span-2"><Field label="Description" error={fieldError(save.error, "description")}><Input required value={head.description} onChange={(e) => setHead((prev) => ({ ...prev, description: e.target.value }))} placeholder="What this entry records" /></Field></div>
+        <Field label="Reference" error={fieldError(save.error, "reference")}><Input value={head.reference} onChange={(e) => setHead((prev) => ({ ...prev, reference: e.target.value }))} placeholder="Receipt or bank ref" /></Field>
+      </Card>
+      <JournalLines lines={lines} setLines={setLines} />
       {fieldError(save.error, "lines") && <p className="text-sm text-red-600">{fieldError(save.error, "lines")}</p>}
       <FormError error={save.error} />
       <div className="flex justify-end gap-2">
