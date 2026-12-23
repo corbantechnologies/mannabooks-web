@@ -11045,6 +11045,23 @@ export interface paths {
         patch: operations["w_report_requests_partial_update"];
         trace?: never;
     };
+    "/api/v1/w/{workspace}/report-requests/{id}/due-date/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Another due date for one round, for everyone whose report isn't in or for one person. */
+        post: operations["w_report_requests_due_date_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/report-requests/{id}/template/": {
         parameters: {
             query?: never;
@@ -21900,6 +21917,28 @@ export interface components {
             documents: components["schemas"]["MonthDocument"][];
             documents_limit: number;
         };
+        MoveDueRequest: {
+            /**
+             * Format: date
+             * @description Which round
+             */
+            round_date: string;
+            /**
+             * Format: date
+             * @description The new due date
+             */
+            due_date: string;
+            /**
+             * Format: uuid
+             * @description Only this person. Blank: everyone whose report isn't in
+             */
+            employee_id?: string | null;
+            /**
+             * @description Later rounds move with it
+             * @default false
+             */
+            following: boolean;
+        };
         MovementAccount: {
             /** Format: uuid */
             bank_account_id: string;
@@ -26000,6 +26039,12 @@ export interface components {
         PatchedRequestUpdateRequest: {
             title?: string;
             instructions?: string;
+            frequency?: components["schemas"]["ReportFrequencyEnum"];
+            /**
+             * Format: date
+             * @description When the next round, not opened yet, is due; later ones follow from it
+             */
+            next_due_date?: string;
             remind_days_before?: number;
             status?: components["schemas"]["ReportRequestStatusEnum"];
             priority?: components["schemas"]["PriorityA08Enum"];
@@ -30176,6 +30221,12 @@ export interface components {
             frequency?: components["schemas"]["ReportFrequencyEnum"];
             /** Format: date */
             first_due_date: string;
+            /**
+             * Format: date
+             * @description When the next round, not opened yet, is due. Null: asked once, or closed
+             */
+            readonly next_due_date: string | null;
+            readonly can_change: boolean;
             remind_days_before?: number;
             status?: components["schemas"]["ReportRequestStatusEnum"];
             readonly requested_by_name: string | null;
@@ -30279,8 +30330,14 @@ export interface components {
             /** @default  */
             readonly department_name: string;
             readonly period_label: string;
+            /**
+             * Format: date
+             * @description The round it belongs to: its due date on the schedule, which stays when the due date is moved
+             */
+            readonly round_date: string | null;
             /** Format: date */
             readonly due_date: string;
+            readonly can_change_due: boolean;
             readonly status: components["schemas"]["ReportSubmissionStatusEnum"];
             readonly body: string;
             readonly has_file: boolean;
@@ -30316,6 +30373,12 @@ export interface components {
         RequestUpdate: {
             title: string;
             instructions?: string;
+            frequency?: components["schemas"]["ReportFrequencyEnum"];
+            /**
+             * Format: date
+             * @description When the next round, not opened yet, is due; later ones follow from it
+             */
+            next_due_date?: string;
             remind_days_before?: number;
             status?: components["schemas"]["ReportRequestStatusEnum"];
             priority?: components["schemas"]["PriorityA08Enum"];
@@ -55523,6 +55586,34 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RequestUpdate"];
+                };
+            };
+        };
+    };
+    w_report_requests_due_date_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["MoveDueRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["MoveDueRequest"];
+                "application/json": components["schemas"]["MoveDueRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportRequest"];
                 };
             };
         };

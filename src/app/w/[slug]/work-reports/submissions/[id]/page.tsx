@@ -7,6 +7,8 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
+import { ActionMenu } from "@/components/action-menu";
+import { MoveDue } from "@/components/report-dates";
 import { Badge, Button, Card, ErrorState, Field, FormError, PageHeader, Spinner, Textarea } from "@/components/ui";
 import { PRIORITY, REPORT_STATUS, type ReportSubmission, downloadFile, dueText, sendForm } from "@/lib/api/assets";
 import { api, unwrap } from "@/lib/api/client";
@@ -21,6 +23,7 @@ export default function SubmissionPage() {
   const [body, setBody] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [comment, setComment] = useState("");
+  const [moving, setMoving] = useState(false);
   const submit = useMutation({
     mutationFn: async () => {
       const form = new FormData();
@@ -47,7 +50,9 @@ export default function SubmissionPage() {
   return (
     <div className="w-full">
       <Link href={`/w/${slug}/work-reports`} className="text-sm text-stone-500 hover:underline">&larr; Work reports</Link>
-      <PageHeader title={s.title} description={`${isTask ? "Task for " : ""}${s.employee_name}${s.period_label ? `, ${s.period_label}` : ""}, ${dueText(s.due_date, s.due_time, fmtDate)}. Asked by ${s.requested_by_name}.`} guide="work-reports" />
+      <PageHeader title={s.title} description={`${isTask ? "Task for " : ""}${s.employee_name}${s.period_label ? `, ${s.period_label}` : ""}, ${dueText(s.due_date, s.due_time, fmtDate)}. Asked by ${s.requested_by_name}.`} guide="work-reports"
+        actions={s.can_change_due && <ActionMenu primary label="Actions" actions={[{ label: "Change due date", onClick: () => setMoving(true) }, { label: "Open the request", href: `/w/${slug}/work-reports/requests/${s.request_id}` }]} />} />
+      {moving && <MoveDue requestId={s.request_id} round={s.round_date ?? s.due_date} current={s.due_date} people={[{ id: s.employee_id, name: s.employee_name }]} only={s.employee_id} onClose={() => setMoving(false)} />}
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Badge tone={REPORT_STATUS[s.status ?? "pending"].tone}>{isTask && s.status === "accepted" ? "Done" : REPORT_STATUS[s.status ?? "pending"].label}</Badge>
         {isTask && s.priority !== "normal" && <Badge tone={PRIORITY[s.priority ?? "normal"].tone}>{PRIORITY[s.priority ?? "normal"].label}</Badge>}

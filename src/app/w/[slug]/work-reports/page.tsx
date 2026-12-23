@@ -72,13 +72,14 @@ export default function WorkReportsPage() {
           {reqs.isLoading ? <div className="px-4"><Spinner /></div> : reqs.error ? <div className="p-4"><ErrorState error={reqs.error} /></div> : !(reqs.data?.results ?? []).length ? (
             <EmptyState title="You haven't asked for any reports or tasks" />
           ) : (
-            <Table head={["Report or task", "From", "How often", "Waiting", "To review", "Status"]}>
+            <Table head={["Report or task", "From", "How often", "Next one due", "Waiting", "To review", "Status"]}>
               {reqs.data!.results.map((r) => (
                 <tr key={r.id} className="hover:bg-stone-50">
                   <Td><Link className="font-medium hover:underline" href={`/w/${slug}/work-reports/requests/${r.id}`}>{r.title}</Link>
                     <span className="ml-2 inline-flex gap-1">{r.kind === "task" && <Badge>Task</Badge>}{r.priority === "high" && <Badge tone="red">High</Badge>}</span></Td>
                   <Td className="text-xs">{r.assignee_names.slice(0, 3).join(", ")}{r.assignee_names.length > 3 ? ` +${r.assignee_names.length - 3}` : ""}</Td>
                   <Td>{REPORT_FREQUENCIES.find((f) => f.value === r.frequency)?.label}</Td>
+                  <Td className="whitespace-nowrap">{r.next_due_date ? fmtDate(r.next_due_date) : "-"}</Td>
                   <Td>{(r.counts.pending ?? 0) + (r.counts.in_progress ?? 0) + (r.counts.late ?? 0) + (r.counts.returned ?? 0)}</Td>
                   <Td>{r.counts.submitted ?? 0}</Td>
                   <Td><Badge tone={r.status === "active" ? "green" : "stone"}>{r.status === "active" ? "Active" : "Closed"}</Badge></Td>

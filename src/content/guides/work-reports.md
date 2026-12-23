@@ -59,12 +59,26 @@ Click a report to open what was handed in. **Clear filters** shows everything ag
 
 ## Submitting your report
 
-Open **Work reports > My reports**, choose the report, and write it, attach a file (PDF, Word, Excel, PowerPoint or a photo, up to 10 MB), or both. Then **Submit report**. It works on a phone too. If it is sent back, the reason is shown at the top; change it and submit again.
+Open **Work reports > Asked of me**, choose the report, and write it, attach a file (PDF, Word, Excel, PowerPoint or a photo, up to 10 MB), or both. Then **Submit report**. It works on a phone too. If it is sent back, the reason is shown at the top; change it and submit again.
 
 ## Sending reports to more than one person
 
 When you set up a request, **Also goes to** adds more people who receive every report and overdue note, and can review them. For example, a request for the secretaries that goes to you and the CEO.
 
+## Changing a due date, later
+
+Open **Work reports > My requests** and choose the request. The person who asked, the person it is for, and anyone who manages work reports can change its dates.
+
+**One round:** choose **Change due date** beside its date.
+
+- **Everyone** moves it for all whose report isn't in yet. Reports already in keep their date.
+- **One person** gives only them more time.
+- **Move the later ones too** (weekly and monthly) keeps the new day from then on. For example, from Fridays to Mondays.
+
+The people affected get an email with the new date and a fresh reminder before it. A report that was **Overdue** goes back to waiting, and counts as on time if it comes in by the new date. You can also change one person's date from the report itself.
+
+**The schedule:** choose **Actions > Change details and schedule** to change how often it is asked for, when the next one is due, the time, the reminder, the title and what to include. Rounds already asked for keep their dates.
+
 ## Changing who, later
 
-On a request's page, **Change who**: who is asked, who the reports are for (work reports managers only), and who they also go to. Someone added gets the current round straight away; someone taken off loses only rounds they haven't started.
+On a request's page, **Actions > Change who**: who is asked, who the reports are for (work reports managers only), and who they also go to. Someone added gets the current round straight away; someone taken off loses only rounds they haven't started.
