@@ -21,6 +21,7 @@ The default pipeline is set up the first time anyone opens Scoring, so there's a
 | **Accepted by** | Who accepts handoffs from this stage. Blank: the next stage's default owner, else the project lead. |
 | **Waits for payment milestone** | The milestone, by its order in the project (1, 2, 3…), that must clear before work can start here. |
 | **Remind after (days)** | Send a reminder when work waits here longer than this. 0: never. |
+| **Column on the live board** | Cue stages only. Stages with the same column name share one column on the **Scoring board**. Blank: the stage gets a column of its own. |
 | **Spans cue stages from … to** | Film stages only. A film stage that spans cue stages finishes by itself when every cue is past the last of them. Leave blank for a film stage with its own checklist, like contracting or final settlement. |
 | **What happens in this stage** | A short description, shown on the work card so everyone knows what's expected. |
 | **Someone accepts the handoff** | Off: handing off moves the work on at once, with no acceptance step. |
@@ -44,7 +45,7 @@ Changing a checklist applies from then on. Items already ticked on work in progr
 
 ## Adding, removing and reordering
 
-- **Add a stage > Film stage** or **Cue stage** adds one at the end of its list.
+- **Add a stage > Film stage** or **Cue stage** adds one at the end of its list. It gets the next number by itself.
 - **Remove** works only for a stage no work has used yet. Otherwise switch it off (**In use** unticked): it's skipped from then on and its history stays.
 - To insert a step in the middle, add a stage at the end and rename the stages so the order reads right, or fold the step into an existing stage's gate.
 

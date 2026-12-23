@@ -4,11 +4,13 @@
 
 Scoring is an **add-on**: switch it on under **Organisation > Add-ons** (see [Workspace settings](/guide/workspace-settings)).
 
-This guide is the overview. The details are in four more guides:
+This guide is the overview. The details are in six more guides:
 
 - [Scoring projects and cues](/guide/scoring-projects-and-cues): starting a project, spotting, the cue ledger and board, timecodes, revisions.
 - [Scoring gates and handoffs](/guide/scoring-gates-and-handoffs): checklists, handing off, accepting, sending back, My scoring work, reminders.
 - [Scoring payments and the client link](/guide/scoring-payments-and-client-link): milestones that unlock work, linking invoices, the client's read-only page.
+- [Scoring spotting session](/guide/scoring-spotting-session): the score bible, the spotting log with soft and hard spots, and scene briefs.
+- [Scoring instalments and soundtrack](/guide/scoring-instalments-and-soundtrack): paying per finished minute, ISRCs and registrations, and the album.
 - [Scoring stages setup](/guide/scoring-stages-setup): changing the pipeline to the way your studio works.
 
 ## How it fits together
@@ -72,7 +74,7 @@ A typical setup: the lead composer and studio manager have **manage**; the music
 1. **Switch on the add-on** under **Add-ons**.
 2. **Make a role** for your music team with **Scoring: work**, and give it to them under **Team and access**. Studio leads get **Scoring: manage**.
 3. Open **Scoring > Actions > Stages and gates** and check the default pipeline. For each stage, pick who **gets it by default** (for example the music editor for pre-flight QC, the mix engineer for re-recording). Change any wording or checklist items that don't match how you work.
-4. Add the client under **Sales > Customers** if they aren't there yet.
+4. If the client is already under **Sales > Customers**, you'll pick them from the list; otherwise type their name on the project form in the next step.
 5. **Start the project** (**Scoring > Actions > New project**): code, title, client, lead, frame rate, contract value and milestones.
 6. Raise the **retainer invoice** and link it to the first milestone. Work on contracting opens once it is paid.
 7. Tick through **contracting** and hand off. The film moves to spotting.
@@ -86,6 +88,8 @@ From then on, people work from **My scoring work** and the bell; you watch the p
 - **Scoring**: every project with its film stage, cues done, lead, contract value, due date and status. Search by code, title, client or director.
 - **A project**: the film's stage bar, the film stage's own work (when it has one), payment milestones, the client link, the cues (ledger or board), minutes through each cue stage, and the history.
 - **A cue**: its timing and spotting notes, the stage it's in now with its checklist, every stage it has been through, and its revisions.
+- **Its other pages**, in the tabs under the title: **Score bible**, **Spotting log**, **Instalments and rights** and **Soundtrack**.
+- **Scoring board**: every cue in progress across your projects, live. The Overview has a card with the same counts.
 - **My scoring work**: what's with you, and handoffs waiting for you to accept.
 - **Stages and gates**: your pipeline.
 

@@ -53,7 +53,7 @@ export function Field({
   const max = typeof props.maxLength === "number" ? props.maxLength : 0;
   const used = typeof props.value === "string" ? props.value.length : 0;
   return (
-    <label className="block space-y-1.5">
+    <label className="block min-w-0 space-y-1.5">
       <span className="flex items-baseline justify-between gap-2 text-sm font-medium text-stone-700">
         <span>{label}</span>
         {max > 0 && <span className={clsx("text-xs font-normal tabular-nums", used >= max ? "text-red-600" : used >= max * 0.8 ? "text-amber-700" : "text-stone-400")}>
@@ -67,6 +67,9 @@ export function Field({
 
 const inputClass =
   "block w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100";
+
+// iPhones and iPads give these boxes a width of their own, wider than their column, unless told not to.
+const PICKER = new Set(["date", "time", "datetime-local", "month", "week"]);
 
 const NUMERIC = new Set(["number", "decimal", "numeric"]);
 
@@ -98,7 +101,7 @@ export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
         if (numeric && e.currentTarget.value !== "" && Number(e.currentTarget.value) === 0) e.currentTarget.select();
         props.onFocus?.(e);
       }}
-      className={boxClass(props.className)}
+      className={clsx(boxClass(props.className), PICKER.has(String(props.type ?? "")) && "min-h-[2.375rem] min-w-0 max-w-full appearance-none text-left")}
     />
   );
 }

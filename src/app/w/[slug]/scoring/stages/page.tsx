@@ -27,7 +27,7 @@ export default function ScoringStagesPage() {
   if (form && editing) {
     return (
       <AsPage guide="scoring">
-        <StageForm stage={typeof editing === "string" ? undefined : editing} scope={typeof editing === "string" ? editing : editing.scope}
+        <StageForm columns={[...new Set(cue.map((x) => x.column ?? "").filter(Boolean))]} stage={typeof editing === "string" ? undefined : editing} scope={typeof editing === "string" ? editing : editing.scope}
           onDone={() => { void qc.invalidateQueries({ queryKey: ["scoring-stages", slug] }); setForm(null); }} onCancel={() => setForm(null)} />
       </AsPage>
     );
@@ -45,6 +45,7 @@ export default function ScoringStagesPage() {
               </span>
               <span className="flex flex-wrap gap-1 text-xs">
                 <Badge>{(s.checklist ?? []).length} gate items</Badge>
+                {s.column && <Badge>{s.column}</Badge>}
                 {s.needs_milestone && <Badge tone="amber">Waits for milestone {s.needs_milestone}</Badge>}
                 {s.covers_from != null && <Badge tone="blue">Cue stages {s.covers_from}{s.covers_to && s.covers_to !== s.covers_from ? `–${s.covers_to}` : ""}</Badge>}
               </span>
@@ -69,14 +70,14 @@ export default function ScoringStagesPage() {
   );
 }
 
-function StageForm({ stage, scope, onDone, onCancel }: { stage?: ScoringStage; scope: string; onDone: () => void; onCancel: () => void }) {
+function StageForm({ stage, scope, columns, onDone, onCancel }: { stage?: ScoringStage; scope: string; columns: string[]; onDone: () => void; onCancel: () => void }) {
   const { slug } = useWorkspace();
   const members = useMembers();
   const [f, setF] = useState({
     name: stage?.name ?? "", objective: stage?.objective ?? "", owner_label: stage?.owner_label ?? "", owner_id: stage?.owner_id ?? "", acceptor_id: stage?.acceptor_id ?? "",
     needs_acceptance: stage?.needs_acceptance ?? true, needs_milestone: stage?.needs_milestone ? String(stage.needs_milestone) : "",
     covers_from: stage?.covers_from != null ? String(stage.covers_from) : "", covers_to: stage?.covers_to != null ? String(stage.covers_to) : "",
-    wait_days: String(stage?.wait_days ?? 7), is_active: stage?.is_active ?? true,
+    wait_days: String(stage?.wait_days ?? 7), column: stage?.column ?? "", is_active: stage?.is_active ?? true,
   });
   const [items, setItems] = useState<Item[]>(((stage?.checklist ?? []) as Item[]).map((i) => ({ ...i })));
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF((p) => ({ ...p, [k]: e.target.value }));
@@ -116,6 +117,12 @@ function StageForm({ stage, scope, onDone, onCancel }: { stage?: ScoringStage; s
             <Select value={f.needs_milestone} onChange={set("needs_milestone")}><option value="">None</option>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>Milestone {n}</option>)}</Select>
           </Field>
           <Field label="Remind after (days)" hint="0: never"><Input type="number" min={0} value={f.wait_days} onChange={set("wait_days")} /></Field>
+          {scope === "cue" && (
+            <Field label="Column on the live board" hint="Stages with the same column share it. Blank: its own">
+              <Input list="score-columns" value={f.column} onChange={set("column")} maxLength={60} />
+              <datalist id="score-columns">{columns.map((c) => <option key={c} value={c} />)}</datalist>
+            </Field>
+          )}
           {scope === "film" && (
             <>
               <Field label="Spans cue stages from" hint="Blank: a stage of its own with its own checklist"><Input type="number" min={1} value={f.covers_from} onChange={set("covers_from")} /></Field>

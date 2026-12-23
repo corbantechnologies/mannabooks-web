@@ -103,6 +103,8 @@ export const GUIDES: Guide[] = [
   { slug: "scoring-projects-and-cues", title: "Scoring projects and cues", summary: "Starting a project, adding cues from spotting, timecodes, the ledger and board, and client revisions.", section: "Projects", app: "/scoring" },
   { slug: "scoring-gates-and-handoffs", title: "Scoring gates and handoffs", summary: "Gate checklists, handing off, accepting or sending back, who accepts, My scoring work and reminders.", section: "Projects", app: "/scoring/my-work" },
   { slug: "scoring-payments-and-client-link", title: "Scoring payments and the client link", summary: "Payment milestones that unlock work, linking invoices, and the client's read-only progress page.", section: "Projects", app: "/scoring" },
+  { slug: "scoring-spotting-session", title: "Scoring spotting session", summary: "The score bible, the spotting log with soft and hard spots, and scene briefs.", section: "Projects", app: "/scoring" },
+  { slug: "scoring-instalments-and-soundtrack", title: "Scoring instalments and soundtrack", summary: "Paying per finished minute, ISRCs and registrations, and planning the soundtrack album.", section: "Projects", app: "/scoring" },
   { slug: "scoring-stages-setup", title: "Scoring stages setup", summary: "Make the pipeline yours: stages, owners, acceptors, gates, payments and reminders.", section: "Projects", app: "/scoring/stages" },
   { slug: "financial-reports", title: "Financial reports", summary: "Profit and loss, balance sheet, ageing, sales by category and the VAT summary.", section: "Accounting", app: "/accounting/reports" },
 ];

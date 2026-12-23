@@ -1,14 +1,17 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
+import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
-import { TRANSITIONS } from "@/components/scoring";
+import { APPROACH, TRANSITIONS } from "@/components/scoring";
 import { Button, Card, Field, FormError, Input, Select, Textarea } from "@/components/ui";
 import { api, fieldError, unwrap } from "@/lib/api/client";
 import type { ScoringCue } from "@/lib/api/types";
 import { useWorkspace } from "@/lib/workspace";
+
+type Step = { at: string; until: string; title: string; text: string };
 
 /** A cue's spotting notes: new (in `projectId`) or changing one. Duration comes from the IN and OUT timecodes. */
 export function CueForm({ projectId, cue, onDone, onCancel }: { projectId: string; cue?: ScoringCue; onDone: (id: string) => void; onCancel: () => void }) {
@@ -17,12 +20,15 @@ export function CueForm({ projectId, cue, onDone, onCancel }: { projectId: strin
     code: cue?.code ?? "", title: cue?.title ?? "", scene: cue?.scene ?? "", smpte_in: cue?.smpte_in ?? "", smpte_out: cue?.smpte_out ?? "",
     tempo: cue?.tempo ?? "", key_signature: cue?.key_signature ?? "", in_action: cue?.in_action ?? "", hit_points: cue?.hit_points ?? "",
     palette: cue?.palette ?? "", transition: cue?.transition ?? "", priority: String(cue?.priority ?? 0), isrc: cue?.isrc ?? "", notes: cue?.notes ?? "",
-    status: cue?.status ?? "active",
+    status: cue?.status ?? "active", perspective: cue?.perspective ?? "", progression: cue?.progression ?? "", mix_note: cue?.mix_note ?? "",
   });
+  const [approach, setApproach] = useState<string[]>(cue?.approach ?? []);
+  const [steps, setSteps] = useState<Step[]>((cue?.steps ?? []).map((x) => ({ at: x.at ?? "", until: x.until ?? "", title: x.title ?? "", text: x.text ?? "" })));
+  const step = (i: number, k: keyof Step, v: string) => setSteps(steps.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF((p) => ({ ...p, [k]: e.target.value }));
   const save = useMutation({
     mutationFn: async () => {
-      const body = { ...f, priority: Number(f.priority) || 0 };
+      const body = { ...f, priority: Number(f.priority) || 0, approach, steps };
       return cue
         ? unwrap(await api.PATCH("/api/v1/w/{workspace}/scoring/cues/{id}/", { params: { path: { workspace: slug, id: cue.id } }, body: body as never }))
         : unwrap(await api.POST("/api/v1/w/{workspace}/scoring/projects/{id}/cues/", { params: { path: { workspace: slug, id: projectId } }, body: body as never }));
@@ -56,12 +62,43 @@ export function CueForm({ projectId, cue, onDone, onCancel }: { projectId: strin
       </Card>
       <Card className="space-y-3 p-5">
         <h2 className="font-semibold">Spotting notes</h2>
+        <div>
+          <p className="mb-1.5 text-sm font-medium text-stone-700">Scoring approach</p>
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            {Object.entries(APPROACH).map(([k, a]) => (
+              <label key={k} className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-0.5" checked={approach.includes(k)} onChange={(e) => setApproach(e.target.checked ? [...approach, k] : approach.filter((x) => x !== k))} />
+                <span>{a.label}<span className="block text-xs text-stone-500">{a.hint}</span></span></label>
+            ))}
+          </div>
+        </div>
         <div className="grid gap-3 lg:grid-cols-2">
           <Field label="IN action" hint="What happens on screen as it comes in"><Textarea rows={3} value={f.in_action} onChange={set("in_action")} /></Field>
           <Field label="Hit points"><Textarea rows={3} value={f.hit_points} onChange={set("hit_points")} /></Field>
           <Field label="Palette" hint="Instruments and sounds"><Textarea rows={3} value={f.palette} onChange={set("palette")} /></Field>
           <Field label="Notes"><Textarea rows={3} value={f.notes} onChange={set("notes")} /></Field>
         </div>
+      </Card>
+      <Card className="space-y-3 p-5">
+        <h2 className="font-semibold">Scene brief</h2>
+        <div className="grid gap-3 lg:grid-cols-2">
+          <Field label="Perspective and emotional arc" hint="Whose scene it is, and how the feeling changes"><Textarea rows={3} value={f.perspective} onChange={set("perspective")} /></Field>
+          <Field label="Mix note"><Textarea rows={3} value={f.mix_note} onChange={set("mix_note")} /></Field>
+          <Field label="Progression"><Input value={f.progression} onChange={set("progression")} maxLength={300} placeholder="Dm → B♭/D" /></Field>
+        </div>
+        <p className="text-sm font-medium">How to build it</p>
+        {steps.map((x, i) => (
+          <div key={i} className="space-y-2 rounded-md border border-stone-200 p-3">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-[9rem_9rem_1fr_auto]">
+              <Input aria-label="From" placeholder="01:00:30:00" value={x.at} onChange={(e) => step(i, "at", e.target.value)} />
+              <Input aria-label="To" placeholder="01:01:05:00" value={x.until} onChange={(e) => step(i, "until", e.target.value)} />
+              <Input aria-label="Moment" placeholder="What happens" value={x.title} onChange={(e) => step(i, "title", e.target.value)} />
+              <Button type="button" variant="ghost" aria-label="Remove" onClick={() => setSteps(steps.filter((_, j) => j !== i))}><Trash2 size={14} /></Button>
+            </div>
+            <Textarea aria-label="Instruments and execution" rows={2} placeholder="Instruments and execution" value={x.text} onChange={(e) => step(i, "text", e.target.value)} />
+          </div>
+        ))}
+        <Button type="button" variant="secondary" onClick={() => setSteps([...steps, { at: steps.at(-1)?.until ?? "", until: "", title: "", text: "" }])}><Plus size={14} /> Add a step</Button>
+        <p className="text-xs text-stone-500">Soft and hard spots are added on the cue&apos;s page{cue ? "" : " once it's saved"}.</p>
       </Card>
       <FormError error={save.error} />
       <div className="flex flex-wrap justify-end gap-2">

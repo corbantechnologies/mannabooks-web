@@ -34,6 +34,7 @@ export default function ScoringPage() {
   }
   const actions = [
     ...(can("scoring.manage") ? [{ label: "New project", onClick: () => setCreating(true) }] : []),
+    { label: "Scoring board", href: `/w/${slug}/scoring/board` },
     { label: "My scoring work", href: `/w/${slug}/scoring/my-work` },
     ...(can("scoring.manage") ? [{ label: "Stages and gates", href: `/w/${slug}/scoring/stages` }] : []),
   ];

@@ -11101,6 +11101,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/scoring/board/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Where every cue in progress is, across the projects you can see (or one), by the board's columns. */
+        get: operations["w_scoring_board_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/scoring/cues/{id}/": {
         parameters: {
             query?: never;
@@ -11112,7 +11129,10 @@ export interface paths {
         get: operations["w_scoring_cues_retrieve"];
         put?: never;
         post?: never;
-        /** @description Delete a cue added by mistake (nothing handed off); drop it otherwise (Scoring: manage). */
+        /**
+         * @description Delete a cue with its history and files (Scoring: manage). Once work was handed off, `confirm` must be its number;
+         *     dropping it instead keeps the history.
+         */
         delete: operations["w_scoring_cues_destroy"];
         options?: never;
         head?: never;
@@ -11129,8 +11149,28 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Log a round of changes the client asked for: the cue's version goes up (v02, v03...). */
+        /**
+         * @description Log a round of changes the client asked for: the cue's version goes up (v02, v03...). `items` lists each change with its
+         *     timecode. Beyond the passes included, the lead or a manager allows it with `allow_extra`.
+         */
         post: operations["w_scoring_cues_revisions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/scoring/cues/{id}/spots/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Add a soft or hard spot to a cue, during the spotting session or after it. */
+        post: operations["w_scoring_cues_spots_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11200,7 +11240,10 @@ export interface paths {
         get: operations["w_scoring_projects_retrieve"];
         put?: never;
         post?: never;
-        /** @description Delete a project with no work handed off yet; cancel it otherwise (Scoring: manage). */
+        /**
+         * @description Delete a project, its cues, history and files (Scoring: manage). Once work was handed off, `confirm` must be its code.
+         *     Instalments paid on it that are in the books are undone first. Invoices linked to its milestones stay.
+         */
         delete: operations["w_scoring_projects_destroy"];
         options?: never;
         head?: never;
@@ -11225,6 +11268,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/scoring/projects/{id}/allow-less-music/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Let the film go on with less music than contracted, with the reason, which goes in the history (Scoring: manage). */
+        post: operations["w_scoring_projects_allow_less_music_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/scoring/projects/{id}/cues/": {
         parameters: {
             query?: never;
@@ -11237,6 +11297,44 @@ export interface paths {
         put?: never;
         /** @description Add a cue from spotting; it starts at the first cue stage (Scoring: manage, or the person with the film's spotting stage). */
         post: operations["w_scoring_projects_cues_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/scoring/projects/{id}/ledger/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Instalments and registration: a row a cue, with its approved length, amount, cumulative total, ISRC, work number and payment. */
+        get: operations["w_scoring_projects_ledger_retrieve"];
+        put?: never;
+        /**
+         * @description Pay the instalments of finished cues (Scoring: manage). With an account to pay from it is recorded as one expense,
+         *     which also needs Cash and banking: spend.
+         */
+        post: operations["w_scoring_projects_ledger_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/scoring/projects/{id}/ledger/undo/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Undo a cue's instalment payment, and the others paid with it; their expense is voided (Scoring: manage, and banking: spend if booked). */
+        post: operations["w_scoring_projects_ledger_undo_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11277,6 +11375,79 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/scoring/projects/{id}/soundtrack/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The project's soundtrack album and its tracks (suggested details when it isn't started: `exists` is false). */
+        get: operations["w_scoring_projects_soundtrack_retrieve"];
+        /** @description Start the album or change its details (Scoring: manage, or the lead). `from_cues` starts it with a track a cue. */
+        put: operations["w_scoring_projects_soundtrack_update"];
+        /** @description Add a track: which cues it's made from and how they're joined. */
+        post: operations["w_scoring_projects_soundtrack_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/scoring/revision-notes/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Scoring. View: every project; work: the stages given to them; manage: everything. Needs the Scoring add-on. */
+        delete: operations["w_scoring_revision_notes_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Change it, give it to someone, write what was done, or tick it done. */
+        patch: operations["w_scoring_revision_notes_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/scoring/revisions/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Add a change to a round. */
+        post: operations["w_scoring_revisions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Change a round's notes, who asked, or when it was received, delivered and finished. */
+        patch: operations["w_scoring_revisions_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/scoring/spots/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Scoring. View: every project; work: the stages given to them; manage: everything. Needs the Scoring add-on. */
+        delete: operations["w_scoring_spots_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Scoring. View: every project; work: the stages given to them; manage: everything. Needs the Scoring add-on. */
+        patch: operations["w_scoring_spots_partial_update"];
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/scoring/stages/": {
         parameters: {
             query?: never;
@@ -11314,6 +11485,24 @@ export interface paths {
          *     Work already in this stage keeps its ticks; new checklist items start unticked.
          */
         patch: operations["w_scoring_stages_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/scoring/tracks/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Scoring. View: every project; work: the stages given to them; manage: everything. Needs the Scoring add-on. */
+        delete: operations["w_scoring_tracks_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Scoring. View: every project; work: the stages given to them; manage: everything. Needs the Scoring add-on. */
+        patch: operations["w_scoring_tracks_partial_update"];
         trace?: never;
     };
     "/api/v1/w/{workspace}/scoring/work/{id}/": {
@@ -13822,6 +14011,13 @@ export interface components {
             website?: string;
         };
         /**
+         * @description * `direct` - direct
+         *     * `counter` - counter
+         *     * `diegetic` - diegetic
+         * @enum {string}
+         */
+        Approach949Enum: "direct" | "counter" | "diegetic";
+        /**
          * @description * `purchase_order` - Purchase orders
          *     * `service_order` - Service orders
          *     * `payment_voucher` - Payment vouchers
@@ -15970,10 +16166,11 @@ export interface components {
          *     * `tasks` - tasks
          *     * `department_tasks` - department_tasks
          *     * `inbox` - inbox
+         *     * `scoring` - scoring
          *     * `role` - role
          * @enum {string}
          */
-        CardsEnum: "checklist" | "coming_up" | "period" | "accounts" | "money" | "goals" | "tasks" | "department_tasks" | "inbox" | "role";
+        CardsEnum: "checklist" | "coming_up" | "period" | "accounts" | "money" | "goals" | "tasks" | "department_tasks" | "inbox" | "scoring" | "role";
         Catalogue: {
             /** Format: uuid */
             readonly id: string;
@@ -20598,6 +20795,13 @@ export interface components {
             due_date?: string | null;
             done?: boolean;
         };
+        /**
+         * @description * `block` - Stop the film until it's spotted or allowed
+         *     * `warn` - Tell the lead and carry on
+         *     * `off` - Don't check
+         * @enum {string}
+         */
+        MinutesRuleEnum: "block" | "warn" | "off";
         MoneyInRequest: {
             rows: components["schemas"]["MoneyInRowRequest"][];
         };
@@ -24732,6 +24936,8 @@ export interface components {
             title?: string;
             /** Format: uuid */
             customer_id?: string | null;
+            /** @description The client, typed, when they aren't one of the customers */
+            client_name?: string;
             /** Format: uuid */
             project_id?: string | null;
             director?: string;
@@ -24745,6 +24951,16 @@ export interface components {
             first_frame?: string;
             /** Format: decimal */
             contracted_minutes?: string | null;
+            /**
+             * @description What happens when less music is spotted than contracted as the film leaves spotting or is delivered
+             *
+             *     * `block` - Stop the film until it's spotted or allowed
+             *     * `warn` - Tell the lead and carry on
+             *     * `off` - Don't check
+             */
+            minutes_rule?: components["schemas"]["MinutesRuleEnum"];
+            /** @description How far under the contracted minutes is still fine, in percent */
+            minutes_tolerance?: number;
             /** Format: decimal */
             contract_value?: string;
             currency?: string;
@@ -24753,6 +24969,27 @@ export interface components {
             /** @description Where its files live (a drive or vault path) */
             folder?: string;
             tonal_matrix?: components["schemas"]["ScoringTonalRowRequest"][];
+            bible?: components["schemas"]["ScoringBibleRequest"];
+            /** Format: uuid */
+            payee_id?: string | null;
+            payee_name?: string;
+            /**
+             * Format: decimal
+             * @description Paid per finished minute (blank: no instalments)
+             */
+            rate_per_minute?: string | null;
+            /**
+             * Format: decimal
+             * @description The most paid in all (blank: no cap)
+             */
+            payout_cap?: string | null;
+            /** @description An instalment is due once the cue is past this cue stage (blank: past them all) */
+            payout_after?: number | null;
+            /** @description An instalment waits for the cue's ISRC */
+            payout_needs_isrc?: boolean;
+            registries?: string[];
+            /** @description Suggests the next ISRC, e.g. XX-ABC-26- */
+            isrc_prefix?: string;
             notes?: string;
             /** Format: date */
             started_on?: string | null;
@@ -24783,11 +25020,66 @@ export interface components {
             isrc?: string;
             status?: components["schemas"]["StatusEe6Enum"];
             notes?: string;
+            approach?: components["schemas"]["Approach949Enum"][];
+            /** @description Whose scene it is, and how the feeling changes */
+            perspective?: string;
+            /** @description Chords and how they move */
+            progression?: string;
+            steps?: components["schemas"]["ScoringStepRequest"][];
+            mix_note?: string;
+            /** @description The approved length, when it differs from IN to OUT */
+            approved_seconds?: number | null;
+            /** @description The collecting society's number for the work */
+            work_number?: string;
+            registered?: {
+                [key: string]: string;
+            };
+        };
+        PatchedScoringRevisionNoteRequest: {
+            timecode?: string;
+            note?: string;
+            /** Format: uuid */
+            assignee_id?: string | null;
+            /** @description What was done */
+            fix?: string;
+            done?: boolean;
+        };
+        PatchedScoringRevisionRequest: {
+            notes?: string;
+            /** @description Director, producer... */
+            requested_by?: string;
+            /** Format: date */
+            received_on?: string;
+            /**
+             * Format: date
+             * @description When the new version went to the client
+             */
+            delivered_on?: string | null;
+            /** Format: date */
+            done_on?: string | null;
+            items?: components["schemas"]["ScoringRevisionNoteRequest"][];
+            /**
+             * @description Allow a pass beyond the ones included (the lead or a manager)
+             * @default false
+             */
+            allow_extra: boolean;
+        };
+        PatchedScoringSpotRequest: {
+            kind?: components["schemas"]["ScoringSpotKindEnum"];
+            /**
+             * @description When it differs from the cue's
+             *
+             *     * `direct` - Direct scoring
+             *     * `counter` - Counter-scoring
+             *     * `diegetic` - Diegetic
+             */
+            approach?: components["schemas"]["ScoringSpotApproachEnum"] | components["schemas"]["BlankEnum"];
+            /** @description HH:MM:SS:FF */
+            timecode?: string;
+            text?: string;
         };
         PatchedScoringStageRequest: {
             scope?: components["schemas"]["ScopeEnum"];
-            /** @description Its place in the order, from 1 */
-            number?: number;
             name?: string;
             /** @description What happens in this stage */
             objective?: string;
@@ -24806,9 +25098,26 @@ export interface components {
             covers_from?: number | null;
             /** @description Film stages only: the last cue stage it spans */
             covers_to?: number | null;
+            /** @description Cue stages: the live board's column it shows in; stages with the same column share it (blank: a column of its own) */
+            column?: string;
             /** @description Remind whoever has it after this many days in the stage (0: never) */
             wait_days?: number;
             is_active?: boolean;
+        };
+        PatchedScoringTrackRequest: {
+            number?: number;
+            title?: string;
+            cue_ids?: string[];
+            /** @description Album length */
+            seconds?: number;
+            /** @description How the cues are joined, extended or ended for the album */
+            instructions?: string;
+            isrc?: string;
+            /** @description Pitched to playlists */
+            pitch?: boolean;
+            registered?: {
+                [key: string]: string;
+            };
         };
         PatchedSequenceRequest: {
             prefix?: string;
@@ -29277,7 +29586,10 @@ export interface components {
             title: string;
             /** Format: uuid */
             customer_id?: string | null;
-            readonly customer_name: string;
+            /** @description The client: the customer's name, else the one typed */
+            readonly customer_name: string | null;
+            /** @description The client, typed, when they aren't one of the customers */
+            client_name?: string;
             /** Format: uuid */
             project_id?: string | null;
             director?: string;
@@ -29292,6 +29604,18 @@ export interface components {
             first_frame?: string;
             /** Format: decimal */
             contracted_minutes?: string | null;
+            /**
+             * @description What happens when less music is spotted than contracted as the film leaves spotting or is delivered
+             *
+             *     * `block` - Stop the film until it's spotted or allowed
+             *     * `warn` - Tell the lead and carry on
+             *     * `off` - Don't check
+             */
+            minutes_rule?: components["schemas"]["MinutesRuleEnum"];
+            /** @description How far under the contracted minutes is still fine, in percent */
+            minutes_tolerance?: number;
+            /** @description A manager allowed the film to go on with less music */
+            readonly minutes_waived: boolean;
             /** Format: decimal */
             contract_value?: string;
             currency?: string;
@@ -29300,6 +29624,28 @@ export interface components {
             /** @description Where its files live (a drive or vault path) */
             folder?: string;
             tonal_matrix?: components["schemas"]["ScoringTonalRow"][];
+            bible?: components["schemas"]["ScoringBible"];
+            /** Format: uuid */
+            payee_id?: string | null;
+            payee_name?: string;
+            readonly payee_label: string;
+            /**
+             * Format: decimal
+             * @description Paid per finished minute (blank: no instalments)
+             */
+            rate_per_minute?: string | null;
+            /**
+             * Format: decimal
+             * @description The most paid in all (blank: no cap)
+             */
+            payout_cap?: string | null;
+            /** @description An instalment is due once the cue is past this cue stage (blank: past them all) */
+            payout_after?: number | null;
+            /** @description An instalment waits for the cue's ISRC */
+            payout_needs_isrc?: boolean;
+            registries?: string[];
+            /** @description Suggests the next ISRC, e.g. XX-ABC-26- */
+            isrc_prefix?: string;
             notes?: string;
             /** Format: date */
             started_on?: string | null;
@@ -29330,7 +29676,10 @@ export interface components {
             title: string;
             /** Format: uuid */
             customer_id?: string | null;
-            readonly customer_name: string;
+            /** @description The client: the customer's name, else the one typed */
+            readonly customer_name: string | null;
+            /** @description The client, typed, when they aren't one of the customers */
+            client_name?: string;
             /** Format: uuid */
             project_id?: string | null;
             director?: string;
@@ -29345,6 +29694,18 @@ export interface components {
             first_frame?: string;
             /** Format: decimal */
             contracted_minutes?: string | null;
+            /**
+             * @description What happens when less music is spotted than contracted as the film leaves spotting or is delivered
+             *
+             *     * `block` - Stop the film until it's spotted or allowed
+             *     * `warn` - Tell the lead and carry on
+             *     * `off` - Don't check
+             */
+            minutes_rule?: components["schemas"]["MinutesRuleEnum"];
+            /** @description How far under the contracted minutes is still fine, in percent */
+            minutes_tolerance?: number;
+            /** @description A manager allowed the film to go on with less music */
+            readonly minutes_waived: boolean;
             /** Format: decimal */
             contract_value?: string;
             currency?: string;
@@ -29353,6 +29714,28 @@ export interface components {
             /** @description Where its files live (a drive or vault path) */
             folder?: string;
             tonal_matrix?: components["schemas"]["ScoringTonalRow"][];
+            bible?: components["schemas"]["ScoringBible"];
+            /** Format: uuid */
+            payee_id?: string | null;
+            payee_name?: string;
+            readonly payee_label: string;
+            /**
+             * Format: decimal
+             * @description Paid per finished minute (blank: no instalments)
+             */
+            rate_per_minute?: string | null;
+            /**
+             * Format: decimal
+             * @description The most paid in all (blank: no cap)
+             */
+            payout_cap?: string | null;
+            /** @description An instalment is due once the cue is past this cue stage (blank: past them all) */
+            payout_after?: number | null;
+            /** @description An instalment waits for the cue's ISRC */
+            payout_needs_isrc?: boolean;
+            registries?: string[];
+            /** @description Suggests the next ISRC, e.g. XX-ABC-26- */
+            isrc_prefix?: string;
             notes?: string;
             /** Format: date */
             started_on?: string | null;
@@ -29378,6 +29761,9 @@ export interface components {
             readonly board: components["schemas"]["ScoringBoard"];
             /** @description The film stage's own work, when the film is in a stage of its own */
             readonly film_work: components["schemas"]["ScoringWork"] | null;
+            readonly minutes: components["schemas"]["ScoringMinutes"];
+            /** @description The next ISRC with the project's prefix ('' without one) */
+            readonly next_isrc: string;
         };
         ScoreProjectRequest: {
             /** @description Internal project code */
@@ -29385,6 +29771,8 @@ export interface components {
             title: string;
             /** Format: uuid */
             customer_id?: string | null;
+            /** @description The client, typed, when they aren't one of the customers */
+            client_name?: string;
             /** Format: uuid */
             project_id?: string | null;
             director?: string;
@@ -29398,6 +29786,16 @@ export interface components {
             first_frame?: string;
             /** Format: decimal */
             contracted_minutes?: string | null;
+            /**
+             * @description What happens when less music is spotted than contracted as the film leaves spotting or is delivered
+             *
+             *     * `block` - Stop the film until it's spotted or allowed
+             *     * `warn` - Tell the lead and carry on
+             *     * `off` - Don't check
+             */
+            minutes_rule?: components["schemas"]["MinutesRuleEnum"];
+            /** @description How far under the contracted minutes is still fine, in percent */
+            minutes_tolerance?: number;
             /** Format: decimal */
             contract_value?: string;
             currency?: string;
@@ -29406,6 +29804,27 @@ export interface components {
             /** @description Where its files live (a drive or vault path) */
             folder?: string;
             tonal_matrix?: components["schemas"]["ScoringTonalRowRequest"][];
+            bible?: components["schemas"]["ScoringBibleRequest"];
+            /** Format: uuid */
+            payee_id?: string | null;
+            payee_name?: string;
+            /**
+             * Format: decimal
+             * @description Paid per finished minute (blank: no instalments)
+             */
+            rate_per_minute?: string | null;
+            /**
+             * Format: decimal
+             * @description The most paid in all (blank: no cap)
+             */
+            payout_cap?: string | null;
+            /** @description An instalment is due once the cue is past this cue stage (blank: past them all) */
+            payout_after?: number | null;
+            /** @description An instalment waits for the cue's ISRC */
+            payout_needs_isrc?: boolean;
+            registries?: string[];
+            /** @description Suggests the next ISRC, e.g. XX-ABC-26- */
+            isrc_prefix?: string;
             notes?: string;
             /** Format: date */
             started_on?: string | null;
@@ -29447,12 +29866,81 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        ScoringAllowMinutesRequest: {
+            reason: string;
+        };
+        ScoringBible: {
+            movements?: components["schemas"]["ScoringMovement"][];
+            characters?: components["schemas"]["ScoringCharacter"][];
+            /** @description Counter-scoring: where the music goes against the picture */
+            rules?: components["schemas"]["ScoringCounterRule"][];
+            /**
+             * @description Rules for the mix
+             * @default
+             */
+            mix: string;
+        };
+        ScoringBibleRequest: {
+            movements?: components["schemas"]["ScoringMovementRequest"][];
+            characters?: components["schemas"]["ScoringCharacterRequest"][];
+            /** @description Counter-scoring: where the music goes against the picture */
+            rules?: components["schemas"]["ScoringCounterRuleRequest"][];
+            /**
+             * @description Rules for the mix
+             * @default
+             */
+            mix: string;
+        };
         ScoringBoard: {
             film: components["schemas"]["ScoringFilmStage"][];
             cue_stages: components["schemas"]["ScoringCueStageCount"][];
             cues: number;
             done: number;
             total_seconds: number;
+        };
+        ScoringBoardColumn: {
+            name: string;
+            stages: string[];
+            cues: components["schemas"]["ScoringBoardCue"][];
+            seconds: number;
+            oldest_days: number;
+            /** @description More cues wait here than anywhere else */
+            bottleneck: boolean;
+        };
+        ScoringBoardCue: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            project: string;
+            project_code: string;
+            code: string;
+            title: string;
+            stage: number;
+            stage_name: string;
+            seconds: number;
+            version: number;
+            /** @description Days in this stage */
+            days: number;
+            status: string;
+            assignee_name: string;
+        };
+        ScoringCharacter: {
+            name: string;
+            /** @default  */
+            trait: string;
+            /** @default  */
+            motif: string;
+            /** @default  */
+            instruments: string;
+        };
+        ScoringCharacterRequest: {
+            name: string;
+            /** @default  */
+            trait: string;
+            /** @default  */
+            motif: string;
+            /** @default  */
+            instruments: string;
         };
         ScoringChecklistItem: {
             key?: string;
@@ -29472,6 +29960,24 @@ export interface components {
             label: string;
             /** @default check */
             kind: components["schemas"]["ScoringChecklistItemKindEnum"];
+        };
+        ScoringCounterRule: {
+            title: string;
+            /** @default  */
+            scene: string;
+            /** @default  */
+            visual: string;
+            /** @default  */
+            music: string;
+        };
+        ScoringCounterRuleRequest: {
+            title: string;
+            /** @default  */
+            scene: string;
+            /** @default  */
+            visual: string;
+            /** @default  */
+            music: string;
         };
         ScoringCue: {
             /** Format: uuid */
@@ -29509,6 +30015,21 @@ export interface components {
             isrc?: string;
             status?: components["schemas"]["StatusEe6Enum"];
             notes?: string;
+            approach?: components["schemas"]["Approach949Enum"][];
+            /** @description Whose scene it is, and how the feeling changes */
+            perspective?: string;
+            /** @description Chords and how they move */
+            progression?: string;
+            steps?: components["schemas"]["ScoringStep"][];
+            mix_note?: string;
+            /** @description The approved length, when it differs from IN to OUT */
+            approved_seconds?: number | null;
+            /** @description The collecting society's number for the work */
+            work_number?: string;
+            registered?: {
+                [key: string]: string;
+            };
+            readonly spots: components["schemas"]["ScoringSpot"][];
             /** @description The current stage's work: open, handed_off, sent_back (blank when done) */
             readonly work_status: string;
             readonly assignee_name: string | null;
@@ -29549,6 +30070,21 @@ export interface components {
             isrc?: string;
             status?: components["schemas"]["StatusEe6Enum"];
             notes?: string;
+            approach?: components["schemas"]["Approach949Enum"][];
+            /** @description Whose scene it is, and how the feeling changes */
+            perspective?: string;
+            /** @description Chords and how they move */
+            progression?: string;
+            steps?: components["schemas"]["ScoringStep"][];
+            mix_note?: string;
+            /** @description The approved length, when it differs from IN to OUT */
+            approved_seconds?: number | null;
+            /** @description The collecting society's number for the work */
+            work_number?: string;
+            registered?: {
+                [key: string]: string;
+            };
+            readonly spots: components["schemas"]["ScoringSpot"][];
             /** @description The current stage's work: open, handed_off, sent_back (blank when done) */
             readonly work_status: string;
             readonly assignee_name: string | null;
@@ -29577,6 +30113,20 @@ export interface components {
             isrc?: string;
             status?: components["schemas"]["StatusEe6Enum"];
             notes?: string;
+            approach?: components["schemas"]["Approach949Enum"][];
+            /** @description Whose scene it is, and how the feeling changes */
+            perspective?: string;
+            /** @description Chords and how they move */
+            progression?: string;
+            steps?: components["schemas"]["ScoringStepRequest"][];
+            mix_note?: string;
+            /** @description The approved length, when it differs from IN to OUT */
+            approved_seconds?: number | null;
+            /** @description The collecting society's number for the work */
+            work_number?: string;
+            registered?: {
+                [key: string]: string;
+            };
         };
         ScoringCueStageCount: {
             number: number;
@@ -29596,6 +30146,66 @@ export interface components {
             covers_to: number | null;
             /** @description done, current or next */
             state: string;
+        };
+        ScoringLedger: {
+            payee: string;
+            /** Format: decimal */
+            rate: string | null;
+            /** Format: decimal */
+            cap: string | null;
+            currency: string;
+            registries: string[];
+            rows: components["schemas"]["ScoringLedgerRow"][];
+            seconds: number;
+            /** Format: decimal */
+            paid: string;
+            /**
+             * Format: decimal
+             * @description Still to pay, ready or not
+             */
+            due: string;
+            /**
+             * Format: decimal
+             * @description Can be paid now
+             */
+            ready: string;
+            next_isrc: string;
+        };
+        ScoringLedgerRow: {
+            /** Format: uuid */
+            cue: string;
+            code: string;
+            title: string;
+            seconds: number;
+            /** Format: decimal */
+            amount: string;
+            /** Format: decimal */
+            cumulative: string;
+            isrc: string;
+            work_number: string;
+            registered: {
+                [key: string]: string;
+            };
+            /** @description Can be paid now */
+            ready: boolean;
+            waiting: string[];
+            /** Format: date */
+            paid_on: string | null;
+            method: string;
+            reference: string;
+            /** Format: uuid */
+            expense: string | null;
+            expense_number: string;
+            /** @description Its expense was voided in the books: undo the payment here to pay it again */
+            expense_void: boolean;
+        };
+        ScoringLiveBoard: {
+            columns: components["schemas"]["ScoringBoardColumn"][];
+            cues: number;
+            done: number;
+            projects: number;
+            /** Format: date-time */
+            as_at: string;
         };
         ScoringMilestone: {
             /** Format: uuid */
@@ -29659,29 +30269,138 @@ export interface components {
         ScoringMilestonesInRequest: {
             milestones: components["schemas"]["ScoringMilestoneInRequest"][];
         };
+        ScoringMinutes: {
+            /** @description Seconds of music spotted */
+            spotted: number;
+            /** @description Seconds contracted (0: none set) */
+            contracted: number;
+            /** @description Under the contracted minutes by more than the tolerance */
+            short: boolean;
+            missing: number;
+        };
+        ScoringMovement: {
+            name: string;
+            /** @default  */
+            scenes: string;
+            /** @default  */
+            focus: string;
+            /** @default  */
+            tempo: string;
+            /** @default  */
+            key: string;
+            /** @default  */
+            purpose: string;
+        };
+        ScoringMovementRequest: {
+            name: string;
+            /** @default  */
+            scenes: string;
+            /** @default  */
+            focus: string;
+            /** @default  */
+            tempo: string;
+            /** @default  */
+            key: string;
+            /** @default  */
+            purpose: string;
+        };
+        /**
+         * @description * `bank` - bank
+         *     * `mpesa` - mpesa
+         *     * `cash` - cash
+         *     * `card` - card
+         *     * `cheque` - cheque
+         * @enum {string}
+         */
+        ScoringPayMethodEnum: "bank" | "mpesa" | "cash" | "card" | "cheque";
+        ScoringPayRequest: {
+            cue_ids: string[];
+            /** Format: date */
+            paid_on: string;
+            /** @default bank */
+            method: components["schemas"]["ScoringPayMethodEnum"];
+            /** @default  */
+            reference: string;
+            /**
+             * Format: uuid
+             * @description The account it's paid from; blank: only note it here
+             */
+            paid_from_id?: string | null;
+            /**
+             * Format: uuid
+             * @description The expense account
+             */
+            account_id?: string | null;
+            /**
+             * Format: decimal
+             * @description What left the account, when it's in another currency than the project
+             */
+            account_amount?: string | null;
+        };
         ScoringRevision: {
             /** Format: uuid */
             readonly id: string;
             /** @description The version this round makes: 2 is v02 */
             readonly version: number;
-            notes: string;
+            notes?: string;
             /** @description Director, producer... */
             requested_by?: string;
             /** Format: date */
-            received_on: string;
+            received_on?: string;
+            /**
+             * Format: date
+             * @description When the new version went to the client
+             */
+            delivered_on?: string | null;
             /** Format: date */
             done_on?: string | null;
+            items?: components["schemas"]["ScoringRevisionNote"][];
+            readonly authorised_by_name: string;
             /** Format: date-time */
             readonly created_at: string;
         };
+        ScoringRevisionNote: {
+            /** Format: uuid */
+            readonly id: string;
+            timecode?: string;
+            note: string;
+            /** Format: uuid */
+            assignee_id?: string | null;
+            readonly assignee_name: string | null;
+            /** @description What was done */
+            fix?: string;
+            /** Format: date-time */
+            readonly done_at: string | null;
+            readonly done_by_name: string;
+        };
+        ScoringRevisionNoteRequest: {
+            timecode?: string;
+            note: string;
+            /** Format: uuid */
+            assignee_id?: string | null;
+            /** @description What was done */
+            fix?: string;
+            done?: boolean;
+        };
         ScoringRevisionRequest: {
-            notes: string;
+            notes?: string;
             /** @description Director, producer... */
             requested_by?: string;
             /** Format: date */
-            received_on: string;
+            received_on?: string;
+            /**
+             * Format: date
+             * @description When the new version went to the client
+             */
+            delivered_on?: string | null;
             /** Format: date */
             done_on?: string | null;
+            items?: components["schemas"]["ScoringRevisionNoteRequest"][];
+            /**
+             * @description Allow a pass beyond the ones included (the lead or a manager)
+             * @default false
+             */
+            allow_extra: boolean;
         };
         /**
          * @description * `on` - on
@@ -29747,12 +30466,94 @@ export interface components {
             /** @description Who's in charge (the person working on it, for the current stage) */
             person: string;
         };
+        ScoringSoundtrack: {
+            /** @description False: suggested details for an album not started yet */
+            readonly exists: boolean;
+            title: string;
+            artist?: string;
+            /** @description Who owns the masters */
+            owner?: string;
+            distributor?: string;
+            /** Format: date */
+            release_on?: string | null;
+            /** @description Pitch to playlists at least this many days before release */
+            pitch_days?: number;
+            /** Format: date */
+            readonly pitch_by: string | null;
+            /** @description Loudness, formats and artwork */
+            master_notes?: string;
+            registries?: string[];
+            readonly tracks: components["schemas"]["ScoringTrack"][];
+            readonly next_isrc: string;
+        };
+        ScoringSoundtrackRequest: {
+            title: string;
+            artist?: string;
+            /** @description Who owns the masters */
+            owner?: string;
+            distributor?: string;
+            /** Format: date */
+            release_on?: string | null;
+            /** @description Pitch to playlists at least this many days before release */
+            pitch_days?: number;
+            /** @description Loudness, formats and artwork */
+            master_notes?: string;
+            registries?: string[];
+            /**
+             * @description Start with a track for each cue
+             * @default false
+             */
+            from_cues: boolean;
+        };
+        ScoringSpot: {
+            /** Format: uuid */
+            readonly id: string;
+            kind: components["schemas"]["ScoringSpotKindEnum"];
+            /**
+             * @description When it differs from the cue's
+             *
+             *     * `direct` - Direct scoring
+             *     * `counter` - Counter-scoring
+             *     * `diegetic` - Diegetic
+             */
+            approach?: components["schemas"]["ScoringSpotApproachEnum"] | components["schemas"]["BlankEnum"];
+            /** @description HH:MM:SS:FF */
+            timecode?: string;
+            text: string;
+        };
+        /**
+         * @description * `direct` - Direct scoring
+         *     * `counter` - Counter-scoring
+         *     * `diegetic` - Diegetic
+         * @enum {string}
+         */
+        ScoringSpotApproachEnum: "direct" | "counter" | "diegetic";
+        /**
+         * @description * `soft` - Soft spot
+         *     * `hard` - Hard spot
+         * @enum {string}
+         */
+        ScoringSpotKindEnum: "soft" | "hard";
+        ScoringSpotRequest: {
+            kind: components["schemas"]["ScoringSpotKindEnum"];
+            /**
+             * @description When it differs from the cue's
+             *
+             *     * `direct` - Direct scoring
+             *     * `counter` - Counter-scoring
+             *     * `diegetic` - Diegetic
+             */
+            approach?: components["schemas"]["ScoringSpotApproachEnum"] | components["schemas"]["BlankEnum"];
+            /** @description HH:MM:SS:FF */
+            timecode?: string;
+            text: string;
+        };
         ScoringStage: {
             /** Format: uuid */
             readonly id: string;
             scope: components["schemas"]["ScopeEnum"];
             /** @description Its place in the order, from 1 */
-            number: number;
+            readonly number: number;
             name: string;
             /** @description What happens in this stage */
             objective?: string;
@@ -29773,14 +30574,14 @@ export interface components {
             covers_from?: number | null;
             /** @description Film stages only: the last cue stage it spans */
             covers_to?: number | null;
+            /** @description Cue stages: the live board's column it shows in; stages with the same column share it (blank: a column of its own) */
+            column?: string;
             /** @description Remind whoever has it after this many days in the stage (0: never) */
             wait_days?: number;
             is_active?: boolean;
         };
         ScoringStageRequest: {
             scope: components["schemas"]["ScopeEnum"];
-            /** @description Its place in the order, from 1 */
-            number: number;
             name: string;
             /** @description What happens in this stage */
             objective?: string;
@@ -29799,9 +30600,31 @@ export interface components {
             covers_from?: number | null;
             /** @description Film stages only: the last cue stage it spans */
             covers_to?: number | null;
+            /** @description Cue stages: the live board's column it shows in; stages with the same column share it (blank: a column of its own) */
+            column?: string;
             /** @description Remind whoever has it after this many days in the stage (0: never) */
             wait_days?: number;
             is_active?: boolean;
+        };
+        ScoringStep: {
+            /** @default  */
+            at: string;
+            /** @default  */
+            until: string;
+            /** @default  */
+            title: string;
+            /** @default  */
+            text: string;
+        };
+        ScoringStepRequest: {
+            /** @default  */
+            at: string;
+            /** @default  */
+            until: string;
+            /** @default  */
+            title: string;
+            /** @default  */
+            text: string;
         };
         ScoringTonalRow: {
             force: string;
@@ -29814,6 +30637,44 @@ export interface components {
             key?: string;
             palette?: string;
             behaviour?: string;
+        };
+        ScoringTrack: {
+            /** Format: uuid */
+            readonly id: string;
+            number?: number;
+            title: string;
+            readonly cues: {
+                [key: string]: string;
+            }[];
+            /** @description Album length */
+            seconds?: number;
+            /** @description How the cues are joined, extended or ended for the album */
+            instructions?: string;
+            isrc?: string;
+            /** @description Pitched to playlists */
+            pitch?: boolean;
+            registered?: {
+                [key: string]: string;
+            };
+        };
+        ScoringTrackRequest: {
+            number?: number;
+            title: string;
+            cue_ids?: string[];
+            /** @description Album length */
+            seconds?: number;
+            /** @description How the cues are joined, extended or ended for the album */
+            instructions?: string;
+            isrc?: string;
+            /** @description Pitched to playlists */
+            pitch?: boolean;
+            registered?: {
+                [key: string]: string;
+            };
+        };
+        ScoringUndoPayRequest: {
+            /** Format: uuid */
+            cue_id: string;
         };
         ScoringWork: {
             /** Format: uuid */
@@ -53049,6 +53910,29 @@ export interface operations {
             };
         };
     };
+    w_scoring_board_retrieve: {
+        parameters: {
+            query?: {
+                project?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringLiveBoard"];
+                };
+            };
+        };
+    };
     w_scoring_cues_retrieve: {
         parameters: {
             query?: never;
@@ -53073,7 +53957,10 @@ export interface operations {
     };
     w_scoring_cues_destroy: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Its code: deletes it even though work was handed off, with its history and files */
+                confirm?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -53130,7 +54017,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": components["schemas"]["ScoringRevisionRequest"];
                 "application/x-www-form-urlencoded": components["schemas"]["ScoringRevisionRequest"];
@@ -53144,6 +54031,34 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScoringRevision"];
+                };
+            };
+        };
+    };
+    w_scoring_cues_spots_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScoringSpotRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ScoringSpotRequest"];
+                "multipart/form-data": components["schemas"]["ScoringSpotRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringSpot"];
                 };
             };
         };
@@ -53279,7 +54194,10 @@ export interface operations {
     };
     w_scoring_projects_destroy: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Its code: deletes it even though work was handed off, with its history and files */
+                confirm?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -53353,6 +54271,34 @@ export interface operations {
             };
         };
     };
+    w_scoring_projects_allow_less_music_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScoringAllowMinutesRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ScoringAllowMinutesRequest"];
+                "multipart/form-data": components["schemas"]["ScoringAllowMinutesRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoreProjectDetail"];
+                };
+            };
+        };
+    };
     w_scoring_projects_cues_list: {
         parameters: {
             query?: {
@@ -53404,6 +54350,84 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScoringCueDetail"];
+                };
+            };
+        };
+    };
+    w_scoring_projects_ledger_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringLedger"];
+                };
+            };
+        };
+    };
+    w_scoring_projects_ledger_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScoringPayRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ScoringPayRequest"];
+                "multipart/form-data": components["schemas"]["ScoringPayRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringLedger"];
+                };
+            };
+        };
+    };
+    w_scoring_projects_ledger_undo_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScoringUndoPayRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ScoringUndoPayRequest"];
+                "multipart/form-data": components["schemas"]["ScoringUndoPayRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringLedger"];
                 };
             };
         };
@@ -53465,6 +54489,238 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScoreProjectDetail"];
+                };
+            };
+        };
+    };
+    w_scoring_projects_soundtrack_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringSoundtrack"];
+                };
+            };
+        };
+    };
+    w_scoring_projects_soundtrack_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScoringSoundtrackRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ScoringSoundtrackRequest"];
+                "multipart/form-data": components["schemas"]["ScoringSoundtrackRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringSoundtrack"];
+                };
+            };
+        };
+    };
+    w_scoring_projects_soundtrack_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScoringTrackRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ScoringTrackRequest"];
+                "multipart/form-data": components["schemas"]["ScoringTrackRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringTrack"];
+                };
+            };
+        };
+    };
+    w_scoring_revision_notes_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_scoring_revision_notes_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedScoringRevisionNoteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedScoringRevisionNoteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedScoringRevisionNoteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringRevisionNote"];
+                };
+            };
+        };
+    };
+    w_scoring_revisions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScoringRevisionNoteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ScoringRevisionNoteRequest"];
+                "multipart/form-data": components["schemas"]["ScoringRevisionNoteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringRevisionNote"];
+                };
+            };
+        };
+    };
+    w_scoring_revisions_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedScoringRevisionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedScoringRevisionRequest"];
+                "multipart/form-data": components["schemas"]["PatchedScoringRevisionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringRevision"];
+                };
+            };
+        };
+    };
+    w_scoring_spots_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_scoring_spots_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedScoringSpotRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedScoringSpotRequest"];
+                "multipart/form-data": components["schemas"]["PatchedScoringSpotRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringSpot"];
                 };
             };
         };
@@ -53568,6 +54824,55 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScoringStage"];
+                };
+            };
+        };
+    };
+    w_scoring_tracks_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_scoring_tracks_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedScoringTrackRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedScoringTrackRequest"];
+                "multipart/form-data": components["schemas"]["PatchedScoringTrackRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringTrack"];
                 };
             };
         };

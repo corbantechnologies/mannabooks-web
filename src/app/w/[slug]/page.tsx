@@ -9,6 +9,7 @@ import toast from "react-hot-toast";
 import { ComingUp } from "@/components/coming-up";
 import { GoalsCard } from "@/components/goals-card";
 import { MyDayCard } from "@/components/my-day";
+import { ScoringBoardCard } from "@/components/scoring-board";
 import { PeriodDashboard } from "@/components/period-dashboard";
 import { SetupGuide } from "@/components/setup-guide";
 import { YearCoverage } from "@/components/year-coverage";
@@ -40,6 +41,7 @@ export default function OverviewPage() {
     if (key === "money" && context.limited_department) return false;
     if (context.own_only && !OWN_CARDS.includes(key)) return false;  // Self-service: their own day, tasks and goals only
     if (PERFORMANCE_CARDS.includes(key) && !((context.addons_on ?? []) as string[]).includes("performance")) return false;  // the Performance add-on
+    if (key === "scoring") return ((context.addons_on ?? []) as string[]).includes("scoring") && ["scoring.view", "scoring.work", "scoring.manage"].some((c) => can(c));
     return perm === null || perm === undefined || can(perm);
   };
   const cards = (layout.data?.cards ?? []).filter(allowed);
@@ -97,7 +99,7 @@ export default function OverviewPage() {
 // what someone who sees only their own records (Self-service) has on the Overview
 // My day and Goals are the Performance add-on
 const PERFORMANCE_CARDS = ["checklist", "goals"];
-const OWN_CARDS = ["checklist", "goals", "tasks", "department_tasks", "role"];
+const OWN_CARDS = ["checklist", "goals", "scoring", "tasks", "department_tasks", "role"];
 
 function OverviewCard({ card }: { card: string }) {
   const { slug, context } = useWorkspace();
@@ -119,6 +121,8 @@ function OverviewCard({ card }: { card: string }) {
       return <MoneyCard />;
     case "goals":
       return <GoalsCard />;
+    case "scoring":
+      return <ScoringBoardCard />;
     case "tasks":
       return <TaskInsights compact />;
     case "department_tasks":

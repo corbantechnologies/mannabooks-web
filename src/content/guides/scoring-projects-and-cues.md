@@ -4,12 +4,13 @@ A **project** is one film (or episode, documentary or advert). Its **cues** are 
 
 ## Starting a project
 
-**Scoring > Actions > New project** (Scoring: manage). The form is a page with four parts.
+**Scoring > Actions > New project** (Scoring: manage). The form is a page with five parts.
 
 **The project**
 
 - **Code**: your internal code, unique in your business (for example `SC-2027-04`). It appears on every message and on the client link.
-- **Title**, **Client** (from your customers) and **Director**.
+- **Title** and **Director**.
+- **Client**: pick one of your customers, or choose **Type a new client** and write the name. If you can add customers, **Add them to Customers too** is ticked, so you can invoice them later. Untick it to keep only the name on the project.
 - **Lead**: the person in charge of the whole project. They see it, can add and change cues, get the film stages that have no default owner, and accept film-stage handoffs when nobody else is named.
 - **Started** and **Due** dates.
 
@@ -23,9 +24,13 @@ A **project** is one film (or episode, documentary or advert). Its **cues** are 
 **Contract and payments**
 
 - **Contract value** and **currency**.
-- **Contracted minutes of music**. The project page warns when the cues spotted add up to more.
+- **Contracted minutes of music**: see *When the music is short* below.
 - **Revision passes included per cue** (2 to start with). Each cue shows when the client has gone beyond this.
 - **Payment milestones**: 30% on signing, 50% on mockup approval and 20% on final delivery to start with. Change the names, percentages and due dates, add or remove lines; they must add up to 100%. Amounts follow the contract value. See [Scoring payments and the client link](/guide/scoring-payments-and-client-link).
+
+**Instalments you pay, and rights**
+
+Only for projects where you pay someone for each finished cue. See [Scoring instalments and soundtrack](/guide/scoring-instalments-and-soundtrack).
 
 **Tonal matrix**
 
@@ -46,7 +51,29 @@ On the project page, **Actions > Change details**. Everything above can change, 
 
 Changing the contract value updates the amounts of milestones not yet invoiced. A cleared milestone can't be taken off.
 
-**Delete project** works only while nothing has been handed off. After that, set it to **Cancelled**: the history stays.
+### When the music is short
+
+If the cues spotted add up to less than the contracted minutes, the project page says how much is missing. What happens next is the project's own setting, **If less music is spotted**:
+
+| Setting | What happens |
+|---|---|
+| **Stop the film and tell the lead** (to start with) | The film doesn't move past spotting, and can't be delivered, until the missing cues are added. It's written in the history and the lead gets a message. |
+| **Tell the lead and carry on** | The history and the message only. |
+| **Don't check** | Nothing. |
+
+**Allowed under, in %** is how far under still passes. At 5%, 19:00 of 20:00 is fine and 18:59 is not. At 0, a second short counts.
+
+The cues themselves are never stopped: people carry on with their stages while the film waits.
+
+If the shorter score is agreed, a manager chooses **Go on with less music** and says why. The reason stays in the history. Changing the contracted minutes cancels that agreement and checks again.
+
+### Cancelling, pausing and deleting a project
+
+All on the project page, under **Actions** (Scoring: manage):
+
+- **Put on hold** pauses it. **Put back in progress** resumes it.
+- **Cancel project** stops it and keeps everything. The client link stops working. **Put back in progress** undoes it.
+- **Delete project** removes it with its cues, files and history, and can't be undone. You type the project's code to confirm. Invoices linked to it stay in Sales. If an instalment paid on it is in the books, undo that payment first.
 
 ## Adding cues
 
@@ -74,7 +101,7 @@ A new cue starts at the **first cue stage**, given to that stage's default owner
 
 On the cue page, **Actions > Change details**: studio managers, the project lead, and whoever has the cue's current stage. Changing IN or OUT works out the length again.
 
-To take a cue out of the film, set its **Status** to **Dropped**. It's greyed out in the ledger, left out of the counts and minutes, and no longer holds up the film's stage. **Delete cue** (Scoring: manage) is for one added by mistake, before anything was handed off.
+To take a cue out of the film, set its **Status** to **Dropped**. It's greyed out in the ledger, left out of the counts and minutes, and no longer holds up the film's stage. **Delete cue** (**Actions** on the cue page, Scoring: manage) removes it with its files and history, and can't be undone. You type the cue's number to confirm. Drop it instead if you want to keep what was done.
 
 ## The ledger and the board
 
@@ -91,26 +118,42 @@ Above them:
 - **Music spotted**: the total length of all cues, against the contracted minutes.
 - **Contract**: the value, frame rate, 2-pop and FFOA.
 
+For every project at once, open **Scoring board** in the menu: see *The live board* below.
+
 Below them, **Minutes through each cue stage** shows for each cue stage how many cues are there now, how many are past it, and the minutes of music past it. Use it to pay contractors by approved minutes: an orchestrator paid per finished minute is owed for the minutes past *Orchestration*.
 
 **History** lists everything that happened on the project, newest first: stages handed off, accepted and sent back, cues added and dropped, revisions, milestones cleared, and changes to the client link.
+
+### The live board
+
+**Scoring board** shows every cue in progress in every project you can see, in five columns to start with: *Composing*, *Orchestrating*, *Client review and stems*, *Masters*, and *Registration and payment*. Each card shows the project, the cue, its stage, who has it, its version and how many days it has been there. The column with the most cues is marked **Most cues waiting**. The page updates by itself every half minute, so it can stay open on a studio screen.
+
+Pick a project at the top to see only that one. Which stage goes in which column is set on the stage: see [Scoring stages setup](/guide/scoring-stages-setup).
+
+The **Overview** has a **Scoring** card with the count in each column. If you don't see it, choose **Customise** on the Overview and add it.
 
 ## The cue page
 
 - **The facts**: IN, OUT, length, tempo, key, out-point, version, ISRC.
 - **Now**: the stage the cue is in, with its checklist and handoff buttons (see [Scoring gates and handoffs](/guide/scoring-gates-and-handoffs)).
 - **Every stage**: the stages it has been through and where it is now. Click a past stage to see who ticked what and who accepted it.
-- **Spotting notes**: IN action, hit points, palette and notes.
+- **How to build it**: the timed steps of the scene brief.
+- **Soft and hard spots**: see [Scoring spotting session](/guide/scoring-spotting-session).
+- **Spotting notes**: perspective, progression, IN action, hit points, palette, mix note and notes.
 - **Client revisions**: each round of changes.
 
 ## Client revisions
 
 When the director or producer asks for changes to a cue, open the cue and choose **Log a client revision** (or **Log one** beside the revisions):
 
-- **What they asked to change**: their notes, as given.
-- **Asked by**: director, producer, editor…
-- **Received**: the date.
+- **Asked by** and **Received**.
+- **The changes**: a line each, with its timecode, what to change, and who fixes it. That person gets a message.
+- **General notes**, for anything that isn't at one moment.
 
-The cue's **version goes up by one** (v01 → v02). The cue shows how many passes the contract includes, and once the client goes beyond that, how many extra so far, so you know when to talk about charging for more.
+The cue's **version goes up by one** (v01 → v02). Earlier rounds are never overwritten.
+
+As the work is done, tick each change. Click one to write what was done or give it to someone else. When the new version goes to the client, choose **Mark v02 sent**: the date is kept.
+
+**Beyond the passes included.** Each project says how many passes a cue includes (2 to start with). After that, only the project's lead or a scoring manager can log another, by ticking **I allow an extra pass**. Their name is kept with it, so there's a record when you talk about charging for more.
 
 Logging a revision doesn't move the cue. The person with the cue's stage carries on, or the acceptor sends the stage back with the notes.

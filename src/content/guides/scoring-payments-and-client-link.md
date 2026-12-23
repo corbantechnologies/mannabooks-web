@@ -27,7 +27,7 @@ The milestone list shows each one's share and amount, the linked invoice and its
 
 ### Money in the books
 
-Scoring doesn't post anything to the books itself: the invoices and payments do, as for any sale. To see the project's profit, link it to a job under **Projects** (the **Project** field on the scoring project) and tag its invoices and costs to that job. See [Projects](/guide/projects).
+Milestones don't post anything to the books: the invoices and payments do, as for any sale. Money you **pay out** for finished cues can go in the books from the project's **Instalments and rights** page: see [Scoring instalments and soundtrack](/guide/scoring-instalments-and-soundtrack). To see the project's profit, link it to a job under **Projects** (the **Project** field on the scoring project) and tag its invoices and costs to that job. See [Projects](/guide/projects).
 
 ## The client link
 
@@ -45,7 +45,7 @@ Clients don't sign in to MannaBooks. Instead, send them a **link to a read-only 
 
 ### What the client never sees
 
-Money (contract value, milestones, invoices), internal notes, spotting notes, checklists, handoff notes, files, or the history.
+Money (contract value, milestones, invoices, instalments), internal notes, spotting notes, checklists, handoff notes, files, or the history.
 
 ### Making and sending the link
 

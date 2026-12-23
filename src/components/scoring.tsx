@@ -2,6 +2,8 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, CircleDashed, FileText, Lock, ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
@@ -26,6 +28,43 @@ export const TRANSITIONS: [string, string][] = [["", "Not set"], ["hard_cut", "H
 export function seconds(n: number | null | undefined): string {
   const v = n ?? 0;
   return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}`;
+}
+
+/** "4:44" (or "284", in seconds) to seconds; null when it isn't a length. */
+export function parseSeconds(v: string): number | null {
+  const t = v.trim();
+  const m = /^(\d+):([0-5]?\d)$/.exec(t);
+  if (m) return Number(m[1]) * 60 + Number(m[2]);
+  return /^\d+$/.test(t) ? Number(t) : null;
+}
+
+export const APPROACH: Record<string, { label: string; short: string; tone: "stone" | "green" | "amber" | "red" | "blue"; hint: string }> = {
+  direct: { label: "Direct scoring", short: "DIR", tone: "blue", hint: "The music backs up what's on screen" },
+  counter: { label: "Counter-scoring", short: "CNT", tone: "amber", hint: "The music goes against the picture" },
+  diegetic: { label: "Diegetic", short: "DIE", tone: "green", hint: "Starts as a sound in the scene and turns into score" },
+};
+
+/** The pages of one project. */
+export function ProjectTabs({ id }: { id: string }) {
+  const { slug } = useWorkspace();
+  const pathname = usePathname();
+  const base = `/w/${slug}/scoring/${id}`;
+  const tabs = [["", "Project"], ["/bible", "Score bible"], ["/spotting", "Spotting log"], ["/ledger", "Instalments and rights"], ["/soundtrack", "Soundtrack"]];
+  return (
+    <nav className="flex flex-wrap gap-1 border-b border-stone-200 print:hidden" aria-label="Project pages">
+      {tabs.map(([to, label]) => {
+        const on = pathname === `${base}${to}`;
+        return <Link key={to} href={`${base}${to}`} aria-current={on ? "page" : undefined}
+          className={clsx("-mb-px border-b-2 px-3 py-2 text-sm", on ? "border-brand-600 font-semibold text-stone-900" : "border-transparent text-stone-600 hover:text-stone-900")}>{label}</Link>;
+      })}
+    </nav>
+  );
+}
+
+/** The project a page belongs to. */
+export function useScoreProject(id: string) {
+  const { slug } = useWorkspace();
+  return useQuery({ queryKey: ["scoring-project", slug, id], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/scoring/projects/{id}/", { params: { path: { workspace: slug, id } } })) });
 }
 
 /** The people on the team, for owner and assignee pickers. */

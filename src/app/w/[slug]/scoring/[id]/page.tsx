@@ -7,10 +7,11 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 
 import { ActionMenu } from "@/components/action-menu";
-import { FilmStages, PROJECT_STATUS, WORK_STATUS, WorkCard, seconds } from "@/components/scoring";
+import { ask } from "@/components/confirm";
+import { FilmStages, PROJECT_STATUS, ProjectTabs, WORK_STATUS, WorkCard, seconds } from "@/components/scoring";
 import { CueForm } from "@/components/scoring-cue-form";
 import { ScoreProjectForm } from "@/components/scoring-project-form";
-import { AsPage, Badge, Button, Card, EmptyState, ErrorState, Field, Modal, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
+import { AsPage, Badge, Button, Card, EmptyState, ErrorState, Field, Modal, PageHeader, Select, Spinner, Table, Td, Textarea } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import type { ScoringCue, ScoringMilestone } from "@/lib/api/types";
 import { fmt, fmtDate } from "@/lib/format";
@@ -39,8 +40,21 @@ export default function ScoreProjectPage() {
     onError: (e) => toast.error(e.message),
   });
   const remove = useMutation({
-    mutationFn: async () => unwrap(await api.DELETE("/api/v1/w/{workspace}/scoring/projects/{id}/", path)),
-    onSuccess: () => { toast.success("Project deleted"); router.replace(`/w/${slug}/scoring`); },
+    mutationFn: async (code: string) => unwrap(await api.DELETE("/api/v1/w/{workspace}/scoring/projects/{id}/", { params: { ...path.params, query: { confirm: code } } })),
+    onSuccess: () => { toast.success("Project deleted"); void qc.invalidateQueries({ queryKey: ["scoring-projects", slug] }); void qc.invalidateQueries({ queryKey: ["scoring-board", slug] }); router.replace(`/w/${slug}/scoring`); },
+    onError: (e) => toast.error(e.message),
+  });
+
+  const setStatus = useMutation({
+    mutationFn: async (status: string) => unwrap(await api.PATCH("/api/v1/w/{workspace}/scoring/projects/{id}/", { ...path, body: { status } as never })),
+    onSuccess: (x) => { toast.success(`Now: ${PROJECT_STATUS[x.status ?? ""] ?? x.status}`); void qc.invalidateQueries({ queryKey: ["scoring-projects", slug] }); refresh(); },
+    onError: (e) => toast.error(e.message),
+  });
+  const [allowing, setAllowing] = useState(false);
+  const [reason, setReason] = useState("");
+  const allow = useMutation({
+    mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/scoring/projects/{id}/allow-less-music/", { ...path, body: { reason } })),
+    onSuccess: () => { toast.success("Allowed: the reason is in the history"); setAllowing(false); setReason(""); refresh(); },
     onError: (e) => toast.error(e.message),
   });
 
@@ -71,7 +85,10 @@ export default function ScoreProjectPage() {
     ...(canAddCue ? [{ label: "Add a cue", onClick: () => setForm("cue") }] : []),
     ...(manage ? [{ label: "Change details", onClick: () => setForm("edit") }] : []),
     ...(manage ? [{ label: "Stages and gates", href: `/w/${slug}/scoring/stages` }] : []),
-    ...(manage ? [{ label: "Delete project", danger: true, onClick: () => { if (window.confirm(`Delete ${d.code}? Only a project with nothing handed off can be deleted.`)) remove.mutate(); } }] : []),
+    ...(manage && d.status === "active" ? [{ label: "Put on hold", onClick: () => setStatus.mutate("on_hold") }] : []),
+    ...(manage && d.status !== "active" ? [{ label: "Put back in progress", onClick: () => setStatus.mutate("active") }] : []),
+    ...(manage && d.status !== "cancelled" ? [{ label: "Cancel project", danger: true, onClick: () => void ask(`Cancel ${d.code}? Its history stays, and the client link stops working. You can put it back in progress later.`, { confirmLabel: "Cancel the project" }).then((ok) => ok && setStatus.mutate("cancelled")) }] : []),
+    ...(manage ? [{ label: "Delete project", danger: true, onClick: () => void ask(`Delete ${d.code} ${d.title}, with its cues, files and history? This can't be undone. Invoices linked to it stay.`, { typeToConfirm: d.code, confirmLabel: "Delete the project" }).then((ok) => ok && remove.mutate(d.code)) }] : []),
   ];
   const contracted = d.contracted_minutes ? Number(d.contracted_minutes) * 60 : null;
   return (
@@ -80,6 +97,14 @@ export default function ScoreProjectPage() {
         description={<>{d.customer_name ?? "No client set"}{d.director ? ` · Director: ${d.director}` : ""}{d.lead_name ? ` · Lead: ${d.lead_name}` : ""} · <Badge tone={d.status === "active" ? "blue" : d.status === "done" ? "green" : "stone"}>{PROJECT_STATUS[d.status ?? ""] ?? d.status}</Badge></>}
         actions={actions.length > 0 && <ActionMenu label="Actions" actions={actions} />} />
 
+      <ProjectTabs id={id} />
+      {d.minutes.short && d.minutes.spotted > 0 && d.minutes_rule !== "off" && d.status !== "cancelled" && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <p className="min-w-0">Music is <strong>{seconds(d.minutes.missing)}</strong> short: {seconds(d.minutes.spotted)} spotted of {seconds(d.minutes.contracted)} contracted.{" "}
+            {d.minutes_waived ? "A manager allowed the film to go on." : d.minutes_rule === "block" ? "The film won't move past spotting, or be delivered, until the missing cues are added or a manager allows it." : "The film can still move on."}</p>
+          {manage && !d.minutes_waived && d.minutes_rule === "block" && <Button variant="secondary" onClick={() => setAllowing(true)}>Go on with less music</Button>}
+        </div>
+      )}
       <FilmStages film={b.film} />
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -92,7 +117,7 @@ export default function ScoreProjectPage() {
           <p className="text-xs text-stone-500">{d.frame_rate} fps · 2-pop {d.two_pop} · FFOA {d.first_frame}</p></Card>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid gap-4 *:min-w-0 xl:grid-cols-2">
         {d.film_work && (
           <Card className="p-5"><p className="mb-3 text-xs font-semibold uppercase text-stone-500">The film&apos;s stage</p><WorkCard work={d.film_work} onChanged={refresh} /></Card>
         )}
@@ -177,7 +202,7 @@ export default function ScoreProjectPage() {
         )}
       </Card>
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid gap-4 *:min-w-0 xl:grid-cols-2">
         <Card>
           <p className="border-b border-stone-200 px-4 py-3 text-sm font-semibold">Minutes through each cue stage</p>
           <Table head={["Cue stage", "Cues there now", "Cues past it", "Minutes past it"]}>
@@ -199,6 +224,15 @@ export default function ScoreProjectPage() {
           </ul>
         </Card>
       </div>
+      <Modal open={allowing} title="Go on with less music" onClose={() => setAllowing(false)}>
+        <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); allow.mutate(); }}>
+          <Field label="Why" hint="Kept in the project's history with your name"><Textarea required rows={3} maxLength={400} value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="secondary" onClick={() => setAllowing(false)}>Cancel</Button>
+            <Button type="submit" loading={allow.isPending}>Allow it</Button>
+          </div>
+        </form>
+      </Modal>
       {linking && <LinkInvoice customerId={d.customer_id ?? null} milestone={linking} pending={milestone.isPending}
         onClose={() => setLinking(null)} onSave={(invoice_id) => milestone.mutate({ mid: linking.id, action: "link_invoice", invoice_id })} />}
     </div>
