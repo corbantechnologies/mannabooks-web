@@ -6,14 +6,14 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 
 import { ActionMenu } from "@/components/action-menu";
-import { useMembers } from "@/components/scoring";
+import { PeopleOptions } from "@/components/scoring";
 import { AsPage, Badge, Button, Card, ErrorState, Field, FormError, Input, PageHeader, Select, Spinner, Textarea } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import type { ScoringStage } from "@/lib/api/types";
 import { useFormParam } from "@/lib/page-form";
 import { useWorkspace } from "@/lib/workspace";
 
-type Item = { key?: string; label: string; kind: "check" | "document" | "approval" };
+type Item = { key?: string; songs?: boolean; label: string; kind: "check" | "document" | "approval" };
 
 export default function ScoringStagesPage() {
   const { slug, can } = useWorkspace();
@@ -46,6 +46,7 @@ export default function ScoringStagesPage() {
               <span className="flex flex-wrap gap-1 text-xs">
                 <Badge>{(s.checklist ?? []).length} gate items</Badge>
                 {s.column && <Badge>{s.column}</Badge>}
+                {s.skip_songs && <Badge>Not for songs</Badge>}
                 {s.needs_milestone && <Badge tone="amber">Waits for milestone {s.needs_milestone}</Badge>}
                 {s.covers_from != null && <Badge tone="blue">Cue stages {s.covers_from}{s.covers_to && s.covers_to !== s.covers_from ? `–${s.covers_to}` : ""}</Badge>}
               </span>
@@ -72,12 +73,11 @@ export default function ScoringStagesPage() {
 
 function StageForm({ stage, scope, columns, onDone, onCancel }: { stage?: ScoringStage; scope: string; columns: string[]; onDone: () => void; onCancel: () => void }) {
   const { slug } = useWorkspace();
-  const members = useMembers();
   const [f, setF] = useState({
     name: stage?.name ?? "", objective: stage?.objective ?? "", owner_label: stage?.owner_label ?? "", owner_id: stage?.owner_id ?? "", acceptor_id: stage?.acceptor_id ?? "",
     needs_acceptance: stage?.needs_acceptance ?? true, needs_milestone: stage?.needs_milestone ? String(stage.needs_milestone) : "",
     covers_from: stage?.covers_from != null ? String(stage.covers_from) : "", covers_to: stage?.covers_to != null ? String(stage.covers_to) : "",
-    wait_days: String(stage?.wait_days ?? 7), column: stage?.column ?? "", is_active: stage?.is_active ?? true,
+    wait_days: String(stage?.wait_days ?? 7), column: stage?.column ?? "", is_active: stage?.is_active ?? true, skip_songs: stage?.skip_songs ?? false,
   });
   const [items, setItems] = useState<Item[]>(((stage?.checklist ?? []) as Item[]).map((i) => ({ ...i })));
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF((p) => ({ ...p, [k]: e.target.value }));
@@ -99,7 +99,6 @@ function StageForm({ stage, scope, columns, onDone, onCancel }: { stage?: Scorin
     onSuccess: () => { toast.success("Stage removed"); onDone(); },
     onError: (e) => toast.error(e.message),
   });
-  const people = members.data?.results ?? [];
   return (
     <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
       <h1 className="text-xl font-semibold">{stage ? `${scope === "film" ? "Film" : "Cue"} stage ${stage.number}` : `New ${scope === "film" ? "film" : "cue"} stage`}</h1>
@@ -108,10 +107,10 @@ function StageForm({ stage, scope, columns, onDone, onCancel }: { stage?: Scorin
           <Field label="Name"><Input required value={f.name} onChange={set("name")} /></Field>
           <Field label="Who acts, in words" hint="e.g. Lead composer + Music editor"><Input value={f.owner_label} onChange={set("owner_label")} /></Field>
           <Field label="Given to by default" hint="Each project or cue can have someone else">
-            <Select value={f.owner_id} onChange={set("owner_id")}><option value="">Nobody (the project lead, for film stages)</option>{people.map((m) => <option key={m.id} value={m.id}>{m.user.full_name}</option>)}</Select>
+            <Select value={f.owner_id} onChange={set("owner_id")}><option value="">Nobody (the project lead, for film stages)</option><PeopleOptions keep={stage?.owner_id} /></Select>
           </Field>
           <Field label="Accepted by" hint="Blank: the next stage's owner, else the project lead">
-            <Select value={f.acceptor_id} onChange={set("acceptor_id")}><option value="">As usual</option>{people.map((m) => <option key={m.id} value={m.id}>{m.user.full_name}</option>)}</Select>
+            <Select value={f.acceptor_id} onChange={set("acceptor_id")}><option value="">As usual</option><PeopleOptions keep={stage?.acceptor_id} /></Select>
           </Field>
           <Field label="Waits for payment milestone" hint="Its order in the project: 1, 2, 3">
             <Select value={f.needs_milestone} onChange={set("needs_milestone")}><option value="">None</option>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>Milestone {n}</option>)}</Select>
@@ -133,16 +132,18 @@ function StageForm({ stage, scope, columns, onDone, onCancel }: { stage?: Scorin
         <Field label="What happens in this stage"><Textarea rows={3} value={f.objective} onChange={set("objective")} /></Field>
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-0.5" checked={f.needs_acceptance} onChange={(e) => setF({ ...f, needs_acceptance: e.target.checked })} /> Someone accepts the handoff before it moves on (off: handing off moves it on at once)</label>
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-0.5" checked={f.is_active} onChange={(e) => setF({ ...f, is_active: e.target.checked })} /> In use</label>
+        <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-0.5" checked={f.skip_songs} onChange={(e) => setF({ ...f, skip_songs: e.target.checked })} /> Songs skip this stage (it&apos;s about the picture, like spotting)</label>
       </Card>
       <Card className="space-y-2 p-5">
         <h2 className="font-semibold">The gate</h2>
         <p className="text-xs text-stone-500">Everything here is done before handing off. A document needs a file attached to the stage; an approval is ticked by whoever accepts.</p>
         {items.map((i, n) => (
-          <div key={n} className="grid grid-cols-[1fr_auto] gap-2 sm:grid-cols-[1fr_10rem_auto]">
+          <div key={n} className="grid grid-cols-[1fr_auto] gap-2 sm:grid-cols-[1fr_10rem_9rem_auto]">
             <Input value={i.label} onChange={(e) => setItems(items.map((x, j) => (j === n ? { ...x, label: e.target.value } : x)))} placeholder="e.g. IN and OUT timecodes locked" />
             <Select className="col-span-1 max-sm:order-3 max-sm:col-span-2" value={i.kind} onChange={(e) => setItems(items.map((x, j) => (j === n ? { ...x, kind: e.target.value as Item["kind"] } : x)))}>
               <option value="check">To tick</option><option value="document">A document</option><option value="approval">An approval</option>
             </Select>
+            <label className="flex items-center gap-2 text-xs text-stone-600 max-sm:order-4 max-sm:col-span-2"><input type="checkbox" checked={i.songs !== false} onChange={(e) => setItems(items.map((x, j) => (j === n ? { ...x, songs: e.target.checked } : x)))} /> For songs too</label>
             <Button type="button" variant="ghost" aria-label="Remove" onClick={() => setItems(items.filter((_, j) => j !== n))}><Trash2 size={14} /></Button>
           </div>
         ))}

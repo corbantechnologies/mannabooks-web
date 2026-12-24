@@ -102,6 +102,7 @@ export const GUIDES: Guide[] = [
   { slug: "projects", title: "Projects", summary: "Job costing: the income, costs and profit of each job or contract, by department.", section: "Projects", app: "/projects" },
   { slug: "scoring", title: "Scoring", summary: "Film and media scores from contract to final payment: how it fits together, who can do what, and setting up step by step.", section: "Projects", app: "/scoring" },
   { slug: "scoring-projects-and-cues", title: "Scoring projects and cues", summary: "Starting a project, adding cues from spotting, timecodes, the ledger and board, and client revisions.", section: "Projects", app: "/scoring" },
+  { slug: "scoring-songs-and-palettes", title: "Scoring songs and palettes", summary: "Your instrument library, palettes built in layers, and songs built section by section in bars.", section: "Projects", app: "/scoring/library" },
   { slug: "scoring-gates-and-handoffs", title: "Scoring gates and handoffs", summary: "Gate checklists, handing off, accepting or sending back, who accepts, My scoring work and reminders.", section: "Projects", app: "/scoring/my-work" },
   { slug: "scoring-payments-and-client-link", title: "Scoring payments and the client link", summary: "Payment milestones that unlock work, linking invoices, and the client's read-only progress page.", section: "Projects", app: "/scoring" },
   { slug: "scoring-spotting-session", title: "Scoring spotting session", summary: "The score bible, the spotting log with soft and hard spots, and scene briefs.", section: "Projects", app: "/scoring" },

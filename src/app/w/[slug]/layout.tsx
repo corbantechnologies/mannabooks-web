@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import {
-  ArrowDownToLine, ArrowDownUp, ArrowLeftRight, ArrowUpFromLine, BadgeCheck, Ban, Banknote, Bell, BookImage, BookOpen, BookOpenCheck, Boxes, Briefcase, Building, Building2, CalendarClock, CalendarDays, CalendarRange, ChartNoAxesCombined, ChartPie, CheckCheck, ChevronDown, ChevronsUpDown, ChevronUp, ClipboardCheck, ClipboardList, Clock, Coins, CreditCard, Factory, FileBarChart, FileInput, FileMinus, FilePlus, FileText, FolderKanban, Gift, Globe, HandCoins, Handshake, History, Inbox, Kanban, Landmark, Layers, LayoutDashboard, LifeBuoy, Link2, ListChecks, ListTodo, ListTree, MailWarning, MapPin, Menu, MonitorSmartphone, Columns3, Music, Network, NotebookPen, Package, PackageCheck, PanelLeftClose, PanelLeftOpen, Percent, Puzzle, Receipt, ReceiptText, Repeat, Scale, ScrollText, Settings, ShieldCheck, SlidersHorizontal, Smartphone, Star, Store, Tag, Tags, Target, Ticket, Timer, TrendingUp, Truck, Truck as TruckIcon, UserCog, UserPlus, UserRound, Users, UsersRound, Wallet, Wallet as WalletIcon, Warehouse as WarehouseIcon, Wrench, X,
+  ArrowDownToLine, ArrowDownUp, ArrowLeftRight, ArrowUpFromLine, BadgeCheck, Ban, Banknote, Bell, BookImage, BookOpen, BookOpenCheck, Boxes, Briefcase, Building, Building2, CalendarClock, CalendarDays, CalendarRange, ChartNoAxesCombined, ChartPie, CheckCheck, ChevronDown, ChevronsUpDown, ChevronUp, ClipboardCheck, ClipboardList, Clock, Coins, CreditCard, Factory, FileBarChart, FileInput, FileMinus, FilePlus, FileText, FolderKanban, Gift, Globe, HandCoins, Handshake, History, Inbox, Kanban, Landmark, Layers, LayoutDashboard, LifeBuoy, Link2, ListChecks, ListMusic, ListTodo, ListTree, MailWarning, MapPin, Menu, MonitorSmartphone, Columns3, Music, Network, NotebookPen, Package, PackageCheck, PanelLeftClose, PanelLeftOpen, Percent, Puzzle, Receipt, ReceiptText, Repeat, Scale, ScrollText, Settings, ShieldCheck, SlidersHorizontal, Smartphone, Star, Store, Tag, Tags, Target, Ticket, Timer, TrendingUp, Truck, Truck as TruckIcon, UserCog, UserPlus, UserRound, Users, UsersRound, Wallet, Wallet as WalletIcon, Warehouse as WarehouseIcon, Wrench, X,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -149,6 +149,7 @@ const NAV: { section: string | null; items: NavItem[] }[] = [
       { href: "/projects", label: "Projects", icon: FolderKanban, perm: ["projects.view"] },
       { href: "/scoring", label: "Scoring", icon: Music, perm: ["scoring.view", "scoring.work", "scoring.manage"] },
       { href: "/scoring/board", label: "Scoring board", icon: Columns3, perm: ["scoring.view", "scoring.work", "scoring.manage"] },
+      { href: "/scoring/library", label: "Instrument library", icon: ListMusic, perm: ["scoring.view", "scoring.work", "scoring.manage"] },
       { href: "/scoring/my-work", label: "My scoring work", icon: ListTodo, perm: ["scoring.work", "scoring.manage"] },
     ],
   },
@@ -216,7 +217,7 @@ const WHOLE_BUSINESS = ["/accounting/chart", "/accounting/journals", "/accountin
 /** Pages that belong to an add-on (People and Documents are handled on their own: admins see them to switch them on). */
 const ADDON_PAGES: Record<string, string> = {
   "/portfolios": "portfolios", "/sales/loyalty": "loyalty", "/sales/gift-vouchers": "loyalty", "/sales/online-orders": "store",
-  "/assets/maintenance": "assets", "/assets/locations": "assets", "/assets/counts": "assets", "/assets/handovers": "assets", "/assets/report": "assets", "/scoring": "scoring", "/scoring/my-work": "scoring", "/scoring/board": "scoring", "/goals": "performance",
+  "/assets/maintenance": "assets", "/assets/locations": "assets", "/assets/counts": "assets", "/assets/handovers": "assets", "/assets/report": "assets", "/scoring": "scoring", "/scoring/my-work": "scoring", "/scoring/board": "scoring", "/scoring/library": "scoring", "/goals": "performance",
 };
 
 function moduleOf(href: string): string | null {

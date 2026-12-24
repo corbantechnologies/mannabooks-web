@@ -12323,6 +12323,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/scoring/library/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The instrument library: groups and their instruments, in order. */
+        get: operations["w_scoring_library_list"];
+        put?: never;
+        /** @description Add a group with its instruments (Scoring: manage). */
+        post: operations["w_scoring_library_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/scoring/library/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Remove a group and its instruments, if no palette uses them (Scoring: manage). */
+        delete: operations["w_scoring_library_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Change a group. `instruments` is the whole list: ones left out are removed, unless a palette uses them (Scoring: manage). */
+        patch: operations["w_scoring_library_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/scoring/library/standard/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Fill an empty library with a standard orchestra, to change from there (Scoring: manage). */
+        post: operations["w_scoring_library_standard_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/scoring/milestones/{id}/": {
         parameters: {
             query?: never;
@@ -12349,6 +12402,23 @@ export interface paths {
         };
         /** @description My scoring work: stages with me, and handoffs waiting for me to accept. */
         get: operations["w_scoring_my_work_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/scoring/people/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The team by name, and who is in the department scoring's people are chosen from. */
+        get: operations["w_scoring_people_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -12594,6 +12664,24 @@ export interface paths {
         head?: never;
         /** @description Change a round's notes, who asked, or when it was received, delivered and finished. */
         patch: operations["w_scoring_revisions_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/scoring/settings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Scoring settings: the department its people come from, and the palette's layers and functions. */
+        get: operations["w_scoring_settings_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Change them (Scoring: manage). */
+        patch: operations["w_scoring_settings_partial_update"];
         trace?: never;
     };
     "/api/v1/w/{workspace}/scoring/spots/{id}/": {
@@ -22205,6 +22293,12 @@ export interface components {
          */
         Kind6b8Enum: "report" | "task";
         /**
+         * @description * `film` - Film, series or advert
+         *     * `song` - Songs, built in bars
+         * @enum {string}
+         */
+        Kind8b7Enum: "film" | "song";
+        /**
          * @description * `text` - text
          *     * `money` - money
          *     * `number` - number
@@ -27730,6 +27824,13 @@ export interface components {
             permissions?: unknown;
         };
         PatchedScoreProjectRequest: {
+            /**
+             * @description Songs have no picture: they skip spotting and are built in sections of bars
+             *
+             *     * `film` - Film, series or advert
+             *     * `song` - Songs, built in bars
+             */
+            kind?: components["schemas"]["Kind8b7Enum"];
             /** @description Internal project code */
             code?: string;
             title?: string;
@@ -27820,8 +27921,10 @@ export interface components {
             /** @description What happens on screen as it comes in */
             in_action?: string;
             hit_points?: string;
-            /** @description Instruments and sounds */
+            /** @description Anything the layers don't say */
             palette?: string;
+            layers?: components["schemas"]["ScoringLayerRequest"][];
+            sections?: components["schemas"]["ScoringSectionRequest"][];
             transition?: components["schemas"]["TransitionEnum"] | components["schemas"]["BlankEnum"];
             /** @description Order to work on them; 0 first */
             priority?: number;
@@ -27849,6 +27952,11 @@ export interface components {
             registered?: {
                 [key: string]: string;
             };
+        };
+        PatchedScoringInstrumentGroupRequest: {
+            name?: string;
+            order?: number;
+            instruments?: components["schemas"]["ScoringInstrumentRequest"][];
         };
         PatchedScoringRevisionNoteRequest: {
             timecode?: string;
@@ -27878,6 +27986,15 @@ export interface components {
              * @default false
              */
             allow_extra: boolean;
+        };
+        PatchedScoringSettingsRequest: {
+            /** Format: uuid */
+            department_id?: string | null;
+            /** @description Stages, handoffs and client changes are also given only to people in it */
+            department_for_work?: boolean;
+            /** @description A palette's layers go from 0 at the bottom up to this one */
+            top_layer?: number;
+            functions?: string[];
         };
         PatchedScoringSpotRequest: {
             kind?: components["schemas"]["ScoringSpotKindEnum"];
@@ -27917,6 +28034,8 @@ export interface components {
             column?: string;
             /** @description Remind whoever has it after this many days in the stage (0: never) */
             wait_days?: number;
+            /** @description Songs go past this stage, such as spotting */
+            skip_songs?: boolean;
             is_active?: boolean;
         };
         PatchedScoringTrackRequest: {
@@ -32902,6 +33021,13 @@ export interface components {
         ScoreProject: {
             /** Format: uuid */
             readonly id: string;
+            /**
+             * @description Songs have no picture: they skip spotting and are built in sections of bars
+             *
+             *     * `film` - Film, series or advert
+             *     * `song` - Songs, built in bars
+             */
+            kind?: components["schemas"]["Kind8b7Enum"];
             /** @description Internal project code */
             code: string;
             title: string;
@@ -32996,6 +33122,13 @@ export interface components {
         ScoreProjectDetail: {
             /** Format: uuid */
             readonly id: string;
+            /**
+             * @description Songs have no picture: they skip spotting and are built in sections of bars
+             *
+             *     * `film` - Film, series or advert
+             *     * `song` - Songs, built in bars
+             */
+            kind?: components["schemas"]["Kind8b7Enum"];
             /** @description Internal project code */
             code: string;
             title: string;
@@ -33095,6 +33228,13 @@ export interface components {
             readonly next_isrc: string;
         };
         ScoreProjectRequest: {
+            /**
+             * @description Songs have no picture: they skip spotting and are built in sections of bars
+             *
+             *     * `film` - Film, series or advert
+             *     * `song` - Songs, built in bars
+             */
+            kind?: components["schemas"]["Kind8b7Enum"];
             /** @description Internal project code */
             code: string;
             title: string;
@@ -33280,6 +33420,11 @@ export interface components {
             label: string;
             /** @default check */
             kind: components["schemas"]["ScoringChecklistItemKindEnum"];
+            /**
+             * @description Off: asked of films only, not songs
+             * @default true
+             */
+            songs: boolean;
         };
         /**
          * @description * `check` - check
@@ -33293,6 +33438,11 @@ export interface components {
             label: string;
             /** @default check */
             kind: components["schemas"]["ScoringChecklistItemKindEnum"];
+            /**
+             * @description Off: asked of films only, not songs
+             * @default true
+             */
+            songs: boolean;
         };
         ScoringCounterRule: {
             title: string;
@@ -33340,8 +33490,10 @@ export interface components {
             /** @description What happens on screen as it comes in */
             in_action?: string;
             hit_points?: string;
-            /** @description Instruments and sounds */
+            /** @description Anything the layers don't say */
             palette?: string;
+            layers?: components["schemas"]["ScoringLayer"][];
+            sections?: components["schemas"]["ScoringSection"][];
             transition?: components["schemas"]["TransitionEnum"] | components["schemas"]["BlankEnum"];
             /** @description Order to work on them; 0 first */
             priority?: number;
@@ -33409,8 +33561,10 @@ export interface components {
             /** @description What happens on screen as it comes in */
             in_action?: string;
             hit_points?: string;
-            /** @description Instruments and sounds */
+            /** @description Anything the layers don't say */
             palette?: string;
+            layers?: components["schemas"]["ScoringLayer"][];
+            sections?: components["schemas"]["ScoringSection"][];
             transition?: components["schemas"]["TransitionEnum"] | components["schemas"]["BlankEnum"];
             /** @description Order to work on them; 0 first */
             priority?: number;
@@ -33471,8 +33625,10 @@ export interface components {
             /** @description What happens on screen as it comes in */
             in_action?: string;
             hit_points?: string;
-            /** @description Instruments and sounds */
+            /** @description Anything the layers don't say */
             palette?: string;
+            layers?: components["schemas"]["ScoringLayerRequest"][];
+            sections?: components["schemas"]["ScoringSectionRequest"][];
             transition?: components["schemas"]["TransitionEnum"] | components["schemas"]["BlankEnum"];
             /** @description Order to work on them; 0 first */
             priority?: number;
@@ -33554,6 +33710,62 @@ export interface components {
             covers_to: number | null;
             /** @description done, current or next */
             state: string;
+        };
+        ScoringInstrument: {
+            /** Format: uuid */
+            id?: string | null;
+            name: string;
+            /** @description Off: palettes that use it keep it, but it can't be chosen again */
+            is_active?: boolean;
+        };
+        ScoringInstrumentGroup: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            order?: number;
+            instruments?: components["schemas"]["ScoringInstrument"][];
+        };
+        ScoringInstrumentGroupRequest: {
+            name: string;
+            order?: number;
+            instruments?: components["schemas"]["ScoringInstrumentRequest"][];
+        };
+        ScoringInstrumentRequest: {
+            /** Format: uuid */
+            id?: string | null;
+            name: string;
+            /** @description Off: palettes that use it keep it, but it can't be chosen again */
+            is_active?: boolean;
+        };
+        /** @description One instrument in a palette. Its name and group come from the library. */
+        ScoringLayer: {
+            /** @description 0 is the bottom layer */
+            layer: number;
+            /** Format: uuid */
+            instrument: string;
+            readonly name: string;
+            readonly group: string;
+            /**
+             * @description What it does: Melody, Texture...
+             * @default
+             */
+            function: string;
+            /** @default  */
+            note: string;
+        };
+        /** @description One instrument in a palette. Its name and group come from the library. */
+        ScoringLayerRequest: {
+            /** @description 0 is the bottom layer */
+            layer: number;
+            /** Format: uuid */
+            instrument: string;
+            /**
+             * @description What it does: Melody, Texture...
+             * @default
+             */
+            function: string;
+            /** @default  */
+            note: string;
         };
         ScoringLedger: {
             payee: string;
@@ -33745,6 +33957,19 @@ export interface components {
              */
             account_amount?: string | null;
         };
+        ScoringPeople: {
+            department: string;
+            /** @description Stages and client changes are given only to people in it too */
+            for_work: boolean;
+            people: components["schemas"]["ScoringPerson"][];
+        };
+        ScoringPerson: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @description In the department scoring's people are chosen from (true for everyone when none is set) */
+            in_department: boolean;
+        };
         ScoringRevision: {
             /** Format: uuid */
             readonly id: string;
@@ -33810,6 +34035,36 @@ export interface components {
              */
             allow_extra: boolean;
         };
+        ScoringSection: {
+            /** @default  */
+            title: string;
+            from_bar: number;
+            /** @description Its last bar: 1 to 8 is 8 bars */
+            to_bar: number;
+            /** @default  */
+            note: string;
+            layers?: components["schemas"]["ScoringLayer"][];
+        };
+        ScoringSectionRequest: {
+            /** @default  */
+            title: string;
+            from_bar: number;
+            /** @description Its last bar: 1 to 8 is 8 bars */
+            to_bar: number;
+            /** @default  */
+            note: string;
+            layers?: components["schemas"]["ScoringLayerRequest"][];
+        };
+        ScoringSettings: {
+            /** Format: uuid */
+            department_id?: string | null;
+            readonly department_name: string;
+            /** @description Stages, handoffs and client changes are also given only to people in it */
+            department_for_work?: boolean;
+            /** @description A palette's layers go from 0 at the bottom up to this one */
+            top_layer?: number;
+            functions?: string[];
+        };
         /**
          * @description * `on` - on
          *     * `off` - off
@@ -33832,6 +34087,7 @@ export interface components {
         /** @description The client's read-only view of a project. */
         ScoringShared: {
             business: components["schemas"]["ScoringSharedBusiness"];
+            kind: components["schemas"]["Kind8b7Enum"];
             code: string;
             title: string;
             director: string;
@@ -33986,6 +34242,8 @@ export interface components {
             column?: string;
             /** @description Remind whoever has it after this many days in the stage (0: never) */
             wait_days?: number;
+            /** @description Songs go past this stage, such as spotting */
+            skip_songs?: boolean;
             is_active?: boolean;
         };
         ScoringStageRequest: {
@@ -34012,6 +34270,8 @@ export interface components {
             column?: string;
             /** @description Remind whoever has it after this many days in the stage (0: never) */
             wait_days?: number;
+            /** @description Songs go past this stage, such as spotting */
+            skip_songs?: boolean;
             is_active?: boolean;
         };
         ScoringStep: {
@@ -34095,6 +34355,7 @@ export interface components {
             readonly cue: string | null;
             readonly cue_code: string;
             readonly cue_title: string;
+            /** @description Its checklist is the one asked of this project */
             readonly stage: components["schemas"]["ScoringStage"];
             /** Format: uuid */
             readonly assignee_id: string;
@@ -59977,6 +60238,134 @@ export interface operations {
             };
         };
     };
+    w_scoring_library_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringInstrumentGroup"][];
+                };
+            };
+        };
+    };
+    w_scoring_library_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScoringInstrumentGroupRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ScoringInstrumentGroupRequest"];
+                "multipart/form-data": components["schemas"]["ScoringInstrumentGroupRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringInstrumentGroup"];
+                };
+            };
+        };
+    };
+    w_scoring_library_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_scoring_library_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedScoringInstrumentGroupRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedScoringInstrumentGroupRequest"];
+                "multipart/form-data": components["schemas"]["PatchedScoringInstrumentGroupRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringInstrumentGroup"];
+                };
+            };
+        };
+    };
+    w_scoring_library_standard_create: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringInstrumentGroup"][];
+                };
+            };
+        };
+    };
     w_scoring_milestones_create: {
         parameters: {
             query?: never;
@@ -60027,6 +60416,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScoringWork"][];
+                };
+            };
+        };
+    };
+    w_scoring_people_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringPeople"];
                 };
             };
         };
@@ -60611,6 +61021,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScoringRevision"];
+                };
+            };
+        };
+    };
+    w_scoring_settings_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringSettings"];
+                };
+            };
+        };
+    };
+    w_scoring_settings_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedScoringSettingsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedScoringSettingsRequest"];
+                "multipart/form-data": components["schemas"]["PatchedScoringSettingsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringSettings"];
                 };
             };
         };

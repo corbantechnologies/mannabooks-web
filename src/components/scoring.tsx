@@ -49,7 +49,8 @@ export function ProjectTabs({ id }: { id: string }) {
   const { slug } = useWorkspace();
   const pathname = usePathname();
   const base = `/w/${slug}/scoring/${id}`;
-  const tabs = [["", "Project"], ["/bible", "Score bible"], ["/spotting", "Spotting log"], ["/ledger", "Instalments and rights"], ["/cue-sheet", "Cue sheet"], ["/soundtrack", "Soundtrack"]];
+  const project = useScoreProject(id);
+  const tabs = [["", "Project"], ["/bible", "Score bible"], ["/spotting", project.data?.kind === "song" ? "Song sheets" : "Spotting log"], ["/ledger", "Instalments and rights"], ["/cue-sheet", "Cue sheet"], ["/soundtrack", "Soundtrack"]];
   return (
     <nav className="flex flex-wrap gap-1 border-b border-stone-200 print:hidden" aria-label="Project pages">
       {tabs.map(([to, label]) => {
@@ -67,15 +68,27 @@ export function useScoreProject(id: string) {
   return useQuery({ queryKey: ["scoring-project", slug, id], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/scoring/projects/{id}/", { params: { path: { workspace: slug, id } } })) });
 }
 
-/** The people on the team, for owner and assignee pickers. */
-export function useMembers() {
+/** The people on the team, and which are in the department scoring's people come from. */
+export function useScoringPeople() {
   const { slug } = useWorkspace();
   return useQuery({
-    queryKey: ["members", slug],
-    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/members/", { params: { path: { workspace: slug }, query: { page_size: 200 } } as never })),
+    queryKey: ["scoring-people", slug],
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/scoring/people/", { params: { path: { workspace: slug } } })),
     staleTime: 60_000,
   });
 }
+
+/** Options for choosing a lead, or who a stage or change is given to: only the department's people, as Scoring settings say. `keep` is whoever is chosen now. */
+export function PeopleOptions({ lead, keep }: { lead?: boolean; keep?: string | null }) {
+  const q = useScoringPeople();
+  const all = !lead && !q.data?.for_work;
+  return <>{(q.data?.people ?? []).filter((m) => all || m.in_department || m.id === keep).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</>;
+}
+
+/** What a project's pieces are called: a film has cues, a song project has songs. */
+export const pieces = (kind?: string) => (kind === "song"
+  ? { song: true, one: "song", many: "songs", One: "Song", Many: "Songs", whole: "the project", Whole: "The project" }
+  : { song: false, one: "cue", many: "cues", One: "Cue", Many: "Cues", whole: "the film", Whole: "The film" });
 
 const KIND_ICON = { check: CircleDashed, document: FileText, approval: ShieldCheck } as const;
 
@@ -86,7 +99,6 @@ const KIND_ICON = { check: CircleDashed, document: FileText, approval: ShieldChe
 export function WorkCard({ work, onChanged, compact }: { work: ScoringWork; onChanged: () => void; compact?: boolean }) {
   const { slug, can } = useWorkspace();
   const qc = useQueryClient();
-  const members = useMembers();
   const [dialog, setDialog] = useState<"" | "hand_off" | "send_back">("");
   const [note, setNote] = useState("");
   const act = useMutation({
@@ -167,7 +179,7 @@ export function WorkCard({ work, onChanged, compact }: { work: ScoringWork; onCh
           <Select className="max-w-60" value={work.assignee_id ?? ""} disabled={act.isPending} aria-label="Give it to"
             onChange={(e) => act.mutate({ action: "assign", assignee_id: e.target.value || null })}>
             <option value="">Give it to…</option>
-            {(members.data?.results ?? []).map((m) => <option key={m.id} value={m.id}>{m.user.full_name}</option>)}
+            <PeopleOptions keep={work.assignee_id} />
           </Select>
         )}
       </div>

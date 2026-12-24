@@ -26,7 +26,7 @@ export default function ScoringPage() {
   });
   if (creating) {
     return (
-      <AsPage description="The film, its sync settings, the contract and its payment milestones. It starts at the first film stage." guide="scoring">
+      <AsPage description="A film or a set of songs, its contract and its payment milestones. It starts at the first stage." guide="scoring">
         <h1 className="mb-4 text-xl font-semibold">New scoring project</h1>
         <ScoreProjectForm onCancel={() => setCreating(false)} onDone={(id) => router.push(`/w/${slug}/scoring/${id}`)} />
       </AsPage>
@@ -37,11 +37,13 @@ export default function ScoringPage() {
     { label: "Scoring board", href: `/w/${slug}/scoring/board` },
     { label: "My scoring work", href: `/w/${slug}/scoring/my-work` },
     ...(can("scoring.manage") ? [{ label: "Stages and gates", href: `/w/${slug}/scoring/stages` }] : []),
+    { label: "Instrument library", href: `/w/${slug}/scoring/library` },
+    ...(can("scoring.manage") ? [{ label: "Scoring settings", href: `/w/${slug}/scoring/settings` }] : []),
   ];
   return (
     <div className="w-full space-y-4">
       <PageHeader title="Scoring" guide="scoring"
-        description="Film, series and advert scores from contract to final payment: the film's stages, every cue through its own stages, and who is in charge of each."
+        description="Film, series and advert scores, and songs, from contract to final payment: the film's stages, every cue through its own stages, and who is in charge of each."
         actions={<ActionMenu label="Actions" actions={actions} />} />
       <div className="flex flex-wrap gap-2">
         <Input className="max-w-sm" placeholder="Search code, title, client, director" value={search} onChange={(e) => setSearch(e.target.value)} />
@@ -54,11 +56,11 @@ export default function ScoringPage() {
         <EmptyState title="No scoring projects yet">{can("scoring.manage") ? "Start one from Actions: it begins at contracting, with a 30/50/20 payment plan you can change." : "Projects you lead or have a stage in show here."}</EmptyState>
       ) : (
         <Card>
-          <Table head={["Code", "Title", "Client", "Film stage", "Cues", "Lead", "Contract", "Due", "Status"]}>
+          <Table head={["Code", "Title", "Client", "Stage", "Cues or songs", "Lead", "Contract", "Due", "Status"]}>
             {(q.data ?? []).map((p) => (
               <tr key={p.id} className="cursor-pointer hover:bg-stone-50" onClick={() => router.push(`/w/${slug}/scoring/${p.id}`)}>
                 <Td className="whitespace-nowrap font-medium"><Link href={`/w/${slug}/scoring/${p.id}`} onClick={(e) => e.stopPropagation()}>{p.code}</Link></Td>
-                <Td>{p.title}</Td>
+                <Td>{p.title}{p.kind === "song" && <span className="ml-2"><Badge>Songs</Badge></span>}</Td>
                 <Td>{p.customer_name ?? "—"}</Td>
                 <Td><span className="text-xs text-stone-500">{p.stage}.</span> {p.stage_name}</Td>
                 <Td className="whitespace-nowrap tabular-nums">{p.cues_done} of {p.cues_count} done</Td>

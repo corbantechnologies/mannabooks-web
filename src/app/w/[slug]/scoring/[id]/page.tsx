@@ -8,7 +8,7 @@ import toast from "react-hot-toast";
 
 import { ActionMenu } from "@/components/action-menu";
 import { ask } from "@/components/confirm";
-import { FilmStages, Point, PROJECT_STATUS, ProjectTabs, seconds, WORK_STATUS, WorkCard } from "@/components/scoring";
+import { FilmStages, pieces, Point, PROJECT_STATUS, ProjectTabs, seconds, WORK_STATUS, WorkCard } from "@/components/scoring";
 import { CueForm } from "@/components/scoring-cue-form";
 import { ScoreProjectForm } from "@/components/scoring-project-form";
 import { AsPage, Badge, Button, Card, EmptyState, ErrorState, Field, Modal, PageHeader, Select, Spinner, Table, Td, Textarea } from "@/components/ui";
@@ -61,6 +61,7 @@ export default function ScoreProjectPage() {
   if (p.isLoading) return <Spinner />;
   if (p.error || !p.data) return <ErrorState error={p.error} />;
   const d = p.data;
+  const w = pieces(d.kind);
   const canAddCue = manage || d.lead_id === context.membership_id || Boolean(d.film_work?.can_work);
   if (form === "edit" && manage) {
     return (
@@ -72,9 +73,9 @@ export default function ScoreProjectPage() {
   }
   if (form === "cue") {
     return (
-      <AsPage description="From the spotting session: where it sits, how it comes in and out, and what it sounds like. It starts at the first cue stage." guide="scoring">
-        <h1 className="mb-4 text-xl font-semibold">New cue in {d.code}</h1>
-        <CueForm projectId={id} onCancel={() => setForm(null)} onDone={() => { refresh(); setForm(null); }} />
+      <AsPage description={w.song ? "Built in bars: each section with its instruments, their layers and what they do." : "From the spotting session: where it sits, how it comes in and out, and what it sounds like. It starts at the first cue stage."} guide={w.song ? "scoring-songs-and-palettes" : "scoring"}>
+        <h1 className="mb-4 text-xl font-semibold">New {w.one} in {d.code}</h1>
+        <CueForm projectId={id} song={w.song} onCancel={() => setForm(null)} onDone={() => { refresh(); setForm(null); }} />
       </AsPage>
     );
   }
@@ -82,7 +83,7 @@ export default function ScoreProjectPage() {
   const current = b.film.find((s) => s.state === "current");
   const rows = (cues.data ?? []) as ScoringCue[];
   const actions = [
-    ...(canAddCue ? [{ label: "Add a cue", onClick: () => setForm("cue") }] : []),
+    ...(canAddCue ? [{ label: `Add a ${w.one}`, onClick: () => setForm("cue") }] : []),
     ...(manage ? [{ label: "Change details", onClick: () => setForm("edit") }] : []),
     ...(manage ? [{ label: "Stages and gates", href: `/w/${slug}/scoring/stages` }] : []),
     ...(manage && d.status === "active" ? [{ label: "Put on hold", onClick: () => setStatus.mutate("on_hold") }] : []),
@@ -94,32 +95,32 @@ export default function ScoreProjectPage() {
   return (
     <div className="w-full space-y-4">
       <PageHeader title={`${d.code} ${d.title}`} guide="scoring"
-        description={<>{d.customer_name ?? "No client set"}{d.director ? ` · Director: ${d.director}` : ""}{d.lead_name ? ` · Lead: ${d.lead_name}` : ""} · <Badge tone={d.status === "active" ? "blue" : d.status === "done" ? "green" : "stone"}>{PROJECT_STATUS[d.status ?? ""] ?? d.status}</Badge></>}
+        description={<>{d.customer_name ?? "No client set"}{d.director ? ` · ${w.song ? "" : "Director: "}${d.director}` : ""}{d.lead_name ? ` · Lead: ${d.lead_name}` : ""} · <Badge tone={d.status === "active" ? "blue" : d.status === "done" ? "green" : "stone"}>{PROJECT_STATUS[d.status ?? ""] ?? d.status}</Badge></>}
         actions={actions.length > 0 && <ActionMenu label="Actions" actions={actions} />} />
 
       <ProjectTabs id={id} />
       {d.minutes.short && d.minutes.spotted > 0 && d.minutes_rule !== "off" && d.status !== "cancelled" && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          <p className="min-w-0">Music is <strong>{seconds(d.minutes.missing)}</strong> short: {seconds(d.minutes.spotted)} spotted of {seconds(d.minutes.contracted)} contracted.{" "}
-            {d.minutes_waived ? "A manager allowed the film to go on." : d.minutes_rule === "block" ? "The film won't move past spotting, or be delivered, until the missing cues are added or a manager allows it." : "The film can still move on."}</p>
+          <p className="min-w-0">Music is <strong>{seconds(d.minutes.missing)}</strong> short: {seconds(d.minutes.spotted)} {w.song ? "written" : "spotted"} of {seconds(d.minutes.contracted)} contracted.{" "}
+            {d.minutes_waived ? `A manager allowed ${w.whole} to go on.` : d.minutes_rule === "block" ? `${w.Whole} won't move ${w.song ? "on" : "past spotting"}, or be delivered, until the missing ${w.many} are added or a manager allows it.` : `${w.Whole} can still move on.`}</p>
           {manage && !d.minutes_waived && d.minutes_rule === "block" && <Button variant="secondary" onClick={() => setAllowing(true)}>Go on with less music</Button>}
         </div>
       )}
       <FilmStages film={b.film} />
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Card className="p-4"><p className="text-xs text-stone-500">The film is at</p><p className="break-words text-lg font-semibold">{current ? `${current.number}. ${current.name}` : "Delivered"}</p>
+        <Card className="p-4"><p className="text-xs text-stone-500">{w.Whole} is at</p><p className="break-words text-lg font-semibold">{current ? `${current.number}. ${current.name}` : "Delivered"}</p>
           {current && <p className="text-xs text-stone-500">{current.owner_label}</p>}</Card>
-        <Card className="p-4"><p className="text-xs text-stone-500">Cues done</p><p className="break-words text-xl tabular-nums sm:text-2xl">{b.done} of {b.cues}</p></Card>
-        <Card className="p-4"><p className="text-xs text-stone-500">Music spotted</p><p className="break-words text-xl tabular-nums sm:text-2xl">{seconds(b.total_seconds)}</p>
+        <Card className="p-4"><p className="text-xs text-stone-500">{w.Many} done</p><p className="break-words text-xl tabular-nums sm:text-2xl">{b.done} of {b.cues}</p></Card>
+        <Card className="p-4"><p className="text-xs text-stone-500">{w.song ? "Music written" : "Music spotted"}</p><p className="break-words text-xl tabular-nums sm:text-2xl">{seconds(b.total_seconds)}</p>
           {contracted != null && <p className={clsx("text-xs", b.total_seconds > contracted ? "text-amber-700" : "text-stone-500")}>of {seconds(contracted)} contracted</p>}</Card>
         <Card className="p-4"><p className="text-xs text-stone-500">Contract</p><p className="break-words text-xl tabular-nums sm:text-2xl">{d.currency} {fmt(d.contract_value)}</p>
-          <p className="text-xs text-stone-500">{d.frame_rate} fps · 2-pop {d.two_pop} · FFOA {d.first_frame}</p></Card>
+          {!w.song && <p className="text-xs text-stone-500">{d.frame_rate} fps · 2-pop {d.two_pop} · FFOA {d.first_frame}</p>}</Card>
       </div>
 
       <div className="grid gap-4 *:min-w-0 xl:grid-cols-2">
         {d.film_work && (
-          <Card className="p-5"><p className="mb-3 text-xs font-semibold uppercase text-stone-500">The film&apos;s stage</p><WorkCard work={d.film_work} onChanged={refresh} /></Card>
+          <Card className="p-5"><p className="mb-3 text-xs font-semibold uppercase text-stone-500">{w.Whole}&apos;s stage</p><WorkCard work={d.film_work} onChanged={refresh} /></Card>
         )}
         <Card className={clsx("p-5", !d.film_work && "xl:col-span-2")}>
           <p className="mb-3 text-xs font-semibold uppercase text-stone-500">Payment milestones</p>
@@ -150,22 +151,22 @@ export default function ScoreProjectPage() {
 
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 px-4 py-3">
-          <p className="text-sm font-semibold">Cues</p>
+          <p className="text-sm font-semibold">{w.Many}</p>
           <div className="flex gap-1">
             <Button variant={view === "ledger" ? "secondary" : "ghost"} className="px-3 py-1" onClick={() => setView("ledger")}>Ledger</Button>
             <Button variant={view === "board" ? "secondary" : "ghost"} className="px-3 py-1" onClick={() => setView("board")}>Board</Button>
           </div>
         </div>
         {cues.isLoading ? <div className="p-4"><Spinner /></div> : rows.length === 0 ? (
-          <div className="p-4"><EmptyState title="No cues yet">Add each cue from the spotting session. The film&apos;s spotting stage finishes once every cue&apos;s time lock is accepted.</EmptyState></div>
+          <div className="p-4"><EmptyState title={`No ${w.many} yet`}>{w.song ? "Add each song and build it section by section. When it's ready, hand it off." : "Add each cue from the spotting session. The film's spotting stage finishes once every cue's time lock is accepted."}</EmptyState></div>
         ) : view === "ledger" ? (
-          <Table head={["Cue", "Title", "IN", "OUT", "Length", "Stage", "With", "Version", "ISRC"]}>
+          <Table head={[w.One, "Title", w.song ? "Sections" : "IN", w.song ? "Bars" : "OUT", "Length", "Stage", "With", "Version", "ISRC"]}>
             {rows.map((c) => (
               <tr key={c.id} className={clsx("cursor-pointer hover:bg-stone-50", c.status === "omitted" && "opacity-50")} onClick={() => router.push(`/w/${slug}/scoring/${id}/cues/${c.id}`)}>
                 <Td className="whitespace-nowrap font-medium">{c.code}</Td>
                 <Td>{c.title || "—"}</Td>
-                <Td className="whitespace-nowrap font-mono text-xs"><Point time={c.smpte_in} bar={c.bar_in} /></Td>
-                <Td className="whitespace-nowrap font-mono text-xs"><Point time={c.smpte_out} bar={c.bar_out} /></Td>
+                <Td className={w.song ? "min-w-40 text-xs" : "whitespace-nowrap font-mono text-xs"}>{w.song ? (c.sections ?? []).map((x) => x.title).join(", ") || "—" : <Point time={c.smpte_in} bar={c.bar_in} />}</Td>
+                <Td className="whitespace-nowrap font-mono text-xs">{w.song ? c.bars || "—" : <Point time={c.smpte_out} bar={c.bar_out} />}</Td>
                 <Td className="text-right tabular-nums">{c.duration}</Td>
                 <Td>{c.status === "done" ? <Badge tone="green">Done</Badge> : c.status === "omitted" ? <Badge>Dropped</Badge> : (
                   <span className="whitespace-nowrap"><span className="text-xs text-stone-500">{c.stage}.</span> {c.stage_name}{c.work_status && c.work_status !== "open" && <span className="ml-1"><Badge tone={WORK_STATUS[c.work_status]?.tone ?? "stone"}>{WORK_STATUS[c.work_status]?.label}</Badge></span>}</span>
@@ -204,8 +205,8 @@ export default function ScoreProjectPage() {
 
       <div className="grid gap-4 *:min-w-0 xl:grid-cols-2">
         <Card>
-          <p className="border-b border-stone-200 px-4 py-3 text-sm font-semibold">Minutes through each cue stage</p>
-          <Table head={["Cue stage", "Cues there now", "Cues past it", "Minutes past it"]}>
+          <p className="border-b border-stone-200 px-4 py-3 text-sm font-semibold">Minutes through each {w.one} stage</p>
+          <Table head={[`${w.One} stage`, `${w.Many} there now`, `${w.Many} past it`, "Minutes past it"]}>
             {b.cue_stages.map((s) => (
               <tr key={s.number}><Td>{s.number}. {s.name}</Td><Td className="text-right tabular-nums">{s.cues}</Td><Td className="text-right tabular-nums">{s.past}</Td><Td className="text-right tabular-nums">{seconds(s.past_seconds)}</Td></tr>
             ))}

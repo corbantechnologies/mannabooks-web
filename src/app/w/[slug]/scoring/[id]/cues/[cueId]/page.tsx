@@ -10,6 +10,7 @@ import { ActionMenu } from "@/components/action-menu";
 import { ask } from "@/components/confirm";
 import { APPROACH, TRANSITIONS, WORK_STATUS, WorkCard } from "@/components/scoring";
 import { CueForm } from "@/components/scoring-cue-form";
+import { PaletteGrid, sectionColumns, toLayers } from "@/components/scoring-palette";
 import { RevisionCard, RevisionForm, SpotsCard, StepList } from "@/components/scoring-session";
 import { AsPage, Badge, Button, Card, ErrorState, PageHeader, Spinner } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
@@ -41,6 +42,7 @@ export default function CuePage() {
   if (q.isLoading) return <Spinner />;
   if (q.error || !q.data) return <ErrorState error={q.error} />;
   const c = q.data;
+  const song = project.data?.kind === "song";
   if (form === "revision") {
     return (
       <AsPage guide="scoring-projects-and-cues">
@@ -49,11 +51,12 @@ export default function CuePage() {
       </AsPage>
     );
   }
+  if (form === "edit" && project.isLoading) return <Spinner />;
   if (form === "edit") {
     return (
       <AsPage guide="scoring">
         <h1 className="mb-4 text-xl font-semibold">Change {c.code}</h1>
-        <CueForm projectId={id} cue={c} onCancel={() => setForm(null)} onDone={() => { refresh(); setForm(null); }} />
+        <CueForm projectId={id} cue={c} song={song} onCancel={() => setForm(null)} onDone={() => { refresh(); setForm(null); }} />
       </AsPage>
     );
   }
@@ -64,12 +67,12 @@ export default function CuePage() {
   const actions = [
     { label: "Change details", onClick: () => setForm("edit") },
     { label: "Log a client revision", onClick: () => setForm("revision") },
-    ...(can("scoring.manage") ? [{ label: "Delete cue", danger: true, onClick: () => { void ask(`Delete ${c.code}, with its files and history? This can't be undone. To keep them, drop the cue instead (Change details > Status).`, { typeToConfirm: c.code, confirmLabel: "Delete the cue" }).then((ok) => ok && remove.mutate(c.code)); } }] : []),
+    ...(can("scoring.manage") ? [{ label: song ? "Delete song" : "Delete cue", danger: true, onClick: () => { void ask(`Delete ${c.code}, with its files and history? This can't be undone. To keep them, drop the cue instead (Change details > Status).`, { typeToConfirm: c.code, confirmLabel: song ? "Delete the song" : "Delete the cue" }).then((ok) => ok && remove.mutate(c.code)); } }] : []),
   ];
   const facts: [string, string][] = [
-    ["IN", c.smpte_in || "—"], ["OUT", c.smpte_out || "—"],
-    ...(c.bar_in || c.bar_out ? [["Bars", `${c.bar_in || "?"} to ${c.bar_out || "?"}${c.bars ? ` (${c.bars})` : ""}`], ["Time signature", c.time_signature || "4/4"]] as [string, string][] : []), ["Length", c.duration], ["Tempo", c.tempo || "—"], ["Key", c.key_signature || "—"],
-    ["Approach", (c.approach ?? []).map((a) => APPROACH[a]?.label ?? a).join(", ") || "Not set"], ["Out-point", TRANSITIONS.find(([v]) => v === c.transition)?.[1] ?? "Not set"], ["Version", `v${String(c.revision).padStart(2, "0")}`], ["ISRC", c.isrc || "—"],
+    ...(song ? [] : [["IN", c.smpte_in || "—"], ["OUT", c.smpte_out || "—"]] as [string, string][]),
+    ...(song ? [["Bars", c.bars || "—"], ["Time signature", c.time_signature || "4/4"]] as [string, string][] : c.bar_in || c.bar_out ? [["Bars", `${c.bar_in || "?"} to ${c.bar_out || "?"}${c.bars ? ` (${c.bars})` : ""}`], ["Time signature", c.time_signature || "4/4"]] as [string, string][] : []), ["Length", c.duration], ["Tempo", c.tempo || "—"], ["Key", c.key_signature || "—"],
+    ...(song ? [] : [["Approach", (c.approach ?? []).map((a) => APPROACH[a]?.label ?? a).join(", ") || "Not set"], ["Out-point", TRANSITIONS.find(([v]) => v === c.transition)?.[1] ?? "Not set"]] as [string, string][]), ["Version", `v${String(c.revision).padStart(2, "0")}`], ["ISRC", c.isrc || "—"],
   ];
   return (
     <div className="w-full space-y-4">
@@ -81,12 +84,25 @@ export default function CuePage() {
           <Card key={k} className="p-3"><p className="text-xs text-stone-500">{k}</p><p className="break-words font-mono text-sm">{v}</p></Card>
         ))}
       </div>
-      <div className="grid gap-4 xl:grid-cols-3">
-        <div className="space-y-4 xl:col-span-2">
+      {song && (
+        <Card>
+          <p className="border-b border-stone-200 px-4 py-3 text-sm font-semibold">Sections and palette</p>
+          {(c.sections ?? []).length > 0 ? <PaletteGrid columns={sectionColumns(c.sections)} /> : <p className="px-4 py-3 text-sm text-stone-500">No sections yet. Add them under Change details.</p>}
+        </Card>
+      )}
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+        <div className="min-w-0 space-y-4 xl:col-span-2">
+          {(c.layers ?? []).length > 0 && (
+            <Card>
+              <p className="border-b border-stone-200 px-4 py-3 text-sm font-semibold">Palette</p>
+              <PaletteGrid columns={[{ title: "", layers: toLayers(c.layers) }]} />
+              {c.palette && <p className="whitespace-pre-line border-t border-stone-200 px-4 py-3 text-sm text-stone-700">{c.palette}</p>}
+            </Card>
+          )}
           {current ? (
             <Card className="p-5"><p className="mb-3 text-xs font-semibold uppercase text-stone-500">Now</p><WorkCard work={current} onChanged={refresh} /></Card>
           ) : c.status === "done" ? (
-            <Card className="p-5"><p className="font-semibold text-green-700">This cue has passed every stage.</p></Card>
+            <Card className="p-5"><p className="font-semibold text-green-700">This {song ? "song" : "cue"} has passed every stage.</p></Card>
           ) : null}
           {(c.steps ?? []).length > 0 && (
             <Card>
@@ -109,11 +125,11 @@ export default function CuePage() {
             </ul>
           </Card>
         </div>
-        <div className="space-y-4">
-          <SpotsCard cue={c} canEdit={can("scoring.manage") || project.data?.lead_id === context.membership_id || Boolean(current && current.assignee_id === context.membership_id)} onChanged={refresh} />
+        <div className="min-w-0 space-y-4">
+          {!song && <SpotsCard cue={c} canEdit={can("scoring.manage") || project.data?.lead_id === context.membership_id || Boolean(current && current.assignee_id === context.membership_id)} onChanged={refresh} />}
           <Card className="space-y-3 p-5 text-sm">
-            <p className="text-xs font-semibold uppercase text-stone-500">Spotting notes</p>
-            {[["Perspective and emotional arc", c.perspective], ["Progression", c.progression], ["IN action", c.in_action], ["Hit points", c.hit_points], ["Palette", c.palette], ["Mix note", c.mix_note], ["Notes", c.notes]].map(([k, v]) => v ? (
+            <p className="text-xs font-semibold uppercase text-stone-500">{song ? "Song brief" : "Spotting notes"}</p>
+            {[[song ? "Idea and feeling" : "Perspective and emotional arc", c.perspective], ["Progression", c.progression], ["IN action", c.in_action], ["Hit points", c.hit_points], ["Palette", (c.layers ?? []).length ? "" : c.palette], ["Mix note", c.mix_note], ["Notes", c.notes]].map(([k, v]) => v ? (
               <div key={k}><p className="text-xs text-stone-500">{k}</p><p className="whitespace-pre-line">{v}</p></div>
             ) : null)}
             {!c.perspective && !c.progression && !c.mix_note && !c.in_action && !c.hit_points && !c.palette && !c.notes && <p className="text-stone-500">None yet. Add them under Change details.</p>}
@@ -123,7 +139,7 @@ export default function CuePage() {
               <p className="text-xs font-semibold uppercase text-stone-500">Client revisions</p>
               <Button variant="ghost" className="px-2 py-1" onClick={() => setForm("revision")}>Log one</Button>
             </div>
-            <p className={clsx("text-xs", extra > 0 ? "text-amber-700" : "text-stone-500")}>{maxRev} included per cue{extra > 0 ? `: ${extra} beyond that so far` : ""}.</p>
+            <p className={clsx("text-xs", extra > 0 ? "text-amber-700" : "text-stone-500")}>{maxRev} included per {song ? "song" : "cue"}{extra > 0 ? `: ${extra} beyond that so far` : ""}.</p>
             {[...(c.revisions ?? [])].reverse().map((r) => <RevisionCard key={r.id} revision={r} onChanged={refresh} />)}
           </Card>
         </div>

@@ -4,9 +4,10 @@
 
 Scoring is an **add-on**: switch it on under **Organisation > Add-ons** (see [Workspace settings](/guide/workspace-settings)).
 
-This guide is the overview. The details are in six more guides:
+This guide is the overview. The details are in seven more guides:
 
 - [Scoring projects and cues](/guide/scoring-projects-and-cues): starting a project, spotting, the cue ledger and board, timecodes, revisions.
+- [Scoring songs and palettes](/guide/scoring-songs-and-palettes): your instrument library, palettes in layers, and songs built in bars.
 - [Scoring gates and handoffs](/guide/scoring-gates-and-handoffs): checklists, handing off, accepting, sending back, My scoring work, reminders.
 - [Scoring payments and the client link](/guide/scoring-payments-and-client-link): milestones that unlock work, linking invoices, the client's read-only page.
 - [Scoring spotting session](/guide/scoring-spotting-session): the score bible, the spotting log with soft and hard spots, and scene briefs.

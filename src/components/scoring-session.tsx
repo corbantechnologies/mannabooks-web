@@ -6,7 +6,8 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 
 import { ask } from "@/components/confirm";
-import { APPROACH, useMembers } from "@/components/scoring";
+import { APPROACH, PeopleOptions } from "@/components/scoring";
+import { TimecodeInput } from "@/components/timecode-input";
 import { Badge, Button, Card, Field, FormError, Input, Modal, Select, Textarea } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import type { ScoringCueDetail, ScoringRevision, ScoringSpot } from "@/lib/api/types";
@@ -89,7 +90,7 @@ export function SpotsCard({ cue, canEdit, onChanged }: { cue: ScoringCueDetail; 
         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate(false); }}>
           <div className="grid gap-3 sm:grid-cols-3">
             <Field label="Kind"><Select value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}><option value="hard">Hard</option><option value="soft">Soft</option></Select></Field>
-            <Field label="Timecode"><Input value={f.timecode} placeholder="01:01:05:00" onChange={(e) => setF({ ...f, timecode: e.target.value })} /></Field>
+            <Field label="Timecode"><TimecodeInput value={f.timecode} placeholder="01:01:05:00" onChange={(v) => setF({ ...f, timecode: v })} /></Field>
             <Field label="Approach">
               <Select value={f.approach} onChange={(e) => setF({ ...f, approach: e.target.value })}><option value="">As the cue</option>{Object.entries(APPROACH).map(([k, a]) => <option key={k} value={k}>{a.label}</option>)}</Select>
             </Field>
@@ -114,7 +115,6 @@ type Item = { timecode: string; note: string; assignee_id: string };
 /** A round of client changes: each one with its timecode and who fixes it. */
 export function RevisionForm({ cue, included, mayAllow, onDone, onCancel }: { cue: ScoringCueDetail; included: number; mayAllow: boolean; onDone: () => void; onCancel: () => void }) {
   const { slug } = useWorkspace();
-  const members = useMembers();
   const [f, setF] = useState({ notes: "", requested_by: "", received_on: todayIso() });
   const [items, setItems] = useState<Item[]>([{ timecode: "", note: "", assignee_id: "" }]);
   const [extraOk, setExtraOk] = useState(false);
@@ -143,10 +143,10 @@ export function RevisionForm({ cue, included, mayAllow, onDone, onCancel }: { cu
         <p className="text-sm font-medium">The changes</p>
         {items.map((x, i) => (
           <div key={i} className="grid grid-cols-[1fr_auto] gap-2 lg:grid-cols-[9rem_1fr_14rem_auto]">
-            <Input aria-label="Timecode" placeholder="01:02:14:08" value={x.timecode} onChange={(e) => put(i, "timecode", e.target.value)} />
+            <TimecodeInput aria-label="Timecode" placeholder="01:02:14:08" value={x.timecode} onChange={(v) => put(i, "timecode", v)} />
             <Textarea aria-label="Change" rows={2} className="max-lg:order-3 max-lg:col-span-2" placeholder="What to change" value={x.note} onChange={(e) => put(i, "note", e.target.value)} />
             <Select aria-label="Who fixes it" className="max-lg:order-4 max-lg:col-span-2" value={x.assignee_id} onChange={(e) => put(i, "assignee_id", e.target.value)}>
-              <option value="">Nobody yet</option>{(members.data?.results ?? []).map((m) => <option key={m.id} value={m.id}>{m.user.full_name}</option>)}
+              <option value="">Nobody yet</option><PeopleOptions />
             </Select>
             <Button type="button" variant="ghost" aria-label="Remove" onClick={() => setItems(items.filter((_, j) => j !== i))}><Trash2 size={14} /></Button>
           </div>
@@ -167,7 +167,6 @@ export function RevisionForm({ cue, included, mayAllow, onDone, onCancel }: { cu
 /** One round: its changes, who fixes each, what was done, and when the new version went out. */
 export function RevisionCard({ revision: r, onChanged }: { revision: ScoringRevision; onChanged: () => void }) {
   const { slug } = useWorkspace();
-  const members = useMembers();
   const [open, setOpen] = useState<string | null>(null); // "new" or a change's id
   const [f, setF] = useState({ timecode: "", note: "", assignee_id: "", fix: "" });
   const items = r.items ?? [];
@@ -220,7 +219,7 @@ export function RevisionCard({ revision: r, onChanged }: { revision: ScoringRevi
         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Timecode"><Input value={f.timecode} placeholder="01:02:14:08" onChange={(e) => setF({ ...f, timecode: e.target.value })} /></Field>
-            <Field label="Who fixes it"><Select value={f.assignee_id} onChange={(e) => setF({ ...f, assignee_id: e.target.value })}><option value="">Nobody yet</option>{(members.data?.results ?? []).map((m) => <option key={m.id} value={m.id}>{m.user.full_name}</option>)}</Select></Field>
+            <Field label="Who fixes it"><Select value={f.assignee_id} onChange={(e) => setF({ ...f, assignee_id: e.target.value })}><option value="">Nobody yet</option><PeopleOptions /></Select></Field>
           </div>
           <Field label="What to change"><Textarea required rows={3} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></Field>
           <Field label="What was done"><Textarea rows={2} value={f.fix} onChange={(e) => setF({ ...f, fix: e.target.value })} /></Field>

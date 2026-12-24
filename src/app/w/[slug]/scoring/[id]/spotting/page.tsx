@@ -6,7 +6,8 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 
 import { ActionMenu } from "@/components/action-menu";
-import { APPROACH, Point, ProjectTabs, seconds, useScoreProject } from "@/components/scoring";
+import { APPROACH, pieces, Point, ProjectTabs, seconds, useScoreProject } from "@/components/scoring";
+import { PaletteGrid, sectionColumns, toLayers } from "@/components/scoring-palette";
 import { ApproachTags, SpotLine, StepList } from "@/components/scoring-session";
 import { Button, Card, EmptyState, ErrorState, PageHeader, Spinner, Table, Td } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
@@ -16,28 +17,30 @@ import { useWorkspace } from "@/lib/workspace";
 export default function SpottingPage() {
   const { id } = useParams<{ id: string }>();
   const { slug } = useWorkspace();
-  const [view, setView] = useState<"log" | "briefs">("log");
+  const [chosen, setView] = useState<"log" | "briefs">("log");
   const p = useScoreProject(id);
   const q = useQuery({ queryKey: ["scoring-cues", slug, id], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/scoring/projects/{id}/cues/", { params: { path: { workspace: slug, id } } })) });
   if (p.isLoading || q.isLoading) return <Spinner />;
   if (!p.data || !q.data) return <ErrorState error={p.error ?? q.error} />;
   const d = p.data;
+  const w = pieces(d.kind);
+  const view = w.song ? "briefs" : chosen;
   const cues = q.data.filter((c) => c.status !== "omitted");
   const href = (cue: string) => `/w/${slug}/scoring/${id}/cues/${cue}`;
   return (
     <div className="w-full space-y-4">
-      <PageHeader title={`${d.code} spotting log`} guide="scoring-spotting-session"
-        description={`${d.title} · ${d.frame_rate} fps · 2-pop ${d.two_pop} · first frame ${d.first_frame} · ${seconds(d.minutes.spotted)} spotted${d.minutes.contracted ? ` of ${seconds(d.minutes.contracted)}` : ""}`}
-        actions={<div className="print:hidden"><ActionMenu label="Actions" actions={[{ label: "Add a cue", href: `/w/${slug}/scoring/${id}?form=cue` }, { label: "Print or save as PDF", onClick: () => window.print() }]} /></div>} />
+      <PageHeader title={w.song ? `${d.code} song sheets` : `${d.code} spotting log`} guide={w.song ? "scoring-songs-and-palettes" : "scoring-spotting-session"}
+        description={w.song ? `${d.title} · ${seconds(d.minutes.spotted)} written${d.minutes.contracted ? ` of ${seconds(d.minutes.contracted)}` : ""}` : `${d.title} · ${d.frame_rate} fps · 2-pop ${d.two_pop} · first frame ${d.first_frame} · ${seconds(d.minutes.spotted)} spotted${d.minutes.contracted ? ` of ${seconds(d.minutes.contracted)}` : ""}`}
+        actions={<div className="print:hidden"><ActionMenu label="Actions" actions={[{ label: `Add a ${w.one}`, href: `/w/${slug}/scoring/${id}?form=cue` }, { label: "Print or save as PDF", onClick: () => window.print() }]} /></div>} />
       <ProjectTabs id={id} />
-      <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
+      {!w.song && <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
         <div className="flex gap-1">
           <Button variant={view === "log" ? "secondary" : "ghost"} onClick={() => setView("log")}>Log</Button>
           <Button variant={view === "briefs" ? "secondary" : "ghost"} onClick={() => setView("briefs")}>Scene briefs</Button>
         </div>
         <p className="text-xs text-stone-500">{Object.values(APPROACH).map((a) => `${a.short}: ${a.label.toLowerCase()}`).join(" · ")}</p>
-      </div>
-      {cues.length === 0 ? <EmptyState title="No cues yet">Add each cue as you watch the film. Its soft and hard spots go on the cue&apos;s page and show here.</EmptyState> : view === "log" ? (
+      </div>}
+      {cues.length === 0 ? <EmptyState title={`No ${w.many} yet`}>{w.song ? "Add each song and build it section by section. Its sheet shows here, ready to print." : "Add each cue as you watch the film. Its soft and hard spots go on the cue's page and show here."}</EmptyState> : view === "log" ? (
         <Card>
           <Table head={["Cue", "Title and scene", "IN – OUT", "Length", "Approach", "Key and tempo", "Soft spots", "Hard spots"]}>
             {cues.map((c) => (
@@ -56,17 +59,18 @@ export default function SpottingPage() {
           </Table>
         </Card>
       ) : (
-        <div className="grid gap-4 xl:grid-cols-2">
+        <div className={w.song ? "space-y-4" : "grid grid-cols-1 gap-4 *:min-w-0 xl:grid-cols-2"}>
           {cues.map((c) => (
             <Card key={c.id} className="break-inside-avoid">
               <div className="space-y-2 border-b border-stone-200 px-4 py-3">
                 <p className="font-semibold"><Link className="hover:underline" href={href(c.id)}>{c.code} {c.title}</Link> <ApproachTags approach={c.approach} /></p>
-                <p className="font-mono text-xs text-stone-500">{[c.smpte_in, c.smpte_out].filter(Boolean).join(" – ")}{c.bar_in || c.bar_out ? `${c.smpte_in || c.smpte_out ? " · " : ""}bar ${c.bar_in || "?"} to ${c.bar_out || "?"}` : ""} · {c.duration}</p>
-                {([["Perspective and emotional arc", c.perspective], ["Key, tempo and progression", [c.key_signature, c.tempo, c.progression].filter(Boolean).join(" · ")], ["Palette", c.palette], ["Mix note", c.mix_note]] as const).map(([k, v]) => v ? (
+                <p className="font-mono text-xs text-stone-500">{w.song ? [c.bars, c.time_signature].filter(Boolean).join(" · ") : [c.smpte_in, c.smpte_out].filter(Boolean).join(" – ")}{!w.song && (c.bar_in || c.bar_out) ? `${c.smpte_in || c.smpte_out ? " · " : ""}bar ${c.bar_in || "?"} to ${c.bar_out || "?"}` : ""} · {c.duration}</p>
+                {([[w.song ? "Idea and feeling" : "Perspective and emotional arc", c.perspective], ["Key, tempo and progression", [c.key_signature, c.tempo, c.progression].filter(Boolean).join(" · ")], ["Palette", c.palette], ["Mix note", c.mix_note], ["Notes", w.song ? c.notes : ""]] as const).map(([k, v]) => v ? (
                   <div key={k} className="text-sm"><p className="text-xs text-stone-500">{k}</p><p className="whitespace-pre-line">{v}</p></div>
                 ) : null)}
               </div>
-              {(c.steps ?? []).length > 0 ? <StepList steps={c.steps ?? []} /> : <p className="px-4 py-3 text-sm text-stone-400">No steps written yet. <Link className="underline print:hidden" href={`${href(c.id)}?form=edit`}>Write the brief</Link></p>}
+              {w.song ? <PaletteGrid columns={sectionColumns(c.sections)} /> : (c.layers ?? []).length > 0 ? <div className="border-b border-stone-200"><PaletteGrid columns={[{ title: "", layers: toLayers(c.layers) }]} /></div> : null}
+              {w.song ? null : (c.steps ?? []).length > 0 ? <StepList steps={c.steps ?? []} /> : <p className="px-4 py-3 text-sm text-stone-400">No steps written yet. <Link className="underline print:hidden" href={`${href(c.id)}?form=edit`}>Write the brief</Link></p>}
             </Card>
           ))}
         </div>

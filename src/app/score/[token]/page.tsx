@@ -20,6 +20,7 @@ export default function ScoreLinkPage() {
   if (q.isLoading) return <div className="p-8"><Spinner /></div>;
   if (q.error || !q.data) return <div className="mx-auto max-w-lg p-8"><ErrorState error={q.error} /></div>;
   const d = q.data;
+  const song = d.kind === "song";
   const pct = d.cues_total ? Math.round((d.cues_done / d.cues_total) * 100) : 0;
   return (
     <main className="mx-auto w-full max-w-6xl space-y-5 px-4 py-8">
@@ -37,13 +38,13 @@ export default function ScoreLinkPage() {
 
       <div>
         <h1 className="text-2xl font-semibold text-stone-900">{d.code} {d.title}</h1>
-        <p className="text-sm text-stone-600">{[d.director && `Director: ${d.director}`, d.lead && `Lead: ${d.lead}`, d.status_label].filter(Boolean).join(" · ")}</p>
+        <p className="text-sm text-stone-600">{[d.director && (song ? d.director : `Director: ${d.director}`), d.lead && `Lead: ${d.lead}`, d.status_label].filter(Boolean).join(" · ")}</p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Card className="p-4"><p className="text-xs text-stone-500">The score is at</p><p className="break-words text-lg font-semibold">{d.stage || "Delivered"}</p></Card>
+        <Card className="p-4"><p className="text-xs text-stone-500">{song ? "The music is at" : "The score is at"}</p><p className="break-words text-lg font-semibold">{d.stage || "Delivered"}</p></Card>
         <Card className="p-4">
-          <p className="text-xs text-stone-500">Cues finished</p>
+          <p className="text-xs text-stone-500">{song ? "Songs finished" : "Cues finished"}</p>
           <p className="break-words text-xl tabular-nums sm:text-2xl">{d.cues_done} of {d.cues_total}</p>
           <div className="mt-2 h-1.5 rounded-full bg-stone-100"><div className="h-1.5 rounded-full bg-green-600" style={{ width: `${pct}%` }} /></div>
         </Card>
@@ -69,9 +70,9 @@ export default function ScoreLinkPage() {
 
       {d.cues.length > 0 && (
         <section className="space-y-2">
-          <h2 className="font-semibold">Cues</h2>
+          <h2 className="font-semibold">{song ? "Songs" : "Cues"}</h2>
           <Card>
-            <Table head={["Cue", "Title", "Length", "Stage", "Version"]}>
+            <Table head={[song ? "Song" : "Cue", "Title", "Length", "Stage", "Version"]}>
               {d.cues.map((c) => (
                 <tr key={c.code}>
                   <Td className="whitespace-nowrap font-medium">{c.code}</Td>

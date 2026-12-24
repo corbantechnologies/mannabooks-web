@@ -8,10 +8,11 @@ A **project** is one film (or episode, documentary or advert). Its **cues** are 
 
 **The project**
 
+- **A film, series or advert**, or **Songs**. Songs skip spotting and are built in bars: see [Scoring songs and palettes](/guide/scoring-songs-and-palettes).
 - **Code**: your internal code, unique in your business (for example `SC-2027-04`). It appears on every message and on the client link.
 - **Title** and **Director**.
 - **Client**: pick one of your customers, or choose **Type a new client** and write the name. If you can add customers, **Add them to Customers too** is ticked, so you can invoice them later. Untick it to keep only the name on the project.
-- **Lead**: the person in charge of the whole project. They see it, can add and change cues, get the film stages that have no default owner, and accept film-stage handoffs when nobody else is named.
+- **Lead**: the person in charge of the whole project. If your business chose a department under **Scoring settings**, only its people are listed. They see the project, can add and change cues, get the film stages that have no default owner, and accept film-stage handoffs when nobody else is named.
 - **Started** and **Due** dates.
 
 **Picture and sync**
@@ -84,7 +85,7 @@ On the project page, **Actions > Add a cue**. Studio managers, the project lead,
 | **Cue number** | The standard reel-and-cue code: `1M01` is reel 1, music cue 1; `2M03` is reel 2, cue 3. Unique in the project. Written in capitals. |
 | **Title** and **Scene** | A working title, and where it sits in the film. |
 | **Work order** | Which to work on first: 0 first. |
-| **IN** and **OUT** | Timecodes as `HH:MM:SS:FF`, for example `01:02:42:00` and `01:04:08:12`. A semicolon before the frames (drop-frame) is fine. |
+| **IN** and **OUT** | Timecodes as `HH:MM:SS:FF`, for example `01:02:42:00` and `01:04:08:12`. Type only the digits: the colons go in by themselves. A semicolon before the frames (drop-frame) is fine. |
 | **IN bar** and **OUT bar** | The same points in the music: a bar (`5`) or a bar and beat (`5.3`). The OUT bar is where the cue ends, so 1 to 9 is 8 bars. |
 | **Time signature** | `4/4` unless you change it. |
 | **Tempo** and **Key** | For example *92 BPM*, *D minor*, or a note that there's a tempo map. |
@@ -92,7 +93,7 @@ On the project page, **Actions > Add a cue**. Studio managers, the project lead,
 | **ISRC** | Usually filled in at rights registration. |
 | **IN action** | What happens on screen as it comes in. |
 | **Hit points** | The moments the music must catch. |
-| **Palette** | The instruments and sounds for this cue. |
+| **Palette** | The instruments in layers, and what each does: see [Scoring songs and palettes](/guide/scoring-songs-and-palettes). |
 | **Notes** | Anything else from spotting. |
 
 The **length** is worked out from IN and OUT at the project's frame rate, to the second. If OUT is not after IN, or a timecode has too many frames for the frame rate (for example frame 25 at 24 fps), the cue isn't saved and the field says why.
@@ -141,9 +142,10 @@ The **Overview** has a **Scoring** card with the count in each column. If you do
 - **The facts**: IN, OUT, length, tempo, key, out-point, version, ISRC.
 - **Now**: the stage the cue is in, with its checklist and handoff buttons (see [Scoring gates and handoffs](/guide/scoring-gates-and-handoffs)).
 - **Every stage**: the stages it has been through and where it is now. Click a past stage to see who ticked what and who accepted it.
+- **Palette**: the instruments by layer, and what each does.
 - **How to build it**: the timed steps of the scene brief.
 - **Soft and hard spots**: see [Scoring spotting session](/guide/scoring-spotting-session).
-- **Spotting notes**: perspective, progression, IN action, hit points, palette, mix note and notes.
+- **Spotting notes**: perspective, progression, IN action, hit points, mix note and notes.
 - **Client revisions**: each round of changes.
 
 ## Client revisions

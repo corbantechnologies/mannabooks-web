@@ -6,6 +6,8 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 
 import { APPROACH, TRANSITIONS } from "@/components/scoring";
+import { PaletteEditor, SectionsEditor, toLayers, toSections } from "@/components/scoring-palette";
+import { TimecodeInput } from "@/components/timecode-input";
 import { Button, Card, Field, FormError, Input, Select, Textarea } from "@/components/ui";
 import { api, fieldError, unwrap } from "@/lib/api/client";
 import type { ScoringCue } from "@/lib/api/types";
@@ -13,8 +15,8 @@ import { useWorkspace } from "@/lib/workspace";
 
 type Step = { at: string; until: string; title: string; text: string };
 
-/** A cue's spotting notes: new (in `projectId`) or changing one. Duration comes from the IN and OUT timecodes. */
-export function CueForm({ projectId, cue, onDone, onCancel }: { projectId: string; cue?: ScoringCue; onDone: (id: string) => void; onCancel: () => void }) {
+/** A cue's spotting notes, or a `song` in sections of bars: new (in `projectId`) or changing one. */
+export function CueForm({ projectId, cue, song, onDone, onCancel }: { projectId: string; cue?: ScoringCue; song?: boolean; onDone: (id: string) => void; onCancel: () => void }) {
   const { slug } = useWorkspace();
   const [f, setF] = useState({
     code: cue?.code ?? "", title: cue?.title ?? "", scene: cue?.scene ?? "", smpte_in: cue?.smpte_in ?? "", smpte_out: cue?.smpte_out ?? "",
@@ -26,11 +28,13 @@ export function CueForm({ projectId, cue, onDone, onCancel }: { projectId: strin
   const [approach, setApproach] = useState<string[]>(cue?.approach ?? []);
   const several = (cue?.approach ?? []).length > 1;  // from before a cue had one approach
   const [steps, setSteps] = useState<Step[]>((cue?.steps ?? []).map((x) => ({ at: x.at ?? "", until: x.until ?? "", title: x.title ?? "", text: x.text ?? "" })));
+  const [layers, setLayers] = useState(() => toLayers(cue?.layers));
+  const [sections, setSections] = useState(() => (cue ? toSections(cue.sections) : [{ title: "Intro", from_bar: "1", to_bar: "8", note: "", layers: [] }]));
   const step = (i: number, k: keyof Step, v: string) => setSteps(steps.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF((p) => ({ ...p, [k]: e.target.value }));
   const save = useMutation({
     mutationFn: async () => {
-      const body = { ...f, priority: Number(f.priority) || 0, ...(approach.length > 1 ? {} : { approach }), steps };
+      const body = { ...f, priority: Number(f.priority) || 0, ...(approach.length > 1 ? {} : { approach }), ...(song ? { sections: sections.map((x) => ({ ...x, from_bar: Number(x.from_bar), to_bar: Number(x.to_bar) })) } : { steps, layers }) };
       return cue
         ? unwrap(await api.PATCH("/api/v1/w/{workspace}/scoring/cues/{id}/", { params: { path: { workspace: slug, id: cue.id } }, body: body as never }))
         : unwrap(await api.POST("/api/v1/w/{workspace}/scoring/projects/{id}/cues/", { params: { path: { workspace: slug, id: projectId } }, body: body as never }));
@@ -41,22 +45,24 @@ export function CueForm({ projectId, cue, onDone, onCancel }: { projectId: strin
   return (
     <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
       <Card className="space-y-3 p-5">
-        <h2 className="font-semibold">The cue</h2>
+        <h2 className="font-semibold">{song ? "The song" : "The cue"}</h2>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <Field label="Cue number" hint="e.g. 1M01: reel 1, music cue 1" error={fieldError(save.error, "code")}><Input required value={f.code} onChange={set("code")} className="uppercase" maxLength={20} /></Field>
+          <Field label={song ? "Song number" : "Cue number"} hint={song ? "e.g. S01" : "e.g. 1M01: reel 1, music cue 1"} error={fieldError(save.error, "code")}><Input required value={f.code} onChange={set("code")} className="uppercase" maxLength={20} /></Field>
           <Field label="Title"><Input value={f.title} onChange={set("title")} /></Field>
-          <Field label="Scene"><Input value={f.scene} onChange={set("scene")} /></Field>
+          {!song && <Field label="Scene"><Input value={f.scene} onChange={set("scene")} /></Field>}
           <Field label="Work order" hint="0 first"><Input type="number" min={0} value={f.priority} onChange={set("priority")} /></Field>
-          <Field label="IN" hint="HH:MM:SS:FF" error={fieldError(save.error, "smpte_in")}><Input value={f.smpte_in} onChange={set("smpte_in")} placeholder="01:02:42:00" /></Field>
-          <Field label="OUT" hint="HH:MM:SS:FF" error={fieldError(save.error, "smpte_out")}><Input value={f.smpte_out} onChange={set("smpte_out")} placeholder="01:04:08:12" /></Field>
+          {!song && <>
+          <Field label="IN" hint="Type the digits: the colons are added" error={fieldError(save.error, "smpte_in")}><TimecodeInput value={f.smpte_in} onChange={(v) => setF((p) => ({ ...p, smpte_in: v }))} placeholder="01:02:42:00" /></Field>
+          <Field label="OUT" hint="HH:MM:SS:FF" error={fieldError(save.error, "smpte_out")}><TimecodeInput value={f.smpte_out} onChange={(v) => setF((p) => ({ ...p, smpte_out: v }))} placeholder="01:04:08:12" /></Field>
           <Field label="IN bar" hint="A bar, or bar.beat: 5 or 5.3" error={fieldError(save.error, "bar_in")}><Input value={f.bar_in} onChange={set("bar_in")} placeholder="1" maxLength={12} /></Field>
           <Field label="OUT bar" hint="Where it ends: 1 to 9 is 8 bars" error={fieldError(save.error, "bar_out")}><Input value={f.bar_out} onChange={set("bar_out")} placeholder="9" maxLength={12} /></Field>
+          </>}
           <Field label="Time signature"><Input value={f.time_signature} onChange={set("time_signature")} placeholder="4/4" maxLength={7} /></Field>
           <Field label="Tempo"><Input value={f.tempo} onChange={set("tempo")} placeholder="92 BPM" /></Field>
           <Field label="Key"><Input value={f.key_signature} onChange={set("key_signature")} placeholder="D minor" /></Field>
-          <Field label="Out-point">
+          {!song && <Field label="Out-point">
             <Select value={f.transition} onChange={set("transition")}>{TRANSITIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select>
-          </Field>
+          </Field>}
           <Field label="ISRC"><Input value={f.isrc} onChange={set("isrc")} maxLength={20} className="uppercase" /></Field>
           {cue && (
             <Field label="Status">
@@ -64,8 +70,22 @@ export function CueForm({ projectId, cue, onDone, onCancel }: { projectId: strin
             </Field>
           )}
         </div>
-        <p className="text-xs text-stone-500">Give the in and out as timecodes, as bars, or both. With both timecodes, the length comes from them. With bars only, it comes from the bars and the tempo.</p>
+        <p className="text-xs text-stone-500">{song ? "The length comes from the sections' bars and the tempo, so write one steady tempo such as 92 BPM." : "Give the in and out as timecodes, as bars, or both. With both timecodes, the length comes from them. With bars only, it comes from the bars and the tempo."}</p>
       </Card>
+      {song ? (
+        <section className="space-y-3">
+          <div><h2 className="font-semibold">Sections</h2><p className="text-sm text-stone-500">From the first bar to the last. Give each its bars and its palette: click a layer and choose the instruments in it.</p></div>
+          <SectionsEditor value={sections} onChange={setSections} />
+        </section>
+      ) : (
+      <Card className="space-y-3 p-5">
+        <h2 className="font-semibold">Palette</h2>
+        <p className="text-xs text-stone-500">Click a layer, choose the instruments in it, and say what each one does. Layer 0 is the bottom.</p>
+        <PaletteEditor value={layers} onChange={setLayers} />
+        <Field label="More about the palette" hint="Anything the layers don't say"><Textarea rows={2} value={f.palette} onChange={set("palette")} /></Field>
+      </Card>
+      )}
+      {!song && (
       <Card className="space-y-3 p-5">
         <h2 className="font-semibold">Spotting notes</h2>
         <div role="radiogroup" aria-label="Scoring approach">
@@ -82,23 +102,25 @@ export function CueForm({ projectId, cue, onDone, onCancel }: { projectId: strin
         <div className="grid gap-3 lg:grid-cols-2">
           <Field label="IN action" hint="What happens on screen as it comes in"><Textarea rows={3} value={f.in_action} onChange={set("in_action")} /></Field>
           <Field label="Hit points"><Textarea rows={3} value={f.hit_points} onChange={set("hit_points")} /></Field>
-          <Field label="Palette" hint="Instruments and sounds"><Textarea rows={3} value={f.palette} onChange={set("palette")} /></Field>
           <Field label="Notes"><Textarea rows={3} value={f.notes} onChange={set("notes")} /></Field>
         </div>
       </Card>
+      )}
       <Card className="space-y-3 p-5">
-        <h2 className="font-semibold">Scene brief</h2>
+        <h2 className="font-semibold">{song ? "Song brief" : "Scene brief"}</h2>
         <div className="grid gap-3 lg:grid-cols-2">
-          <Field label="Perspective and emotional arc" hint="Whose scene it is, and how the feeling changes"><Textarea rows={3} value={f.perspective} onChange={set("perspective")} /></Field>
+          <Field label={song ? "Idea and feeling" : "Perspective and emotional arc"} hint={song ? "What the song is about, and how it grows" : "Whose scene it is, and how the feeling changes"}><Textarea rows={3} value={f.perspective} onChange={set("perspective")} /></Field>
           <Field label="Mix note"><Textarea rows={3} value={f.mix_note} onChange={set("mix_note")} /></Field>
           <Field label="Progression"><Input value={f.progression} onChange={set("progression")} maxLength={300} placeholder="Dm → B♭/D" /></Field>
+          {song && <Field label="Notes"><Textarea rows={3} value={f.notes} onChange={set("notes")} /></Field>}
         </div>
+        {!song && <>
         <p className="text-sm font-medium">How to build it</p>
         {steps.map((x, i) => (
           <div key={i} className="space-y-2 rounded-md border border-stone-200 p-3">
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-[9rem_9rem_1fr_auto]">
-              <Input aria-label="From" placeholder="01:00:30:00" value={x.at} onChange={(e) => step(i, "at", e.target.value)} />
-              <Input aria-label="To" placeholder="01:01:05:00" value={x.until} onChange={(e) => step(i, "until", e.target.value)} />
+              <TimecodeInput aria-label="From" placeholder="01:00:30:00" value={x.at} onChange={(v) => step(i, "at", v)} />
+              <TimecodeInput aria-label="To" placeholder="01:01:05:00" value={x.until} onChange={(v) => step(i, "until", v)} />
               <Input aria-label="Moment" placeholder="What happens" value={x.title} onChange={(e) => step(i, "title", e.target.value)} />
               <Button type="button" variant="ghost" aria-label="Remove" onClick={() => setSteps(steps.filter((_, j) => j !== i))}><Trash2 size={14} /></Button>
             </div>
@@ -107,11 +129,12 @@ export function CueForm({ projectId, cue, onDone, onCancel }: { projectId: strin
         ))}
         <Button type="button" variant="secondary" onClick={() => setSteps([...steps, { at: steps.at(-1)?.until ?? "", until: "", title: "", text: "" }])}><Plus size={14} /> Add a step</Button>
         <p className="text-xs text-stone-500">Soft and hard spots are added on the cue&apos;s page{cue ? "" : " once it's saved"}.</p>
+        </>}
       </Card>
       <FormError error={save.error} />
       <div className="flex flex-wrap justify-end gap-2">
         <Button type="button" variant="secondary" onClick={onCancel}>Cancel</Button>
-        <Button type="submit" loading={save.isPending}>{cue ? "Save" : "Add the cue"}</Button>
+        <Button type="submit" loading={save.isPending}>{cue ? "Save" : song ? "Add the song" : "Add the cue"}</Button>
       </div>
     </form>
   );

@@ -58,3 +58,13 @@ If you add or remove cue stages, check that the film stages' **Spans cue stages*
 **An advert with a single sign-off:** switch off *Client review* acceptance for internal stages, and keep one approval, *Agency approved the final mix*, on the last stage.
 
 **Payment on delivery only:** set a single 100% milestone on each project, and make only the last film stage wait for milestone 1.
+
+## Whose names you choose from
+
+**Scoring > Actions > Scoring settings** (Scoring: manage). Under **Choose leads from**, pick a department. The **Lead** list on a project then shows only people whose department that is, or who also work in it. They need to be linked to an employee record, and able to sign in.
+
+Tick **Give stages, handoffs and client changes only to them too** to narrow those lists as well. Leave it off if someone outside the department accepts a stage. Whoever is already chosen stays.
+
+## Songs
+
+A stage can be for films only: tick **Songs skip this stage**. On the gate, untick **For songs too** for checks about the picture. See [Scoring songs and palettes](/guide/scoring-songs-and-palettes).

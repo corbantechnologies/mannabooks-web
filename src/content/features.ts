@@ -126,7 +126,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       { name: "Asset management (add-on)", text: "Every laptop, lorry and generator: where it is, who confirmed they have it, QR labels and counts, faults staff report from their phone, servicing by date or km, and what each costs to keep.", guide: "fixed-assets", isNew: true },
       { name: "Journals that repeat", text: "Recharges, accruals and prepaid costs entered by themselves each month, posted or as drafts to check, with accruals reversed the next day.", guide: "journal-entries", isNew: true },
       { name: "Registers", text: "Software and subscriptions, licences, insurance, vehicles or any list of your own: who uses each, seats, cost, renewal reminders, and staff asking for access.", guide: "registers", isNew: true },
-      { name: "Scoring", text: "Film and media scores from contract to final payment: film stages, every cue through its own stages, gate checklists, handoffs and acceptance, payments that unlock work, and a cue sheet for collecting societies.", guide: "scoring", isNew: true },
+      { name: "Scoring", text: "Film and media scores from contract to final payment: film stages, every cue through its own stages, gate checklists, handoffs and acceptance, payments that unlock work, and a cue sheet for collecting societies. Build palettes in layers from your own instruments, and songs in sections of bars.", guide: "scoring", isNew: true },
     ],
   },
   {
