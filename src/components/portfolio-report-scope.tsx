@@ -36,7 +36,7 @@ export function ReportScopePicker({ value, onChange, clientRequired = false }: {
         <Field label="Group">
           <Select className="w-56" value={value.group} onChange={(e) => onChange({ ...value, group: e.target.value })}>
             <option value="">The whole client</option>
-            {groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+            {groups.map((g) => <option key={g.id} value={g.id}>{g.path}</option>)}
           </Select>
         </Field>
       )}

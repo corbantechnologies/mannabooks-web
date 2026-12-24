@@ -6,7 +6,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 
 import { ActionMenu } from "@/components/action-menu";
-import { APPROACH, ProjectTabs, seconds, useScoreProject } from "@/components/scoring";
+import { APPROACH, Point, ProjectTabs, seconds, useScoreProject } from "@/components/scoring";
 import { ApproachTags, SpotLine, StepList } from "@/components/scoring-session";
 import { Button, Card, EmptyState, ErrorState, PageHeader, Spinner, Table, Td } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
@@ -44,7 +44,7 @@ export default function SpottingPage() {
               <tr key={c.id} className="align-top">
                 <Td className="whitespace-nowrap align-top font-medium"><Link className="text-brand-700 hover:underline" href={href(c.id)}>{c.code}</Link></Td>
                 <Td className="min-w-40 align-top">{c.title || "—"}{c.scene && <span className="block text-xs text-stone-500">{c.scene}</span>}</Td>
-                <Td className="whitespace-nowrap align-top font-mono text-xs">{c.smpte_in || "—"}<br />{c.smpte_out || "—"}</Td>
+                <Td className="whitespace-nowrap align-top font-mono text-xs"><Point time={c.smpte_in} bar={c.bar_in} /><br /><Point time={c.smpte_out} bar={c.bar_out} /></Td>
                 <Td className="text-right align-top tabular-nums">{c.duration}</Td>
                 <Td className="align-top"><ApproachTags approach={c.approach} /></Td>
                 <Td className="min-w-32 align-top text-sm">{[c.key_signature, c.tempo].filter(Boolean).join(" · ") || "—"}</Td>
@@ -61,7 +61,7 @@ export default function SpottingPage() {
             <Card key={c.id} className="break-inside-avoid">
               <div className="space-y-2 border-b border-stone-200 px-4 py-3">
                 <p className="font-semibold"><Link className="hover:underline" href={href(c.id)}>{c.code} {c.title}</Link> <ApproachTags approach={c.approach} /></p>
-                <p className="font-mono text-xs text-stone-500">{[c.smpte_in, c.smpte_out].filter(Boolean).join(" – ")} · {c.duration}</p>
+                <p className="font-mono text-xs text-stone-500">{[c.smpte_in, c.smpte_out].filter(Boolean).join(" – ")}{c.bar_in || c.bar_out ? `${c.smpte_in || c.smpte_out ? " · " : ""}bar ${c.bar_in || "?"} to ${c.bar_out || "?"}` : ""} · {c.duration}</p>
                 {([["Perspective and emotional arc", c.perspective], ["Key, tempo and progression", [c.key_signature, c.tempo, c.progression].filter(Boolean).join(" · ")], ["Palette", c.palette], ["Mix note", c.mix_note]] as const).map(([k, v]) => v ? (
                   <div key={k} className="text-sm"><p className="text-xs text-stone-500">{k}</p><p className="whitespace-pre-line">{v}</p></div>
                 ) : null)}

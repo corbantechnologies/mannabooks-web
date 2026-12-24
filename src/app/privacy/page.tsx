@@ -23,6 +23,7 @@ const SECTIONS: LegalSection[] = [
         "Account details: your name, email address, phone number and password (stored only as a secure hash).",
         "Business details: business name, KRA PIN, VAT status, address, logo and settings.",
         "Records you enter: customers, suppliers, products, invoices, payments, stock, employees, payroll and other accounting records.",
+        "Attendance, where a business uses it: clock-in and clock-out times. If the business checks workplaces, your device's location is read once as you clock in or out, and only the distance from the workplace is kept. Kiosk PINs and card numbers are stored only as secure hashes.",
         "Payment details: M-Pesa transaction references and the phone numbers used to pay. We do not store M-Pesa PINs or card numbers.",
         "Support and contact messages you send us.",
         "Technical data: IP address, browser type and the pages you use, kept in server logs for security and to fix problems.",

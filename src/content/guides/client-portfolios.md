@@ -34,15 +34,35 @@ The portfolio works out every service's revenue, cost and margin **per month**, 
 
 ## Groups
 
-A **group** is a folder for services that belong together, for example *Members app* (the app licence, its hosting and its support) or *Branch A*. It is just a name and an optional note: the services inside keep their own prices, dates and renewals. (It isn't the same as **Projects** in the menu, which tracks a job's costs in the books.)
+A **group** is a folder for services that belong together, for example *Members app* (the app licence, its hosting and its support) or *Branch A*. The services inside keep their own prices, dates and renewals. (It isn't the same as **Projects** in the menu, which tracks a job's costs in the books, but you can link the two: see below.)
 
 - **New group:** click **New group** at the top of the portfolio and name it. It shows straight away, even before it has services.
-- **The Groups tab** lists every group with its services, what it brings in a month, what it costs you and the margin. Click a group's name to open **its own page**: its services, totals, **Add a service**, and under **More**: change the name and note, duplicate or delete it.
+- **The Groups tab** lists every group with its services, what it brings in a month, what it costs you and the margin. Click a group's name to open **its own page**: its services, totals, **Add a service**, and under **More**: change its name, place and project, add a group inside it, duplicate or delete it.
 - **Add a service here:** on the group's row, to add a service straight into it. Or choose the group in a service's form.
 - **Move to group:** open a service and pick another group, or **No group**.
 - **Totals:** each group's row shows what its services bring in a month, what they cost you and the margin.
 - **Open and close:** on the Services tab, click a group's folder icon to fold its services away, and again to open them.
-- **Delete:** under **Change** on the group's row. Its services stay, under *No group*.
+- **Delete:** under **Change** on the group's row. Its services, and the groups inside it, stay: in the group it was in, or on their own.
+
+### Groups inside groups
+
+A group can sit inside another, up to three deep: *Members app* with *Hosting* and *Support* inside it. Choose **Inside another group** in the group's form, or **More > New group inside this one** on its page.
+
+A group's totals include the groups inside it. So does a report for that group. On invoices, statements and reports a group inside another is named with both: *Members app / Support*.
+
+### Real costs from a project
+
+If you track a client's work as a **project**, link it to the group: **Change > Project (for real costs)**. The group's cost is then what the books say the project cost, from its bills, expenses and stock, instead of what each service says.
+
+- It counts **posted costs tagged with the project**, averaged a month over the finished months of the last 12, from the first one with a cost. In a project's first month it is that month's costs so far.
+- It stands for **the whole group and the groups inside it**. A group inside with its own project brings its own costs.
+- Each service still shows its own cost, as a guide. The group, the client's totals and the reports use the project.
+- **Planned vs actual profit** uses the project's cost in each month, and shows a line for the difference from the services' own costs.
+- A project with no costs in the last 12 months changes nothing yet: the group says so and uses the services' costs.
+
+One project links to one group, for the same customer, so its costs are never counted twice. You need to be able to see projects to link one. Copying a group doesn't copy its project.
+
+Salaries count only if they are tagged with the project in the books.
 
 ### Duplicate for quick setup
 

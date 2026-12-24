@@ -22,6 +22,7 @@ function reportPeriodProblem(error: unknown) {
 function endSessionOn401(error: unknown) {
   if (error instanceof ApiError && error.status === 401) {
     const back = encodeURIComponent(window.location.pathname + window.location.search);
+    // what this device remembers for clocking offline stays: the same person signs in again. Signing out clears it.
     signOut({ callbackUrl: `/signin?expired=1&callbackUrl=${back}` });
   }
 }

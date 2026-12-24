@@ -49,7 +49,7 @@ export function ProjectTabs({ id }: { id: string }) {
   const { slug } = useWorkspace();
   const pathname = usePathname();
   const base = `/w/${slug}/scoring/${id}`;
-  const tabs = [["", "Project"], ["/bible", "Score bible"], ["/spotting", "Spotting log"], ["/ledger", "Instalments and rights"], ["/soundtrack", "Soundtrack"]];
+  const tabs = [["", "Project"], ["/bible", "Score bible"], ["/spotting", "Spotting log"], ["/ledger", "Instalments and rights"], ["/cue-sheet", "Cue sheet"], ["/soundtrack", "Soundtrack"]];
   return (
     <nav className="flex flex-wrap gap-1 border-b border-stone-200 print:hidden" aria-label="Project pages">
       {tabs.map(([to, label]) => {
@@ -208,4 +208,10 @@ export function FilmStages({ film }: { film: { number: number; name: string; own
       ))}
     </ol>
   );
+}
+
+/** Where a cue comes in or goes out: its timecode, its bar, or both. */
+export function Point({ time, bar }: { time?: string; bar?: string }) {
+  if (!time && !bar) return <>—</>;
+  return <>{time}{bar && <span className={time ? "block text-stone-500" : undefined}>bar {bar}</span>}</>;
 }

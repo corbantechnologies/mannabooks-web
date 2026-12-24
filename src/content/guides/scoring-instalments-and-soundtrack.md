@@ -8,7 +8,8 @@ On the project page, **Actions > Change details > Instalments you pay, and right
 
 | Setting | What it does |
 |---|---|
-| **Paid to** | A supplier, or a name you type. |
+| **Paid to: studio or supplier** | Who the money goes to. Choose one, or **Add a new studio or supplier** there and then. Leave it blank if you pay a person directly. |
+| **Person's name** | The person it's for: at that studio, or on their own. Both show as *Studio (Person)*. |
 | **Rate per finished minute** | In the project's currency. A deal of 3.75 a quarter-minute is 15.00 a minute. Blank: no instalments, and the page shows registrations only. |
 | **Most paid in all** | The cap. Instalments stop when they reach it. |
 | **Due once the cue is past** | The cue stage that must be finished first. Blank: every stage. |

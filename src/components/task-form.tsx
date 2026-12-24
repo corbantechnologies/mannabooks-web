@@ -5,6 +5,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 
 import { ChecklistEditor } from "@/components/checklist-editor";
+import { GroupPicks } from "@/components/task-groups";
 import { Button, Field, FormError, Input, Modal, Select, Textarea } from "@/components/ui";
 import { DAY_STATUS } from "@/lib/attendance";
 import { api, fieldError, unwrap } from "@/lib/api/client";
@@ -58,6 +59,7 @@ export function TaskForm({ task, onClose }: { task?: Task; onClose: () => void }
     priority: task?.priority ?? "normal", needs_check: task?.needs_check ?? true, needs_file: task?.needs_file ?? false,
     project_id: task?.project_id ?? "", customer_id: task?.customer_id ?? "", steps: "", opens_on: task?.opens_on ?? "",
   });
+  const [groups, setGroups] = useState<string[]>((task?.groups ?? []).map((g) => g.id));
   const who = chosen.length || chosenDeps.length || chosenWaiting.length ? chosen : me ? [me.id] : [];
   const onlyMe = who.length === 1 && who[0] === me?.id;
   // someone ticked who is also in a ticked department would get the task twice: ask which
@@ -84,7 +86,7 @@ export function TaskForm({ task, onClose }: { task?: Task; onClose: () => void }
   const save = useMutation({
     mutationFn: async (picked?: { people: string[]; departments: string[] }) => {
       const { steps, ...rest } = f;
-      const body = { ...rest, opens_on: f.opens_on || null, due_date: f.due_date || null, due_time: f.due_time || null, project_id: f.project_id || null, customer_id: f.customer_id || null,
+      const body = { ...rest, opens_on: f.opens_on || null, due_date: f.due_date || null, due_time: f.due_time || null, project_id: f.project_id || null, customer_id: f.customer_id || null, group_ids: groups,
         ...(task ? {} : { checklist: steps.split(/\r?\n/).map((x) => x.trim()).filter(Boolean) }) };
       if (task) return [unwrap(await api.PATCH("/api/v1/w/{workspace}/tasks/{id}/", { params: { path: { workspace: slug, id: task.id } }, body: body as never }))];
       return unwrap(await api.POST("/api/v1/w/{workspace}/tasks/", { ...wsPath(slug), body: { ...body, assignee_ids: picked?.people ?? who, department_ids: picked?.departments ?? chosenDeps, employee_ids: chosenWaiting } as never })) as unknown as Task[];
@@ -108,6 +110,7 @@ export function TaskForm({ task, onClose }: { task?: Task; onClose: () => void }
           <Field label="Project (optional)"><Select value={f.project_id} onChange={set("project_id")}><option value="">None</option>{(projects.data?.results ?? []).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</Select></Field>
           <Field label="Customer (optional)"><Select value={f.customer_id} onChange={set("customer_id")}><option value="">None</option>{(customers.data?.results ?? []).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</Select></Field>
         </div>
+        <GroupPicks value={groups} onChange={setGroups} />
         {!task && (
           <Field label="Who does it" hint={list.length <= 1 && !deps.length ? "You can give tasks to yourself and to the people below you in the reporting line."
             : "Choose people (each gets their own task) or a department (anyone in it takes it). None chosen: it's yours."}>

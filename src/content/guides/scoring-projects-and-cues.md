@@ -85,6 +85,8 @@ On the project page, **Actions > Add a cue**. Studio managers, the project lead,
 | **Title** and **Scene** | A working title, and where it sits in the film. |
 | **Work order** | Which to work on first: 0 first. |
 | **IN** and **OUT** | Timecodes as `HH:MM:SS:FF`, for example `01:02:42:00` and `01:04:08:12`. A semicolon before the frames (drop-frame) is fine. |
+| **IN bar** and **OUT bar** | The same points in the music: a bar (`5`) or a bar and beat (`5.3`). The OUT bar is where the cue ends, so 1 to 9 is 8 bars. |
+| **Time signature** | `4/4` unless you change it. |
 | **Tempo** and **Key** | For example *92 BPM*, *D minor*, or a note that there's a tempo map. |
 | **Out-point** | How it ends: a **hard cut** (no tail), it **bleeds over** into the next scene, or a **natural decay**. |
 | **ISRC** | Usually filled in at rights registration. |
@@ -94,6 +96,8 @@ On the project page, **Actions > Add a cue**. Studio managers, the project lead,
 | **Notes** | Anything else from spotting. |
 
 The **length** is worked out from IN and OUT at the project's frame rate, to the second. If OUT is not after IN, or a timecode has too many frames for the frame rate (for example frame 25 at 24 fps), the cue isn't saved and the field says why.
+
+Use timecodes, bars, or both. With **bars only**, the length comes from the bars, the time signature and the tempo, so write one steady tempo such as *92 BPM*. A cue with a tempo map has no length until you add timecodes. With **both**, the timecodes decide.
 
 A new cue starts at the **first cue stage**, given to that stage's default owner (or to nobody, so anyone with Scoring: work can pick it up).
 

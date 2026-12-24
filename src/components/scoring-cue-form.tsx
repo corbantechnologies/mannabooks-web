@@ -18,17 +18,19 @@ export function CueForm({ projectId, cue, onDone, onCancel }: { projectId: strin
   const { slug } = useWorkspace();
   const [f, setF] = useState({
     code: cue?.code ?? "", title: cue?.title ?? "", scene: cue?.scene ?? "", smpte_in: cue?.smpte_in ?? "", smpte_out: cue?.smpte_out ?? "",
+    bar_in: cue?.bar_in ?? "", bar_out: cue?.bar_out ?? "", time_signature: cue?.time_signature ?? "4/4",
     tempo: cue?.tempo ?? "", key_signature: cue?.key_signature ?? "", in_action: cue?.in_action ?? "", hit_points: cue?.hit_points ?? "",
     palette: cue?.palette ?? "", transition: cue?.transition ?? "", priority: String(cue?.priority ?? 0), isrc: cue?.isrc ?? "", notes: cue?.notes ?? "",
     status: cue?.status ?? "active", perspective: cue?.perspective ?? "", progression: cue?.progression ?? "", mix_note: cue?.mix_note ?? "",
   });
   const [approach, setApproach] = useState<string[]>(cue?.approach ?? []);
+  const several = (cue?.approach ?? []).length > 1;  // from before a cue had one approach
   const [steps, setSteps] = useState<Step[]>((cue?.steps ?? []).map((x) => ({ at: x.at ?? "", until: x.until ?? "", title: x.title ?? "", text: x.text ?? "" })));
   const step = (i: number, k: keyof Step, v: string) => setSteps(steps.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF((p) => ({ ...p, [k]: e.target.value }));
   const save = useMutation({
     mutationFn: async () => {
-      const body = { ...f, priority: Number(f.priority) || 0, approach, steps };
+      const body = { ...f, priority: Number(f.priority) || 0, ...(approach.length > 1 ? {} : { approach }), steps };
       return cue
         ? unwrap(await api.PATCH("/api/v1/w/{workspace}/scoring/cues/{id}/", { params: { path: { workspace: slug, id: cue.id } }, body: body as never }))
         : unwrap(await api.POST("/api/v1/w/{workspace}/scoring/projects/{id}/cues/", { params: { path: { workspace: slug, id: projectId } }, body: body as never }));
@@ -47,6 +49,9 @@ export function CueForm({ projectId, cue, onDone, onCancel }: { projectId: strin
           <Field label="Work order" hint="0 first"><Input type="number" min={0} value={f.priority} onChange={set("priority")} /></Field>
           <Field label="IN" hint="HH:MM:SS:FF" error={fieldError(save.error, "smpte_in")}><Input value={f.smpte_in} onChange={set("smpte_in")} placeholder="01:02:42:00" /></Field>
           <Field label="OUT" hint="HH:MM:SS:FF" error={fieldError(save.error, "smpte_out")}><Input value={f.smpte_out} onChange={set("smpte_out")} placeholder="01:04:08:12" /></Field>
+          <Field label="IN bar" hint="A bar, or bar.beat: 5 or 5.3" error={fieldError(save.error, "bar_in")}><Input value={f.bar_in} onChange={set("bar_in")} placeholder="1" maxLength={12} /></Field>
+          <Field label="OUT bar" hint="Where it ends: 1 to 9 is 8 bars" error={fieldError(save.error, "bar_out")}><Input value={f.bar_out} onChange={set("bar_out")} placeholder="9" maxLength={12} /></Field>
+          <Field label="Time signature"><Input value={f.time_signature} onChange={set("time_signature")} placeholder="4/4" maxLength={7} /></Field>
           <Field label="Tempo"><Input value={f.tempo} onChange={set("tempo")} placeholder="92 BPM" /></Field>
           <Field label="Key"><Input value={f.key_signature} onChange={set("key_signature")} placeholder="D minor" /></Field>
           <Field label="Out-point">
@@ -59,16 +64,19 @@ export function CueForm({ projectId, cue, onDone, onCancel }: { projectId: strin
             </Field>
           )}
         </div>
+        <p className="text-xs text-stone-500">Give the in and out as timecodes, as bars, or both. With both timecodes, the length comes from them. With bars only, it comes from the bars and the tempo.</p>
       </Card>
       <Card className="space-y-3 p-5">
         <h2 className="font-semibold">Spotting notes</h2>
-        <div>
+        <div role="radiogroup" aria-label="Scoring approach">
           <p className="mb-1.5 text-sm font-medium text-stone-700">Scoring approach</p>
+          {several && approach.length > 1 && <p className="mb-2 text-xs text-amber-800">This cue has more than one from before. Choose the one that fits; a moment that differs can have its own on its spot.</p>}
           <div className="flex flex-wrap gap-x-5 gap-y-2">
             {Object.entries(APPROACH).map(([k, a]) => (
-              <label key={k} className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-0.5" checked={approach.includes(k)} onChange={(e) => setApproach(e.target.checked ? [...approach, k] : approach.filter((x) => x !== k))} />
+              <label key={k} className="flex items-start gap-2 text-sm"><input type="radio" name="approach" className="mt-0.5" checked={approach.length === 1 && approach[0] === k} onChange={() => setApproach([k])} />
                 <span>{a.label}<span className="block text-xs text-stone-500">{a.hint}</span></span></label>
             ))}
+            <label className="flex items-start gap-2 text-sm"><input type="radio" name="approach" className="mt-0.5" checked={approach.length === 0} onChange={() => setApproach([])} /> Not set</label>
           </div>
         </div>
         <div className="grid gap-3 lg:grid-cols-2">

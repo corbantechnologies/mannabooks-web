@@ -23,6 +23,13 @@ export function TagPickers({ value, onChange }: { value: Tags; onChange: (next: 
   const centres = (useCostCenters(slug).data ?? []).filter((c) => c.is_active || c.id === value.cost_center_id);
   const projects = (useProjects(slug).data?.results ?? []).filter((p) => p.status === "active" || p.status === "on_hold" || p.id === value.project_id);
   const streams = (useRevenueStreams(slug).data ?? []).filter((s) => s.is_active || s.id === value.revenue_stream_id);
+  // the project's own cost centre is filled in, unless one was chosen already
+  const pickProject = (id: string) => {
+    const own = projects.find((p) => p.id === id)?.cost_center_id;
+    const before = projects.find((p) => p.id === value.project_id)?.cost_center_id ?? "";
+    const free = !value.cost_center_id || value.cost_center_id === before;
+    onChange({ ...value, project_id: id, cost_center_id: free ? (own && centres.some((c) => c.id === own) ? own : id ? value.cost_center_id : "") : value.cost_center_id });
+  };
   return (
     <>
       {centres.length > 0 && (
@@ -43,7 +50,7 @@ export function TagPickers({ value, onChange }: { value: Tags; onChange: (next: 
       )}
       {projects.length > 0 && (
         <Field label="Project">
-          <Select value={value.project_id} onChange={(e) => onChange({ ...value, project_id: e.target.value })}>
+          <Select value={value.project_id} onChange={(e) => pickProject(e.target.value)}>
             <option value="">None</option>
             {projects.map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}
           </Select>

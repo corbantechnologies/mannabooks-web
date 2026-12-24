@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
+import { AttendancePlaces } from "@/components/attendance-places";
 import { AsPage, Button, Card, EmptyState, ErrorState, Field, FormError, Input, Modal, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { WORKER_TYPES } from "@/lib/attendance";
@@ -106,9 +107,22 @@ export default function AttendanceSettingsPage() {
               <input type="checkbox" className="mt-0.5" checked={!!s.own_timezone} onChange={(e) => set("own_timezone", e.target.checked)} />
               <span>People may set their own time zone from their device (asked when it differs). Their hours, &quot;today&quot; and alerts follow their clock. Otherwise HR sets it below, for a department or a person.</span>
             </label>
-            <Field label="When someone clocks in from outside the office networks below">
+            <Field label="When someone clocks in from outside the office networks and places below">
               <Select className="max-w-md" value={s.elsewhere} onChange={(e) => set("elsewhere", e.target.value)}><option value="off">Don&apos;t check: people work from anywhere</option><option value="flag">Allow it, marked Away from the office</option><option value="refuse">Refuse it</option></Select>
             </Field>
+          </Card>
+
+          <Card className="space-y-3 p-4 sm:p-5">
+            <h2 className="text-sm font-semibold">Other ways to clock in</h2>
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <Field label="Supervisors clock their people" hint="With a reason, and marked as done by them"><Select value={s.supervisor_clocking ? "yes" : "no"} onChange={(e) => set("supervisor_clocking", e.target.value === "yes")}><option value="yes">Allowed</option><option value="no">Not allowed</option></Select></Field>
+              <Field label="A phone with no connection" hint="Kept on the phone, sent when it's back online. Its time comes from the phone's clock"><Select value={s.offline} onChange={(e) => set("offline", e.target.value)}><option value="approve">Allowed, once the supervisor approves</option><option value="allow">Allowed, marked Offline</option><option value="off">Not allowed</option></Select></Field>
+              <Field label="Offline: no older than (hours)"><Input type="number" min="1" max="168" value={String(s.offline_hours)} onChange={(e) => set("offline_hours", Number(e.target.value))} /></Field>
+              <Field label="Kiosk PINs: digits" hint="For PINs set from now on"><Select value={String(s.pin_digits)} onChange={(e) => set("pin_digits", Number(e.target.value))}>{[4, 5, 6].map((n) => <option key={n} value={n}>{n}</option>)}</Select></Field>
+              <Field label="Wrong PINs before a wait"><Input type="number" min="3" max="20" value={String(s.pin_tries)} onChange={(e) => set("pin_tries", Number(e.target.value))} /></Field>
+              <Field label="The wait (minutes)"><Input type="number" min="1" max="1440" value={String(s.pin_wait_minutes)} onChange={(e) => set("pin_wait_minutes", Number(e.target.value))} /></Field>
+            </div>
+            <p className="text-xs text-stone-500">Kiosks, PINs and cards are under <Link className="text-brand-700 hover:underline" href={`/w/${slug}/attendance/kiosks`}>Kiosks, PINs and cards</Link>.</p>
           </Card>
 
           <Card className="space-y-3 p-4 sm:p-5">
@@ -136,6 +150,7 @@ export default function AttendanceSettingsPage() {
       </form>
 
       <Offices manage={manage} />
+      <AttendancePlaces checking={q.data.elsewhere !== "off"} />
       <Overrides manage={manage} />
     </div>
   );
@@ -164,7 +179,7 @@ function Offices({ manage }: { manage: boolean }) {
         Clocking in from one of these internet addresses counts as at the office. The easy way: open this page on the office Wi-Fi and click <b>Add this network</b>.
         Phones on mobile data have changing addresses, so staff need to be on the office Wi-Fi. If your provider changes the office&apos;s address, add the new one.
       </p>
-      {(q.data ?? []).length === 0 ? <p className="text-sm text-stone-500">None yet: clock-ins aren&apos;t checked for place.</p> : (
+      {(q.data ?? []).length === 0 ? <p className="text-sm text-stone-500">None yet.</p> : (
         <Table head={["Name", "Address", ""]}>
           {(q.data ?? []).map((o) => (
             <tr key={o.id}><Td>{o.label || "-"}</Td><Td className="font-mono">{o.address}</Td>

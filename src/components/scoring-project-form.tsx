@@ -48,6 +48,7 @@ export function ScoreProjectForm({ project, onDone, onCancel }: { project?: Scor
   });
   const [typed, setTyped] = useState(Boolean(project && !project.customer_id && project.client_name));
   const [addCustomer, setAddCustomer] = useState(true);
+  const [newPayee, setNewPayee] = useState<string | null>(null);  // a supplier being added from here
   const [needsIsrc, setNeedsIsrc] = useState(project?.payout_needs_isrc ?? true);
   const [tonal, setTonal] = useState<Tonal[]>(((project?.tonal_matrix ?? []) as Tonal[]).map((t) => ({ force: t.force, key: t.key ?? "", palette: t.palette ?? "", behaviour: t.behaviour ?? "" })));
   const [ms, setMs] = useState<Ms[]>(project
@@ -69,8 +70,17 @@ export function ScoreProjectForm({ project, onDone, onCancel }: { project?: Scor
         client_name = "";
         void qc.invalidateQueries({ queryKey: ["customers-pick", slug] });
       }
+      let payee_id: string | null = f.payee_id || null;
+      if (newPayee?.trim()) {
+        const name = newPayee.trim();
+        const known = (suppliers.data?.results ?? []).find((x) => x.name.trim().toLowerCase() === name.toLowerCase());
+        payee_id = known ? known.id : unwrap(await api.POST("/api/v1/w/{workspace}/suppliers/", { params: { path: { workspace: slug } }, body: { name } as never })).id;
+        setF((p) => ({ ...p, payee_id: payee_id ?? "" }));
+        setNewPayee(null);
+        void suppliers.refetch();
+      }
       const body = {
-        ...f, customer_id, client_name, payee_id: f.payee_id || null, payee_name: f.payee_id ? "" : f.payee_name, rate_per_minute: f.rate_per_minute || null,
+        ...f, customer_id, client_name, payee_id, payee_name: f.payee_name.trim(), rate_per_minute: f.rate_per_minute || null,
         payout_cap: f.payout_cap || null, payout_after: f.payout_after ? Number(f.payout_after) : null, payout_needs_isrc: needsIsrc,
         minutes_tolerance: Number(f.minutes_tolerance) || 0, registries: f.registries.split(",").map((x) => x.trim()).filter(Boolean), project_id: f.project_id || null, lead_id: f.lead_id || null, contracted_minutes: f.contracted_minutes || null,
         contract_value: f.contract_value || "0", max_revisions: Number(f.max_revisions) || 0, started_on: f.started_on || null, due_on: f.due_on || null,
@@ -176,10 +186,15 @@ export function ScoreProjectForm({ project, onDone, onCancel }: { project?: Scor
         <h2 className="font-semibold">Instalments you pay, and rights</h2>
         <p className="text-xs text-stone-500">Only if you pay someone for each finished cue, such as a director under a co-production deal. Leave the rate blank otherwise.</p>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <Field label="Paid to (a supplier)">
-            <Select value={f.payee_id} onChange={set("payee_id")}><option value="">Not a supplier</option>{(suppliers.data?.results ?? []).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</Select>
+          <Field label="Paid to: studio or supplier" hint="Leave as is if you pay a person directly">
+            <Select value={newPayee !== null ? "new" : f.payee_id} onChange={(e) => { const v = e.target.value; setNewPayee(v === "new" ? "" : null); if (v !== "new") setF((p) => ({ ...p, payee_id: v })); }}>
+              <option value="">No studio or supplier</option>
+              {can("suppliers.manage") && <option value="new">+ Add a new studio or supplier</option>}
+              {(suppliers.data?.results ?? []).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+            </Select>
           </Field>
-          {!f.payee_id && <Field label="Or type their name"><Input value={f.payee_name} onChange={set("payee_name")} maxLength={200} /></Field>}
+          {newPayee !== null && <Field label="New studio or supplier's name" hint="Added to Suppliers when you save"><Input required autoFocus value={newPayee} onChange={(e) => setNewPayee(e.target.value)} maxLength={200} /></Field>}
+          <Field label="Person's name" hint={f.payee_id || newPayee !== null ? "Who it's for at that studio or supplier" : "Anyone: they needn't be a supplier"}><Input value={f.payee_name} onChange={set("payee_name")} maxLength={200} /></Field>
           <Field label={`Rate per finished minute (${f.currency || "currency"})`}><Input inputMode="decimal" value={f.rate_per_minute} onChange={set("rate_per_minute")} /></Field>
           <Field label="Most paid in all" hint="Blank: no cap"><Input inputMode="decimal" value={f.payout_cap} onChange={set("payout_cap")} /></Field>
           <Field label="Due once the cue is past">

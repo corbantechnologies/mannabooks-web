@@ -2,7 +2,6 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { Settings } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -12,7 +11,8 @@ import { AttendanceHoursVsPay } from "@/components/attendance-hours";
 import { AttendanceMonths } from "@/components/attendance-months";
 import { PeriodPicker, PeriodTotals, periodLabel, rangeOf, type Period } from "@/components/attendance-period";
 import { AttendanceShifts } from "@/components/attendance-shifts";
-import { Sessions } from "@/components/attendance-sessions";
+import { ActionMenu } from "@/components/action-menu";
+import { Sessions, Ways } from "@/components/attendance-sessions";
 import { ClockCard } from "@/components/clock-card";
 import { Badge, Button, Card, EmptyState, ErrorState, Field, FormError, Input, Modal, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
@@ -47,7 +47,10 @@ export default function AttendancePage() {
     <div className="w-full">
       <PageHeader title="Attendance" guide="attendance"
         description="Clock in and out from your phone or computer. Supervisors see who's in and keep the day register for people who don't clock in."
-        actions={can("attendance.manage") && <Link href={`/w/${slug}/attendance/settings`}><Button variant="secondary"><Settings className="h-4 w-4" /> Settings</Button></Link>} />
+        actions={can("attendance.manage") && <ActionMenu label="Actions" primary actions={[
+          { label: "Kiosks, PINs and cards", href: `/w/${slug}/attendance/kiosks` },
+          { label: "Settings", href: `/w/${slug}/attendance/settings` },
+        ]} />} />
       {!me.data?.enabled ? (
         <Card><EmptyState title="Attendance is off">{can("attendance.manage")
           ? <>Switch it on under <Link className="text-brand-700 hover:underline" href={`/w/${slug}/attendance/settings`}>Settings</Link>, set your hours and office networks, then staff can clock in.</>
@@ -60,8 +63,8 @@ export default function AttendancePage() {
                 className={clsx("shrink-0 whitespace-nowrap border-b-2 px-3 py-2 text-sm", tab === k ? "border-brand-700 font-medium text-brand-800" : "border-transparent text-stone-500 hover:text-stone-800")}>{label}</button>
             ))}
           </div>
-          {tab === "mine" && <MyDays employeeId={me.data.employee_id} tracked={me.data.tracked} />}
-          {tab === "now" && <People />}
+          {tab === "mine" && <MyDays employeeId={me.data.employee_id} tracked={me.data.tracked} kiosk={me.data.has_kiosk ? { set: me.data.has_pin, digits: me.data.pin_digits } : null} />}
+          {tab === "now" && <People clocking={me.data.supervisor_clocking} />}
           {tab === "register" && <Register />}
           {tab === "corrections" && <Corrections box="to_decide" />}
           {tab === "months" && <AttendanceMonths />}
@@ -73,7 +76,8 @@ export default function AttendancePage() {
   );
 }
 
-function MyDays({ employeeId, tracked }: { employeeId: string | null; tracked: boolean }) {
+function MyDays({ employeeId, tracked, kiosk }: { employeeId: string | null; tracked: boolean; kiosk: { set: boolean; digits: number } | null }) {
+  const [pinOpen, setPinOpen] = useState(false);
   const { slug } = useWorkspace();
   const [asking, setAsking] = useState(false);
   const [per, setPer] = useState<{ period: Period; from: string; to: string }>({ period: "two_weeks", from: "", to: "" });
@@ -93,7 +97,10 @@ function MyDays({ employeeId, tracked }: { employeeId: string | null; tracked: b
           <h2 className="text-sm font-semibold">{periodLabel(per.period)}</h2>
           <PeriodPicker period={per.period} from={per.from} to={per.to} onChange={setPer} />
         </div>
-        <Button variant="secondary" onClick={() => setAsking(true)}>Ask for a fix</Button>
+        <span className="flex flex-wrap gap-2">
+          {kiosk && <Button variant="secondary" onClick={() => setPinOpen(true)}>{kiosk.set ? "Change my kiosk PIN" : "Set my kiosk PIN"}</Button>}
+          <Button variant="secondary" onClick={() => setAsking(true)}>Ask for a fix</Button>
+        </span>
       </div>
       {shown.length > 0 && <PeriodTotals days={shown} />}
       <Card>
@@ -106,7 +113,7 @@ function MyDays({ employeeId, tracked }: { employeeId: string | null; tracked: b
                 <Td className="text-right"><Sessions events={d.events} /></Td>
                 <Td className="text-right font-mono">{d.minutes ? hours(d.minutes) : "-"}</Td>
                 <Td className="text-right font-mono">{d.late_minutes ? hours(d.late_minutes) : "-"}</Td>
-                <Td className="text-xs text-stone-500">{d.missed_break && <span className="mr-2 font-medium text-amber-700">No break for {hours(d.longest_stretch)}</span>}{d.elsewhere ? "Away from the office" : ""}</Td>
+                <Td className="text-xs text-stone-500">{d.missed_break && <span className="mr-2 font-medium text-amber-700">No break for {hours(d.longest_stretch)}</span>}{d.elsewhere ? "Away from the office" : ""}<Ways events={d.events} /></Td>
               </tr>
             ))}
           </Table>
@@ -116,6 +123,7 @@ function MyDays({ employeeId, tracked }: { employeeId: string | null; tracked: b
       <h2 className="text-sm font-semibold">My corrections</h2>
       <Corrections box="mine" />
       {asking && <AskFix onClose={() => setAsking(false)} />}
+      {pinOpen && kiosk && <MyPin digits={kiosk.digits} onClose={() => setPinOpen(false)} />}
     </div>
   );
 }
@@ -147,7 +155,65 @@ function AskFix({ onClose }: { onClose: () => void }) {
   );
 }
 
-function People() {
+function MyPin({ digits, onClose }: { digits: number; onClose: () => void }) {
+  const { slug } = useWorkspace();
+  const [f, setF] = useState({ pin: "", again: "" });
+  const save = useMutation({
+    mutationFn: async () => {
+      if (f.pin !== f.again) throw new Error("The two PINs aren't the same.");
+      unwrap(await api.POST("/api/v1/w/{workspace}/attendance/my-pin/", { ...wsPath(slug), body: { pin: f.pin } }));
+    },
+    onSuccess: () => { toast.success("Your PIN is set"); onClose(); },
+  });
+  const digitsOnly = (v: string) => v.replace(/\D/g, "").slice(0, digits);
+  return (
+    <Modal open title="My kiosk PIN" onClose={onClose}>
+      <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+        <p className="text-sm text-stone-600">At the kiosk, type your staff number and this PIN. Keep it to yourself: HR can give you a new one but can&apos;t see it.</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label={`New PIN (${digits} digits)`}><Input required type="password" inputMode="numeric" autoComplete="off" autoFocus value={f.pin} onChange={(e) => setF({ ...f, pin: digitsOnly(e.target.value) })} /></Field>
+          <Field label="The same again"><Input required type="password" inputMode="numeric" autoComplete="off" value={f.again} onChange={(e) => setF({ ...f, again: digitsOnly(e.target.value) })} /></Field>
+        </div>
+        <FormError error={save.error} />
+        <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={onClose}>Cancel</Button><Button type="submit" disabled={f.pin.length !== digits} loading={save.isPending}>Save</Button></div>
+      </form>
+    </Modal>
+  );
+}
+
+const NEXT: Record<string, [string, string][]> = {
+  in: [["out", "Clock out"], ["break_start", "Start a break"]], on_break: [["break_end", "End the break"], ["out", "Clock out"]],
+};
+
+/** A supervisor clocks one of their people, now or earlier today, and says why. */
+function ClockFor({ person, onClose }: { person: AttendancePerson; onClose: () => void }) {
+  const { slug } = useWorkspace();
+  const choices = NEXT[person.state] ?? [["in", "Clock in"]];
+  const [f, setF] = useState({ action: choices[0][0], time: "", note: "" });
+  const save = useMutation({
+    mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/attendance/people/{employee_id}/clock/", {
+      params: { path: { workspace: slug, employee_id: person.employee_id } }, body: { action: f.action as "in", note: f.note, time: f.time || null },
+    })),
+    onSuccess: () => { toast.success(`Done for ${person.name}`); onClose(); },
+  });
+  return (
+    <Modal open title={`Clock ${person.name}`} onClose={onClose}>
+      <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="What"><Select value={f.action} onChange={(e) => setF({ ...f, action: e.target.value })}>{choices.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select></Field>
+          <Field label="Time today" hint="Blank: now"><Input type="time" value={f.time} onChange={(e) => setF({ ...f, time: e.target.value })} /></Field>
+        </div>
+        <Field label="Why"><Input required autoFocus maxLength={255} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} placeholder="e.g. Phone broken, seen arriving" /></Field>
+        <p className="text-xs text-stone-500">It shows as clocked by you, with the reason. They&apos;re told if they have a login.</p>
+        <FormError error={save.error} />
+        <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={onClose}>Cancel</Button><Button type="submit" loading={save.isPending}>Save</Button></div>
+      </form>
+    </Modal>
+  );
+}
+
+function People({ clocking }: { clocking: boolean }) {
+  const [forWho, setForWho] = useState<AttendancePerson | null>(null);
   const { slug } = useWorkspace();
   const [f, setF] = useState({ day: "", department: "", status: "", who: "" });
   const departments = useQuery({ queryKey: ["departments", slug], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/departments/", wsPath(slug))) });
@@ -183,24 +249,26 @@ function People() {
       </p>
       <Card>
         {rows.length === 0 ? <EmptyState title="Nobody to show">People on your team, or in departments you head, show here.</EmptyState> : (
-          <Table head={["Person", "Status", "In and out", "Worked", "Active"]}>
-            {rows.map((r) => <PersonRow key={r.employee_id} r={r} />)}
+          <Table head={["Person", "Status", "In and out", "Worked", "Active", ""]}>
+            {rows.map((r) => <PersonRow key={r.employee_id} r={r} onClock={clocking && !f.day && r.can_approve && r.status !== "on_leave" ? () => setForWho(r) : undefined} />)}
           </Table>
         )}
       </Card>
+      {forWho && <ClockFor person={forWho} onClose={() => setForWho(null)} />}
     </div>
   );
 }
 
-function PersonRow({ r }: { r: AttendancePerson }) {
+function PersonRow({ r, onClock }: { r: AttendancePerson; onClock?: () => void }) {
   const s = DAY_STATUS[r.status];
   return (
     <tr>
       <Td><span className="font-medium">{r.name}</span><span className="block text-xs text-stone-500">{[r.job_title, r.department].filter(Boolean).join(" · ")}</span></Td>
-      <Td>
+      <Td className="min-w-40">
         <Badge tone={s?.[1] ?? "stone"}>{s?.[0] ?? r.status}</Badge>
         {r.late_minutes > 0 && <span className="ml-1 text-xs text-amber-700">{hours(r.late_minutes)} late</span>}
         {r.elsewhere && <span className="ml-1 text-xs text-stone-500">away from office</span>}
+        <Ways events={r.events} />
       </Td>
       <Td className="text-right"><Sessions events={r.events} showBreaks={false} /></Td>
       <Td className="text-right font-mono">{r.minutes ? hours(r.minutes) : "-"}</Td>
@@ -209,6 +277,7 @@ function PersonRow({ r }: { r: AttendancePerson }) {
           ? <span className="inline-flex items-center gap-1 text-emerald-700"><span className="h-2 w-2 rounded-full bg-emerald-500" /> Active now</span>
           : <span className="text-stone-500">{r.last_active_at ? `Last seen ${fmtDate(r.last_active_at)} ${hm(r.last_active_at)}` : "Not yet"}</span>}
       </Td>
+      <Td className="text-right">{onClock && <Button variant="ghost" className="whitespace-nowrap px-2 py-1" onClick={onClock}>{r.state === "in" || r.state === "on_break" ? "Clock out" : "Clock in"}</Button>}</Td>
     </tr>
   );
 }

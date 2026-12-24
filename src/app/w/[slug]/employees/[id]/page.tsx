@@ -49,6 +49,7 @@ export default function EmployeeProfilePage() {
         </div>
         <div className="flex items-center gap-2">
           <Badge tone={p.status === "active" ? "green" : p.status === "on_leave" ? "amber" : "stone"}>{p.status_label}</Badge>{!p.has_login && <Badge>No login</Badge>}
+          {record.data && record.data.status !== "exited" && (can("tasks.assign") || can("tasks.manage")) && <Link href={`/w/${slug}/tasks/templates?employee=${id}`}><Button variant="secondary">Start a task list</Button></Link>}
           {record.data && <Link href={`/w/${slug}/employees/${id}/edit`}><Button variant="secondary"><Pencil className="h-4 w-4" /> Edit{record.data.pending_changes ? " (changes to check)" : ""}</Button></Link>}
         </div>
       </div>

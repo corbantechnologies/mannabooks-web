@@ -4,7 +4,7 @@ A task is something to do by a date, and a time if it matters: collect the signe
 
 ## Giving a task
 
-Open **Tasks** and choose **New task**:
+Open **Tasks** and choose **Actions > New task**:
 
 1. Say what the task is, with any details: where, who to see, what done looks like. Add a **checklist** (one step per line) if it has several steps, and link it to a **project** or **customer** if it belongs to one.
 2. **Who does it.** Leave it on yourself for your own to-do, or tick one or more people, or a department. Each person (and each department) gets their own task, so you can see who has done theirs. If you tick someone who is also in a department you ticked, MannaBooks asks whether you mean the department, the person, or both, so the same job isn't given twice by mistake.
@@ -129,7 +129,7 @@ Tasks are for one-off jobs. For something that repeats every day, week or month,
 
 ## Finding tasks
 
-Search by title, people, department, project or customer, and filter by **who**, **priority** and **when due**. **Group by** priority, due date, week, department or person; each group folds away with its arrow. Your choices are remembered.
+Search by title, people, department, project or customer, and filter by **who**, **priority**, **when due** and **task group**. **Group by** priority, due date, week, department, person or task group; each group folds away with its arrow. Your choices are remembered.
 
 ## Who can change a task
 
@@ -143,6 +143,47 @@ Only whoever gave a task can change it, check it or cancel it. A tasks manager c
 - **Waits until the one above is done**: locked until the task above it is done, and checked where it needs checking.
 
 Everyone chosen gets their own copy of the list. When a task opens, the person is told. A single task can also have an **Opens on** date.
+
+For a list you give again and again, make a **template** instead.
+
+## Task groups
+
+A **task group** is your own name for a set of tasks: *Audit 2026*, *Shop opening*, *Website*. A task can be in several.
+
+- **Making one:** **Tasks > Actions > Task groups**, then **Actions > New group**. It needs **Tasks: manage**.
+- **Putting tasks in it:** tick the group when you give or change a task, or choose **More > Add or remove tasks** on the group to tick many at once. You can group tasks you gave or have; a tasks manager can group any.
+- **Seeing them:** click the group's name, or choose it in the filters on the Tasks page. **Group by task group** puts the list under your groups; a task in two shows under both.
+- **How it's going:** the Task groups page counts open, late and done tasks, and **Insights** has a table by group and a filter.
+- **Switch off** a group you've finished with: it's no longer offered, and its tasks keep the label. Deleting one leaves its tasks.
+
+The counts are of the tasks *you* can see, so two people can see different numbers.
+
+## Task templates
+
+A **template** is a list of tasks you use again and again, such as a new employee's first month or closing the books. Find them under **Tasks > Actions > Start from a template**.
+
+### Making one
+
+**Ready-made** templates for a **new employee** and **month-end** are there to add and change. Or choose **Actions > New template**. Making and changing templates needs **Tasks: manage**.
+
+For each task, set:
+
+- **Who does it:** whoever starts the list, the employee it's for, that employee's manager, one person, or a department.
+- **Due** and **Opens**, in days before or after the date. For a new employee the date is their first day, so *5 days before* is five days ahead of it.
+- **Waits until these are done:** any tasks above it.
+- Its details, checklist, priority, and whether they upload a file back.
+
+### Starting one
+
+1. Choose **Start** and give the date. If tasks are for an employee or their manager, choose the employee. From an employee's page, **Start a task list** picks them for you.
+2. Look over who gets what, and when. Untick any task you don't need this time. A task that can't be given says why, for example when the employee has no manager.
+3. Choose **Give tasks**. Each person gets one email with all of theirs.
+
+A task whose day has already passed is due today. An employee with no login yet finds theirs waiting when they join.
+
+Under **Started** you see each list with how many tasks are done and late. Click it for its tasks. Changing a template later doesn't change tasks already given.
+
+Anyone who can give tasks to others can start a template, for the people they can give tasks to.
 
 ## People without a login yet
 

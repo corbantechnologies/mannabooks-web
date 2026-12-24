@@ -1,6 +1,6 @@
 # Attendance
 
-Attendance records when people start and finish work, from their own phone or computer, and works out each day against their hours. Open it from **People > Attendance**. Attendance is part of the **People** add-on: an admin switches it on in **Organisation > Add-ons**. It is free for everyone until 31 January 2027.
+Attendance records when people start and finish work, from their own phone or computer, a shared kiosk at the door, or by their supervisor, and works out each day against their hours. Open it from **People > Attendance**. Attendance is part of the **People** add-on: an admin switches it on in **Organisation > Add-ons**. It is free for everyone until 31 January 2027.
 
 ## Clocking in and out
 
@@ -9,11 +9,25 @@ On **Attendance** (or **My leave and pay**), click **Clock in** when you start a
 - **Breaks:** click **Start break** and **End break**. On a day you don't, the business's fixed break is taken off instead. Clocking out during a break ends the break first.
 - **Clocking in again** the same day (for example after going out) is fine: the hours add up.
 - **Forgot to clock out?** Some hours after the end time, the day closes itself at the end time and shows **No clock-out**. Ask for a fix if the time is wrong.
-- **At the office or away:** if the business has listed its office networks, each clock-in shows whether it was from the office Wi-Fi. Phones on mobile data count as away.
+- **At the office or away:** if the business checks where people clock in, being on the office Wi-Fi or near one of its places counts as at the office. Anything else is marked away, or refused, as the business chose.
 
 Your login must be linked to your employee record. If Attendance says it isn't, ask HR.
 
 You can also clock in, take a break and clock out from the dot on your initial at the top right, on any page.
+
+At a shared tablet instead, see [Kiosks, PINs and cards](/guide/attendance-kiosk).
+
+### Your location
+
+If the business has listed its **places**, your phone asks to share its location when you clock in or out. It is checked once, at that moment. MannaBooks keeps only how far you were from the nearest place: not the point, and never on a map. Nothing is followed during the day. Going home is never refused, wherever you are.
+
+If you said no to the phone's question by mistake, allow location for MannaBooks in the browser's site settings.
+
+### With no connection
+
+You can still clock in when there's no internet, on a phone or computer you've used MannaBooks on before and are signed in to. Tap **Clock in** as usual, or open MannaBooks and use the buttons on the **You're offline** page. It is kept on that device and sent by itself once you're back online, so open MannaBooks again when you have a connection.
+
+What happens then is the business's rule: your supervisor approves it (to start), or it's recorded and marked *Offline*. If it can't be recorded, your clock card says why, and you can **Ask for a fix**. Signing out before it's sent keeps it on the device until you sign in there again.
 
 ## Your days, by period
 
@@ -27,7 +41,11 @@ On **My days**, click **Ask for a fix**: the day, what to fix (clock-in, clock-o
 
 ## Who's in now
 
-Supervisors, department heads and HR see **Who's in now**: everyone on their team with their status (*In*, *On a break*, *Not in yet*, *Gone home*, *On leave*, *Off today*), their times and hours, and whether they are **active now** in MannaBooks (or when they were last seen). Nothing else is watched: no screens, no location during the day.
+Supervisors, department heads and HR see **Who's in now**: everyone on their team with their status (*In*, *On a break*, *Not in yet*, *Gone home*, *On leave*, *Off today*), their times and hours, and whether they are **active now** in MannaBooks (or when they were last seen). Nothing else is watched: no screens, no location during the day. A time not made on the person's own phone at the office says how it was made: at which kiosk, by which supervisor and why, offline, or how far from the workplace.
+
+## Clocking someone in for them
+
+On **Who's in now**, supervisors, department heads and HR have **Clock in** or **Clock out** beside each of their people. Choose what, the time (blank for now, or earlier today) and **why**, such as *Phone broken, seen arriving*. The record shows it was made by you, with the reason, and the person is told if they have a login. You can't clock yourself this way, and a time can't be put before one already recorded: use a correction for that.
 
 ## The day register
 
@@ -107,11 +125,18 @@ Everything is set by the business, under **Attendance > Settings** (needs *Atten
 - **Breaks:** the fixed unpaid break, and whether the break buttons show.
 - **Forgotten clock-outs:** how many hours after the end time a day closes itself.
 - **Who is tracked:** by worker type (permanent, contract, casual, volunteer, intern; work for hire is off to start, as it is paid per job). Daily-waged staff: what counts as a full day and a half day.
-- **Away from the office:** allow it (marked away) or refuse it.
+- **Away from the office:** don't check, allow it (marked away) or refuse it. It uses the office networks and the places below.
+- **Other ways to clock in:** whether supervisors can clock their people, what happens to clock-ins made with no connection and how old they can be, and the rules for kiosk PINs.
 - **Extra hours** and **Alerts**, as above.
 - **Office networks:** the office's internet addresses. Open the page on the office Wi-Fi and click **Add this network**, or type an address or range. If your internet provider changes the office's address, add the new one.
+- **Places people work:** for shops, sites and offices without Wi-Fi. Give each a name, a point and a distance (150 m suits most). Stand there with your phone and click **I'm there now**, or copy the point from Google Maps. Phones can be 20 to 50 m out, and their own margin of error counts in the person's favour, up to 100 m.
 - **Departments and people with their own hours:** a department or one person can have their own pattern, hours, grace or break, and a person can be tracked or not whatever their type. Blank boxes follow the level above.
 
 ## Leave and stand-ins
 
 Nobody on leave during the week, or away with an approved stand-in, gets the weekly hours email.
+
+## Good to know
+
+- **Offline times come from the phone's clock.** MannaBooks puts right a clock that is simply wrong, but someone who changes their phone's time between clocking in and sending can still mislead it. That is why offline clock-ins wait for the supervisor unless you choose otherwise.
+- **A phone's location can be faked** by someone determined, with an app. Where it matters, use a kiosk or the office network.

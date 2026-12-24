@@ -8,6 +8,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 
 import { TASK_STATUS, dueLabel } from "@/components/task-form";
+import { GroupTags } from "@/components/task-groups";
 import { TaskDeadline, TaskFileBack, TaskWaiting } from "@/components/task-chain";
 import { TaskChecklist, TaskComments, TaskFiles } from "@/components/task-work";
 import { Badge, Button, Card, ErrorState, Field, FormError, Select, Spinner, Textarea } from "@/components/ui";
@@ -60,6 +61,12 @@ export default function TaskPage() {
         </div>
       </div>
 
+      {(t.groups.length > 0 || t.run_id) && (
+        <div className="flex flex-wrap items-center gap-3 text-sm text-stone-600">
+          <GroupTags groups={t.groups} />
+          {t.run_id && <Link className="hover:underline" href={`/w/${slug}/tasks?run=${t.run_id}`}>Part of {t.run_name}</Link>}
+        </div>
+      )}
       {(t.project_name || t.customer_name) && (
         <p className="flex flex-wrap gap-3 text-sm text-stone-600">
           {t.project_name && <Link className="hover:underline" href={`/w/${slug}/projects/${t.project_id}`}>Project: {t.project_name}</Link>}

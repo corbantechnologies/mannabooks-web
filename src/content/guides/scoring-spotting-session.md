@@ -15,8 +15,8 @@ The project's tonal matrix shows here too.
 
 ## Adding cues while you watch
 
-1. On the project page choose **Actions > Add a cue** and write its number and IN and OUT.
-2. Tick the **scoring approach**. A cue can have more than one:
+1. On the project page choose **Actions > Add a cue** and write its number and its IN and OUT, as timecodes, as bars, or both.
+2. Choose its **scoring approach**. A cue has one. If a moment in it works differently, give that spot its own approach:
 
 | Approach | Short | Meaning |
 |---|---|---|

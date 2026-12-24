@@ -12,7 +12,7 @@ import { ActionMenu } from "@/components/action-menu";
 import { ask } from "@/components/confirm";
 import { PartyLink } from "@/components/party-link";
 import { MakeInvoice, PortfolioDocuments, RecordPastMonth, Repricing } from "@/components/portfolio-parts";
-import { GroupForm, ServiceRows } from "@/components/portfolio-services";
+import { GroupCostsNote, GroupForm, ServiceRows } from "@/components/portfolio-services";
 import { serviceEditHref, serviceNewHref } from "@/components/portfolio-service-form";
 import { Badge, Button, Card, EmptyState, ErrorState, Field, FormError, Input, Modal, PageHeader, Select, Spinner, Table, Td, Textarea } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
@@ -137,14 +137,16 @@ export default function PortfolioPage() {
               {d.groups.map((gr) => (
                 <tr key={gr.id} className="hover:bg-stone-50">
                   <Td>
+                    <div style={{ paddingLeft: `${gr.depth * 1.25}rem` }}>
                     <Link className="flex items-start gap-1.5 font-medium text-brand-700 hover:underline" href={`/w/${slug}/portfolios/${id}/groups/${gr.id}`}>
                       <FolderClosed className="mt-0.5 h-4 w-4 shrink-0 text-stone-500" />{gr.name}
                     </Link>
                     {gr.notes && <span className="block pl-5 text-xs text-stone-500">{gr.notes}</span>}
+                    </div>
                   </Td>
                   <Td>{gr.services}</Td>
                   <Td className="text-right font-mono">{fmt(gr.monthly_revenue)}</Td>
-                  <Td className="text-right font-mono">{fmt(gr.monthly_cost)}</Td>
+                  <Td className="text-right font-mono">{fmt(gr.monthly_cost)}{gr.costs_from === "project" && <span className="block text-xs text-stone-500">from the books</span>}</Td>
                   <Td className={clsx("text-right font-mono", gr.loses_money && "text-red-700")}>{fmt(gr.monthly_margin)}{gr.margin_percent != null && <span className="block text-xs">{Number(gr.margin_percent).toFixed(0)}%</span>}</Td>
                   <Td className="text-right">
                     {d.can_manage && (
@@ -190,7 +192,8 @@ export default function PortfolioPage() {
                               {closed ? <FolderClosed className="mt-0.5 h-4 w-4 shrink-0 text-stone-500" /> : <FolderOpen className="mt-0.5 h-4 w-4 shrink-0 text-stone-500" />}
                             </button>
                             <span>
-                              <Link className="font-semibold text-stone-900 hover:underline" href={`/w/${slug}/portfolios/${id}/groups/${gr.id}`}>{gr.name}</Link>
+                              <Link className="font-semibold text-stone-900 hover:underline" href={`/w/${slug}/portfolios/${id}/groups/${gr.id}`}>{gr.path}</Link>
+                              <GroupCostsNote g={gr} />
                               <span className="block text-xs text-stone-500">{gr.services} {gr.services === 1 ? "service" : "services"}{gr.notes ? ` · ${gr.notes}` : ""}{closed ? " · folded" : ""}</span>
                             </span>
                           </span>

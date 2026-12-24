@@ -18,8 +18,8 @@ interface PortalInvoice {
 /** What a customer sees from a shared link: no sign-in. */
 export default function PortalPage() {
   const { token } = useParams<{ token: string }>();
-  // the card company sends the customer back here: Paystack with ?reference=, Pesapal with ?OrderMerchantReference=
-  const [cardRef] = useState(() => (typeof window === "undefined" ? null : ((q) => q.get("reference") ?? q.get("OrderMerchantReference"))(new URLSearchParams(window.location.search))));
+  // Paystack sends the customer back here with ?reference=
+  const [cardRef] = useState(() => (typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("reference")));
   const portal = useQuery({
     queryKey: ["portal", token],
     queryFn: async () => unwrap(await api.GET("/api/v1/portal/{token}/", { params: { path: { token } } })),

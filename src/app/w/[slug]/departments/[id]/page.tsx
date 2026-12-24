@@ -8,6 +8,7 @@ import { useState } from "react";
 
 import { Badge, Button, Card, EmptyState, ErrorState, PageHeader, Spinner, Table, Td } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
+import { PROJECT_STATUS } from "@/lib/api/control";
 import { fmt, fmtDate } from "@/lib/format";
 import { sourceLink } from "@/lib/source-links";
 import { usePeriod } from "@/lib/period";
@@ -41,6 +42,10 @@ export default function DepartmentPage() {
   const detail = useQuery({
     queryKey: ["dashboard-department", slug, id, from, to], enabled: money,
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/dashboard/departments/{id}/", { params: { path: { workspace: slug, id }, query: { from, to } } })),
+  });
+  const projects = useQuery({
+    queryKey: ["projects", slug, "department", id], enabled: can("projects.view"),
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/projects/", { params: { path: { workspace: slug }, query: { department: id, page_size: 100 } } })),
   });
   const presence = usePresence(slug, [...((people.data?.results ?? []) as { id: string }[]).map((m) => m.id), ...(dept.data?.head_id ? [dept.data.head_id] : [])]);
   const catalog = useQuery({
@@ -93,6 +98,23 @@ export default function DepartmentPage() {
           )}
         </Card>
       </div>
+
+      {(projects.data?.results ?? []).length > 0 && (
+        <Card className="mb-6">
+          <p className="border-b border-stone-200 px-4 py-2.5 text-sm font-semibold">Projects</p>
+          <Table head={["Project", "Customer", "Contract", "Cost budget", "Status"]}>
+            {(projects.data?.results ?? []).map((p) => (
+              <tr key={p.id} className="hover:bg-stone-50">
+                <Td><Link className="font-medium hover:underline" href={`/w/${slug}/projects/${p.id}`}>{p.name}</Link><span className="block font-mono text-xs text-stone-500">{p.code}</span></Td>
+                <Td>{p.customer_name ?? "-"}</Td>
+                <Td className="text-right font-mono">{fmt(p.contract_value)}</Td>
+                <Td className="text-right font-mono">{fmt(p.cost_budget)}</Td>
+                <Td><Badge tone={PROJECT_STATUS[p.status ?? "active"].tone}>{PROJECT_STATUS[p.status ?? "active"].label}</Badge></Td>
+              </tr>
+            ))}
+          </Table>
+        </Card>
+      )}
 
       {money && (
         <>

@@ -420,6 +420,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/kiosk/{token}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The tablet's own page: no sign-in, only the kiosk's private link. */
+        get: operations["kiosk_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/kiosk/{token}/clock/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description The tablet's own page: no sign-in, only the kiosk's private link. */
+        post: operations["kiosk_clock_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/kiosk/{token}/tap/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description A card tapped on a kiosk set to clock by itself. */
+        post: operations["kiosk_tap_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/kiosk/{token}/who/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Who is it? A staff number and PIN, or a card. Answers with their first name, today, and a ticket good for a minute. */
+        post: operations["kiosk_who_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/logos/{workspace_id}/": {
         parameters: {
             query?: never;
@@ -2173,6 +2241,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/attendance/kiosks/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Everyone uses their own attendance; seeing and approving others follows the reporting line, or Attendance: view/manage. */
+        get: operations["w_attendance_kiosks_list"];
+        put?: never;
+        /** @description Add a kiosk. `token` makes its private link, given this once. */
+        post: operations["w_attendance_kiosks_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/attendance/kiosks/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Remove a kiosk: its link stops working. Clock-ins made on it stay. */
+        delete: operations["w_attendance_kiosks_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Everyone uses their own attendance; seeing and approving others follows the reporting line, or Attendance: view/manage. */
+        patch: operations["w_attendance_kiosks_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/attendance/kiosks/{id}/link/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description A new private link for a kiosk, given this once. The old one stops working at once. */
+        post: operations["w_attendance_kiosks_link_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/attendance/me/": {
         parameters: {
             query?: never;
@@ -2184,6 +2305,23 @@ export interface paths {
         get: operations["w_attendance_me_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/attendance/my-pin/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Choose your own kiosk PIN. */
+        post: operations["w_attendance_my_pin_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2242,6 +2380,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/attendance/offline/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Clock-ins made on your phone with no connection, oldest first. Each is recorded, sent to your supervisor, or refused
+         *     with the reason. Sending one twice records it once.
+         */
+        post: operations["w_attendance_offline_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/attendance/overrides/": {
         parameters: {
             query?: never;
@@ -2277,6 +2435,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/attendance/passes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Who has a kiosk PIN and a card (never the PINs themselves). Only people whose time is tracked. */
+        get: operations["w_attendance_passes_list"];
+        put?: never;
+        /** @description New random PINs for these people, shown this once, to hand to them. */
+        post: operations["w_attendance_passes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/attendance/passes/{employee_id}/card/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Give someone a card, or take it away. */
+        put: operations["w_attendance_passes_card_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/attendance/people/": {
         parameters: {
             query?: never;
@@ -2291,6 +2484,23 @@ export interface paths {
         get: operations["w_attendance_people_list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/attendance/people/{employee_id}/clock/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Clock one of your people in, out or for a break: now or earlier today, with a note saying why. */
+        post: operations["w_attendance_people_clock_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2469,6 +2679,42 @@ export interface paths {
         head?: never;
         /** @description Everyone uses their own attendance; seeing and approving others follows the reporting line, or Attendance: view/manage. */
         patch: operations["w_attendance_shifts_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/attendance/sites/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Everyone uses their own attendance; seeing and approving others follows the reporting line, or Attendance: view/manage. */
+        get: operations["w_attendance_sites_list"];
+        put?: never;
+        /** @description Add a place people work: a point and a radius. A phone inside it as it clocks in counts as at the office. */
+        post: operations["w_attendance_sites_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/attendance/sites/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Everyone uses their own attendance; seeing and approving others follows the reporting line, or Attendance: view/manage. */
+        delete: operations["w_attendance_sites_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Everyone uses their own attendance; seeing and approving others follows the reporting line, or Attendance: view/manage. */
+        patch: operations["w_attendance_sites_partial_update"];
         trace?: never;
     };
     "/api/v1/w/{workspace}/attendance/timesheets/": {
@@ -9278,7 +9524,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** @description Its services stay, on their own. */
+        /** @description Its services and the groups inside it stay: in the group it was in, or on their own. */
         delete: operations["w_portfolios_groups_destroy"];
         options?: never;
         head?: never;
@@ -11868,6 +12114,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/scoring/projects/{id}/cue-sheet/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description The cue sheet for collecting societies and broadcasters: each cue in the film's order with its timecodes, length, usage,
+         *     writers, publishers and codes. Dropped cues are left out.
+         */
+        get: operations["w_scoring_projects_cue_sheet_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/scoring/projects/{id}/cues/": {
         parameters: {
             query?: never;
@@ -13504,6 +13770,72 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/tasks/groups/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        get: operations["w_tasks_groups_list"];
+        put?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        post: operations["w_tasks_groups_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/tasks/groups/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Deleting a group leaves its tasks as they are, without the label. */
+        get: operations["w_tasks_groups_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description Deleting a group leaves its tasks as they are, without the label. */
+        delete: operations["w_tasks_groups_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Deleting a group leaves its tasks as they are, without the label. */
+        patch: operations["w_tasks_groups_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/tasks/groups/{id}/tasks/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Put tasks in the group, or take them out: tasks you gave, tasks you have, or any you can see with Tasks: manage. */
+        post: operations["w_tasks_groups_tasks_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/tasks/holds/": {
         parameters: {
             query?: never;
@@ -13605,6 +13937,129 @@ export interface paths {
          *     with tasks.assign.
          */
         get: operations["w_tasks_people_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/tasks/templates/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Whoever can give tasks to others sees and starts templates; Tasks: manage makes and changes them. */
+        get: operations["w_tasks_templates_list"];
+        put?: never;
+        /** @description Whoever can give tasks to others sees and starts templates; Tasks: manage makes and changes them. */
+        post: operations["w_tasks_templates_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/tasks/templates/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Deleting a template leaves the tasks it made. */
+        get: operations["w_tasks_templates_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description Deleting a template leaves the tasks it made. */
+        delete: operations["w_tasks_templates_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Deleting a template leaves the tasks it made. */
+        patch: operations["w_tasks_templates_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/tasks/templates/{id}/duplicate/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Whoever can give tasks to others sees and starts templates; Tasks: manage makes and changes them. */
+        post: operations["w_tasks_templates_duplicate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/tasks/templates/{id}/preview/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description What starting it would make, before anything is given out. */
+        post: operations["w_tasks_templates_preview_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/tasks/templates/{id}/start/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Whoever can give tasks to others sees and starts templates; Tasks: manage makes and changes them. */
+        post: operations["w_tasks_templates_start_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/tasks/templates/ready-made/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Templates to begin from: POST {key} adds one to change as you like. */
+        get: operations["w_tasks_templates_ready_made_list"];
+        put?: never;
+        /** @description Templates to begin from: POST {key} adds one to change as you like. */
+        post: operations["w_tasks_templates_ready_made_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/tasks/templates/runs/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Lists started from templates, newest first: the ones you started, or every one with Tasks: view. */
+        get: operations["w_tasks_templates_runs_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -14231,6 +14686,14 @@ export interface components {
          * @enum {string}
          */
         AcquisitionEnum: "recorded" | "existing";
+        /**
+         * @description * `in` - in
+         *     * `out` - out
+         *     * `break_start` - break_start
+         *     * `break_end` - break_end
+         * @enum {string}
+         */
+        Action5f8Enum: "in" | "out" | "break_start" | "break_end";
         /**
          * @description * `finish` - finish
          *     * `sign` - sign
@@ -15434,17 +15897,25 @@ export interface components {
             note: string;
             can_manage: boolean;
         };
-        /**
-         * @description * `in` - in
-         *     * `out` - out
-         *     * `break_start` - break_start
-         *     * `break_end` - break_end
-         * @enum {string}
-         */
-        AttendanceClockActionEnum: "in" | "out" | "break_start" | "break_end";
+        AttendanceCardRequest: {
+            /** @description What the reader types when the card is tapped; blank takes the card away */
+            card: string;
+        };
+        AttendanceClockForRequest: {
+            action: components["schemas"]["Action5f8Enum"];
+            note: string;
+            /**
+             * Format: time
+             * @description Earlier today; blank: now
+             */
+            time?: string | null;
+        };
         AttendanceClockRequest: {
-            action: components["schemas"]["AttendanceClockActionEnum"];
+            action: components["schemas"]["Action5f8Enum"];
             note?: string;
+            spot?: components["schemas"]["AttendanceSpotRequest"] | null;
+            /** @description The phone's own reference: the same one twice records once */
+            ref?: string;
         };
         AttendanceCorrection: {
             /** Format: uuid */
@@ -15528,6 +15999,11 @@ export interface components {
             method_label: string;
             at_office: boolean | null;
             note: string;
+            /** @description The kiosk, or the nearest place by location */
+            place: string;
+            distance_m: number | null;
+            /** @description The supervisor who clocked them */
+            by: string;
         };
         AttendanceHoursVsPay: {
             /** Format: uuid */
@@ -15588,6 +16064,40 @@ export interface components {
          * @enum {string}
          */
         AttendanceHoursVsPayStatusEnum: "under" | "ok" | "over" | "no_hours";
+        AttendanceKiosk: {
+            /** Format: uuid */
+            readonly id: string;
+            label: string;
+            /** Format: uuid */
+            branch?: string | null;
+            readonly branch_name: string;
+            /** @description Staff number and PIN */
+            allow_pin?: boolean;
+            /** @description A card reader plugged into the tablet */
+            allow_card?: boolean;
+            /** @description A card tap clocks in or out by itself, with no button to press */
+            card_quick?: boolean;
+            is_active?: boolean;
+            /** Format: date-time */
+            readonly last_seen_at: string | null;
+            /**
+             * @description The tablet's private link code: given only when the kiosk is made or its link renewed
+             * @default
+             */
+            readonly token: string;
+        };
+        AttendanceKioskRequest: {
+            label: string;
+            /** Format: uuid */
+            branch?: string | null;
+            /** @description Staff number and PIN */
+            allow_pin?: boolean;
+            /** @description A card reader plugged into the tablet */
+            allow_card?: boolean;
+            /** @description A card tap clocks in or out by itself, with no button to press */
+            card_quick?: boolean;
+            is_active?: boolean;
+        };
         AttendanceMe: {
             enabled: boolean;
             tracked: boolean;
@@ -15613,6 +16123,24 @@ export interface components {
             own_timezone: string;
             /** @description The business lets people set their own time zone */
             can_set_timezone: boolean;
+            /** @description Out, in, on_break or done, counting offline times still waiting for approval */
+            state: string;
+            /** @description Send the phone's location with each clock-in and clock-out */
+            wants_location: boolean;
+            /** @description Clocking with no connection: off, approve or allow */
+            offline: string;
+            /** @description The business has a kiosk that takes PINs */
+            has_kiosk: boolean;
+            has_pin: boolean;
+            pin_digits: number;
+            supervisor_clocking: boolean;
+        };
+        AttendanceMyPinRequest: {
+            pin: string;
+        };
+        AttendanceNewPinsRequest: {
+            /** @description Who gets a new PIN; an old one stops working */
+            employee_ids: string[];
         };
         AttendanceOfficeNetwork: {
             /** Format: uuid */
@@ -15631,6 +16159,41 @@ export interface components {
             /** Format: uuid */
             branch?: string | null;
         };
+        AttendanceOfflineItemRequest: {
+            ref: string;
+            action: components["schemas"]["Action5f8Enum"];
+            /**
+             * Format: date-time
+             * @description By the phone's clock
+             */
+            at: string;
+            spot?: components["schemas"]["AttendanceSpotRequest"] | null;
+        };
+        AttendanceOfflineRequest: {
+            /**
+             * Format: uuid
+             * @description Whose they are: on a shared phone, someone else's are never recorded as yours
+             */
+            employee_id: string;
+            /**
+             * Format: date-time
+             * @description The phone's clock as it sends them, to put its times right
+             */
+            device_now: string;
+            items: components["schemas"]["AttendanceOfflineItemRequest"][];
+        };
+        AttendanceOfflineResult: {
+            ref: string;
+            status: components["schemas"]["AttendanceOfflineResultStatusEnum"];
+            message: string;
+        };
+        /**
+         * @description * `recorded` - recorded
+         *     * `waiting` - waiting
+         *     * `refused` - refused
+         * @enum {string}
+         */
+        AttendanceOfflineResultStatusEnum: "recorded" | "waiting" | "refused";
         AttendanceOverride: {
             /** Format: uuid */
             readonly id: string;
@@ -15682,6 +16245,20 @@ export interface components {
             break_rule?: boolean | null;
             /** @description Their clock, e.g. America/New_York: hours, today and alerts follow it. Blank: the level above */
             timezone?: string;
+        };
+        AttendancePass: {
+            /** Format: uuid */
+            employee_id: string;
+            name: string;
+            staff_number: string;
+            department: string;
+            has_login: boolean;
+            has_pin: boolean;
+            has_card: boolean;
+            /** @description Locked for a while after wrong PINs; a new PIN unlocks them */
+            waiting: boolean;
+            /** @description A PIN just made for them, shown once; blank otherwise */
+            pin: string;
         };
         AttendancePersonDay: {
             /** Format: date */
@@ -15797,6 +16374,24 @@ export interface components {
              *     * `refuse` - Refuse it
              */
             elsewhere?: components["schemas"]["ElsewhereEnum"];
+            /** @description Supervisors and department heads can clock their people in and out */
+            supervisor_clocking?: boolean;
+            /**
+             * @description Clocking on a phone with no connection, sent once it's back
+             *
+             *     * `off` - Not allowed
+             *     * `approve` - Allowed, once the supervisor approves
+             *     * `allow` - Allowed, marked Offline
+             */
+            offline?: components["schemas"]["OfflineEnum"];
+            /** @description An offline clock-in older than this isn't taken: they ask for a fix instead */
+            offline_hours?: number;
+            /** @description Kiosk PINs: how many digits (4 to 6) */
+            pin_digits?: number;
+            /** @description Wrong PINs in a row before that person has to wait */
+            pin_tries?: number;
+            /** @description How long they wait */
+            pin_wait_minutes?: number;
             /** @description People may set their own time zone (from their device) for their hours */
             own_timezone?: boolean;
             /** @description A forgotten clock-out closes this long after the end time and the person's last activity (0: never) */
@@ -15886,6 +16481,43 @@ export interface components {
             break_minutes?: number | null;
             /** @default true */
             is_active: boolean;
+        };
+        AttendanceSite: {
+            /** Format: uuid */
+            readonly id: string;
+            label: string;
+            /** Format: uuid */
+            branch?: string | null;
+            readonly branch_name: string;
+            /** Format: decimal */
+            latitude: string;
+            /** Format: decimal */
+            longitude: string;
+            /** @description Within this many metres counts as at the place */
+            radius_m?: number;
+        };
+        AttendanceSiteRequest: {
+            label: string;
+            /** Format: uuid */
+            branch?: string | null;
+            /** Format: decimal */
+            latitude: string;
+            /** Format: decimal */
+            longitude: string;
+            /** @description Within this many metres counts as at the place */
+            radius_m?: number;
+        };
+        AttendanceSpotRequest: {
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+            /**
+             * Format: double
+             * @description The phone's own margin of error, in metres
+             * @default 0
+             */
+            accuracy: number;
         };
         AttendanceTimesheet: {
             /** Format: uuid */
@@ -16875,7 +17507,7 @@ export interface components {
             provider?: components["schemas"]["ProviderEnum"];
             /** @description Pesapal: the consumer key */
             public_key?: string;
-            /** @description Paystack: the secret key (sk_test_... or sk_live_...). Pesapal: the consumer secret */
+            /** @description Paystack: the secret key (sk_test_... or sk_live_...). */
             secret_key?: string;
             /** @description Pesapal: use its test system. Paystack's keys say which they are */
             test_mode?: boolean;
@@ -17227,13 +17859,6 @@ export interface components {
              */
             share: string;
         };
-        /**
-         * @description * `low` - low
-         *     * `normal` - normal
-         *     * `high` - high
-         * @enum {string}
-         */
-        ChainStepPriorityEnum: "low" | "normal" | "high";
         ChainStepRequest: {
             title: string;
             /** @default  */
@@ -17245,7 +17870,7 @@ export interface components {
             /** Format: date */
             opens_on?: string | null;
             /** @default normal */
-            priority: components["schemas"]["ChainStepPriorityEnum"];
+            priority: components["schemas"]["PriorityFd2Enum"];
             /** @description Positions of earlier steps it waits for */
             after?: number[];
             checklist?: string[];
@@ -17699,6 +18324,13 @@ export interface components {
             /** Format: decimal */
             margin_percent: string | null;
         };
+        /**
+         * @description * `services` - services
+         *     * `project` - project
+         *     * `parent` - parent
+         * @enum {string}
+         */
+        CostsFromEnum: "services" | "project" | "parent";
         CountLine: {
             /** Format: uuid */
             readonly id: string;
@@ -18581,6 +19213,15 @@ export interface components {
          * @enum {string}
          */
         DocumentStatusEnum: "draft" | "signing" | "final" | "cancelled";
+        /**
+         * @description * `starter` - Whoever starts the list
+         *     * `person` - The employee it's for
+         *     * `manager` - That employee's manager
+         *     * `member` - A person
+         *     * `department` - A department
+         * @enum {string}
+         */
+        DoerEnum: "starter" | "person" | "manager" | "member" | "department";
         Draft: {
             to: string;
             cc: string;
@@ -20178,6 +20819,22 @@ export interface components {
             kra_pin: string;
             currency: string;
         };
+        GroupCounts: {
+            total: number;
+            /** @description Done, or done and waiting for a check */
+            done: number;
+            in_progress: number;
+            /** @description To do, including department tasks nobody has taken */
+            not_started: number;
+            /** @description Done after their time, or still open past it */
+            late: number;
+            overdue: number;
+            done_late: number;
+            on_time_percent: number | null;
+            /** @description The group, or none for tasks in no group */
+            id: string;
+            name: string;
+        };
         GroupInvoicesRequest: {
             add?: string[];
             remove?: string[];
@@ -20204,6 +20861,14 @@ export interface components {
             subject: string;
             /** @default  */
             message: string;
+        };
+        GroupTasksRequest: {
+            add?: string[];
+            remove?: string[];
+        };
+        GroupTasksResult: {
+            added: number;
+            removed: number;
         };
         HistoryMonth: {
             /** Format: date */
@@ -20916,6 +21581,47 @@ export interface components {
          * @enum {string}
          */
         KindF74Enum: "contract" | "agreement" | "sla" | "other";
+        KioskClockRequest: {
+            ticket: string;
+            action: components["schemas"]["Action5f8Enum"];
+        };
+        KioskDone: {
+            name: string;
+            action: string;
+            /** Format: date-time */
+            at: string;
+            /** @description The same card tapped again within a minute: nothing new was recorded */
+            repeat: boolean;
+        };
+        KioskOpen: {
+            business: string;
+            logo_url: string;
+            label: string;
+            timezone: string;
+            /** Format: date-time */
+            now: string;
+            pin_digits: number;
+            allow_pin: boolean;
+            allow_card: boolean;
+            card_quick: boolean;
+        };
+        KioskPerson: {
+            name: string;
+            state: string;
+            minutes: number;
+            /** Format: date-time */
+            first_in: string | null;
+            actions: string[];
+            ticket: string;
+        };
+        KioskTapRequest: {
+            card: string;
+        };
+        KioskWhoRequest: {
+            number?: string;
+            pin?: string;
+            card?: string;
+        };
         Layout: {
             cards: components["schemas"]["CardsEnum"][];
             readonly available: components["schemas"]["Card"][];
@@ -22199,6 +22905,13 @@ export interface components {
         };
         /** @enum {unknown} */
         NullEnum: null;
+        /**
+         * @description * `off` - Not allowed
+         *     * `approve` - Allowed, once the supervisor approves
+         *     * `allow` - Allowed, marked Offline
+         * @enum {string}
+         */
+        OfflineEnum: "off" | "approve" | "allow";
         OnlineOrder: {
             /** Format: uuid */
             readonly id: string;
@@ -24665,6 +25378,18 @@ export interface components {
             /** Format: date */
             end_date?: string;
         };
+        PatchedAttendanceKioskRequest: {
+            label?: string;
+            /** Format: uuid */
+            branch?: string | null;
+            /** @description Staff number and PIN */
+            allow_pin?: boolean;
+            /** @description A card reader plugged into the tablet */
+            allow_card?: boolean;
+            /** @description A card tap clocks in or out by itself, with no button to press */
+            card_quick?: boolean;
+            is_active?: boolean;
+        };
         PatchedAttendanceSettingsRequest: {
             /** @description Attendance is switched on (part of the People add-on) */
             enabled?: boolean;
@@ -24709,6 +25434,24 @@ export interface components {
              *     * `refuse` - Refuse it
              */
             elsewhere?: components["schemas"]["ElsewhereEnum"];
+            /** @description Supervisors and department heads can clock their people in and out */
+            supervisor_clocking?: boolean;
+            /**
+             * @description Clocking on a phone with no connection, sent once it's back
+             *
+             *     * `off` - Not allowed
+             *     * `approve` - Allowed, once the supervisor approves
+             *     * `allow` - Allowed, marked Offline
+             */
+            offline?: components["schemas"]["OfflineEnum"];
+            /** @description An offline clock-in older than this isn't taken: they ask for a fix instead */
+            offline_hours?: number;
+            /** @description Kiosk PINs: how many digits (4 to 6) */
+            pin_digits?: number;
+            /** @description Wrong PINs in a row before that person has to wait */
+            pin_tries?: number;
+            /** @description How long they wait */
+            pin_wait_minutes?: number;
             /** @description People may set their own time zone (from their device) for their hours */
             own_timezone?: boolean;
             /** @description A forgotten clock-out closes this long after the end time and the person's last activity (0: never) */
@@ -24768,6 +25511,17 @@ export interface components {
             break_minutes?: number | null;
             /** @default true */
             is_active: boolean;
+        };
+        PatchedAttendanceSiteRequest: {
+            label?: string;
+            /** Format: uuid */
+            branch?: string | null;
+            /** Format: decimal */
+            latitude?: string;
+            /** Format: decimal */
+            longitude?: string;
+            /** @description Within this many metres counts as at the place */
+            radius_m?: number;
         };
         PatchedBankAccountRequest: {
             name?: string;
@@ -25653,6 +26407,16 @@ export interface components {
         PatchedPortfolioGroupInRequest: {
             name?: string;
             notes?: string;
+            /**
+             * Format: uuid
+             * @description The group it sits inside; null for none
+             */
+            parent_id?: string | null;
+            /**
+             * Format: uuid
+             * @description The project whose costs in the books are this group's real costs
+             */
+            project_id?: string | null;
         };
         PatchedPortfolioInRequest: {
             /** Format: uuid */
@@ -25844,6 +26608,10 @@ export interface components {
             customer_id?: string | null;
             /** Format: uuid */
             manager_id?: string | null;
+            /** Format: uuid */
+            department_id?: string | null;
+            /** Format: uuid */
+            cost_center_id?: string | null;
             status?: components["schemas"]["ProjectStatusEnum"];
             /** Format: date */
             start_date?: string | null;
@@ -26136,6 +26904,7 @@ export interface components {
             bible?: components["schemas"]["ScoringBibleRequest"];
             /** Format: uuid */
             payee_id?: string | null;
+            /** @description The person paid: on their own, or at the supplier */
             payee_name?: string;
             /**
              * Format: decimal
@@ -26152,6 +26921,9 @@ export interface components {
             /** @description An instalment waits for the cue's ISRC */
             payout_needs_isrc?: boolean;
             registries?: string[];
+            writers?: components["schemas"]["RightsRequest"][];
+            publishers?: components["schemas"]["RightsRequest"][];
+            cue_sheet?: components["schemas"]["SheetLineRequest"][];
             /** @description Suggests the next ISRC, e.g. XX-ABC-26- */
             isrc_prefix?: string;
             notes?: string;
@@ -26170,6 +26942,11 @@ export interface components {
             /** @description HH:MM:SS:FF */
             smpte_in?: string;
             smpte_out?: string;
+            /** @description Bar, or bar.beat: 5 or 5.3 */
+            bar_in?: string;
+            /** @description The bar and beat it ends on: 1 to 9 is 8 bars */
+            bar_out?: string;
+            time_signature?: string;
             /** @description e.g. 92 BPM, or a tempo map */
             tempo?: string;
             key_signature?: string;
@@ -26184,6 +26961,7 @@ export interface components {
             isrc?: string;
             status?: components["schemas"]["StatusEe6Enum"];
             notes?: string;
+            /** @description One approach for the cue; a spot in it can have its own */
             approach?: components["schemas"]["Approach949Enum"][];
             /** @description Whose scene it is, and how the feeling changes */
             perspective?: string;
@@ -26193,6 +26971,12 @@ export interface components {
             mix_note?: string;
             /** @description The approved length, when it differs from IN to OUT */
             approved_seconds?: number | null;
+            /** @description How the film uses it, for the cue sheet; blank: Background */
+            usage?: string;
+            /** @description Has vocals; else instrumental */
+            vocal?: boolean;
+            writers?: components["schemas"]["RightsRequest"][];
+            publishers?: components["schemas"]["RightsRequest"][];
             /** @description The collecting society's number for the work */
             work_number?: string;
             registered?: {
@@ -26476,7 +27260,25 @@ export interface components {
             text?: string;
             done?: boolean;
         };
+        PatchedTaskGroupRequest: {
+            name?: string;
+            description?: string;
+            /** @description Off: finished with. Its tasks keep it, but it isn't offered for new ones */
+            is_active?: boolean;
+        };
+        PatchedTaskTemplateRequest: {
+            name?: string;
+            description?: string;
+            /** @description What the date means, e.g. First day of work, Last day of the month */
+            date_label?: string;
+            /** @description Whoever starts it checks each task when it's done */
+            needs_check?: boolean;
+            is_active?: boolean;
+            group_ids?: string[];
+            steps?: components["schemas"]["TemplateStepRequest"][];
+        };
         PatchedTaskUpdateRequest: {
+            group_ids?: string[];
             title?: string;
             details?: string;
             priority?: components["schemas"]["PriorityA08Enum"];
@@ -27468,6 +28270,22 @@ export interface components {
             is_active?: boolean;
             sort?: number;
         };
+        PlanRow: {
+            position: number;
+            title: string;
+            who_name: string;
+            /** @description No login yet: the task waits until they join */
+            no_login: boolean;
+            /** Format: date */
+            due_date: string | null;
+            /** @description Its day has passed, so it's due today */
+            due_moved: boolean;
+            /** Format: date */
+            opens_on: string | null;
+            after: number[];
+            skip: boolean;
+            problem: string;
+        };
         PlanUsage: {
             documents_this_month: number;
             /** @description Team members using a seat (accountants and self-service staff are free) */
@@ -27855,13 +28673,52 @@ export interface components {
         PortfolioGroupInRequest: {
             name?: string;
             notes?: string;
+            /**
+             * Format: uuid
+             * @description The group it sits inside; null for none
+             */
+            parent_id?: string | null;
+            /**
+             * Format: uuid
+             * @description The project whose costs in the books are this group's real costs
+             */
+            project_id?: string | null;
         };
         PortfolioGroupOut: {
             /** Format: uuid */
             id: string;
             name: string;
             notes: string;
+            /** Format: uuid */
+            parent_id: string | null;
+            /** @description Its name after the groups it is inside: Members app / Support */
+            path: string;
+            /** @description 0 for a group inside no other */
+            depth: number;
+            /** Format: uuid */
+            project_id: string | null;
+            project_name: string;
+            /**
+             * @description project: the books. parent: a group above is linked to a project, so this group's share is only what its services say
+             *
+             *     * `services` - services
+             *     * `project` - project
+             *     * `parent` - parent
+             */
+            costs_from: components["schemas"]["CostsFromEnum"];
+            /**
+             * Format: decimal
+             * @description What the services themselves say they cost
+             */
+            monthly_cost_services: string;
+            /**
+             * Format: date
+             * @description Its own project: the first month counted in the average
+             */
+            costs_since: string | null;
+            /** @description In it and in the groups inside it */
             services: number;
+            own_services: number;
             /** Format: decimal */
             monthly_revenue: string;
             /** Format: decimal */
@@ -28483,6 +29340,13 @@ export interface components {
          * @enum {string}
          */
         PriorityA08Enum: "low" | "normal" | "high";
+        /**
+         * @description * `low` - low
+         *     * `normal` - normal
+         *     * `high` - high
+         * @enum {string}
+         */
+        PriorityFd2Enum: "low" | "normal" | "high";
         /** @description For a ModelSerializer with a `code` field: a blank code gets the next one from the `code_key` sequence. */
         Product: {
             /** Format: uuid */
@@ -28796,6 +29660,12 @@ export interface components {
             /** Format: uuid */
             manager_id?: string | null;
             readonly manager_name: string;
+            /** Format: uuid */
+            department_id?: string | null;
+            readonly department_name: string;
+            /** Format: uuid */
+            cost_center_id?: string | null;
+            readonly cost_center_name: string;
             status?: components["schemas"]["ProjectStatusEnum"];
             /** Format: date */
             start_date?: string | null;
@@ -28843,6 +29713,10 @@ export interface components {
             customer_id?: string | null;
             /** Format: uuid */
             manager_id?: string | null;
+            /** Format: uuid */
+            department_id?: string | null;
+            /** Format: uuid */
+            cost_center_id?: string | null;
             status?: components["schemas"]["ProjectStatusEnum"];
             /** Format: date */
             start_date?: string | null;
@@ -29429,6 +30303,15 @@ export interface components {
             /** @default 1 */
             periods: number;
             coupon?: string;
+        };
+        ReadyMade: {
+            key: string;
+            readonly name: string;
+            readonly description: string;
+            readonly steps: number;
+        };
+        ReadyMadeRequest: {
+            key: string;
         };
         /**
          * @description * `opening` - Opening stock
@@ -30698,6 +31581,42 @@ export interface components {
          * @enum {string}
          */
         RfqStatusEnum: "draft" | "open" | "closed" | "awarded" | "cancelled";
+        /** @description A writer or publisher of the music and their share of it. */
+        Rights: {
+            name: string;
+            /** @default  */
+            role: string;
+            /**
+             * @description Their IPI/CAE number
+             * @default
+             */
+            ipi: string;
+            /**
+             * @description The collecting society they belong to
+             * @default
+             */
+            society: string;
+            /** Format: decimal */
+            share: string;
+        };
+        /** @description A writer or publisher of the music and their share of it. */
+        RightsRequest: {
+            name: string;
+            /** @default  */
+            role: string;
+            /**
+             * @description Their IPI/CAE number
+             * @default
+             */
+            ipi: string;
+            /**
+             * @description The collecting society they belong to
+             * @default
+             */
+            society: string;
+            /** Format: decimal */
+            share: string;
+        };
         Role: {
             /** Format: uuid */
             readonly id: string;
@@ -30759,6 +31678,26 @@ export interface components {
              * @default false
              */
             overwrite: boolean;
+        };
+        Run: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly name: string;
+            /** Format: uuid */
+            readonly template_id: string | null;
+            readonly template_name: string;
+            /** Format: uuid */
+            readonly employee_id: string | null;
+            readonly employee_name: string;
+            /** Format: date */
+            readonly start_date: string;
+            readonly started_by: string;
+            readonly total: number;
+            readonly done: number;
+            /** @description Open and past their date */
+            readonly late: number;
+            /** Format: date-time */
+            readonly created_at: string;
         };
         RunRequestRequest: {
             /**
@@ -31035,6 +31974,7 @@ export interface components {
             bible?: components["schemas"]["ScoringBible"];
             /** Format: uuid */
             payee_id?: string | null;
+            /** @description The person paid: on their own, or at the supplier */
             payee_name?: string;
             readonly payee_label: string;
             /**
@@ -31052,6 +31992,9 @@ export interface components {
             /** @description An instalment waits for the cue's ISRC */
             payout_needs_isrc?: boolean;
             registries?: string[];
+            writers?: components["schemas"]["Rights"][];
+            publishers?: components["schemas"]["Rights"][];
+            cue_sheet?: components["schemas"]["SheetLine"][];
             /** @description Suggests the next ISRC, e.g. XX-ABC-26- */
             isrc_prefix?: string;
             notes?: string;
@@ -31125,6 +32068,7 @@ export interface components {
             bible?: components["schemas"]["ScoringBible"];
             /** Format: uuid */
             payee_id?: string | null;
+            /** @description The person paid: on their own, or at the supplier */
             payee_name?: string;
             readonly payee_label: string;
             /**
@@ -31142,6 +32086,9 @@ export interface components {
             /** @description An instalment waits for the cue's ISRC */
             payout_needs_isrc?: boolean;
             registries?: string[];
+            writers?: components["schemas"]["Rights"][];
+            publishers?: components["schemas"]["Rights"][];
+            cue_sheet?: components["schemas"]["SheetLine"][];
             /** @description Suggests the next ISRC, e.g. XX-ABC-26- */
             isrc_prefix?: string;
             notes?: string;
@@ -31215,6 +32162,7 @@ export interface components {
             bible?: components["schemas"]["ScoringBibleRequest"];
             /** Format: uuid */
             payee_id?: string | null;
+            /** @description The person paid: on their own, or at the supplier */
             payee_name?: string;
             /**
              * Format: decimal
@@ -31231,6 +32179,9 @@ export interface components {
             /** @description An instalment waits for the cue's ISRC */
             payout_needs_isrc?: boolean;
             registries?: string[];
+            writers?: components["schemas"]["RightsRequest"][];
+            publishers?: components["schemas"]["RightsRequest"][];
+            cue_sheet?: components["schemas"]["SheetLineRequest"][];
             /** @description Suggests the next ISRC, e.g. XX-ABC-26- */
             isrc_prefix?: string;
             notes?: string;
@@ -31399,6 +32350,13 @@ export interface components {
             /** @description HH:MM:SS:FF */
             smpte_in?: string;
             smpte_out?: string;
+            /** @description Bar, or bar.beat: 5 or 5.3 */
+            bar_in?: string;
+            /** @description The bar and beat it ends on: 1 to 9 is 8 bars */
+            bar_out?: string;
+            time_signature?: string;
+            /** @description Its length in music, e.g. 8 bars */
+            readonly bars: string;
             readonly duration_seconds: number;
             /** @description M:SS */
             readonly duration: string;
@@ -31423,6 +32381,7 @@ export interface components {
             isrc?: string;
             status?: components["schemas"]["StatusEe6Enum"];
             notes?: string;
+            /** @description One approach for the cue; a spot in it can have its own */
             approach?: components["schemas"]["Approach949Enum"][];
             /** @description Whose scene it is, and how the feeling changes */
             perspective?: string;
@@ -31432,6 +32391,12 @@ export interface components {
             mix_note?: string;
             /** @description The approved length, when it differs from IN to OUT */
             approved_seconds?: number | null;
+            /** @description How the film uses it, for the cue sheet; blank: Background */
+            usage?: string;
+            /** @description Has vocals; else instrumental */
+            vocal?: boolean;
+            writers?: components["schemas"]["Rights"][];
+            publishers?: components["schemas"]["Rights"][];
             /** @description The collecting society's number for the work */
             work_number?: string;
             registered?: {
@@ -31454,6 +32419,13 @@ export interface components {
             /** @description HH:MM:SS:FF */
             smpte_in?: string;
             smpte_out?: string;
+            /** @description Bar, or bar.beat: 5 or 5.3 */
+            bar_in?: string;
+            /** @description The bar and beat it ends on: 1 to 9 is 8 bars */
+            bar_out?: string;
+            time_signature?: string;
+            /** @description Its length in music, e.g. 8 bars */
+            readonly bars: string;
             readonly duration_seconds: number;
             /** @description M:SS */
             readonly duration: string;
@@ -31478,6 +32450,7 @@ export interface components {
             isrc?: string;
             status?: components["schemas"]["StatusEe6Enum"];
             notes?: string;
+            /** @description One approach for the cue; a spot in it can have its own */
             approach?: components["schemas"]["Approach949Enum"][];
             /** @description Whose scene it is, and how the feeling changes */
             perspective?: string;
@@ -31487,6 +32460,12 @@ export interface components {
             mix_note?: string;
             /** @description The approved length, when it differs from IN to OUT */
             approved_seconds?: number | null;
+            /** @description How the film uses it, for the cue sheet; blank: Background */
+            usage?: string;
+            /** @description Has vocals; else instrumental */
+            vocal?: boolean;
+            writers?: components["schemas"]["Rights"][];
+            publishers?: components["schemas"]["Rights"][];
             /** @description The collecting society's number for the work */
             work_number?: string;
             registered?: {
@@ -31507,6 +32486,11 @@ export interface components {
             /** @description HH:MM:SS:FF */
             smpte_in?: string;
             smpte_out?: string;
+            /** @description Bar, or bar.beat: 5 or 5.3 */
+            bar_in?: string;
+            /** @description The bar and beat it ends on: 1 to 9 is 8 bars */
+            bar_out?: string;
+            time_signature?: string;
             /** @description e.g. 92 BPM, or a tempo map */
             tempo?: string;
             key_signature?: string;
@@ -31521,6 +32505,7 @@ export interface components {
             isrc?: string;
             status?: components["schemas"]["StatusEe6Enum"];
             notes?: string;
+            /** @description One approach for the cue; a spot in it can have its own */
             approach?: components["schemas"]["Approach949Enum"][];
             /** @description Whose scene it is, and how the feeling changes */
             perspective?: string;
@@ -31530,11 +32515,52 @@ export interface components {
             mix_note?: string;
             /** @description The approved length, when it differs from IN to OUT */
             approved_seconds?: number | null;
+            /** @description How the film uses it, for the cue sheet; blank: Background */
+            usage?: string;
+            /** @description Has vocals; else instrumental */
+            vocal?: boolean;
+            writers?: components["schemas"]["RightsRequest"][];
+            publishers?: components["schemas"]["RightsRequest"][];
             /** @description The collecting society's number for the work */
             work_number?: string;
             registered?: {
                 [key: string]: string;
             };
+        };
+        ScoringCueSheet: {
+            title: string;
+            code: string;
+            header: components["schemas"]["SheetLine"][];
+            rows: components["schemas"]["ScoringCueSheetRow"][];
+            /** @description All the music */
+            seconds: number;
+            /** @description To choose from: the usual ones and any this business has used */
+            usages: string[];
+            /** @description Cues with something missing */
+            incomplete: number;
+        };
+        ScoringCueSheetRow: {
+            /** Format: uuid */
+            cue: string;
+            number: number;
+            code: string;
+            title: string;
+            smpte_in: string;
+            smpte_out: string;
+            bar_in: string;
+            bar_out: string;
+            seconds: number;
+            usage: string;
+            vocal: boolean;
+            writers: components["schemas"]["Rights"][];
+            publishers: components["schemas"]["Rights"][];
+            /** @description It has writers or publishers of its own, not the project's */
+            own_rights: boolean;
+            isrc: string;
+            work_number: string;
+            /** @description What a collecting society would send back */
+            missing: string[];
+            can_edit: boolean;
         };
         ScoringCueStageCount: {
             number: number;
@@ -32551,6 +33577,14 @@ export interface components {
             tax_rate_name: string | null;
             total_amount: string | null;
         };
+        SheetLine: {
+            label: string;
+            value: string;
+        };
+        SheetLineRequest: {
+            label: string;
+            value: string;
+        };
         Shop: {
             name: string;
             intro: string;
@@ -32875,6 +33909,26 @@ export interface components {
          * @enum {string}
          */
         StandInStatusEnum: "requested" | "approved" | "declined" | "ended" | "cancelled";
+        StartRequest: {
+            /** Format: date */
+            start_date: string;
+            /**
+             * Format: uuid
+             * @description The employee it's for
+             */
+            employee_id?: string | null;
+            /**
+             * @description Added to the titles, e.g. December 2026. Blank: the employee's name
+             * @default
+             */
+            label: string;
+            /** @description Positions (from 0) of steps to leave out this time */
+            skip?: number[];
+            /** Format: uuid */
+            project_id?: string | null;
+            /** Format: uuid */
+            customer_id?: string | null;
+        };
         /**
          * @description * `in` - in
          *     * `on_break` - on_break
@@ -33787,6 +34841,13 @@ export interface components {
             readonly hold_hours: number;
             readonly can_resume: boolean;
             readonly deadline_requests: components["schemas"]["TaskDeadlineRequest"][];
+            readonly groups: components["schemas"]["TaskGroupRef"][];
+            /**
+             * Format: uuid
+             * @description The started template it came from
+             */
+            readonly run_id: string | null;
+            readonly run_name: string | null;
         };
         /**
          * @description * `take` - take
@@ -33845,6 +34906,7 @@ export interface components {
             department_ids?: string[];
             /** @default true */
             needs_check: boolean;
+            group_ids?: string[];
         };
         TaskChecklistItem: {
             readonly id: number;
@@ -33914,6 +34976,7 @@ export interface components {
             customer_id?: string | null;
             /** @description Steps to tick off */
             checklist?: string[];
+            group_ids?: string[];
             /**
              * @description The person doing it must upload a file (signed copy, receipt, photo) before it's done
              * @default false
@@ -33950,6 +35013,35 @@ export interface components {
          * @enum {string}
          */
         TaskEventKindEnum: "taken" | "handed_back" | "assigned";
+        TaskGroup: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            description?: string;
+            /** @description Off: finished with. Its tasks keep it, but it isn't offered for new ones */
+            is_active?: boolean;
+            /** @description Of the tasks you can see: not finished yet */
+            readonly open: number;
+            /** @description Not finished and past their date */
+            readonly late: number;
+            readonly done: number;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        TaskGroupRef: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+        };
+        TaskGroupRefRequest: {
+            name: string;
+        };
+        TaskGroupRequest: {
+            name: string;
+            description?: string;
+            /** @description Off: finished with. Its tasks keep it, but it isn't offered for new ones */
+            is_active?: boolean;
+        };
         TaskHold: {
             id: number;
             waiting_on: string;
@@ -33998,6 +35090,8 @@ export interface components {
             people: components["schemas"]["TaskHolder"][];
         };
         TaskInsights: {
+            /** @description By the business's own task groups; empty when it has none. A task in two counts in both */
+            groups: components["schemas"]["GroupCounts"][];
             scope: string;
             scopes: string[];
             summary: components["schemas"]["TaskCounts"];
@@ -34019,6 +35113,36 @@ export interface components {
          * @enum {string}
          */
         TaskStatusEnum: "todo" | "in_progress" | "to_check" | "done" | "cancelled";
+        TaskTemplate: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            description?: string;
+            /** @description What the date means, e.g. First day of work, Last day of the month */
+            date_label?: string;
+            /** @description Whoever starts it checks each task when it's done */
+            needs_check?: boolean;
+            is_active?: boolean;
+            readonly groups: components["schemas"]["TaskGroupRef"][];
+            steps: components["schemas"]["TemplateStep"][];
+            /** @description Some steps are done by the employee it's for, or their manager: starting asks who */
+            readonly needs_employee: boolean;
+            /** @default 0 */
+            readonly times_used: number;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        TaskTemplateRequest: {
+            name: string;
+            description?: string;
+            /** @description What the date means, e.g. First day of work, Last day of the month */
+            date_label?: string;
+            /** @description Whoever starts it checks each task when it's done */
+            needs_check?: boolean;
+            is_active?: boolean;
+            group_ids?: string[];
+            steps: components["schemas"]["TemplateStepRequest"][];
+        };
         TaxRate: {
             /** Format: uuid */
             readonly id: string;
@@ -34143,6 +35267,51 @@ export interface components {
             department_ids?: string[];
             signatory_ids?: string[];
             is_active?: boolean;
+        };
+        TemplateStep: {
+            title: string;
+            details?: string;
+            /** @default starter */
+            doer: components["schemas"]["DoerEnum"];
+            readonly doer_label: string;
+            /** Format: uuid */
+            member_id?: string | null;
+            readonly member_name: string;
+            /** Format: uuid */
+            department_id?: string | null;
+            readonly department_name: string;
+            /** @description Due this many days after the date (minus: before it). Blank: no deadline */
+            due_after?: number | null;
+            /** @description Locked until this many days after the date (minus: before it). Blank: open at once */
+            opens_after?: number | null;
+            /** Format: time */
+            due_time?: string | null;
+            /** @default normal */
+            priority: components["schemas"]["PriorityFd2Enum"];
+            needs_file?: boolean;
+            after?: number[];
+            checklist?: string[];
+        };
+        TemplateStepRequest: {
+            title: string;
+            details?: string;
+            /** @default starter */
+            doer: components["schemas"]["DoerEnum"];
+            /** Format: uuid */
+            member_id?: string | null;
+            /** Format: uuid */
+            department_id?: string | null;
+            /** @description Due this many days after the date (minus: before it). Blank: no deadline */
+            due_after?: number | null;
+            /** @description Locked until this many days after the date (minus: before it). Blank: open at once */
+            opens_after?: number | null;
+            /** Format: time */
+            due_time?: string | null;
+            /** @default normal */
+            priority: components["schemas"]["PriorityFd2Enum"];
+            needs_file?: boolean;
+            after?: number[];
+            checklist?: string[];
         };
         TickRequest: {
             journal_line_ids: string[];
@@ -35632,6 +36801,108 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AcceptedInvitation"];
+                };
+            };
+        };
+    };
+    kiosk_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KioskOpen"];
+                };
+            };
+        };
+    };
+    kiosk_clock_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KioskClockRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["KioskClockRequest"];
+                "multipart/form-data": components["schemas"]["KioskClockRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KioskDone"];
+                };
+            };
+        };
+    };
+    kiosk_tap_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KioskTapRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["KioskTapRequest"];
+                "multipart/form-data": components["schemas"]["KioskTapRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KioskDone"];
+                };
+            };
+        };
+    };
+    kiosk_who_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["KioskWhoRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["KioskWhoRequest"];
+                "multipart/form-data": components["schemas"]["KioskWhoRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KioskPerson"];
                 };
             };
         };
@@ -38948,6 +40219,130 @@ export interface operations {
             };
         };
     };
+    w_attendance_kiosks_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceKiosk"][];
+                };
+            };
+        };
+    };
+    w_attendance_kiosks_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendanceKioskRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AttendanceKioskRequest"];
+                "multipart/form-data": components["schemas"]["AttendanceKioskRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceKiosk"];
+                };
+            };
+        };
+    };
+    w_attendance_kiosks_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_attendance_kiosks_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAttendanceKioskRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAttendanceKioskRequest"];
+                "multipart/form-data": components["schemas"]["PatchedAttendanceKioskRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceKiosk"];
+                };
+            };
+        };
+    };
+    w_attendance_kiosks_link_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceKiosk"];
+                };
+            };
+        };
+    };
     w_attendance_me_retrieve: {
         parameters: {
             query?: never;
@@ -38966,6 +40361,32 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AttendanceMe"];
                 };
+            };
+        };
+    };
+    w_attendance_my_pin_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendanceMyPinRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AttendanceMyPinRequest"];
+                "multipart/form-data": components["schemas"]["AttendanceMyPinRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -39070,6 +40491,38 @@ export interface operations {
             };
         };
     };
+    w_attendance_offline_create: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendanceOfflineRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AttendanceOfflineRequest"];
+                "multipart/form-data": components["schemas"]["AttendanceOfflineRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceOfflineResult"][];
+                };
+            };
+        };
+    };
     w_attendance_overrides_list: {
         parameters: {
             query?: {
@@ -39144,6 +40597,92 @@ export interface operations {
             };
         };
     };
+    w_attendance_passes_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendancePass"][];
+                };
+            };
+        };
+    };
+    w_attendance_passes_create: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendanceNewPinsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AttendanceNewPinsRequest"];
+                "multipart/form-data": components["schemas"]["AttendanceNewPinsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendancePass"][];
+                };
+            };
+        };
+    };
+    w_attendance_passes_card_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employee_id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendanceCardRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AttendanceCardRequest"];
+                "multipart/form-data": components["schemas"]["AttendanceCardRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendancePass"];
+                };
+            };
+        };
+    };
     w_attendance_people_list: {
         parameters: {
             query?: {
@@ -39168,6 +40707,34 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AttendancePersonDay"][];
+                };
+            };
+        };
+    };
+    w_attendance_people_clock_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employee_id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendanceClockForRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AttendanceClockForRequest"];
+                "multipart/form-data": components["schemas"]["AttendanceClockForRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendancePersonDay"];
                 };
             };
         };
@@ -39539,6 +41106,108 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AttendanceShift"];
+                };
+            };
+        };
+    };
+    w_attendance_sites_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceSite"][];
+                };
+            };
+        };
+    };
+    w_attendance_sites_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendanceSiteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AttendanceSiteRequest"];
+                "multipart/form-data": components["schemas"]["AttendanceSiteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceSite"];
+                };
+            };
+        };
+    };
+    w_attendance_sites_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_attendance_sites_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAttendanceSiteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAttendanceSiteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedAttendanceSiteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceSite"];
                 };
             };
         };
@@ -53531,6 +55200,7 @@ export interface operations {
         parameters: {
             query?: {
                 customer?: string;
+                department?: string;
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
@@ -57004,6 +58674,31 @@ export interface operations {
             };
         };
     };
+    w_scoring_projects_cue_sheet_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Download it as a file instead */
+                as?: "csv" | "xlsx";
+            };
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringCueSheet"];
+                };
+            };
+        };
+    };
     w_scoring_projects_cues_list: {
         parameters: {
             query?: {
@@ -59828,6 +61523,8 @@ export interface operations {
             query?: {
                 assigned_to?: string;
                 box?: "all" | "department" | "given" | "mine" | "to_check";
+                /** @description A task group's id, or none for tasks in no group */
+                group?: string;
                 /** @description Only tasks still to do or in progress */
                 open?: boolean;
                 /** @description Which field to use when ordering the results. */
@@ -59842,6 +61539,8 @@ export interface operations {
                  *     * `high` - High
                  */
                 priority?: "high" | "low" | "normal";
+                /** @description Tasks from one started template */
+                run?: string;
                 /** @description A search term. */
                 search?: string;
                 /**
@@ -60320,6 +62019,158 @@ export interface operations {
             };
         };
     };
+    w_tasks_groups_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskGroup"][];
+                };
+            };
+        };
+    };
+    w_tasks_groups_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskGroupRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TaskGroupRequest"];
+                "multipart/form-data": components["schemas"]["TaskGroupRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskGroup"];
+                };
+            };
+        };
+    };
+    w_tasks_groups_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskGroup"];
+                };
+            };
+        };
+    };
+    w_tasks_groups_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_tasks_groups_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedTaskGroupRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedTaskGroupRequest"];
+                "multipart/form-data": components["schemas"]["PatchedTaskGroupRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskGroup"];
+                };
+            };
+        };
+    };
+    w_tasks_groups_tasks_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GroupTasksRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["GroupTasksRequest"];
+                "multipart/form-data": components["schemas"]["GroupTasksRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupTasksResult"];
+                };
+            };
+        };
+    };
     w_tasks_holds_retrieve: {
         parameters: {
             query?: {
@@ -60347,6 +62198,8 @@ export interface operations {
         parameters: {
             query?: {
                 days?: number;
+                /** @description Only this task group */
+                group?: string;
                 period?: "month" | "week" | "year";
                 scope?: "company" | "department" | "me" | "team";
             };
@@ -60492,6 +62345,293 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TaskPeople"];
+                };
+            };
+        };
+    };
+    w_tasks_templates_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskTemplate"][];
+                };
+            };
+        };
+    };
+    w_tasks_templates_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskTemplateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TaskTemplateRequest"];
+                "multipart/form-data": components["schemas"]["TaskTemplateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskTemplate"];
+                };
+            };
+        };
+    };
+    w_tasks_templates_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskTemplate"];
+                };
+            };
+        };
+    };
+    w_tasks_templates_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_tasks_templates_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedTaskTemplateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedTaskTemplateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedTaskTemplateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskTemplate"];
+                };
+            };
+        };
+    };
+    w_tasks_templates_duplicate_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskTemplate"];
+                };
+            };
+        };
+    };
+    w_tasks_templates_preview_create: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["StartRequest"];
+                "multipart/form-data": components["schemas"]["StartRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanRow"][];
+                };
+            };
+        };
+    };
+    w_tasks_templates_start_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["StartRequest"];
+                "multipart/form-data": components["schemas"]["StartRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Run"];
+                };
+            };
+        };
+    };
+    w_tasks_templates_ready_made_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadyMade"][];
+                };
+            };
+        };
+    };
+    w_tasks_templates_ready_made_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReadyMadeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReadyMadeRequest"];
+                "multipart/form-data": components["schemas"]["ReadyMadeRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskTemplate"];
+                };
+            };
+        };
+    };
+    w_tasks_templates_runs_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+                template?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Run"][];
                 };
             };
         };

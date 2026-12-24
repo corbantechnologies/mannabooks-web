@@ -6,20 +6,89 @@
 <title>No connection · MannaBooks</title>
 <style>
   body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #fafaf9; color: #1c1917; }
-  main { max-width: 360px; padding: 24px; text-align: center; }
+  main { width: 100%; max-width: 380px; padding: 24px; text-align: center; box-sizing: border-box; }
   img { width: 56px; height: 56px; }
   h1 { font-size: 20px; margin: 16px 0 8px; }
+  h2 { font-size: 16px; margin: 0 0 2px; }
   p { color: #57534e; line-height: 1.5; margin: 0 0 20px; }
-  button { background: #065f46; color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font-size: 15px; cursor: pointer; }
+  button { background: #065f46; color: #fff; border: 0; border-radius: 8px; padding: 12px 18px; font-size: 15px; cursor: pointer; }
+  button.plain { background: #fff; color: #1c1917; border: 1px solid #d6d3d1; }
+  button:disabled { opacity: .5; }
+  section { background: #fff; border: 1px solid #e7e5e4; border-radius: 12px; padding: 16px; margin: 0 0 16px; }
+  section p { font-size: 14px; margin: 0 0 12px; }
+  .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  ul { list-style: none; padding: 0; margin: 12px 0 0; font-size: 14px; color: #78350f; }
 </style>
 </head>
 <body>
 <main>
   <img src="/logo-mark.svg" alt="">
   <h1>You're offline</h1>
-  <p>MannaBooks needs a connection to show live figures and your clock. Your clock-in is safe: it was saved when you tapped it.</p>
-  <button onclick="location.reload()">Try again</button>
+  <p id="intro">MannaBooks needs a connection to show live figures. It opens by itself once you're back online.</p>
+  <div id="clocks" aria-live="polite"></div>
+  <button class="plain" onclick="location.reload()">Try again</button>
 </main>
-<script>window.addEventListener("online", () => location.reload());</script>
+<script>
+  // Clocking in with no connection. Reads and writes the same storage as src/lib/clock.ts, which sends what's waiting once online.
+  (function () {
+    var box = document.getElementById("clocks"), intro = document.getElementById("intro");
+    var NAMES = { "in": "Clock-in", out: "Clock-out", break_start: "Break start", break_end: "Break end" };
+    var AFTER = { "in": "in", out: "done", break_start: "on_break", break_end: "in" };
+    function read(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
+    function ref() { return window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2, 12); }
+    function hm(iso) { return new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); }
+    function el(tag, text, cls) { var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
+    function locate(want) {
+      return new Promise(function (done) {
+        if (!want || !navigator.geolocation) return done(null);
+        navigator.geolocation.getCurrentPosition(function (p) { done({ latitude: p.coords.latitude, longitude: p.coords.longitude, accuracy: Math.round(p.coords.accuracy) }); },
+          function () { done(null); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
+      });
+    }
+    if (location.pathname.indexOf("/kiosk/") === 0) {
+      intro.textContent = "The kiosk needs a connection. Ask your supervisor to clock you until it's back.";
+      return;
+    }
+    var profiles = read("mb-clock-offline", {});
+    function draw() {
+      box.textContent = "";
+      Object.keys(profiles).forEach(function (slug) {
+        var p = profiles[slug];
+        if (!p || p.offline === "off") return;
+        var key = "mb-clock-queue-" + slug + "-" + p.employee, rows = read(key, []);
+        var waiting = rows.filter(function (w) { return !w.problem; }), last = waiting[waiting.length - 1];
+        // what MannaBooks last said is only trusted for 16 hours: after that it's a new day
+        var state = last ? AFTER[last.action] : (Date.now() - new Date(p.seen).getTime() < 57600000 ? p.state : "out");
+        var actions = state === "in" ? [["out", "Clock out"]].concat(p.breaks ? [["break_start", "Start break"]] : [])
+          : state === "on_break" ? [["break_end", "End break"], ["out", "Clock out"]] : [["in", "Clock in"]];
+        var card = el("section"), row = el("div", "", "row");
+        card.appendChild(el("h2", p.business || "Attendance"));
+        card.appendChild(el("p", "You can still clock. It's kept on this device and sent once you're online" + (p.offline === "approve" ? ", for your supervisor to approve." : ".")));
+        actions.forEach(function (a, i) {
+          var b = el("button", a[1], i ? "plain" : "");
+          b.onclick = function () {
+            var at = new Date().toISOString();
+            row.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
+            locate(p.wants_location).then(function (spot) {
+              try { localStorage.setItem(key, JSON.stringify(read(key, []).concat([{ ref: ref(), action: a[0], at: at, spot: spot }]))); }
+              catch (e) { alert("This browser can't keep it. Ask your supervisor to clock you."); }
+              draw();
+            });
+          };
+          row.appendChild(b);
+        });
+        card.appendChild(row);
+        if (waiting.length) {
+          var ul = el("ul");
+          waiting.forEach(function (w) { ul.appendChild(el("li", NAMES[w.action] + " at " + hm(w.at) + ", waiting to be sent")); });
+          card.appendChild(ul);
+        }
+        box.appendChild(card);
+      });
+    }
+    draw();
+  })();
+  window.addEventListener("online", function () { location.reload(); });
+</script>
 </body>
 </html>

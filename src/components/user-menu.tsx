@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Building2, LogOut, ShieldCheck, UserRound, Download } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -12,9 +12,7 @@ import { AnchoredPanel } from "@/components/popover";
 import { useInstall } from "@/components/pwa";
 import { PresenceDot, presenceLabel, type Presence } from "@/components/presence";
 import { api, unwrap } from "@/lib/api/client";
-
-type ClockAction = "in" | "out" | "break_start" | "break_end";
-const CLOCK_DONE: Record<ClockAction, string> = { in: "Clocked in", out: "Clocked out", break_start: "Enjoy your break", break_end: "Welcome back" };
+import { type ClockAction, forgetMe, useClock, useSendWaiting } from "@/lib/clock";
 
 export function UserMenu() {
   const { data } = useSession();
@@ -26,7 +24,6 @@ export function UserMenu() {
   const name = me.data?.full_name || data?.user?.name || me.data?.email || data?.user?.email || "";
   // inside a workspace: your status there (the same query as the workspace layout's)
   const slug = usePathname()?.match(/^\/w\/([^/]+)/)?.[1] ?? "";
-  const qc = useQueryClient();
   const installer = useInstall();
   const ctx = useQuery({
     queryKey: ["workspace-context", slug], enabled: Boolean(slug && data),
@@ -39,16 +36,8 @@ export function UserMenu() {
   // your own dot only means something with Attendance on and your time tracked (you are always "active" yourself)
   const raw = (slug ? ctx.data?.my_status : null) as (Presence & { can_clock?: boolean }) | null | undefined;
   const status = raw && raw.state != null ? raw : null;
-  const clock = useMutation({
-    mutationFn: async (action: ClockAction) => unwrap(await api.POST("/api/v1/w/{workspace}/attendance/clock/", { params: { path: { workspace: slug } }, body: { action } })),
-    onSuccess: (_d, action) => {
-      toast.success(CLOCK_DONE[action]);
-      void qc.invalidateQueries({ queryKey: ["workspace-context", slug] });
-      void qc.invalidateQueries({ queryKey: ["attendance-me", slug] });
-      setOpen(false);
-    },
-    onError: (e) => toast.error(e.message),
-  });
+  const clock = useClock(slug, closeMenu);
+  useSendWaiting(slug, Boolean(data));
   const actions: [ClockAction, string][] = !status?.can_clock ? []
     : status.state === "in" ? [["break_start", "Start a break"], ["out", "Clock out"]]
     : status.state === "on_break" ? [["break_end", "End the break"], ["out", "Clock out"]]
@@ -74,7 +63,7 @@ export function UserMenu() {
               {actions.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {actions.map(([a, label]) => (
-                    <button key={a} type="button" disabled={clock.isPending} onClick={() => clock.mutate(a)}
+                    <button key={a} type="button" disabled={clock.isPending} onClick={() => clock.mutate(a, { onError: (e) => toast.error(e.message) })}
                       className={a === "out" ? "rounded border border-stone-300 px-2 py-1 text-xs text-stone-700 hover:bg-stone-50 disabled:opacity-50"
                         : "rounded bg-brand-700 px-2 py-1 text-xs font-medium text-white hover:bg-brand-800 disabled:opacity-50"}>{label}</button>
                   ))}
@@ -101,6 +90,7 @@ export function UserMenu() {
           )}
           <button
             onClick={async () => {
+              forgetMe();
               await fetch("/api/session/logout", { method: "POST" });
               signOut({ callbackUrl: "/signin" });
             }}

@@ -67,7 +67,8 @@ export default function CuePage() {
     ...(can("scoring.manage") ? [{ label: "Delete cue", danger: true, onClick: () => { void ask(`Delete ${c.code}, with its files and history? This can't be undone. To keep them, drop the cue instead (Change details > Status).`, { typeToConfirm: c.code, confirmLabel: "Delete the cue" }).then((ok) => ok && remove.mutate(c.code)); } }] : []),
   ];
   const facts: [string, string][] = [
-    ["IN", c.smpte_in || "—"], ["OUT", c.smpte_out || "—"], ["Length", c.duration], ["Tempo", c.tempo || "—"], ["Key", c.key_signature || "—"],
+    ["IN", c.smpte_in || "—"], ["OUT", c.smpte_out || "—"],
+    ...(c.bar_in || c.bar_out ? [["Bars", `${c.bar_in || "?"} to ${c.bar_out || "?"}${c.bars ? ` (${c.bars})` : ""}`], ["Time signature", c.time_signature || "4/4"]] as [string, string][] : []), ["Length", c.duration], ["Tempo", c.tempo || "—"], ["Key", c.key_signature || "—"],
     ["Approach", (c.approach ?? []).map((a) => APPROACH[a]?.label ?? a).join(", ") || "Not set"], ["Out-point", TRANSITIONS.find(([v]) => v === c.transition)?.[1] ?? "Not set"], ["Version", `v${String(c.revision).padStart(2, "0")}`], ["ISRC", c.isrc || "—"],
   ];
   return (

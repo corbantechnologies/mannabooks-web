@@ -11,6 +11,7 @@ This guide is the overview. The details are in six more guides:
 - [Scoring payments and the client link](/guide/scoring-payments-and-client-link): milestones that unlock work, linking invoices, the client's read-only page.
 - [Scoring spotting session](/guide/scoring-spotting-session): the score bible, the spotting log with soft and hard spots, and scene briefs.
 - [Scoring instalments and soundtrack](/guide/scoring-instalments-and-soundtrack): paying per finished minute, ISRCs and registrations, and the album.
+- [Scoring cue sheet](/guide/scoring-cue-sheet): the sheet collecting societies and broadcasters ask for.
 - [Scoring stages setup](/guide/scoring-stages-setup): changing the pipeline to the way your studio works.
 
 ## How it fits together

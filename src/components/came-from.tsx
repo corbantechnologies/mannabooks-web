@@ -56,7 +56,7 @@ export function CameFrom() {
     const main = document.querySelector("main");
     const watch = main ? new MutationObserver(() => { window.clearTimeout(pending); pending = window.setTimeout(check, 250); }) : null;
     watch?.observe(main!, { childList: true, subtree: true });
-    const list = pathname.replace(/\/[^/]+$/, "");  // the record's or form's own list, which its page already links to
+    const list = pathname.replace(/\/[^/]+(\/start)?$/, "");  // the record's or form's own list, which its page already links to
     let show: Visit | null = null;
     if (deep(pathname)) {
       for (let i = trail.length - 2; i >= 0; i--) {

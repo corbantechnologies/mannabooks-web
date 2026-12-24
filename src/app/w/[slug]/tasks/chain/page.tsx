@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
+import { GroupPicks } from "@/components/task-groups";
 import { Button, Card, Field, FormError, Input, PageHeader, Select } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { useWorkspace, wsPath } from "@/lib/workspace";
@@ -27,6 +28,7 @@ export default function TaskChainPage() {
   const [waiting, setWaiting] = useState<string[]>([]);
   const [deps, setDeps] = useState<string[]>([]);
   const [check, setCheck] = useState(true);
+  const [groups, setGroups] = useState<string[]>([]);
   const set = (i: number, patch: Partial<Step>) => setSteps((s) => s.map((x, j) => (j === i ? { ...x, ...patch } : x)));
   const filled = steps.filter((s) => s.title.trim());
   const save = useMutation({
@@ -34,7 +36,7 @@ export default function TaskChainPage() {
       const kept = steps.map((s, i) => ({ s, i })).filter(({ s }) => s.title.trim());
       const pos = new Map(kept.map(({ i }, n) => [i, n]));
       const body = {
-        assignee_ids: who, employee_ids: waiting, department_ids: deps, needs_check: check,
+        assignee_ids: who, employee_ids: waiting, department_ids: deps, needs_check: check, group_ids: groups,
         steps: kept.map(({ s, i }, n) => {
           // waits for the nearest kept step above it
           let above = i - 1;
@@ -54,7 +56,7 @@ export default function TaskChainPage() {
     <div className="w-full">
       <Link href={`/w/${slug}/tasks`} className="text-sm text-stone-500 hover:underline">&larr; Tasks</Link>
       <PageHeader title="Several tasks" guide="tasks"
-        description="Give a list of tasks in one go, such as onboarding or a job's stages. Each can open on a date, or wait for the one above it to be done (and checked)." />
+        description="Give a list of tasks in one go, such as onboarding or a job's stages. Each can open on a date, or wait for the one above it to be done (and checked). For a list you give often, make a template." />
       <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
         <Card className="space-y-2 p-4">
           {steps.map((s, i) => (
@@ -90,6 +92,7 @@ export default function TaskChainPage() {
             {(d?.waiting ?? []).map((w) => <label key={w.id} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={waiting.includes(w.id)} onChange={(e) => toggle(waiting, setWaiting, w.id, e.target.checked)} />{w.full_name}</label>)}
           </div>
           <label className="flex items-start gap-2 border-t border-stone-100 pt-3 text-sm"><input type="checkbox" className="mt-0.5" checked={check} onChange={(e) => setCheck(e.target.checked)} /> I&apos;ll check each one when it&apos;s done</label>
+          <GroupPicks value={groups} onChange={setGroups} />
           <FormError error={save.error} />
           <Button className="w-full" disabled={!filled.length} loading={save.isPending} onClick={() => save.mutate()}>Give {filled.length || ""} task{filled.length === 1 ? "" : "s"}</Button>
         </Card>

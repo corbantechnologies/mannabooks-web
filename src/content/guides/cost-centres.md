@@ -12,7 +12,7 @@ Open **Accounting > Cost centres** and choose **New cost centre**. Give it a sho
 
 ## Tagging
 
-Once you have a cost centre, invoices, quotations, bills, orders, expenses and other income get a **Cost centre** box. Pick one and MannaBooks puts it on the income and expense lines of what the document posts. Bills made from an order and credit notes made from an invoice keep the tag.
+Once you have a cost centre, invoices, quotations, bills, orders, expenses and other income get a **Cost centre** box. Pick one and MannaBooks puts it on the income and expense lines of what the document posts. If a **project** has its own cost centre, picking the project fills it in. Bills made from an order and credit notes made from an invoice keep the tag.
 
 ## Reports
 

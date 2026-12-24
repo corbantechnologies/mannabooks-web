@@ -1,6 +1,6 @@
 import { hm } from "@/lib/attendance";
 
-type Event = { kind: string; at: string; method?: string | null };
+type Event = { kind: string; at: string; method?: string | null; method_label?: string; at_office?: boolean | null; note?: string; place?: string; distance_m?: number | null; by?: string };
 type Session = { in: string; out: string | null; outAuto: boolean; breaks: { from: string; to: string | null }[] };
 
 /** A day's clock events as sessions: each clock-in to its clock-out, with the breaks taken inside it. */
@@ -47,4 +47,20 @@ export function Sessions({ events, showBreaks = true }: { events: Event[]; showB
       ))}
     </span>
   );
+}
+
+const WHAT: Record<string, string> = { in: "In", out: "Out", break_start: "Break", break_end: "Back" };
+
+/** How each time was made when it wasn't simply their own phone at the office: a kiosk, a supervisor and why, offline, or how far away. */
+export function Ways({ events }: { events: Event[] }) {
+  const lines = events.flatMap((e) => {
+    const bits: string[] = [];
+    if (e.method === "kiosk" || e.method === "card") bits.push(`${e.method === "card" ? "card" : "PIN"} at ${e.place || "a kiosk"}`);
+    if (e.method === "supervisor") bits.push(`by ${e.by || "a supervisor"}${e.note ? `: ${e.note}` : ""}`);
+    if (e.method === "offline") bits.push("offline, sent later");
+    if (e.distance_m != null && e.at_office === false) bits.push(`${e.distance_m < 1000 ? `${e.distance_m} m` : `${(e.distance_m / 1000).toFixed(1)} km`} from ${e.place}`);
+    return bits.length ? [`${WHAT[e.kind] ?? e.kind} ${hm(e.at)} ${bits.join(", ")}`] : [];
+  });
+  if (!lines.length) return null;
+  return <span className="mt-0.5 block text-xs font-normal text-stone-500">{lines.map((l) => <span key={l} className="block break-words">{l}</span>)}</span>;
 }

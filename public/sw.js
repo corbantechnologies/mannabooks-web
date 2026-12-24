@@ -1,9 +1,9 @@
 /*
  * MannaBooks service worker: makes the app installable and gives a friendly page when there's no connection.
- * Pages always come from the network first (money and clock data must be live); only the offline page and icons are cached.
+ * Pages always come from the network first (money and clock data must be live); only the offline page (which can also keep a clock-in) and icons are cached.
  * API calls (/api/...) are never touched or cached.
  */
-const CACHE = "mannabooks-shell-v2";
+const CACHE = "mannabooks-shell-v3";
 const SHELL = ["/offline.html", "/icon-192.png", "/icon-512.png", "/logo-mark.svg"];
 
 self.addEventListener("install", (event) => {

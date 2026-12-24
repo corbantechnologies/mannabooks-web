@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import clsx from "clsx";
 import { ChevronDown, ChevronRight, Copy } from "lucide-react";
@@ -10,6 +10,7 @@ import { ask } from "@/components/confirm";
 import { AppsEditor, CostLinks } from "@/components/portfolio-parts";
 import { Badge, Button, Field, FormError, Input, Modal, Select, Td, Textarea } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
+import { useProjects } from "@/lib/api/control";
 import { fmt, fmtDate } from "@/lib/format";
 import type { PortfolioDetail, PortfolioGroup, PortfolioService } from "@/lib/portfolios";
 import { useWorkspace } from "@/lib/workspace";
@@ -99,7 +100,7 @@ function MoveAndCopy({ s, d, onSaved }: { s: PortfolioService; d: PortfolioDetai
         <Field label="Move to group">
           <Select className="w-56" value={s.group_id ?? ""} disabled={move.isPending} onChange={(e) => move.mutate(e.target.value)}>
             <option value="">No group</option>
-            {d.groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+            {d.groups.map((g) => <option key={g.id} value={g.id}>{g.path}</option>)}
           </Select>
         </Field>
       )}
@@ -124,16 +125,31 @@ function DeleteService({ s, manage, onSaved }: { s: PortfolioService; manage: bo
   );
 }
 
-/** A group is a folder for some of the client's services: a name and a note. Deleting it keeps the services, with no group. */
-export function GroupForm({ portfolioId, group, onClose, onSaved, onDeleted }: {
-  portfolioId: string; group: PortfolioGroup | null; onClose: () => void; onSaved: (p: PortfolioDetail) => void; onDeleted?: () => void;
+/** Where a group's costs come from, when not simply its services. */
+export function GroupCostsNote({ g }: { g: PortfolioGroup }) {
+  if (g.costs_from === "project") return <span className="block text-xs text-stone-500">Costs from the project {g.project_name}</span>;
+  if (g.project_id) return <span className="block text-xs text-amber-700">{g.project_name} has no costs in the last 12 months: using the services&apos; own</span>;
+  return null;
+}
+
+/** A group is a folder for some of the client's services. It can sit inside another, and a project can bring its real costs. Deleting it keeps the services. */
+export function GroupForm({ portfolioId, group, inside, onClose, onSaved, onDeleted }: {
+  portfolioId: string; inside?: string; group: PortfolioGroup | null; onClose: () => void; onSaved: (p: PortfolioDetail) => void; onDeleted?: () => void;
 }) {
-  const { slug } = useWorkspace();
-  const [f, setF] = useState({ name: group?.name ?? "", notes: group?.notes ?? "" });
+  const { slug, can } = useWorkspace();
+  const [f, setF] = useState({ name: group?.name ?? "", notes: group?.notes ?? "", parent_id: group?.parent_id ?? inside ?? "", project_id: group?.project_id ?? "" });
+  const portfolio = useQuery({ queryKey: ["portfolio", slug, portfolioId], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/portfolios/{id}/", { params: { path: { workspace: slug, id: portfolioId } } })) });
+  const all = portfolio.data?.groups ?? [];
+  // not itself, nor a group inside it; and three levels at most
+  const under = (g: PortfolioGroup): boolean => g.id === group?.id || Boolean(g.parent_id && all.some((x) => x.id === g.parent_id && under(x)));
+  const parents = all.filter((g) => !under(g) && g.depth < 2);
+  const customer = portfolio.data?.customer_id;
+  const projects = (useProjects(slug).data?.results ?? []).filter((p) => p.id === f.project_id || !p.customer_id || p.customer_id === customer);
+  const body = { name: f.name, notes: f.notes, parent_id: f.parent_id || null, ...(can("projects.view") ? { project_id: f.project_id || null } : {}) };
   const save = useMutation({
     mutationFn: async () => group
-      ? unwrap(await api.PATCH("/api/v1/w/{workspace}/portfolios/groups/{id}/", { params: { path: { workspace: slug, id: group.id } }, body: f }))
-      : unwrap(await api.POST("/api/v1/w/{workspace}/portfolios/{id}/groups/", { params: { path: { workspace: slug, id: portfolioId } }, body: f })),
+      ? unwrap(await api.PATCH("/api/v1/w/{workspace}/portfolios/groups/{id}/", { params: { path: { workspace: slug, id: group.id } }, body }))
+      : unwrap(await api.POST("/api/v1/w/{workspace}/portfolios/{id}/groups/", { params: { path: { workspace: slug, id: portfolioId } }, body: body as never })),
     onSuccess: (p) => { onSaved(p); onClose(); },
   });
   const remove = useMutation({
@@ -145,10 +161,18 @@ export function GroupForm({ portfolioId, group, onClose, onSaved, onDeleted }: {
       <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         <Field label="Group"><Input required maxLength={160} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="e.g. Members app" /></Field>
         <Field label="Note (optional)"><Textarea rows={2} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} placeholder="e.g. The app, its hosting and support" /></Field>
+        {parents.length > 0 && (
+          <Field label="Inside another group"><Select value={f.parent_id} onChange={(e) => setF({ ...f, parent_id: e.target.value })}><option value="">No: on its own</option>{parents.map((g) => <option key={g.id} value={g.id}>{g.path}</option>)}</Select></Field>
+        )}
+        {can("projects.view") && (projects.length > 0 || f.project_id) && (
+          <Field label="Project (for real costs)" hint="Its costs in the books replace what the services say they cost, for this group and the groups inside it.">
+            <Select value={f.project_id} onChange={(e) => setF({ ...f, project_id: e.target.value })}><option value="">None: use the services&apos; costs</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</Select>
+          </Field>
+        )}
         <FormError error={save.error ?? remove.error} />
         <div className="flex flex-wrap justify-between gap-2">
           {group ? <Button type="button" variant="secondary" loading={remove.isPending}
-            onClick={async () => { if (await ask(`Delete the group ${group.name}? Its services stay, with no group.`, { confirmLabel: "Delete group", danger: true })) remove.mutate(); }}>Delete</Button> : <span />}
+            onClick={async () => { if (await ask(`Delete the group ${group.name}? Its services stay, ${group.parent_id ? "in the group it was in" : "with no group"}.`, { confirmLabel: "Delete group", danger: true })) remove.mutate(); }}>Delete</Button> : <span />}
           <div className="flex gap-2"><Button type="button" variant="secondary" onClick={onClose}>Cancel</Button><Button type="submit" loading={save.isPending}>{group ? "Save" : "Add the group"}</Button></div>
         </div>
       </form>

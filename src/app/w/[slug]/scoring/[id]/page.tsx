@@ -8,7 +8,7 @@ import toast from "react-hot-toast";
 
 import { ActionMenu } from "@/components/action-menu";
 import { ask } from "@/components/confirm";
-import { FilmStages, PROJECT_STATUS, ProjectTabs, WORK_STATUS, WorkCard, seconds } from "@/components/scoring";
+import { FilmStages, Point, PROJECT_STATUS, ProjectTabs, seconds, WORK_STATUS, WorkCard } from "@/components/scoring";
 import { CueForm } from "@/components/scoring-cue-form";
 import { ScoreProjectForm } from "@/components/scoring-project-form";
 import { AsPage, Badge, Button, Card, EmptyState, ErrorState, Field, Modal, PageHeader, Select, Spinner, Table, Td, Textarea } from "@/components/ui";
@@ -164,8 +164,8 @@ export default function ScoreProjectPage() {
               <tr key={c.id} className={clsx("cursor-pointer hover:bg-stone-50", c.status === "omitted" && "opacity-50")} onClick={() => router.push(`/w/${slug}/scoring/${id}/cues/${c.id}`)}>
                 <Td className="whitespace-nowrap font-medium">{c.code}</Td>
                 <Td>{c.title || "—"}</Td>
-                <Td className="whitespace-nowrap font-mono text-xs">{c.smpte_in || "—"}</Td>
-                <Td className="whitespace-nowrap font-mono text-xs">{c.smpte_out || "—"}</Td>
+                <Td className="whitespace-nowrap font-mono text-xs"><Point time={c.smpte_in} bar={c.bar_in} /></Td>
+                <Td className="whitespace-nowrap font-mono text-xs"><Point time={c.smpte_out} bar={c.bar_out} /></Td>
                 <Td className="text-right tabular-nums">{c.duration}</Td>
                 <Td>{c.status === "done" ? <Badge tone="green">Done</Badge> : c.status === "omitted" ? <Badge>Dropped</Badge> : (
                   <span className="whitespace-nowrap"><span className="text-xs text-stone-500">{c.stage}.</span> {c.stage_name}{c.work_status && c.work_status !== "open" && <span className="ml-1"><Badge tone={WORK_STATUS[c.work_status]?.tone ?? "stone"}>{WORK_STATUS[c.work_status]?.label}</Badge></span>}</span>

@@ -122,7 +122,7 @@ export function ServiceEditor({ d, service, groupId = "", back }: { d: Portfolio
             {groups.length > 0 && (
               <Field label="Group"><Select value={f.group_id} onChange={set("group_id")}>
                 <option value="">No group</option>
-                {groups.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                {groups.map((p) => <option key={p.id} value={p.id}>{p.path}</option>)}
               </Select></Field>
             )}
             <Field label="Service"><Input required value={f.name} onChange={set("name")} placeholder="e.g. Google Workspace, 12 users" /></Field>

@@ -5,6 +5,7 @@ import clsx from "clsx";
 import Link from "next/link";
 import { useState } from "react";
 
+import { useTaskGroups } from "@/components/task-groups";
 import { Card, ErrorState, Select, Spinner, Table, Td } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
@@ -33,9 +34,11 @@ export function TaskInsights({ compact = false }: { compact?: boolean }) {
   const widest: Scope = can("tasks.view") ? "company" : (context.headed_departments ?? []).length ? "department" : (context.team_size ?? 0) > 0 ? "team" : "me";
   const [scope, setScope] = useState<Scope>(widest);
   const [days, setDays] = useState("90");
+  const [group, setGroup] = useState("");
+  const groups = useTaskGroups();
   const q = useQuery({
-    queryKey: ["task-insights", slug, scope, days],
-    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/tasks/insights/", { params: { path: { workspace: slug }, query: { scope, ...(/^\d+$/.test(days) ? { days: Number(days) } : days ? { period: days as "week" | "month" | "year" } : {}) } } })),
+    queryKey: ["task-insights", slug, scope, days, group],
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/tasks/insights/", { params: { path: { workspace: slug }, query: { scope, ...(group ? { group } : {}), ...(/^\d+$/.test(days) ? { days: Number(days) } : days ? { period: days as "week" | "month" | "year" } : {}) } } })),
   });
   const d = q.data;
   const labels = can("tasks.view") ? SCOPE_LABEL_ALL : SCOPE_LABEL;
@@ -47,6 +50,9 @@ export function TaskInsights({ compact = false }: { compact?: boolean }) {
           {((d?.scopes ?? [widest, "me"]) as Scope[]).filter((v, i, a) => a.indexOf(v) === i).map((s) => <option key={s} value={s}>{labels[s]}</option>)}
         </Select></div>
         <div className="w-40"><Select aria-label="Period" value={days} onChange={(e) => setDays(e.target.value)}>{DAYS.map((x) => <option key={x.v} value={x.v}>{x.l}</option>)}</Select></div>
+        {!compact && groups.length > 0 && <div className="w-44"><Select aria-label="Task group" value={group} onChange={(e) => setGroup(e.target.value)}>
+          <option value="">Any group</option>{groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}<option value="none">In no group</option>
+        </Select></div>}
         {compact && <Link href={`/w/${slug}/tasks?view=insights`} className="text-sm text-brand-700 hover:underline">More &rarr;</Link>}
       </div>
       {q.isLoading ? <Spinner /> : q.error ? <ErrorState error={q.error} /> : d && (
@@ -63,6 +69,13 @@ export function TaskInsights({ compact = false }: { compact?: boolean }) {
                   <h3 className="text-sm font-semibold text-stone-900">Who carries the most</h3>
                   <p className="mb-3 text-xs text-stone-500">Open tasks first: a long bar of not started or in progress is someone with a lot on. Bars are to the same scale.</p>
                   <PeopleBars rows={compact ? d.people.slice(0, 6) : d.people} />
+                </Card>
+              )}
+              {!compact && d.groups.length > 0 && (
+                <Card>
+                  <Table head={["Task group", "Tasks", "Done", "In progress", "Not started", "Late", "On time"]}>
+                    {d.groups.map((r) => <CountRow key={r.name} name={r.name} c={r} />)}
+                  </Table>
                 </Card>
               )}
               {!compact && d.departments.length > 0 && (

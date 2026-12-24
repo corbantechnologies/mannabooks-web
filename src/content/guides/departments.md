@@ -59,6 +59,7 @@ The menu entry appears for someone set as a department's head, and for people wh
 Click a department, in **Organisation > Departments** or in **All departments**, to open its page. Both lists open the same page; **Edit** on it (or on the row) changes the name, head and modules.
 
 - **Head and people:** who heads it, what it runs, and everyone employed in it. A head employed in another department, such as a CEO who also leads a division, is listed as **Head** too.
+- **Projects:** the projects set to this department, if you can see projects.
 - **Documents:** every invoice, bill, expense, payroll and journal in the period with a line tagged to the department or one of its cost centres, with the part that belongs to it. Click one to open it.
 - **What it spent on:** account by account (transport, fuel, rent…) against the budget.
 - **Pay:** person by person.

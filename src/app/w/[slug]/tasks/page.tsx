@@ -2,17 +2,19 @@
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { ChevronRight, Plus, Rows3 } from "lucide-react";
+import { ChevronRight, X } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 
+import { ActionMenu } from "@/components/action-menu";
 import { ask } from "@/components/confirm";
+import { GroupTags, useTaskGroups } from "@/components/task-groups";
 import { TASK_STATUS, type Task, dueLabel, holder } from "@/components/task-form";
 import { TasksWaiting } from "@/components/task-chain";
 import { TaskInsights } from "@/components/task-insights";
-import { Badge, Button, Card, EmptyState, ErrorState, Input, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
+import { Badge, Card, EmptyState, ErrorState, Input, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { fmtDate } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
@@ -24,14 +26,19 @@ type Action = "take" | "hand_back" | "start" | "done" | "accept" | "return" | "c
 export default function TasksPage() {
   const { slug, can, context } = useWorkspace();
   const heads = (context.headed_departments ?? []).length > 0;
+  const sp = useSearchParams();
+  const run = sp.get("run");  // one started template's tasks (from Task templates)
+  const linked = sp.get("group");  // a group's tasks (from Task groups)
   const [box, setBox] = useState<Box>(() => {
-    const sp = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
-    const v = sp?.get("view") ?? (sp?.get("tab") === "waiting" ? "waiting" : null);
+    if (run || linked) return can("tasks.view") ? "all" : run ? "given" : "mine";
+    const v = sp.get("view") ?? (sp.get("tab") === "waiting" ? "waiting" : null);
     return v === "insights" || v === "to_check" || v === "waiting" ? v : "mine";
   });
-  const [show, setShow] = useState<"open" | "finished" | "all">("open");
+  const [show, setShow] = useState<"open" | "finished" | "all">(run ? "all" : "open");
   const open = show === "open";
-  const [filters, setFilters] = useState<Filters>(readFilters);
+  const [filters, setFilters] = useState<Filters>(() => (run ? NO_FILTERS : linked ? { ...NO_FILTERS, inGroup: linked } : readFilters()));
+  const groups = useTaskGroups();
+  const mayStart = can("tasks.manage") || can("tasks.assign") || (context.team_size ?? 0) > 0 || heads;
   // picking Done, or grouping by status, brings in the finished ones too
   const openOnly = open && filters.status !== "done" && filters.status !== "cancelled" && filters.group !== "status";
   const setFilter = (patch: Partial<Filters>) => setFilters((f) => { const next = { ...f, ...patch }; saveFilters(next); return next; });
@@ -43,7 +50,7 @@ export default function TasksPage() {
   const [search, setSearch] = useState(filters.q.trim());
   useEffect(() => { const id = setTimeout(() => setSearch(filters.q.trim()), 350); return () => clearTimeout(id); }, [filters.q]);
   const q = useQuery({
-    queryKey: ["tasks", slug, box, openOnly, search], enabled: box !== "insights" && box !== "waiting",
+    queryKey: ["tasks", slug, box, openOnly, search, run], enabled: box !== "insights" && box !== "waiting",
     // while a search runs, keep the list in sight; a different tab or Open/All loads afresh (with the spinner), never showing
     // the last tab's tasks, or its "No tasks", as if they were this one's
     placeholderData: (prev, prevQuery) => (prevQuery?.queryKey[2] === box && prevQuery?.queryKey[3] === openOnly ? keepPreviousData(prev) : undefined),
@@ -51,7 +58,7 @@ export default function TasksPage() {
       const results: Task[] = [];
       for (let page = 1; page <= 25; page++) {  // every page, up to 5,000 tasks
         const r = unwrap(await api.GET("/api/v1/w/{workspace}/tasks/", { params: { path: { workspace: slug },
-          query: { box, open: openOnly && !search, page_size: 200, page, ...(search ? { search } : {}) } as never } }));
+          query: { box, open: openOnly && !search, page_size: 200, page, ...(search ? { search } : {}), ...(run ? { run } : {}) } as never } }));
         results.push(...(r.results as Task[]));
         if (!r.next) break;
       }
@@ -84,10 +91,18 @@ export default function TasksPage() {
     <div className="w-full">
       <PageHeader title="Tasks" guide="tasks"
         description="Things to do by a date, and a time if it matters. For yourself, the people below you, or any colleague if your role allows. For tasks that repeat, use Work reports."
-        actions={<div className="flex flex-wrap gap-2">
-          <Link href={`/w/${slug}/tasks/chain`}><Button variant="secondary"><Rows3 className="h-4 w-4" /> Several tasks</Button></Link>
-          <Link href={`/w/${slug}/tasks/new`}><Button><Plus className="h-4 w-4" /> New task</Button></Link>
-        </div>} />
+        actions={<ActionMenu label="Actions" primary actions={[
+          { label: "New task", href: `/w/${slug}/tasks/new` },
+          { label: "Several tasks at once", href: `/w/${slug}/tasks/chain` },
+          { label: "Start from a template", href: `/w/${slug}/tasks/templates`, hidden: !mayStart },
+          { label: "Task groups", href: `/w/${slug}/tasks/groups` },
+        ]} />} />
+      {run && (
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-md border border-brand-200 bg-brand-50 px-3 py-2 text-sm text-brand-900">
+          <span className="min-w-0">Only the tasks of <strong>{rows.find((t) => t.run_name)?.run_name ?? "this list"}</strong></span>
+          <Link href={`/w/${slug}/tasks`} className="inline-flex items-center gap-1 hover:underline" onClick={() => { setBox("mine"); setShow("open"); }}><X className="h-3.5 w-3.5" /> Show all tasks</Link>
+        </div>
+      )}
       <div className="mb-4 flex flex-wrap items-end gap-3 border-b border-stone-200">
         <div className="-mb-px flex gap-1 overflow-x-auto">
           {tabs.map((t) => (
@@ -131,14 +146,22 @@ export default function TasksPage() {
             <option value="">Due any time</option><option value="overdue">Overdue</option><option value="today">Due today</option>
             <option value="week">Due this week</option><option value="next">Due next week</option><option value="none">No deadline</option>
           </Select>
+          {(groups.length > 0 || filters.inGroup) && (
+            <Select aria-label="Task group" className="w-44" value={filters.inGroup} onChange={(e) => setFilter({ inGroup: e.target.value })}>
+              <option value="">Any group</option>
+              {groups.filter((g) => g.is_active || g.id === filters.inGroup).map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+              <option value="none">In no group</option>
+            </Select>
+          )}
           {view === "list" && (
             <Select aria-label="Group by" className="w-44" value={filters.group} onChange={(e) => setFilter({ group: e.target.value as Filters["group"] })}>
               <option value="">No grouping</option><option value="status">Group by status</option><option value="priority">Group by priority</option><option value="date">Group by due date</option>
               <option value="week">Group by week</option><option value="department">Group by department</option><option value="person">Group by person</option>
+              {groups.length > 0 && <option value="groups">Group by task group</option>}
             </Select>
           )}
-          {(filters.q || filters.priority || filters.status || filters.due || filters.person) && (
-            <button type="button" className="text-sm text-brand-700 hover:underline" onClick={() => setFilter({ q: "", priority: "", status: "", due: "", person: "" })}>
+          {(filters.q || filters.priority || filters.status || filters.due || filters.person || filters.inGroup) && (
+            <button type="button" className="text-sm text-brand-700 hover:underline" onClick={() => setFilter({ q: "", priority: "", status: "", due: "", person: "", inGroup: "" })}>
               Clear ({shown.length} of {rows.length})
             </button>
           )}
@@ -187,8 +210,8 @@ export default function TasksPage() {
 
 const PRIORITY_RANK: Record<string, number> = { high: 0, normal: 1, low: 2 };
 
-type Filters = { q: string; priority: string; status: "" | "todo" | "in_progress" | "to_check" | "done" | "cancelled"; person: string; due: "" | "overdue" | "today" | "week" | "next" | "none"; group: "" | "status" | "priority" | "date" | "week" | "department" | "person" };
-const NO_FILTERS: Filters = { q: "", priority: "", status: "", person: "", due: "", group: "" };
+type Filters = { q: string; priority: string; status: "" | "todo" | "in_progress" | "to_check" | "done" | "cancelled"; person: string; due: "" | "overdue" | "today" | "week" | "next" | "none"; group: "" | "status" | "priority" | "date" | "week" | "department" | "person" | "groups"; inGroup: string };
+const NO_FILTERS: Filters = { q: "", priority: "", status: "", person: "", due: "", group: "", inGroup: "" };
 const NOBODY = "~nobody";
 const FILTERS_KEY = "mb.tasks.filters";
 
@@ -214,11 +237,12 @@ function weekStart(day: string): string {
 
 function matches(t: Task, f: Filters): boolean {
   const needle = f.q.trim().toLowerCase();
-  if (needle && ![t.title, t.details, t.assigned_to_name, t.given_by_name, t.department_name, t.project_name, t.customer_name]
+  if (needle && ![t.title, t.details, t.assigned_to_name, t.given_by_name, t.department_name, t.project_name, t.customer_name, t.run_name, ...t.groups.map((g) => g.name)]
     .some((v) => (v ?? "").toLowerCase().includes(needle))) return false;
   if (f.priority && (t.priority ?? "normal") !== f.priority) return false;
   if (f.status && t.status !== f.status) return false;
   if (f.person && (f.person === NOBODY ? !!t.assigned_to_name : t.assigned_to_name !== f.person)) return false;
+  if (f.inGroup && (f.inGroup === "none" ? t.groups.length > 0 : !t.groups.some((g) => g.id === f.inGroup))) return false;
   if (f.due) {
     const today = iso(new Date());
     const thisWeek = weekStart(today);
@@ -233,7 +257,7 @@ function matches(t: Task, f: Filters): boolean {
   return true;
 }
 
-/** The list in sections: by priority, by due date, by week, or by department. */
+/** The list in sections: by priority, due date, week, department, or task group (a task in two groups shows in both). */
 function Grouped({ rows, group, box }: { rows: Task[]; group: Exclude<Filters["group"], "">; box: Box }) {
   const today = iso(new Date());
   const thisWeek = weekStart(today);
@@ -261,9 +285,11 @@ function Grouped({ rows, group, box }: { rows: Task[]; group: Exclude<Filters["g
   };
   const groups = new Map<string, { label: string; rows: Task[] }>();
   for (const t of rows) {
-    const [k, label] = key(t);
-    if (!groups.has(k)) groups.set(k, { label, rows: [] });
-    groups.get(k)!.rows.push(t);
+    const keys: [string, string][] = group !== "groups" ? [key(t)] : t.groups.length ? t.groups.map((g) => [`${g.name} ${g.id}`, g.name]) : [["~", "In no group"]];
+    for (const [k, label] of keys) {
+      if (!groups.has(k)) groups.set(k, { label, rows: [] });
+      groups.get(k)!.rows.push(t);
+    }
   }
   return (
     <div className="space-y-4">
@@ -332,6 +358,7 @@ function TaskRow({ t, box }: { t: Task; box: Box }) {
           {box === "mine" ? (t.in_pool ? `${t.department_name}, from ${t.given_by_name}` : t.for_self ? "Your own" : `From ${t.given_by_name}${t.department_name ? `, for ${t.department_name}` : ""}`) : holder(t)} · <span className={t.is_overdue ? "font-medium text-red-700" : ""}>{dueLabel(t, fmtDate)}{t.is_overdue ? ", overdue" : ""}</span>
           {t.done_late && (t.status === "to_check" || t.status === "done") ? " · done late" : ""}
         </p>
+        <GroupTags groups={t.groups} />
       </Link>
       <div className="flex items-center gap-2">
         {t.locked && <Badge tone="amber">🔒 {t.opens_on && t.locked.startsWith("it opens") ? `Opens ${fmtDate(t.opens_on)}` : "Waiting"}</Badge>}
@@ -450,6 +477,7 @@ function BoardCard({ t, box }: { t: Task; box: Box }) {
         {t.attachment_count > 0 && <span>{t.attachment_count} file{t.attachment_count === 1 ? "" : "s"}</span>}
         {t.project_name && <span className="truncate">· {t.project_name}</span>}
       </div>
+      <GroupTags groups={t.groups} />
     </Link>
   );
 }

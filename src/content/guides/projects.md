@@ -6,6 +6,15 @@ A **project** is a job or contract whose income and costs you want to see togeth
 
 Open **Projects** and choose **New project**. Enter the name, the customer, the **contract value** (what the customer pays, before VAT) and the **cost budget** (what the job should cost). The code is numbered for you (PRJ-0001) unless you type one.
 
+## Department and cost centre
+
+Both are optional, under **Department** and **Cost centre** on the project.
+
+- **Department:** whose project it is. The project shows on the department's page, and you can filter the list by it. Someone limited to one department sees its projects and those with no department, not other departments' projects.
+- **Cost centre:** new documents for the project start with it. You can still choose another on the document. If the cost centre belongs to a department and the project has none, the project takes that department.
+
+Setting them later doesn't change documents already saved.
+
 ## Tagging income and costs
 
 Pick the project on:

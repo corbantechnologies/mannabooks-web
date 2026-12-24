@@ -4,17 +4,17 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useState } from "react";
 import toast from "react-hot-toast";
 
 import { Meta } from "@/components/document-view";
 import { ProjectForm } from "@/components/project-form";
 import { ActionMenu } from "@/components/action-menu";
 import { ProjectDocuments } from "@/components/project-documents";
-import { Badge, Card, EmptyState, ErrorState, Modal, PageHeader, Spinner, Table, Td } from "@/components/ui";
+import { AsPage, Badge, Card, EmptyState, ErrorState, Modal, PageHeader, Spinner, Table, Td } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { PROJECT_STATUS } from "@/lib/api/control";
 import { fmt, fmtDate } from "@/lib/format";
+import { useFormFlag } from "@/lib/page-form";
 import { useWorkspace } from "@/lib/workspace";
 import { ask } from "@/components/confirm";
 
@@ -33,7 +33,7 @@ export default function ProjectPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const path = { params: { path: { workspace: slug, id } } };
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useFormFlag("edit");
   const project = useQuery({ queryKey: ["project", slug, id], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/projects/{id}/", path)) });
   const summary = useQuery({ queryKey: ["project-summary", slug, id], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/projects/{id}/summary/", path)), enabled: can("projects.view") });
   const remove = useMutation({
@@ -45,6 +45,9 @@ export default function ProjectPage() {
   if (project.error) return <ErrorState error={project.error} />;
   const p = project.data!;
   const s = summary.data;
+  if (editing) {
+    return <AsPage guide="projects"><Modal size="lg" open title={`Change ${p.code} ${p.name}`} onClose={() => setEditing(false)}><ProjectForm existing={p} onDone={() => setEditing(false)} /></Modal></AsPage>;
+  }
   const used = s?.budget_used_percent ? Number(s.budget_used_percent) : null;
   return (
     <div className="w-full">
@@ -55,10 +58,12 @@ export default function ProjectPage() {
           { label: "Edit", onClick: () => setEditing(true) },
           { label: "Delete", danger: true, onClick: () => void ask("Delete this project?").then((ok) => ok && remove.mutate()) },
         ]} />} />
-      <Card className="mb-4 grid gap-4 p-4 sm:grid-cols-5">
+      <Card className="mb-4 grid gap-4 p-4 sm:grid-cols-3 xl:grid-cols-4">
         <Meta label="Status"><Badge tone={PROJECT_STATUS[p.status ?? "active"].tone}>{PROJECT_STATUS[p.status ?? "active"].label}</Badge></Meta>
         <Meta label="Customer">{p.customer_name ?? "Internal"}</Meta>
         <Meta label="Manager">{p.manager_name ?? "-"}</Meta>
+        <Meta label="Department">{p.department_id ? <Link className="hover:underline" href={`/w/${slug}/departments/${p.department_id}`}>{p.department_name}</Link> : "None"}</Meta>
+        <Meta label="Cost centre">{p.cost_center_name ?? "None"}</Meta>
         <Meta label="Dates">{p.start_date ? fmtDate(p.start_date) : "-"}{p.end_date ? ` to ${fmtDate(p.end_date)}` : ""}</Meta>
         <Meta label="Contract value">{fmt(p.contract_value)}</Meta>
       </Card>
@@ -105,7 +110,6 @@ export default function ProjectPage() {
         </>
       )}
       {can("projects.view") && <ProjectDocuments projectId={id} />}
-      <Modal size="lg" open={editing} title="Edit project" onClose={() => setEditing(false)}><ProjectForm existing={p} onDone={() => setEditing(false)} /></Modal>
     </div>
   );
 }

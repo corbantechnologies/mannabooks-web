@@ -41,7 +41,7 @@ When [card payments](/guide/card-payments) are connected and on, customers can c
 
 The fee is recorded when the payment arrives. The sale is recorded when you complete the order, as with M-Pesa.
 
-**Cancelling a paid order:** give the customer their money back first, through Paystack, Pesapal or M-Pesa, then tick that you have. MannaBooks doesn't send money back itself.
+**Cancelling a paid order:** give the customer their money back first, through Paystack or M-Pesa, then tick that you have. MannaBooks doesn't send money back itself.
 
 ## Promo codes
 

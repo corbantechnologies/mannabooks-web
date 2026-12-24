@@ -32,7 +32,7 @@ const WORDS: Record<string, string> = {
   "/departments": "departments groups department group executive director heads in charge",
   "/portfolios": "client portfolio services statement hosting retainer usage",
   "/goals": "goals targets kpi objectives",
-  "/attendance": "attendance clock in out time sheet shifts",
+  "/attendance": "attendance clock in out time sheet shifts kiosk pin card tablet location",
   "/approvals": "approvals approve pending waiting nudge remind",
   "/banking": "bank accounts cash mpesa m-pesa balances",
   "/banking/transfers": "transfer move money between accounts",
