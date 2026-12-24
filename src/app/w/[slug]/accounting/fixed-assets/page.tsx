@@ -30,7 +30,7 @@ export default function FixedAssetsPage() {
     queryKey: ["fixed-assets", slug, search, status, place, availability, books, listPage],
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/fixed-assets/", {
       params: { path: { workspace: slug }, query: { page: listPage, search: search || undefined, status: (status || undefined) as never, place: place || undefined,
-        availability: (availability || undefined) as never, capitalised: books ? books === "books" : undefined, page_size: 500 } as never },
+        availability: (availability || undefined) as never, capitalised: books ? books === "books" : undefined, page_size: 200 } as never },
     })),
   });
   const candidates = useQuery({
@@ -53,6 +53,10 @@ export default function FixedAssetsPage() {
           { label: "KRA wear and tear", href: `${base}/tax` },
           { label: "Maintenance and repairs", href: `/w/${slug}/assets/maintenance`, hidden: !addon },
           { label: "Locations", href: `/w/${slug}/assets/locations`, hidden: !addon },
+          { label: "Count the assets", href: `/w/${slug}/assets/counts`, hidden: !addon || !can("assets.view") },
+          { label: "Print labels", href: `/w/${slug}/assets/labels${place ? `?place=${place}` : ""}`, hidden: !addon || !can("assets.view") },
+          { label: "Who has what", href: `/w/${slug}/assets/handovers`, hidden: !addon || !can("assets.view") },
+          { label: "Asset reports", href: `/w/${slug}/reports`, hidden: !addon || !can("assets.view") },
           { label: "Download the register (PDF)", onClick: () => void downloadFile(`/api/v1/w/${slug}/fixed-assets/register-pdf/?as_at=${todayIso()}`, `asset-register-${todayIso()}.pdf`).catch((e) => toast.error(e.message)) },
           { label: "Download the register (CSV)", onClick: () => downloadCsv("asset-register.csv", [["Number", "Name", "Category", "Serial", "Tag", "Where", "Held by", "Bought", "Quantity", "Cost", "Depreciation", "Book value", "Status", "In the books"],
             ...rows.map((r) => [r.number, r.name, r.category ?? "", r.serial_number ?? "", r.tag ?? "", r.place_name ?? r.location_name ?? "", r.custodian_name ?? "", r.purchase_date ?? "",
@@ -97,7 +101,7 @@ export default function FixedAssetsPage() {
             ))}
             <tr className="bg-stone-50 font-semibold"><Td colSpan={4}>Total in the books (excluding disposed)</Td><Td className="text-right font-mono">{fmt(sum("cost"))}</Td>
               <Td className="text-right font-mono">{fmt(sum("accumulated_depreciation"))}</Td><Td className="text-right font-mono">{fmt(sum("book_value"))}</Td><Td /></tr>
-          </Table><Pager page={listPage} setPage={setListPage} count={list.data?.count} pageSize={500} /></>
+          </Table><Pager page={listPage} setPage={setListPage} count={list.data?.count} pageSize={200} /></>
         )}
       </Card>
     </div>

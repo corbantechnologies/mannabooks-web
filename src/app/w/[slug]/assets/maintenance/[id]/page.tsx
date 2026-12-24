@@ -71,7 +71,7 @@ export default function JobPage() {
         <Meta label="Bill">{j.bill_id ? <Link className="text-brand-700 hover:underline" href={`/w/${slug}/purchasing/bills/${j.bill_id}`}>{j.bill_number || "Draft"} ({j.bill_status})</Link> : "-"}</Meta>
         {j.plan_name && <Meta label="Maintenance plan">{j.plan_name}</Meta>}
       </Card>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card className="p-4"><h2 className="mb-1 text-sm font-semibold">What is wrong or to be done</h2><p className="whitespace-pre-line text-sm text-stone-700">{j.problem || "-"}</p></Card>
         <Card className="p-4"><h2 className="mb-1 text-sm font-semibold">What was done</h2><p className="whitespace-pre-line text-sm text-stone-700">{j.outcome || "-"}</p>
           {j.condition_after && <p className="mt-2 text-xs text-stone-500">Condition after: {CONDITIONS.find(([k]) => k === j.condition_after)?.[1]}</p>}</Card>
@@ -80,7 +80,7 @@ export default function JobPage() {
       <div className="mt-4"><Attachments docType="asset_job" id={j.id} side="asset" canAdd={manage} /></div>
       {dialog === "technician" && <TechnicianDialog id={j.id} current={j.technician_id ?? ""} onDone={done} onClose={() => setDialog(null)} />}
       {dialog === "send" && <SendDialog takesAway={Boolean(j.takes_away)} contractorId={j.contractor_id ?? ""} expected={j.expected_back ?? ""} step={step} onClose={() => setDialog(null)} />}
-      {dialog === "done" && <DoneDialog takesAway={Boolean(j.takes_away)} estimate={j.estimated_cost ?? "0"} step={step} onClose={() => setDialog(null)} />}
+      {dialog === "done" && <DoneDialog assetId={j.asset_id} takesAway={Boolean(j.takes_away)} estimate={j.estimated_cost ?? "0"} step={step} onClose={() => setDialog(null)} />}
     </div>
   );
 }
@@ -125,16 +125,24 @@ function SendDialog({ takesAway, contractorId, expected, step, onClose }: { take
   );
 }
 
-function DoneDialog({ takesAway, estimate, step, onClose }: { takesAway: boolean; estimate: string; step: Step; onClose: () => void }) {
-  const [f, setF] = useState({ date: todayIso(), actual_cost: estimate, outcome: "", condition_after: "" });
+function DoneDialog({ assetId, takesAway, estimate, step, onClose }: { assetId: string; takesAway: boolean; estimate: string; step: Step; onClose: () => void }) {
+  const { slug } = useWorkspace();
+  const asset = useQuery({
+    queryKey: ["asset-lookup", slug, assetId],
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/assets/lookup/", { params: { path: { workspace: slug }, query: { id: assetId } } })),
+  });
+  const meter = asset.data?.[0]?.meter_unit;
+  const [f, setF] = useState({ date: todayIso(), actual_cost: estimate, outcome: "", condition_after: "", meter_reading: "" });
   return (
     <Modal open title={takesAway ? "It is back" : "Mark it done"} onClose={onClose}>
-      <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); step.mutate({ step: "done", ...f, actual_cost: f.actual_cost || "0" }); }}>
+      <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); step.mutate({ step: "done", ...f, actual_cost: f.actual_cost || "0", meter_reading: f.meter_reading || null }); }}>
         <Field label="Date"><Input type="date" required value={f.date} onChange={(e) => setF((x) => ({ ...x, date: e.target.value }))} /></Field>
         <Field label="What the contractor charged" hint="Before VAT. 0 if under warranty or your own people did it: their hours and parts are added on the job."><Input type="number" min="0" step="0.01" value={f.actual_cost} onChange={(e) => setF((x) => ({ ...x, actual_cost: e.target.value }))} /></Field>
         <Field label="What was done"><Textarea rows={3} value={f.outcome} onChange={(e) => setF((x) => ({ ...x, outcome: e.target.value }))} placeholder="Compressor replaced, gas refilled" /></Field>
         <Field label="Condition now"><Select value={f.condition_after} onChange={(e) => setF((x) => ({ ...x, condition_after: e.target.value }))}><option value="">As before</option>
           {CONDITIONS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select></Field>
+        {meter && <Field label={`Meter reading (${meter})`} hint={`Optional. The last one was ${Number(asset.data![0].meter_reading ?? 0)}. The next service by use counts from it.`}>
+          <Input inputMode="decimal" value={f.meter_reading} onChange={(e) => setF((x) => ({ ...x, meter_reading: e.target.value }))} /></Field>}
         <FormError error={step.error} />
         <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={onClose}>Cancel</Button><Button type="submit" loading={step.isPending}>Save</Button></div>
       </form>

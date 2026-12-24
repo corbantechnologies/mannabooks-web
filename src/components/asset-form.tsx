@@ -41,7 +41,7 @@ export function AssetForm({ existing }: { existing?: FixedAsset }) {
     location_id: existing?.location_id ?? "", custodian_id: existing?.custodian_id ?? "", cost_center_id: existing?.cost_center_id ?? "",
     supplier_id: existing?.supplier_id ?? "", notes: existing?.notes ?? "",
     capitalised: existing?.capitalised ?? true, quantity: String(existing?.quantity ?? 1), tag: existing?.tag ?? "", place_id: existing?.place_id ?? "",
-    condition: (existing?.condition ?? "good") as string, service_supplier_id: existing?.service_supplier_id ?? "", warranty_until: existing?.warranty_until ?? "",
+    condition: (existing?.condition ?? "good") as string, service_supplier_id: existing?.service_supplier_id ?? "", warranty_until: existing?.warranty_until ?? "", meter_unit: existing?.meter_unit ?? "",
     insured_value: existing?.insured_value ?? "0", insurance_until: existing?.insurance_until ?? "", tax_class: existing?.tax_class ?? "",
     tax_opening_wdv: existing?.tax_opening_wdv ?? "",
   });
@@ -60,7 +60,7 @@ export function AssetForm({ existing }: { existing?: FixedAsset }) {
         location_id: f.location_id || null, custodian_id: f.custodian_id || null, cost_center_id: f.cost_center_id || null, supplier_id: f.supplier_id || null,
         warranty_until: f.warranty_until || null, insured_value: f.insured_value || "0", insurance_until: f.insurance_until || null,
       };
-      if (addon) Object.assign(body, { tag: f.tag, place_id: f.place_id || null, condition: f.condition, service_supplier_id: f.service_supplier_id || null });
+      if (addon) Object.assign(body, { tag: f.tag, meter_unit: f.meter_unit.trim(), place_id: f.place_id || null, condition: f.condition, service_supplier_id: f.service_supplier_id || null });
       if (!locked && inBooks) Object.assign(body, {
         capitalised: true, purchase_date: f.purchase_date, in_service_date: f.in_service_date || f.purchase_date, cost: f.cost, residual_value: f.residual_value || "0",
         method, useful_life_months: Math.round(Number(life || 0) * 12), rate_percent: f.rate_percent || cat?.rate_percent || "0",
@@ -93,6 +93,8 @@ export function AssetForm({ existing }: { existing?: FixedAsset }) {
         <Field label="How many" hint="Bought together, e.g. 3 laptops."><Input type="number" min="1" step="1" value={f.quantity} onChange={set("quantity")} /></Field>
         <Field label="Serial or registration no."><Input value={f.serial_number} onChange={set("serial_number")} /></Field>
         {addon && <Field label="Asset tag or barcode"><Input value={f.tag} onChange={set("tag")} /></Field>}
+        {addon && <Field label="Its meter counts" hint="km for a vehicle, hours for a generator. Blank: no meter."><Input list="meter-units" maxLength={12} value={f.meter_unit} onChange={set("meter_unit")} /></Field>}
+        {addon && <datalist id="meter-units"><option value="km" /><option value="hours" /><option value="copies" /></datalist>}
         {addon && <Field label="Condition"><Select value={f.condition} onChange={set("condition")}>{CONDITIONS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select></Field>}
       </Card>
       <Card className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">

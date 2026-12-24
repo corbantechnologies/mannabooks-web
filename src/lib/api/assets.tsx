@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 
+import { allPages } from "./all-pages";
 import { ApiError, api, unwrap } from "./client";
 import type { components } from "./schema";
 import { saveBlob } from "@/lib/download";
@@ -46,7 +47,25 @@ export const JOB_STATUS: Record<string, { label: string; tone: Tone }> = {
 export type AssetLocation = S["AssetLocation"];
 export type AssetJob = S["AssetJob"];
 export type MaintenancePlan = S["MaintenancePlan"];
+export type AssetBrief = S["AssetBrief"];
+export type AssetHandover = S["AssetHandover"];
+export type AssetCount = S["AssetCount"];
+export type AssetCountDetail = S["AssetCountDetail"];
+export type AssetCountLine = S["AssetCountLine"];
+export type MeterReading = S["MeterReading"];
+export const HANDOVER_STATUS: Record<string, { label: string; tone: Tone }> = {
+  pending: { label: "Waiting for them to confirm", tone: "amber" }, confirmed: { label: "Confirmed", tone: "green" }, paper: { label: "Signed on paper", tone: "green" },
+  disputed: { label: "They say they don't have it", tone: "red" }, cancelled: { label: "Cancelled", tone: "stone" },
+};
 export type TaxClass = { key: string; label: string; rate: string; method: string };
+
+/** Every asset still owned, for a picker. */
+export function useAllAssets(slug: string) {
+  return useQuery({
+    queryKey: ["fixed-assets", slug, "picker"],
+    queryFn: () => allPages(async (page) => unwrap(await api.GET("/api/v1/w/{workspace}/fixed-assets/", { params: { path: { workspace: slug }, query: { page, page_size: 200 } } }))),
+  });
+}
 
 export function useAssetLocations(slug: string, enabled = true) {
   return useQuery({

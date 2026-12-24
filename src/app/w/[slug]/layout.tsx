@@ -102,6 +102,7 @@ const NAV: { section: string | null; items: NavItem[] }[] = [
       { href: "/inventory/warehouses", label: "Warehouses", icon: WarehouseIcon, perm: ["inventory.view"] },
       { href: "/manufacturing/recipes", label: "Recipes", icon: Layers, perm: ["manufacturing.view"] },
       { href: "/manufacturing/production", label: "Production", icon: Factory, perm: ["manufacturing.view"] },
+      { href: "/manufacturing/needs", label: "What to buy", icon: ClipboardList, perm: ["manufacturing.view"] },
     ],
   },
   {
@@ -131,6 +132,8 @@ const NAV: { section: string | null; items: NavItem[] }[] = [
       { href: "/accounting/fixed-assets", label: "Asset register", icon: Building2, perm: ["fixedassets.view"] },
       { href: "/assets/maintenance", label: "Maintenance and repairs", icon: Wrench, perm: ["assets.view"] },
       { href: "/assets/locations", label: "Asset locations", icon: MapPin, perm: ["assets.view"] },
+      { href: "/assets/counts", label: "Asset counts", icon: ClipboardCheck, perm: ["assets.view"] },
+      { href: "/assets/handovers", label: "Who has what", icon: Users, perm: ["assets.view"] },
       { href: "/accounting/opening-balances", label: "Opening balances", icon: BookOpenCheck, perm: ["openingbalances.view"] },
       { href: "/accounting/months", label: "Months", icon: CalendarRange, perm: ["fiscalyears.view", "periods.view"] },
       { href: "/accounting/years", label: "Financial years", icon: CalendarRange, perm: ["fiscalyears.view", "periods.view"] },
@@ -159,6 +162,7 @@ const NAV: { section: string | null; items: NavItem[] }[] = [
       { href: "/documents", label: "Documents", icon: FileText, perm: null },
       { href: "/calendar", label: "Calendar", icon: CalendarDays, perm: null },
       { href: "/messages", label: "Messages", icon: Bell, perm: null },
+      { href: "/assets/report", label: "Report a fault", icon: Wrench, perm: null },
     ],
   },
   {
@@ -203,7 +207,7 @@ const NAV: { section: string | null; items: NavItem[] }[] = [
 // Someone who sees only their own records (Self-service, or a role like it): these pages, and nothing about the business.
 // Pages with a permission are already hidden by their role; this hides the open ones (Coming up, Analytics, Reports, Registers...).
 const OWN_PAGES = ["", "/my-team", "/approvals", "/tasks", "/goals", "/work-reports", "/meetings", "/calendar", "/messages", "/attendance",
-  "/expense-claims", "/registers", "/guide", "/help", "/leave", "/payslips", "/advances", "/me", "/my-details", "/accounting/budgets"];
+  "/expense-claims", "/registers", "/guide", "/help", "/leave", "/assets/report", "/payslips", "/advances", "/me", "/my-details", "/accounting/budgets"];
 // a department head also has their department's pages
 const HEAD_PAGES = ["/my-department", "/stand-ins"];
 const WHOLE_BUSINESS = ["/accounting/chart", "/accounting/journals", "/accounting/trial-balance", "/accounting/opening-balances", "/accounting/years", "/accounting/months"];
@@ -212,7 +216,7 @@ const WHOLE_BUSINESS = ["/accounting/chart", "/accounting/journals", "/accountin
 /** Pages that belong to an add-on (People and Documents are handled on their own: admins see them to switch them on). */
 const ADDON_PAGES: Record<string, string> = {
   "/portfolios": "portfolios", "/sales/loyalty": "loyalty", "/sales/gift-vouchers": "loyalty", "/sales/online-orders": "store",
-  "/assets/maintenance": "assets", "/assets/locations": "assets", "/scoring": "scoring", "/scoring/my-work": "scoring", "/scoring/board": "scoring", "/goals": "performance",
+  "/assets/maintenance": "assets", "/assets/locations": "assets", "/assets/counts": "assets", "/assets/handovers": "assets", "/assets/report": "assets", "/scoring": "scoring", "/scoring/my-work": "scoring", "/scoring/board": "scoring", "/goals": "performance",
 };
 
 function moduleOf(href: string): string | null {

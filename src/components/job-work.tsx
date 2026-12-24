@@ -8,6 +8,7 @@ import { ChecklistEditor } from "@/components/checklist-editor";
 import { ask } from "@/components/confirm";
 import { Button, Card, Field, FormError, Input, Modal, Select, Table, Td } from "@/components/ui";
 import { type AssetJob, useAssetSettings } from "@/lib/api/assets";
+import { allPages } from "@/lib/api/all-pages";
 import { api, unwrap } from "@/lib/api/client";
 import { useWarehouses } from "@/lib/api/purchasing";
 import { useProducts } from "@/lib/api/sales";
@@ -17,7 +18,7 @@ import { useWorkspace } from "@/lib/workspace";
 export function useTechnicians(slug: string) {
   return useQuery({
     queryKey: ["employees", slug, "picker"],
-    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/employees/", { params: { path: { workspace: slug }, query: { page_size: 200 } } })),
+    queryFn: () => allPages(async (page) => unwrap(await api.GET("/api/v1/w/{workspace}/employees/", { params: { path: { workspace: slug }, query: { page, page_size: 200 } } }))),
   });
 }
 

@@ -28,7 +28,7 @@ Nothing is saved unless every row is right, so an import is never half done. Rec
 | Fixed assets | name, purchase_date and cost (needed), category, serial_number, in_service_date, residual_value, method (straight_line, reducing_balance or none), useful_life_years or rate_percent, depreciation_to_date and depreciated_to, location (a branch), asset_account_code |
 | Price updates | code or name (to find the product), sale_price, and price_list with list_price for a price list (made if new) |
 | Product units | product_code or product_name, unit (e.g. crate), factor (how many pieces it holds), sale_price |
-| Recipes | product_code or product_name, recipe_name, output_quantity, component_code or component_name, quantity: one row per ingredient |
+| Recipes | product_code or product_name, recipe_name, output_quantity, component_code or component_name, quantity, and optionally unit and waste_percent: one row per ingredient |
 | Stock counts | warehouse (blank: the main one), product_code or product_name, counted_quantity |
 | Opening balances | account_code (from your chart of accounts), debit, credit |
 | Chart of accounts | code, name, type (asset, liability, equity, income or expense), subtype, parent_code, description |

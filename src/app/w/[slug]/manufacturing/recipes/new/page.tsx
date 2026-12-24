@@ -11,7 +11,7 @@ export default function NewRecipePage() {
   return (
     <div className="w-full">
       <Link href={`/w/${slug}/manufacturing/recipes`} className="text-sm text-stone-500 hover:underline">&larr; Recipes</Link>
-      <PageHeader title="New recipe" description="The finished product and its components must all track stock." guide="manufacturing" />
+      <PageHeader title="New recipe" description="Ingredients must track stock. The product made must track stock too, or be made when sold." guide="manufacturing" />
       <RecipeForm />
     </div>
   );

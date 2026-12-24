@@ -4,11 +4,13 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Pencil } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import toast from "react-hot-toast";
 
 import { AttendanceProfile } from "@/components/attendance-profile";
 import { DocumentsCard } from "@/components/documents-card";
 import { Badge, Button, Card, ErrorState, Spinner, Table, Td } from "@/components/ui";
 import { REPORT_STATUS } from "@/lib/api/assets";
+import { downloadFile, HANDOVER_STATUS } from "@/lib/api/assets";
 import { api, unwrap } from "@/lib/api/client";
 import { ADVANCE_STATUS, LEAVE_STATUS } from "@/lib/api/people";
 import { fmt, fmtDate } from "@/lib/format";
@@ -83,7 +85,7 @@ export default function EmployeeProfilePage() {
 
       <DocumentsCard employeeId={id} title="Documents: letters and contracts" />
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Section title="Work reports" empty={!p.work_reports.recent.length && "No reports asked of them yet"}>
           <Table head={["Report", "Due", "Status"]}>
             {p.work_reports.recent.map((r) => (
@@ -123,6 +125,19 @@ export default function EmployeeProfilePage() {
                   <Td><Badge tone={ADVANCE_STATUS[a.status].tone}>{ADVANCE_STATUS[a.status].label}</Badge></Td></tr>
               ))}
             </Table>
+          </Section>
+        )}
+
+        {p.items && (p.items.length > 0 || p.status === "exited" || p.exit_date) && (
+          <Section title={p.exit_date || p.status === "exited" ? "Company items to collect" : "Company items they hold"} empty={!p.items.length && "Nothing is in their name"}>
+            <Table head={["Item", "Serial number", "Condition", "Receipt"]}>
+              {p.items.map((i) => (
+                <tr key={i.id}><Td>{can("fixedassets.view") ? <Link className="hover:underline" href={`/w/${slug}/accounting/fixed-assets/${i.id}`}>{i.name}</Link> : i.name}<span className="block text-xs text-stone-500">{i.number}{i.quantity > 1 ? `, ${i.quantity} of them` : ""}</span></Td>
+                  <Td className="text-xs">{i.serial_number || "-"}</Td><Td>{i.condition}</Td>
+                  <Td>{i.handover ? <Badge tone={HANDOVER_STATUS[i.handover]?.tone}>{HANDOVER_STATUS[i.handover]?.label}</Badge> : <span className="text-xs text-stone-500">Not asked</span>}</Td></tr>
+              ))}
+            </Table>
+            {can("assets.view") && <p className="px-4 py-3 text-sm"><button type="button" className="text-brand-700 underline" onClick={() => void downloadFile(`/api/v1/w/${slug}/assets/handover-form/?employee=${id}`, `company-items-${p.staff_number}.pdf`).catch((e) => toast.error(e.message))}>Print the form to sign (PDF)</button></p>}
           </Section>
         )}
 

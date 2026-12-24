@@ -13,7 +13,7 @@ import { useWorkspace } from "@/lib/workspace";
 
 /** How the business runs its assets: automatic depreciation, the repairs account, reminders, and its KRA wear and tear classes. */
 type Form = { auto_depreciate: boolean; auto_depreciate_day: string; capitalise_from: string; repairs_account_id: string; technician_hourly_cost: string; maintenance_remind_days: string;
-  warranty_remind_days: string; tax_classes: TaxClass[] };
+  warranty_remind_days: string; staff_reports: string; handover_confirm: boolean; collect_remind_days: string; replace_at_percent: string; tax_classes: TaxClass[] };
 
 export default function AssetSettingsPage() {
   const { slug } = useWorkspace();
@@ -23,6 +23,7 @@ export default function AssetSettingsPage() {
   const s = settings.data;
   return <SettingsForm initial={{ auto_depreciate: s.auto_depreciate ?? true, auto_depreciate_day: String(s.auto_depreciate_day ?? 1), capitalise_from: String(s.capitalise_from ?? "0"),
     repairs_account_id: s.repairs_account_id ?? "", technician_hourly_cost: String(s.technician_hourly_cost ?? "0"), maintenance_remind_days: String(s.maintenance_remind_days ?? 7), warranty_remind_days: String(s.warranty_remind_days ?? 30),
+    staff_reports: s.staff_reports ?? "any", handover_confirm: s.handover_confirm ?? true, collect_remind_days: String(s.collect_remind_days ?? 7), replace_at_percent: String(s.replace_at_percent ?? 50),
     tax_classes: (s.tax_classes ?? []) as unknown as TaxClass[] }} />;
 }
 
@@ -34,7 +35,7 @@ function SettingsForm({ initial }: { initial: Form }) {
   const [f, setF] = useState<Form>(initial);
   const save = useMutation({
     mutationFn: async () => unwrap(await api.PATCH("/api/v1/w/{workspace}/fixed-assets/settings/", { params: { path: { workspace: slug } }, body: {
-      ...f, auto_depreciate_day: Number(f.auto_depreciate_day), maintenance_remind_days: Number(f.maintenance_remind_days), warranty_remind_days: Number(f.warranty_remind_days),
+      ...f, auto_depreciate_day: Number(f.auto_depreciate_day), maintenance_remind_days: Number(f.maintenance_remind_days), warranty_remind_days: Number(f.warranty_remind_days), collect_remind_days: Number(f.collect_remind_days), replace_at_percent: Number(f.replace_at_percent),
       repairs_account_id: f.repairs_account_id || null, technician_hourly_cost: f.technician_hourly_cost || "0",
     } as never })),
     onSuccess: () => { toast.success("Saved"); void qc.invalidateQueries({ queryKey: ["asset-settings", slug] }); },
@@ -66,6 +67,18 @@ function SettingsForm({ initial }: { initial: Form }) {
               <Field label="Remind before a warranty or insurance ends (days)"><Input type="number" min="0" value={f.warranty_remind_days} onChange={set("warranty_remind_days")} /></Field>
             </>}
           </Card>
+          {addon && <Card className="space-y-3 p-4">
+            <h2 className="text-sm font-semibold">Staff</h2>
+            <Field label="Staff can report a fault on" hint="From Report a fault in the menu, My page, or by scanning a label."><Select value={f.staff_reports} onChange={set("staff_reports")}>
+              <option value="any">Any item</option><option value="own">Only the items they hold</option><option value="off">Nothing: only people who manage assets</option></Select></Field>
+            <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={f.handover_confirm} onChange={(e) => setF((p) => ({ ...p, handover_confirm: e.target.checked }))} />
+              <span>Ask people to confirm what they are given <span className="block text-xs text-stone-500">Whoever an item is moved to is asked, on My page, to confirm they have it and its condition.</span></span></label>
+            <Field label="Remind before someone leaves (days)" hint="You are told what to collect this many days before their last day, and on the day."><Input type="number" min="0" value={f.collect_remind_days} onChange={set("collect_remind_days")} /></Field>
+          </Card>}
+          {addon && <Card className="space-y-3 p-4">
+            <h2 className="text-sm font-semibold">Repair or replace</h2>
+            <Field label="Suggest replacing when a year's upkeep reaches (% of its cost)" hint="Used in the Repair or replace report."><Input type="number" min="1" value={f.replace_at_percent} onChange={set("replace_at_percent")} /></Field>
+          </Card>}
           <Card className="space-y-3 p-4 lg:col-span-2">
             <h2 className="text-sm font-semibold">KRA wear and tear classes</h2>
             <p className="text-xs text-stone-500">These start from Kenya&apos;s Second Schedule rates. Your tax adviser may change them as the law changes. Straight line takes the rate of the cost each year; reducing balance takes it of the tax value left.</p>

@@ -8,7 +8,8 @@ import toast from "react-hot-toast";
 
 import { useAssetChecklists } from "@/components/job-work";
 import { Button, Card, Field, FormError, Input, PageHeader, Select, Spinner, Textarea } from "@/components/ui";
-import { JOB_KINDS, type MaintenancePlan } from "@/lib/api/assets";
+import { allPages } from "@/lib/api/all-pages";
+import { JOB_KINDS, type MaintenancePlan, useAllAssets } from "@/lib/api/assets";
 import { api, unwrap } from "@/lib/api/client";
 import { useSuppliers } from "@/lib/api/purchasing";
 import { todayIso } from "@/lib/format";
@@ -18,7 +19,7 @@ import { useWorkspace } from "@/lib/workspace";
 export default function NewJobPage() {
   const { slug } = useWorkspace();
   const params = useSearchParams();
-  const plans = useQuery({ queryKey: ["asset-plans", slug], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/assets/plans/", { params: { path: { workspace: slug }, query: { page_size: 500 } as never } })) });
+  const plans = useQuery({ queryKey: ["asset-plans", slug], queryFn: () => allPages(async (page) => unwrap(await api.GET("/api/v1/w/{workspace}/assets/plans/", { params: { path: { workspace: slug }, query: { page, page_size: 200 } as never } }))) });
   if (plans.isLoading) return <Spinner />;
   const plan = (plans.data?.results ?? []).find((p) => p.id === params.get("plan"));
   return <JobForm assetId={params.get("asset") ?? ""} plan={plan} plans={plans.data?.results ?? []} />;
@@ -28,7 +29,7 @@ function JobForm({ assetId, plan, plans }: { assetId: string; plan?: Maintenance
   const { slug } = useWorkspace();
   const router = useRouter();
   const suppliers = useSuppliers(slug);
-  const assets = useQuery({ queryKey: ["fixed-assets", slug, "picker"], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/fixed-assets/", { params: { path: { workspace: slug }, query: { page_size: 500 } } })) });
+  const assets = useAllAssets(slug);
   const staff = useQuery({ queryKey: ["employees", slug, "picker"], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/employees/", { params: { path: { workspace: slug }, query: { page_size: 200 } } })) });
   const checklists = useAssetChecklists(slug);
   const [f, setF] = useState({

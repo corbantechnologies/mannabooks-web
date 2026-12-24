@@ -3,12 +3,13 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { useAccounts } from "./accounting";
+import { allPages } from "./all-pages";
 import { api, unwrap } from "./client";
 
 export function useSuppliers(slug: string) {
   return useQuery({
     queryKey: ["suppliers", slug, "active"],
-    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/suppliers/", { params: { path: { workspace: slug }, query: { is_active: true, page_size: 200 } } })),
+    queryFn: () => allPages(async (page) => unwrap(await api.GET("/api/v1/w/{workspace}/suppliers/", { params: { path: { workspace: slug }, query: { is_active: true, page, page_size: 200 } } }))),
   });
 }
 
@@ -22,7 +23,7 @@ export function useWarehouses(slug: string) {
 export function useStockProducts(slug: string) {
   return useQuery({
     queryKey: ["products", slug, "tracked"],
-    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/products/", { params: { path: { workspace: slug }, query: { track_inventory: true, is_active: true, page_size: 200 } } })),
+    queryFn: () => allPages(async (page) => unwrap(await api.GET("/api/v1/w/{workspace}/products/", { params: { path: { workspace: slug }, query: { track_inventory: true, is_active: true, page, page_size: 200 } } }))),
   });
 }
 
@@ -62,7 +63,7 @@ export const TAKE_STATUS: Record<string, { label: string; tone: Tone }> = {
   counting: S("Counting", "amber"), posted: S("Posted", "green"), cancelled: S("Cancelled", "stone"),
 };
 export const MO_STATUS: Record<string, { label: string; tone: Tone }> = {
-  planned: S("Planned", "amber"), completed: S("Completed", "green"), cancelled: S("Cancelled", "stone"),
+  planned: S("Planned", "amber"), completed: S("Completed", "green"), cancelled: S("Cancelled", "stone"), undone: S("Undone", "stone"),
 };
 export const PAY_METHODS = [
   { value: "bank", label: "Bank transfer" }, { value: "mpesa", label: "M-Pesa" }, { value: "cheque", label: "Cheque" }, { value: "cash", label: "Cash" },

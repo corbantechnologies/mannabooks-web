@@ -1831,6 +1831,163 @@ export interface paths {
         patch: operations["w_assets_checklists_partial_update"];
         trace?: never;
     };
+    "/api/v1/w/{workspace}/assets/counts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Physical counts. Starting one lists every item that should be there. */
+        get: operations["w_assets_counts_list"];
+        put?: never;
+        /** @description Physical counts. Starting one lists every item that should be there. */
+        post: operations["w_assets_counts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/assets/counts/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        get: operations["w_assets_counts_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        delete: operations["w_assets_counts_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/assets/counts/{id}/finish/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        post: operations["w_assets_counts_finish_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/assets/counts/{id}/mark/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description An item seen (scanned, or ticked), or looked for and not there. */
+        post: operations["w_assets_counts_mark_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/assets/handover-form/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description A form to sign, as a PDF, with everything in one person's name (?employee=). */
+        get: operations["w_assets_handover_form_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/assets/handovers/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Items given out and back (?status=, ?employee=): everyone's with assets access, else your own. POST {asset_id} asks its holder to confirm. */
+        get: operations["w_assets_handovers_list"];
+        put?: never;
+        /** @description Items given out and back (?status=, ?employee=): everyone's with assets access, else your own. POST {asset_id} asks its holder to confirm. */
+        post: operations["w_assets_handovers_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/assets/handovers/{id}/answer/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description confirm or dispute: the person themselves. paper (they signed the form) or cancel: whoever manages assets. */
+        post: operations["w_assets_handovers_answer_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/assets/held/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description What one person holds (?employee=). */
+        get: operations["w_assets_held_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/assets/jobs/": {
         parameters: {
             query?: never;
@@ -1998,6 +2155,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/assets/labels/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description What to print on labels, with QR codes (?ids=a,b,c, or ?place= with the rooms inside it, or ?category=; 500 at most). */
+        get: operations["w_assets_labels_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/assets/locations/": {
         parameters: {
             query?: never;
@@ -2065,6 +2239,40 @@ export interface paths {
         patch: operations["w_assets_locations_partial_update"];
         trace?: never;
     };
+    "/api/v1/w/{workspace}/assets/lookup/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Find an item by a scanned label, its tag, number, serial number or name (?q=), or by its id (?id=). */
+        get: operations["w_assets_lookup_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/assets/mine/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The items in my name, those waiting for me to confirm, and the faults I reported. */
+        get: operations["w_assets_mine_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/assets/plans/": {
         parameters: {
             query?: never;
@@ -2118,6 +2326,63 @@ export interface paths {
          *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_assets_plans_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/assets/readings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description What a meter shows, from the person who holds the item or whoever manages assets. */
+        post: operations["w_assets_readings_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/assets/readings/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        delete: operations["w_assets_readings_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/assets/report/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Something is broken: opens a repair and tells whoever manages assets. A photo can go with it. */
+        post: operations["w_assets_report_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/w/{workspace}/attachments/": {
@@ -3160,6 +3425,41 @@ export interface paths {
          *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_bills_of_materials_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/bills-of-materials/{id}/requirements/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description What making ?quantity= of it takes, against the stock in ?warehouse_id= (blank: the default warehouse). */
+        get: operations["w_bills_of_materials_requirements_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/bills-of-materials/settings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description How the business costs what it makes: labour and overheads, wanted and low margins, VAT in prices. */
+        get: operations["w_bills_of_materials_settings_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description How the business costs what it makes: labour and overheads, wanted and low margins, VAT in prices. */
+        patch: operations["w_bills_of_materials_settings_partial_update"];
         trace?: never;
     };
     "/api/v1/w/{workspace}/bills/{id}/": {
@@ -10132,6 +10432,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/production-orders/needs/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description What to have in stock for ?order= (one planned order), or for every planned order of a warehouse together. */
+        get: operations["w_production_orders_needs_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/products/": {
         parameters: {
             query?: never;
@@ -14914,7 +15231,7 @@ export interface components {
             reference?: string;
         };
         AdvanceLimit: {
-            basis: components["schemas"]["BasisEnum"];
+            basis: components["schemas"]["AdvanceLimitBasisEnum"];
             pay_type: string;
             /** Format: decimal */
             rate: string | null;
@@ -14934,6 +15251,12 @@ export interface components {
             limit: string | null;
             enabled: boolean;
         };
+        /**
+         * @description * `salary` - salary
+         *     * `earned` - earned
+         * @enum {string}
+         */
+        AdvanceLimitBasisEnum: "salary" | "earned";
         AdvancePolicy: {
             /** @description Staff can ask for a salary advance */
             enabled?: boolean;
@@ -15412,6 +15735,25 @@ export interface components {
             /** @default  */
             note: string;
         };
+        /** @description An item as any member of staff sees it: no cost or supplier. */
+        AssetBrief: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            name: string;
+            tag: string;
+            serial_number: string;
+            category: string;
+            condition: string;
+            availability: string;
+            place_name?: string | null;
+            custodian_name?: string | null;
+            meter_unit: string;
+            /** Format: decimal */
+            meter_reading: string | null;
+            /** @description Faults already reported and not fixed yet */
+            readonly open_jobs: string[];
+        };
         AssetCandidate: {
             kind: string;
             /** Format: uuid */
@@ -15453,6 +15795,114 @@ export interface components {
             must_finish?: boolean;
             is_active?: boolean;
         };
+        AssetCount: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            /** Format: uuid */
+            place_id?: string | null;
+            readonly place_name: string;
+            category?: string;
+            readonly status: components["schemas"]["Status7c8Enum"];
+            readonly status_label: string;
+            /** Format: date */
+            readonly started_on: string;
+            /** Format: date */
+            readonly closed_on: string | null;
+            notes?: string;
+            readonly by: string;
+            readonly tally: components["schemas"]["AssetTally"];
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        AssetCountDetail: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            /** Format: uuid */
+            place_id?: string | null;
+            readonly place_name: string;
+            category?: string;
+            readonly status: components["schemas"]["Status7c8Enum"];
+            readonly status_label: string;
+            /** Format: date */
+            readonly started_on: string;
+            /** Format: date */
+            readonly closed_on: string | null;
+            notes?: string;
+            readonly by: string;
+            readonly tally: components["schemas"]["AssetTally"];
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly lines: components["schemas"]["AssetCountLine"][];
+        };
+        AssetCountFinishRequest: {
+            /**
+             * @description Items found in another place are moved there in the register
+             * @default true
+             */
+            move_found: boolean;
+            /**
+             * @description Items not found are marked missing. Nothing is written off
+             * @default false
+             */
+            mark_missing: boolean;
+        };
+        AssetCountLine: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly asset_id: string;
+            readonly asset_number: string;
+            readonly asset_name: string;
+            readonly asset_tag: string;
+            readonly asset_serial: string;
+            readonly custodian_name: string;
+            /** @description Away for repair, so it may well not be there */
+            readonly away: boolean;
+            /** @description Off: found although it wasn't on the list */
+            readonly expected: boolean;
+            /** Format: uuid */
+            readonly expected_place_id: string | null;
+            readonly expected_place_name: string;
+            /** @description Blank: not looked for yet */
+            readonly found: boolean | null;
+            /** Format: uuid */
+            readonly found_place_id: string | null;
+            readonly found_place_name: string;
+            readonly misplaced: boolean;
+            readonly condition: components["schemas"]["ConditionEnum"];
+            readonly note: string;
+            readonly seen_by_name: string;
+            /** Format: date-time */
+            readonly seen_at: string | null;
+        };
+        AssetCountMarkRequest: {
+            /** Format: uuid */
+            asset_id?: string;
+            /**
+             * @description What the scanner read: the label's link, a tag, number or serial
+             * @default
+             */
+            code: string;
+            /**
+             * @description null: not looked for after all
+             * @default true
+             */
+            found: boolean | null;
+            /** Format: uuid */
+            place_id?: string | null;
+            /** @default  */
+            condition: components["schemas"]["ConditionEnum"] | components["schemas"]["BlankEnum"];
+            note?: string;
+        };
+        AssetCountRequest: {
+            name: string;
+            /** Format: uuid */
+            place_id?: string | null;
+            category?: string;
+            notes?: string;
+        };
         /**
          * @description * `bill` - bill
          *     * `expense` - expense
@@ -15465,6 +15915,52 @@ export interface components {
             line_id: string;
             name?: string;
         };
+        AssetHandover: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            asset_id: string;
+            readonly asset_number: string;
+            readonly asset_name: string;
+            readonly asset_serial: string;
+            /** Format: uuid */
+            readonly employee_id: string;
+            readonly employee_name: string;
+            /** @description They can confirm it themselves; if not, have them sign the form */
+            readonly has_login: boolean;
+            readonly kind: components["schemas"]["AssetHandoverKindEnum"];
+            readonly kind_label: string;
+            readonly status: components["schemas"]["AssetHandoverStatusEnum"];
+            readonly status_label: string;
+            /** Format: date */
+            readonly handed_on: string;
+            readonly condition: components["schemas"]["ConditionEnum"];
+            /** @description What the person wrote, e.g. the charger is missing */
+            readonly note: string;
+            /** Format: date */
+            readonly answered_on: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `issue` - Given out
+         *     * `return` - Given back
+         * @enum {string}
+         */
+        AssetHandoverKindEnum: "issue" | "return";
+        AssetHandoverRequest: {
+            /** Format: uuid */
+            asset_id: string;
+        };
+        /**
+         * @description * `pending` - Waiting for them to confirm
+         *     * `confirmed` - Confirmed
+         *     * `paper` - Signed on paper
+         *     * `disputed` - They say they don't have it
+         *     * `cancelled` - Cancelled
+         * @enum {string}
+         */
+        AssetHandoverStatusEnum: "pending" | "confirmed" | "paper" | "disputed" | "cancelled";
         AssetImportRegisterRequest: {
             /** Format: uuid */
             register_id: string;
@@ -15644,7 +16140,7 @@ export interface components {
             done: boolean;
         };
         AssetJobStepRequest: {
-            step: components["schemas"]["StepEnum"];
+            step: components["schemas"]["AssetJobStepStepEnum"];
             /** Format: date */
             date?: string;
             /** Format: date */
@@ -15653,9 +16149,22 @@ export interface components {
             contractor_id?: string | null;
             /** Format: decimal */
             actual_cost?: string;
+            /**
+             * Format: decimal
+             * @description done: what its meter shows
+             */
+            meter_reading?: string | null;
             outcome?: string;
             condition_after?: components["schemas"]["ConditionAfterEnum"] | components["schemas"]["BlankEnum"];
         };
+        /**
+         * @description * `send` - send
+         *     * `done` - done
+         *     * `cancel` - cancel
+         *     * `reopen` - reopen
+         * @enum {string}
+         */
+        AssetJobStepStepEnum: "send" | "done" | "cancel" | "reopen";
         AssetJobTime: {
             /** Format: uuid */
             readonly id: string;
@@ -15688,6 +16197,16 @@ export interface components {
              */
             hourly_cost?: string;
             note?: string;
+        };
+        AssetLabel: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            name: string;
+            tag: string;
+            place: string;
+            /** @description The QR code as an image (data URI) */
+            qr: string;
         };
         AssetLocation: {
             /** Format: uuid */
@@ -15756,8 +16275,30 @@ export interface components {
             maintenance_remind_days?: number;
             /** @description Remind this many days before a warranty or insurance ends */
             warranty_remind_days?: number;
+            /**
+             * @description What staff can report a fault on by themselves
+             *
+             *     * `off` - Off
+             *     * `own` - Only items they hold
+             *     * `any` - Any item
+             */
+            staff_reports?: components["schemas"]["StaffReportsEnum"];
+            /** @description Whoever is given an item is asked to confirm they received it */
+            handover_confirm?: boolean;
+            /** @description Remind this many days before someone leaves of the items to collect */
+            collect_remind_days?: number;
+            /** @description Suggest replacing an asset once a year's repairs pass this share of its cost */
+            replace_at_percent?: number;
             /** @description [{key, label, rate, method: straight_line|reducing_balance}] */
             tax_classes?: unknown;
+        };
+        AssetTally: {
+            expected: number;
+            found: number;
+            not_found: number;
+            left: number;
+            misplaced: number;
+            extra: number;
         };
         AssetValueChange: {
             /** Format: uuid */
@@ -16763,12 +17304,6 @@ export interface components {
             reference?: string;
             notes?: string;
         };
-        /**
-         * @description * `salary` - salary
-         *     * `earned` - earned
-         * @enum {string}
-         */
-        BasisEnum: "salary" | "earned";
         Bill: {
             /** Format: uuid */
             readonly id: string;
@@ -16905,14 +17440,29 @@ export interface components {
             /** Format: uuid */
             product_id: string;
             readonly product_name: string;
+            readonly product_unit: string;
             name?: string;
             /** Format: decimal */
             output_quantity?: string;
+            /**
+             * Format: decimal
+             * @description Margin wanted on this product, in %; blank: the usual one
+             */
+            target_margin?: string | null;
             notes?: string;
             is_active?: boolean;
             lines: components["schemas"]["Component"][];
+            /** @description Labour and overheads of a batch */
+            costs?: components["schemas"]["RecipeCost"][];
             readonly made_to_order: boolean;
             readonly costing: components["schemas"]["Costing"];
+            /**
+             * Format: decimal
+             * @description What one cost when the recipe was last saved
+             */
+            readonly checked_cost: string | null;
+            /** Format: date */
+            readonly checked_on: string | null;
             /** Format: date-time */
             readonly created_at: string;
         };
@@ -16922,9 +17472,16 @@ export interface components {
             name?: string;
             /** Format: decimal */
             output_quantity?: string;
+            /**
+             * Format: decimal
+             * @description Margin wanted on this product, in %; blank: the usual one
+             */
+            target_margin?: string | null;
             notes?: string;
             is_active?: boolean;
             lines: components["schemas"]["ComponentRequest"][];
+            /** @description Labour and overheads of a batch */
+            costs?: components["schemas"]["RecipeCostRequest"][];
         };
         BillRequest: {
             /** Format: uuid */
@@ -18138,10 +18695,25 @@ export interface components {
             /** Format: uuid */
             component_id: string;
             readonly component_name: string;
-            readonly unit: string;
-            /** Format: decimal */
+            /**
+             * Format: decimal
+             * @description In `unit`
+             */
             quantity: string;
-            /** @description What one unit of the ingredient costs now */
+            /** @description Blank: the unit it is stocked in */
+            unit?: string;
+            /**
+             * Format: decimal
+             * @description Share thrown away, e.g. peel; under 100
+             */
+            waste_percent?: string;
+            readonly stock_unit: string;
+            /**
+             * Format: decimal
+             * @description What leaves stock for a batch, waste included
+             */
+            readonly stock_quantity: string;
+            /** @description What one stock unit of the ingredient costs now */
             readonly unit_cost: string | null;
             /** @description This ingredient's cost for one batch */
             readonly cost: string | null;
@@ -18149,8 +18721,18 @@ export interface components {
         ComponentRequest: {
             /** Format: uuid */
             component_id: string;
-            /** Format: decimal */
+            /**
+             * Format: decimal
+             * @description In `unit`
+             */
             quantity: string;
+            /** @description Blank: the unit it is stocked in */
+            unit?: string;
+            /**
+             * Format: decimal
+             * @description Share thrown away, e.g. peel; under 100
+             */
+            waste_percent?: string;
         };
         /**
          * @description * `new` - New
@@ -18311,6 +18893,15 @@ export interface components {
         CostCycleE4aEnum: "monthly" | "quarterly" | "half_yearly" | "yearly" | "one_off";
         Costing: {
             /** Format: decimal */
+            material_cost: string;
+            /** Format: decimal */
+            labour_cost: string;
+            /** Format: decimal */
+            overhead_cost: string;
+            /**
+             * Format: decimal
+             * @description Ingredients, labour and overheads of one batch
+             */
             batch_cost: string;
             /**
              * Format: decimal
@@ -18320,9 +18911,24 @@ export interface components {
             /** Format: decimal */
             sale_price: string;
             /** Format: decimal */
+            price_before_vat: string;
+            /** Format: decimal */
             margin: string | null;
             /** Format: decimal */
             margin_percent: string | null;
+            is_low: boolean;
+            /** Format: decimal */
+            target_margin: string | null;
+            /**
+             * Format: decimal
+             * @description The selling price the wanted margin needs
+             */
+            target_price: string | null;
+            /**
+             * Format: decimal
+             * @description Since the recipe was last saved
+             */
+            cost_change_percent: string | null;
         };
         /**
          * @description * `services` - services
@@ -19422,6 +20028,8 @@ export interface components {
             work_reports: components["schemas"]["_ProfileReports"];
             /** @description Their tasks, for staff with a login */
             tasks: components["schemas"]["PersonTaskRecord"] | null;
+            /** @description Company items in their name, to collect when they leave (Asset management) */
+            items: components["schemas"]["_ProfileItem"][] | null;
             /** @description The last 90 days in MannaBooks, for staff with a login */
             activity: components["schemas"]["_ProfileActivity"] | null;
         };
@@ -19765,6 +20373,15 @@ export interface components {
         ExpenseVoidRequest: {
             reason: string;
         };
+        FaultReportRequest: {
+            /** Format: uuid */
+            asset_id: string;
+            title: string;
+            /** @default  */
+            problem: string;
+            /** Format: binary */
+            photo?: string | null;
+        };
         File: {
             /** Format: uuid */
             readonly id: string;
@@ -19981,6 +20598,15 @@ export interface components {
             readonly service_supplier_name: string;
             /** Format: date */
             warranty_until?: string | null;
+            /** @description What its meter counts: km, hours, copies. Blank: it has no meter */
+            meter_unit?: string;
+            /**
+             * Format: decimal
+             * @description The latest reading
+             */
+            readonly meter_reading: string | null;
+            /** Format: date */
+            readonly meter_read_on: string | null;
             /** Format: decimal */
             insured_value?: string;
             /** Format: date */
@@ -20094,6 +20720,8 @@ export interface components {
             service_supplier_id?: string | null;
             /** Format: date */
             warranty_until?: string | null;
+            /** @description What its meter counts: km, hours, copies. Blank: it has no meter */
+            meter_unit?: string;
             /** Format: decimal */
             insured_value?: string;
             /** Format: date */
@@ -20869,6 +21497,34 @@ export interface components {
         GroupTasksResult: {
             added: number;
             removed: number;
+        };
+        HandoverAnswerRequest: {
+            step: components["schemas"]["HandoverAnswerStepEnum"];
+            /** @default  */
+            condition: components["schemas"]["ConditionEnum"] | components["schemas"]["BlankEnum"];
+            /** @default  */
+            note: string;
+        };
+        /**
+         * @description * `confirm` - confirm
+         *     * `dispute` - dispute
+         *     * `paper` - paper
+         *     * `cancel` - cancel
+         * @enum {string}
+         */
+        HandoverAnswerStepEnum: "confirm" | "dispute" | "paper" | "cancel";
+        HeldItem: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            name: string;
+            serial_number: string;
+            quantity: number;
+            condition: string;
+            place: string | null;
+            handover: string | null;
+            /** Format: date */
+            handed_on: string | null;
         };
         HistoryMonth: {
             /** Format: date */
@@ -22148,8 +22804,29 @@ export interface components {
             every_months?: number;
             /** @description Used when months is 0 */
             every_days?: number;
-            /** Format: date */
-            next_due: string;
+            /**
+             * Format: date
+             * @description Blank when it goes by use only
+             */
+            next_due?: string | null;
+            /**
+             * Format: decimal
+             * @description Every so many km, hours...; 0: by date only
+             */
+            every_use?: string;
+            /**
+             * Format: decimal
+             * @description The meter reading it is next due at
+             */
+            next_due_use?: string | null;
+            /**
+             * Format: decimal
+             * @description Remind this many km or hours before
+             */
+            remind_use?: string;
+            readonly meter_unit: string;
+            /** Format: decimal */
+            readonly meter_reading: string | null;
             /** Format: date */
             readonly last_done: string | null;
             /** Format: uuid */
@@ -22179,8 +22856,26 @@ export interface components {
             every_months?: number;
             /** @description Used when months is 0 */
             every_days?: number;
-            /** Format: date */
-            next_due: string;
+            /**
+             * Format: date
+             * @description Blank when it goes by use only
+             */
+            next_due?: string | null;
+            /**
+             * Format: decimal
+             * @description Every so many km, hours...; 0: by date only
+             */
+            every_use?: string;
+            /**
+             * Format: decimal
+             * @description The meter reading it is next due at
+             */
+            next_due_use?: string | null;
+            /**
+             * Format: decimal
+             * @description Remind this many km or hours before
+             */
+            remind_use?: string;
             /** Format: uuid */
             contractor_id?: string | null;
             /** Format: uuid */
@@ -22191,6 +22886,31 @@ export interface components {
             estimated_cost?: string;
             remind_days?: number;
             is_active?: boolean;
+        };
+        ManufacturingSettings: {
+            /** @description Labour and overheads join the value of what is produced, and come off the period's expenses */
+            add_costs_to_stock?: boolean;
+            /** Format: uuid */
+            labour_account_id?: string | null;
+            /** Format: uuid */
+            overhead_account_id?: string | null;
+            /**
+             * Format: decimal
+             * @description What an hour of production labour costs, filled in on new recipes
+             */
+            labour_rate?: string;
+            /**
+             * Format: decimal
+             * @description Margin wanted on what is made, in %; 0: none set
+             */
+            target_margin?: string;
+            /**
+             * Format: decimal
+             * @description Margins below this are marked as low
+             */
+            low_margin?: string;
+            /** @description Whether selling prices include VAT; blank: yes for a business with a till, as the till sells that way */
+            prices_include_vat?: boolean | null;
         };
         /**
          * @description * `mark` - mark
@@ -22408,6 +23128,33 @@ export interface components {
         MenuPinsRequest: {
             /** @description Menu pages ("/tasks") and whole sections ("#Work") pinned to the top, at most 20, in order */
             pins: string[];
+        };
+        MeterReading: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            asset_id: string;
+            /** Format: date */
+            read_on?: string;
+            /** Format: decimal */
+            reading: string;
+            /** @description The meter was changed, so it starts again from here */
+            replaced?: boolean;
+            note?: string;
+            readonly by: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        MeterReadingRequest: {
+            /** Format: uuid */
+            asset_id: string;
+            /** Format: date */
+            read_on?: string;
+            /** Format: decimal */
+            reading: string;
+            /** @description The meter was changed, so it starts again from here */
+            replaced?: boolean;
+            note?: string;
         };
         /**
          * @description * `cash` - cash
@@ -22789,6 +23536,16 @@ export interface components {
          * @enum {string}
          */
         MpesaTransactionStatusEnum: "pending" | "completed" | "failed" | "cancelled";
+        MyAssets: {
+            items: components["schemas"]["AssetBrief"][];
+            /** @description Waiting for you to confirm */
+            handovers: components["schemas"]["AssetHandover"][];
+            /** @description Faults you reported */
+            faults: components["schemas"]["MyFault"][];
+            can_report: boolean;
+            /** @description Not only the items you hold */
+            can_report_any: boolean;
+        };
         MyDepartment: {
             /** @description False: you work in it and may see its budget (Budgets: view own), not head it */
             is_head: boolean;
@@ -22802,6 +23559,21 @@ export interface components {
             budget: components["schemas"]["_DeptBudget"] | null;
             reports_late: components["schemas"]["_LateReport"][];
             reports_due_soon: number;
+        };
+        MyFault: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            title: string;
+            asset_name: string;
+            asset_number: string;
+            status: string;
+            status_label: string;
+            /** Format: date */
+            reported_on: string;
+            /** Format: date */
+            returned_on: string | null;
+            outcome: string;
         };
         MyTimezone: {
             /** @description Blank: back to your department's or the business's */
@@ -23091,6 +23863,35 @@ export interface components {
         OrderActionActionEnum: "approve" | "cancel" | "close";
         OrderActionRequest: {
             action: components["schemas"]["OrderActionActionEnum"];
+        };
+        OrderCost: {
+            /** Format: uuid */
+            id: string;
+            readonly kind: string;
+            readonly name: string;
+            readonly basis: string;
+            /** Format: decimal */
+            rate?: string;
+            /**
+             * Format: decimal
+             * @description Batches, units made or hours, as they were
+             */
+            units?: string;
+            /** Format: decimal */
+            readonly planned_amount: string;
+            /** Format: decimal */
+            readonly amount: string;
+        };
+        OrderCostRequest: {
+            /** Format: uuid */
+            id: string;
+            /** Format: decimal */
+            rate?: string;
+            /**
+             * Format: decimal
+             * @description Batches, units made or hours, as they were
+             */
+            units?: string;
         };
         /** @description One purchase line. Leave out the cost, VAT or account to use the product's. */
         OrderLine: {
@@ -25366,6 +26167,20 @@ export interface components {
             maintenance_remind_days?: number;
             /** @description Remind this many days before a warranty or insurance ends */
             warranty_remind_days?: number;
+            /**
+             * @description What staff can report a fault on by themselves
+             *
+             *     * `off` - Off
+             *     * `own` - Only items they hold
+             *     * `any` - Any item
+             */
+            staff_reports?: components["schemas"]["StaffReportsEnum"];
+            /** @description Whoever is given an item is asked to confirm they received it */
+            handover_confirm?: boolean;
+            /** @description Remind this many days before someone leaves of the items to collect */
+            collect_remind_days?: number;
+            /** @description Suggest replacing an asset once a year's repairs pass this share of its cost */
+            replace_at_percent?: number;
             /** @description [{key, label, rate, method: straight_line|reducing_balance}] */
             tax_classes?: unknown;
         };
@@ -25557,9 +26372,16 @@ export interface components {
             name?: string;
             /** Format: decimal */
             output_quantity?: string;
+            /**
+             * Format: decimal
+             * @description Margin wanted on this product, in %; blank: the usual one
+             */
+            target_margin?: string | null;
             notes?: string;
             is_active?: boolean;
             lines?: components["schemas"]["ComponentRequest"][];
+            /** @description Labour and overheads of a batch */
+            costs?: components["schemas"]["RecipeCostRequest"][];
         };
         PatchedBillRequest: {
             /** Format: uuid */
@@ -26028,6 +26850,8 @@ export interface components {
             service_supplier_id?: string | null;
             /** Format: date */
             warranty_until?: string | null;
+            /** @description What its meter counts: km, hours, copies. Blank: it has no meter */
+            meter_unit?: string;
             /** Format: decimal */
             insured_value?: string;
             /** Format: date */
@@ -26221,8 +27045,26 @@ export interface components {
             every_months?: number;
             /** @description Used when months is 0 */
             every_days?: number;
-            /** Format: date */
-            next_due?: string;
+            /**
+             * Format: date
+             * @description Blank when it goes by use only
+             */
+            next_due?: string | null;
+            /**
+             * Format: decimal
+             * @description Every so many km, hours...; 0: by date only
+             */
+            every_use?: string;
+            /**
+             * Format: decimal
+             * @description The meter reading it is next due at
+             */
+            next_due_use?: string | null;
+            /**
+             * Format: decimal
+             * @description Remind this many km or hours before
+             */
+            remind_use?: string;
             /** Format: uuid */
             contractor_id?: string | null;
             /** Format: uuid */
@@ -26233,6 +27075,31 @@ export interface components {
             estimated_cost?: string;
             remind_days?: number;
             is_active?: boolean;
+        };
+        PatchedManufacturingSettingsRequest: {
+            /** @description Labour and overheads join the value of what is produced, and come off the period's expenses */
+            add_costs_to_stock?: boolean;
+            /** Format: uuid */
+            labour_account_id?: string | null;
+            /** Format: uuid */
+            overhead_account_id?: string | null;
+            /**
+             * Format: decimal
+             * @description What an hour of production labour costs, filled in on new recipes
+             */
+            labour_rate?: string;
+            /**
+             * Format: decimal
+             * @description Margin wanted on what is made, in %; 0: none set
+             */
+            target_margin?: string;
+            /**
+             * Format: decimal
+             * @description Margins below this are marked as low
+             */
+            low_margin?: string;
+            /** @description Whether selling prices include VAT; blank: yes for a business with a till, as the till sells that way */
+            prices_include_vat?: boolean | null;
         };
         PatchedMembershipRequest: {
             /** Format: uuid */
@@ -29393,6 +30260,8 @@ export interface components {
             readonly stock_on_hand: string;
             /** @description Other units it is bought or sold in, e.g. a carton of 24 */
             units?: components["schemas"]["ProductUnit"][];
+            /** @description Units a recipe can use for it: [unit, how much of its stock unit] */
+            readonly measure_units: string[][];
             is_active?: boolean;
             /** Format: date-time */
             readonly created_at: string;
@@ -29546,13 +30415,23 @@ export interface components {
         /**
          * @description * `complete` - complete
          *     * `cancel` - cancel
+         *     * `undo` - undo
          * @enum {string}
          */
-        ProductionActionActionEnum: "complete" | "cancel";
+        ProductionActionActionEnum: "complete" | "cancel" | "undo";
         ProductionActionRequest: {
             action: components["schemas"]["ProductionActionActionEnum"];
-            /** @description What was really used, before completing */
+            /** @description complete: what was really used, with anything added */
             usage?: components["schemas"]["UsageRequest"][];
+            /**
+             * Format: decimal
+             * @description complete: how many good ones came out; blank: as planned
+             */
+            quantity_made?: string | null;
+            /** @description complete: why it differs from the plan */
+            reason?: string;
+            /** @description complete: labour and overheads that differ */
+            costs?: components["schemas"]["OrderCostRequest"][];
         };
         ProductionOrder: {
             /** Format: uuid */
@@ -29563,11 +30442,19 @@ export interface components {
             /** Format: uuid */
             readonly product_id: string;
             readonly product_name: string;
+            readonly product_unit: string;
             /**
              * Format: decimal
              * @description How much of the product to make
              */
             quantity: string;
+            /**
+             * Format: decimal
+             * @description Good ones that came out; blank until completed
+             */
+            readonly quantity_made: string | null;
+            /** @description Why fewer (or more) came out than planned */
+            readonly shortfall_reason: string;
             /** Format: uuid */
             warehouse_id?: string;
             readonly warehouse_name: string;
@@ -29575,11 +30462,24 @@ export interface components {
             production_date?: string;
             readonly status: components["schemas"]["ProductionOrderStatusEnum"];
             /** Format: decimal */
+            readonly material_cost: string;
+            /**
+             * Format: decimal
+             * @description Labour and overheads
+             */
+            readonly extra_cost: string;
+            /** @description Whether labour and overheads joined the value of what was made */
+            readonly extra_in_stock: boolean;
+            /**
+             * Format: decimal
+             * @description What the finished goods went into stock at
+             */
             readonly total_cost: string;
             /** Format: decimal */
             readonly unit_cost: string;
             notes?: string;
             readonly lines: components["schemas"]["Usage"][];
+            readonly costs: components["schemas"]["OrderCost"][];
             /** Format: date-time */
             readonly created_at: string;
         };
@@ -29601,9 +30501,10 @@ export interface components {
          * @description * `planned` - Planned
          *     * `completed` - Completed
          *     * `cancelled` - Cancelled
+         *     * `undone` - Undone
          * @enum {string}
          */
-        ProductionOrderStatusEnum: "planned" | "completed" | "cancelled";
+        ProductionOrderStatusEnum: "planned" | "completed" | "cancelled" | "undone";
         ProfitAndLoss: {
             /** Format: date */
             from_date: string;
@@ -30458,6 +31359,45 @@ export interface components {
         ReceiptVoidRequest: {
             reason: string;
         };
+        RecipeCost: {
+            /** Format: uuid */
+            readonly id: string;
+            kind: components["schemas"]["RecipeCostKindEnum"];
+            name: string;
+            basis: components["schemas"]["RecipeCostBasisEnum"];
+            /** Format: decimal */
+            rate: string;
+            /**
+             * Format: decimal
+             * @description Hours a batch takes, when it is per hour
+             */
+            hours?: string;
+        };
+        /**
+         * @description * `batch` - Per batch
+         *     * `unit` - Per unit made
+         *     * `hour` - Per hour
+         * @enum {string}
+         */
+        RecipeCostBasisEnum: "batch" | "unit" | "hour";
+        /**
+         * @description * `labour` - Labour
+         *     * `overhead` - Overhead
+         * @enum {string}
+         */
+        RecipeCostKindEnum: "labour" | "overhead";
+        RecipeCostRequest: {
+            kind: components["schemas"]["RecipeCostKindEnum"];
+            name: string;
+            basis: components["schemas"]["RecipeCostBasisEnum"];
+            /** Format: decimal */
+            rate: string;
+            /**
+             * Format: decimal
+             * @description Hours a batch takes, when it is per hour
+             */
+            hours?: string;
+        };
         RecipientChoice: {
             /** Format: uuid */
             id: string;
@@ -31279,6 +32219,40 @@ export interface components {
             requested_for_membership_id?: string | null;
             /** @description Also goes to these team members */
             copy_to_membership_ids?: string[];
+        };
+        Requirement: {
+            /** Format: uuid */
+            component_id: string;
+            component_name: string;
+            unit: string;
+            /** Format: decimal */
+            needed: string;
+            /**
+             * Format: decimal
+             * @description In the warehouse it is made in
+             */
+            on_hand: string;
+            /**
+             * Format: decimal
+             * @description In your other warehouses
+             */
+            elsewhere: string;
+            /**
+             * Format: decimal
+             * @description On approved purchase orders, not received yet
+             */
+            on_order: string;
+            /** Format: decimal */
+            short: string;
+            /** Format: decimal */
+            unit_cost: string;
+            /** Format: decimal */
+            cost: string;
+            /**
+             * Format: uuid
+             * @description The component is itself made from this recipe
+             */
+            bom_id: string | null;
         };
         Revaluation: {
             /** Format: date */
@@ -33825,6 +34799,13 @@ export interface components {
             /** @description Add-ons this plan includes (ignored when all_addons) */
             addon_keys?: string[];
         };
+        /**
+         * @description * `off` - Off
+         *     * `own` - Only items they hold
+         *     * `any` - Any item
+         * @enum {string}
+         */
+        StaffReportsEnum: "off" | "own" | "any";
         Stage: {
             stage: string;
             label: string;
@@ -34006,6 +34987,12 @@ export interface components {
          */
         Status6d8Enum: "active" | "paused" | "ended";
         /**
+         * @description * `open` - Counting
+         *     * `closed` - Finished
+         * @enum {string}
+         */
+        Status7c8Enum: "open" | "closed";
+        /**
          * @description * `active` - In progress
          *     * `on_hold` - On hold
          *     * `done` - Delivered
@@ -34082,14 +35069,6 @@ export interface components {
             deductions_before_paye?: boolean;
             notes?: string;
         };
-        /**
-         * @description * `send` - send
-         *     * `done` - done
-         *     * `cancel` - cancel
-         *     * `reopen` - reopen
-         * @enum {string}
-         */
-        StepEnum: "send" | "done" | "cancel" | "reopen";
         StockAdjustment: {
             /** Format: uuid */
             readonly id: string;
@@ -35522,6 +36501,8 @@ export interface components {
             readonly component_name: string;
             readonly unit: string;
             /** Format: decimal */
+            readonly planned_quantity: string;
+            /** Format: decimal */
             quantity: string;
             /** Format: decimal */
             readonly unit_cost: string;
@@ -35997,6 +36978,18 @@ export interface components {
             status_label: string;
             /** Format: decimal */
             outstanding: string;
+        };
+        _ProfileItem: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            name: string;
+            serial_number: string;
+            quantity: number;
+            condition: string;
+            handover: string | null;
+            /** Format: date */
+            handed_on: string | null;
         };
         _ProfileLeave: {
             year: number;
@@ -39400,6 +40393,291 @@ export interface operations {
             };
         };
     };
+    w_assets_counts_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetCount"][];
+                };
+            };
+        };
+    };
+    w_assets_counts_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetCountRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AssetCountRequest"];
+                "multipart/form-data": components["schemas"]["AssetCountRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetCount"];
+                };
+            };
+        };
+    };
+    w_assets_counts_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetCountDetail"];
+                };
+            };
+        };
+    };
+    w_assets_counts_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_assets_counts_finish_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AssetCountFinishRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AssetCountFinishRequest"];
+                "multipart/form-data": components["schemas"]["AssetCountFinishRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetCountDetail"];
+                };
+            };
+        };
+    };
+    w_assets_counts_mark_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AssetCountMarkRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AssetCountMarkRequest"];
+                "multipart/form-data": components["schemas"]["AssetCountMarkRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetCountLine"];
+                };
+            };
+        };
+    };
+    w_assets_handover_form_retrieve: {
+        parameters: {
+            query: {
+                employee: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    w_assets_handovers_list: {
+        parameters: {
+            query?: {
+                employee?: string;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+                status?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetHandover"][];
+                };
+            };
+        };
+    };
+    w_assets_handovers_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetHandoverRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AssetHandoverRequest"];
+                "multipart/form-data": components["schemas"]["AssetHandoverRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetHandover"];
+                };
+            };
+        };
+    };
+    w_assets_handovers_answer_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HandoverAnswerRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["HandoverAnswerRequest"];
+                "multipart/form-data": components["schemas"]["HandoverAnswerRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetHandover"];
+                };
+            };
+        };
+    };
+    w_assets_held_list: {
+        parameters: {
+            query: {
+                employee: string;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HeldItem"][];
+                };
+            };
+        };
+    };
     w_assets_jobs_list: {
         parameters: {
             query?: {
@@ -39704,6 +40982,35 @@ export interface operations {
             };
         };
     };
+    w_assets_labels_list: {
+        parameters: {
+            query?: {
+                category?: string;
+                ids?: string;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                place?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetLabel"][];
+                };
+            };
+        };
+    };
     w_assets_locations_list: {
         parameters: {
             query?: {
@@ -39824,6 +41131,55 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AssetLocation"];
+                };
+            };
+        };
+    };
+    w_assets_lookup_list: {
+        parameters: {
+            query?: {
+                id?: string;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                q?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetBrief"][];
+                };
+            };
+        };
+    };
+    w_assets_mine_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyAssets"];
                 };
             };
         };
@@ -39954,6 +41310,83 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MaintenancePlan"];
+                };
+            };
+        };
+    };
+    w_assets_readings_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeterReadingRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["MeterReadingRequest"];
+                "multipart/form-data": components["schemas"]["MeterReadingRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeterReading"];
+                };
+            };
+        };
+    };
+    w_assets_readings_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_assets_report_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["FaultReportRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["FaultReportRequest"];
+                "application/json": components["schemas"]["FaultReportRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
@@ -41988,6 +43421,83 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BillOfMaterials"];
+                };
+            };
+        };
+    };
+    w_bills_of_materials_requirements_list: {
+        parameters: {
+            query: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                quantity: number;
+                /** @description A search term. */
+                search?: string;
+                warehouse_id?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Requirement"][];
+                };
+            };
+        };
+    };
+    w_bills_of_materials_settings_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManufacturingSettings"];
+                };
+            };
+        };
+    };
+    w_bills_of_materials_settings_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedManufacturingSettingsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedManufacturingSettingsRequest"];
+                "multipart/form-data": components["schemas"]["PatchedManufacturingSettingsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManufacturingSettings"];
                 };
             };
         };
@@ -54902,8 +56412,9 @@ export interface operations {
                  * @description * `planned` - Planned
                  *     * `completed` - Completed
                  *     * `cancelled` - Cancelled
+                 *     * `undone` - Undone
                  */
-                status?: "cancelled" | "completed" | "planned";
+                status?: "cancelled" | "completed" | "planned" | "undone";
             };
             header?: never;
             path: {
@@ -54996,6 +56507,34 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProductionOrder"];
+                };
+            };
+        };
+    };
+    w_production_orders_needs_list: {
+        parameters: {
+            query?: {
+                order?: string;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+                warehouse_id?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Requirement"][];
                 };
             };
         };

@@ -1,6 +1,16 @@
 [
   {
     "kind": "What's new",
+    "slug": "whats-new-1-january-2027",
+    "title": "Recipe costing with labour, QR labels for your assets, and faults reported by staff",
+    "date": "2027-01-01",
+    "week": "Week to Friday 1 January",
+    "summary": "Cost what you make with labour, waste and overheads, turn shortages into a purchase order, and count your equipment with a phone.",
+    "description": "Recipe costing with labour, waste and overheads, production yield, shortages to purchase orders, asset QR labels, physical counts and staff fault reports.",
+    "body": "Happy new year! This week is for businesses that make things, and for anyone with equipment to look after.\n\n## Recipes that cost the whole product\n\n- **Write ingredients the way you measure them:** grams and ml for things you stock in kg and litres.\n- **Waste:** the peel, bones and offcuts that leave stock but never reach the plate.\n- **Labour and overheads:** by the batch, the unit or the hour. They show in the cost and margin; your accountant decides whether they also go into the value of your stock.\n- **The price to charge** for the margin you want, on every recipe. [Guide](/guide/manufacturing)\n\n## Production\n\n- **See what is short before you start,** and turn it into a draft purchase order.\n- **Say what really came out.** 188 of 200 loaves? The cost of each one is right, and the reason is kept.\n- **Add an ingredient that wasn't in the recipe,** and undo an order completed by mistake.\n- **New reports:** recipe costs and margins, production against plan, and ingredients used against recipes.\n\n## Asset management\n\n- **Staff report faults themselves,** with a photo, and hear when it is fixed.\n- **QR labels:** print them on ordinary sticker sheets. Scan one to see what it is and report a fault.\n- **Count your equipment with a phone** or a scanner. See what is missing and what is in the wrong room.\n- **People confirm what they are given,** and HR sees what to collect when someone leaves.\n- **Service by km or hours,** not only by date.\n- **Repair or replace?** A report shows what each asset costs to keep. [Guide](/guide/fixed-assets)"
+  },
+  {
+    "kind": "What's new",
     "slug": "whats-new-25-december-2026",
     "title": "Task templates, uploading past payments and smarter repairs",
     "date": "2026-12-25",

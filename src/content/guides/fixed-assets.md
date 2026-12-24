@@ -7,7 +7,8 @@ With the **Asset management** add-on, the register also tracks:
 - items kept **outside the books** (a fridge, an AC, a kettle);
 - where every item is and who has it;
 - its moves, warranty and insurance;
-- planned maintenance and repairs.
+- planned maintenance and repairs;
+- faults reported by your staff, printed QR labels, and physical counts.
 
 Switch the add-on on in **Organisation > Add-ons**. Kampuni includes it.
 
@@ -69,9 +70,42 @@ The classes and rates start from Kenya's Second Schedule and can be changed in *
 
 **Actions > Move or hand over** records a new location or holder. Each move is kept, with the date, who recorded it and a note. The asset's branch follows its new location's branch.
 
+## Handing items to people (Asset management)
+
+When you move an item to someone, they are asked to **confirm they have it** and its condition, on **My page**. If they say they don't have it, whoever manages assets is told.
+
+- **Who has what** lists what was given out and what came back, with each answer. Choose a person to see everything they hold.
+- **No login?** Choose the person and print **their form to sign**, then mark the item **Signed on paper**.
+- **When someone leaves,** their employee page lists the **company items to collect**. The people who manage assets are reminded 7 days before the last day, and on the day.
+
+For items people already hold, open the asset and choose **Actions > Ask them to confirm they have it**. You can switch the asking off, or change the 7 days, in **Settings**.
+
+## Staff report faults (Asset management)
+
+Anyone who works for you can choose **Report a fault** in the menu: find the item (or scan its label), say what is wrong and add a photo. It opens a repair, and whoever manages assets is told. The person sees how it is going on **My page** and hears when it is fixed.
+
+In **Settings**, choose whether staff can report on any item, only on what they hold, or not at all.
+
+## Labels (Asset management)
+
+**Asset register > Actions > Print labels** makes stickers with a QR code, the number and the name, for one item, a location or everything. Choose the sticker sheet you have (24, 65 or 8 on an A4 page) or a label printer. Print one sheet on plain paper first, with no margins and at 100%, and hold it against the stickers.
+
+Scanning a label with any phone opens the item after signing in: what it is, who has it, and a button to report a fault.
+
+## Counting what is there (Asset management)
+
+**Asset counts > Actions > Start a count** lists what should be in a place, or everywhere.
+
+1. Go round with a phone or a laptop. Scan each label with the camera or a USB scanner, type its number, or press **Found** in the list. Several people can count at once.
+2. Choose the **room you are in** first, and anything that belongs elsewhere is listed as in the wrong place.
+3. **Finish the count.** You can move what was found elsewhere to where it was found, and mark what wasn't found as *Missing*. Nothing is written off in the books: use **Sell or scrap** for that.
+
+Scanning with the camera inside the page works in Chrome on Android. On an iPhone, scan the label with the phone's own camera and choose **Seen**.
+
 ## Maintenance and repairs (Asset management)
 
-- **Maintenance plans:** on an asset, **Add a maintenance plan** sets a service, refill or inspection every so many months or days, with the usual contractor and cost. The person responsible, or everyone who manages assets, is reminded before it is due. **Maintenance coming due** lists the next 30 days.
+- **Maintenance plans:** on an asset, **Add a maintenance plan** sets a service, refill or inspection every so many months or days, with the usual contractor and cost. The person responsible, or everyone who manages assets, is reminded before it is due. **Maintenance coming due** lists the next 30 days and anything due by use.
+- **Service by use:** for a vehicle, generator or copier, say what its **meter counts** (km, hours, copies) when you edit the asset. A plan can then be due every so many km, months, or whichever comes first. Whoever holds the item can enter readings from **My page**, and you can enter one when a job is done.
 - **Repairs and services:** **Report a repair or book a service** opens a job. It records the asset, what is wrong, the **repair contractor**, the **supplier in charge** (the seller or warranty holder), whether it is under warranty, and the expected cost and return date.
     1. **Send it out:** the asset shows as *Away for repair* and appears under **Away for repair now**. You are reminded if it isn't back when expected.
     2. **It is back:** record the date, what was done, what it cost and its condition. A job for a maintenance plan moves the plan to its next date.
@@ -91,6 +125,16 @@ Open a job to record how the work went:
 - **Total cost** is the contractor, your people's time and the parts together. The asset's page adds up every job.
 
 **Checklists** (**Maintenance and repairs > Actions > Checklists**) hold the steps of a service, inspection or repair. Choose one on a job, or on a maintenance plan so every job it books starts with it. Each step ticked keeps who did it and when. A checklist can insist that every step is ticked before the job is marked done. Changing a checklist later doesn't change jobs already open.
+
+## Asset reports (Asset management)
+
+In **Reports**, under assets:
+
+- **Running cost of each asset:** repairs, servicing, your people's time and parts, with the cost per km or hour where there is a meter.
+- **Days out of use:** how long each was away or broken.
+- **Maintenance due,** by date and by use.
+- **Repair or replace:** the assets whose upkeep in a year has reached a share of what they cost (50% unless you change it in Settings).
+- **Who holds what,** with whether they confirmed it.
 
 ## The register for your auditor
 

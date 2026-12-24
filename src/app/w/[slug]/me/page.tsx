@@ -15,6 +15,7 @@ import { MyDetails } from "@/components/my-details";
 import { useWorkspace, wsPath } from "@/lib/workspace";
 import { ask } from "@/components/confirm";
 import { AskAdvance } from "@/components/ask-advance";
+import { MyItems } from "@/components/asset-care";
 import { MyOwnerAccount } from "@/components/my-owner-account";
 import { ADVANCE_STATUS } from "@/lib/api/people";
 import { useFormParam } from "@/lib/page-form";
@@ -78,6 +79,7 @@ export default function MePage() {
           </section>
         </div>
         <div className="min-w-0 space-y-5">
+          <MyItems />
           <section>
             <div className="mb-2 flex items-center justify-between">
               <h2 className="text-sm font-semibold">Salary advances</h2>

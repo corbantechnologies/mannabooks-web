@@ -7,6 +7,7 @@ import toast from "react-hot-toast";
 
 import { ActionMenu } from "@/components/action-menu";
 import { Badge, Card, EmptyState, ErrorState, Input, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
+import { planDue, planLate } from "@/components/asset-care";
 import { JOB_KINDS, JOB_STATUS } from "@/lib/api/assets";
 import { api, unwrap } from "@/lib/api/client";
 import { fmt, fmtDate, todayIso } from "@/lib/format";
@@ -49,6 +50,9 @@ export default function MaintenancePage() {
           { label: "Report a repair or book a service", href: `/w/${slug}/assets/maintenance/new`, hidden: !can("assets.manage") },
           { label: "Checklists", href: `/w/${slug}/assets/checklists` },
           { label: "Locations", href: `/w/${slug}/assets/locations` },
+          { label: "Running cost of each asset", href: `/w/${slug}/reports/asset_running_costs` },
+          { label: "Repair or replace", href: `/w/${slug}/reports/asset_replace` },
+          { label: "Days out of use", href: `/w/${slug}/reports/asset_downtime` },
         ]} />} />
       {(registers.data ?? []).map((r) => (
         <div key={r.id} className="mb-4 flex flex-wrap items-center gap-3 rounded-md border border-brand-100 bg-brand-50 px-4 py-2 text-sm text-brand-900">
@@ -65,11 +69,11 @@ export default function MaintenancePage() {
       </div>
       <Card>
         {view === "due" ? (
-          plans.isLoading ? <Spinner /> : plans.error ? <ErrorState error={plans.error} /> : !(plans.data?.results ?? []).length ? <EmptyState title="Nothing due in the next 30 days" /> : (
+          plans.isLoading ? <Spinner /> : plans.error ? <ErrorState error={plans.error} /> : !(plans.data?.results ?? []).length ? <EmptyState title="Nothing due soon" /> : (
             <Table head={["Due", "Asset", "Maintenance", "Contractor", "Usual cost", ""]}>
               {(plans.data?.results ?? []).map((p) => (
                 <tr key={p.id}>
-                  <Td className={`whitespace-nowrap text-xs ${p.next_due < todayIso() ? "font-semibold text-red-700" : ""}`}>{fmtDate(p.next_due)}</Td>
+                  <Td className={`whitespace-nowrap text-xs ${planLate(p) ? "font-semibold text-red-700" : ""}`}>{planDue(p)}</Td>
                   <Td><Link className="font-medium hover:underline" href={`/w/${slug}/accounting/fixed-assets/${p.asset_id}`}>{p.asset_number} {p.asset_name}</Link></Td>
                   <Td>{p.name}</Td><Td className="text-xs">{p.contractor_name ?? "-"}</Td><Td className="text-right font-mono">{fmt(p.estimated_cost)}</Td>
                   <Td>{can("assets.manage") && <Link className="text-xs text-brand-700 hover:underline" href={`/w/${slug}/assets/maintenance/new?asset=${p.asset_id}&plan=${p.id}`}>Book it</Link>}</Td>
