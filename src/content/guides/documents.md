@@ -6,7 +6,7 @@ Your own document templates, filled in as numbered documents: meeting minutes, w
 
 ## Templates
 
-**Documents > Actions > Templates > New template.** Start blank, or from a starting point (minutes, a weekly ledger, a cue sheet, a service contract, an offer letter) and change it to fit how your business writes it.
+**Documents > Actions > Templates > New template.** Upload the Word document you already use (see below), or build it on screen: start blank, or from a starting point (minutes, a weekly ledger, a cue sheet, a service contract, an offer letter) and change it to fit how your business writes it.
 
 - **Name, kind and number prefix:** MIN gives MIN-2026-0001.
 - **Fields,** in order: short or long text, number, amount, date, time, yes or no, a choice from your list, a colleague, a customer, a supplier, a project, a section heading, or a **table** whose columns you name (rows are added as people fill it in).
@@ -15,6 +15,29 @@ Your own document templates, filled in as numbered documents: meeting minutes, w
 - **Who may use it:** departments ticked, or everyone.
 
 Admins, owners, finance, HR (Documents: manage) and heads of department build templates.
+
+## Use your own Word document
+
+Your contract, letter or form stays exactly as you designed it: MannaBooks only fills in the blanks.
+
+1. **Mark the blanks in Word.** Type each one in double curly brackets, e.g. {{client name}} or {{start date}}. Use any words you like. The same words in two places are filled in once and show in both.
+2. **Save it as a Word Document (.docx)** and upload it under **New template > Upload a Word file** (up to 10 MB).
+3. **Check the fields.** Each blank is listed with a kind already guessed: a date, an amount, a customer. Change what isn't right, say which are needed, and tick who signs.
+4. **Actions > See a sample PDF** shows how it will look. Then **Save template**: it stays off until you do.
+
+**Tables that grow.** Make a table in Word with its headings and one row under them. In that row write the table's name, a colon and the column: {{items: description}}, {{items: quantity}}, {{items: amount}}. People add as many entries as they need, and the row repeats for each.
+
+**Where people sign.** Put {{signature 1}} where the first signatory signs and {{signature 2}} for the second. {{signatory 1}}, {{signatory title 1}} and {{signed on 1}} give the name, title and date. Leave them out and the signatures go at the end.
+
+**Filled in for you:** {{business.name}}, {{business.address}}, {{business.kra_pin}}, {{today}}, {{document.number}}, {{document.title}}, {{customer.name}}, {{customer.email}}, {{customer.kra_pin}}, {{employee.full_name}}, {{employee.job_title}}, {{employee.staff_number}} and {{employee.department}}. If the file uses a customer's or an employee's details, the draft asks whose.
+
+**Changing it later.** **Actions > Upload a newer Word file.** Fields that are still there keep their settings, drafts use the new file, and final documents stay exactly as they were signed.
+
+**Good to know**
+
+- Upload the Word file, not a PDF: a PDF can't be filled in cleanly.
+- The Word download is your own file, filled in. The PDF is drawn from it and may break a line or a page slightly differently from Word. Check the sample first.
+- A document that isn't final prints DRAFT at the top, and its empty blanks show their names.
 
 ## Filling in a document
 

@@ -3,12 +3,14 @@ export type FieldSpec = { key: string; label: string; type: FieldType; required:
 export type DocTemplate = {
   id: string; name: string; category: string; category_label: string; description: string; prefix: string; fields: FieldSpec[]; body: string;
   department_ids: string[]; signatory_ids: string[]; signatory_names: string[]; is_active: boolean; used: number;
+  is_word: boolean; word_name: string;
+  word_info: { fields?: FieldSpec[]; auto?: { key: string; label: string }[]; signatures?: number; warnings?: string[] };
 };
 export type Doc = {
   id: string; template_id: string; template_name: string; fields_spec: FieldSpec[]; number: string; title: string; values: Record<string, unknown>;
   status: "draft" | "signing" | "final" | "cancelled"; status_label: string; department_id: string | null; customer_id: string | null; supplier_id: string | null;
   employee_id: string | null; project_id: string | null; linked_to: string; version: number; previous: string | null; finalised_at: string | null;
-  created_by_name: string; signatures: { name: string; title: string; signed_at: string | null }[]; can_sign: boolean; created_at: string; updated_at: string;
+  created_by_name: string; signatures: { name: string; title: string; signed_at: string | null }[]; can_sign: boolean; is_word: boolean; needs: ("customer" | "employee")[]; created_at: string; updated_at: string;
 };
 export type Signatory = { id: string; membership_id: string; full_name: string; title: string; has_signature: boolean; is_active: boolean };
 

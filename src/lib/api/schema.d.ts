@@ -5745,6 +5745,41 @@ export interface paths {
         patch: operations["w_documents_templates_partial_update"];
         trace?: never;
     };
+    "/api/v1/w/{workspace}/documents/templates/{id}/word/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description A template's Word file: download it, see a sample as a PDF (?as=sample), or upload a newer one. */
+        get: operations["w_documents_templates_word_retrieve"];
+        put?: never;
+        /** @description A template's Word file: download it, see a sample as a PDF (?as=sample), or upload a newer one. */
+        post: operations["w_documents_templates_word_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/documents/templates/from-word/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description A new template from the business's own Word file: each blank marked {{like this}} becomes a field. It is switched off until saved. */
+        post: operations["w_documents_templates_from_word_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/employees/": {
         parameters: {
             query?: never;
@@ -20316,6 +20351,9 @@ export interface components {
                 [key: string]: unknown;
             }[];
             readonly can_sign: boolean;
+            readonly is_word: boolean;
+            /** @description Links the Word file wants before it can be finished: customer, employee. */
+            readonly needs: string[];
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
@@ -37258,6 +37296,11 @@ export interface components {
             readonly signatory_names: string[];
             is_active?: boolean;
             readonly used: number;
+            readonly is_word: boolean;
+            /** @description The file's name when it was uploaded */
+            readonly word_name: string;
+            /** @description What was found in it: fields, auto, signatures, warnings */
+            readonly word_info: unknown;
             /** Format: date-time */
             readonly created_at: string;
         };
@@ -37760,6 +37803,10 @@ export interface components {
             amount: string;
             overdue: boolean;
             days_late: number;
+        };
+        WordUploadRequest: {
+            /** Format: binary */
+            file: string;
         };
         Workspace: {
             /** Format: uuid */
@@ -48797,6 +48844,78 @@ export interface operations {
         };
         responses: {
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Template"];
+                };
+            };
+        };
+    };
+    w_documents_templates_word_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_documents_templates_word_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["WordUploadRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Template"];
+                };
+            };
+        };
+    };
+    w_documents_templates_from_word_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["WordUploadRequest"];
+            };
+        };
+        responses: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };

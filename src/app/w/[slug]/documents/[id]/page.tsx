@@ -9,6 +9,7 @@ import toast from "react-hot-toast";
 import { ActionMenu } from "@/components/action-menu";
 import { ask } from "@/components/confirm";
 import { Badge, Button, Card, ErrorState, Field, FormError, Input, PageHeader, Select, Spinner, Textarea } from "@/components/ui";
+import { ChooseLinks } from "@/components/word-template";
 import { api, unwrap } from "@/lib/api/client";
 import { useProjects } from "@/lib/api/control";
 import { DOC_STATUS, type Doc, type FieldSpec } from "@/lib/api/documents";
@@ -84,6 +85,7 @@ export default function DocumentPage() {
           <FormError error={act.error} />
         </Card>
       )}
+      {d.needs.length > 0 && <ChooseLinks d={d} unsaved={{ values: v, title: title ?? d.title }} onDone={() => void q.refetch()} />}
       <Card className="space-y-4 p-4">
         {draft && <Field label="Title"><Input maxLength={200} value={title ?? d.title} onChange={(e) => setTitle(e.target.value)} /></Field>}
         {d.fields_spec.map((f) => <FieldBox key={f.key} f={f} value={v[f.key]} readOnly={!draft} onChange={(x) => setValues({ ...v, [f.key]: x })} />)}
