@@ -62,6 +62,7 @@ export default function SettingsPage() {
         actions={<ActionMenu label="More settings" actions={[
           { label: "Reminders and emails", href: `/w/${slug}/settings/reminders` },
           { label: "Company profile card", href: `/w/${slug}/settings/company-card` },
+          { label: "Assistant", href: `/w/${slug}/settings/assistant` },
         ]} />} />
       <Card className="p-5">
         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>

@@ -70,7 +70,7 @@ function Dialog({ req }: { req: Request }) {
             {req.danger && <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600"><AlertTriangle className="h-5 w-5" /></span>}
             <div className="min-w-0">
               <h2 id="confirm-title" className="text-base font-semibold text-stone-900">{req.title ?? "Are you sure?"}</h2>
-              <p id="confirm-message" className="mt-1 text-sm text-stone-600">{req.message}</p>
+              <p id="confirm-message" className="mt-1 whitespace-pre-line text-sm text-stone-600">{req.message}</p>
             </div>
           </div>
           {req.typeToConfirm && (

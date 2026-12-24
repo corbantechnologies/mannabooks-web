@@ -7,7 +7,7 @@ import { Logo, LogoMark } from "./logo";
 import { MessageBell } from "./message-bell";
 import { UserMenu } from "./user-menu";
 
-export function TopBar({ children }: { children?: React.ReactNode }) {
+export function TopBar({ children, tools }: { children?: React.ReactNode; tools?: React.ReactNode }) {
   const workspace = usePathname()?.match(/^\/w\/([^/]+)/)?.[1];  // inside a workspace, guides open in the app
   return (
     <header className="sticky top-0 z-30 flex h-14 print:hidden items-center justify-between gap-2 border-b border-stone-200 bg-white px-3 sm:px-4">
@@ -19,6 +19,7 @@ export function TopBar({ children }: { children?: React.ReactNode }) {
         {children}
       </div>
       <div className="flex shrink-0 items-center gap-1">
+        {tools}
         <Link href={workspace ? `/w/${workspace}/guide` : "/guide"} className="rounded-md px-2.5 py-1.5 text-sm text-stone-600 hover:bg-stone-100 max-md:hidden">
           Guides
         </Link>

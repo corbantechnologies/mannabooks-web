@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Briefcase, Building2, Check, CheckCircle2, FileText, Gift, Globe, Music, Smartphone, Target, Users, Wrench } from "lucide-react";
+import { Briefcase, Building2, Check, CheckCircle2, FileText, Gift, Globe, Music, Smartphone, Sparkles, Target, Users, Wrench } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import toast from "react-hot-toast";
@@ -15,7 +15,7 @@ export type AddonRow = {
   key: string; label: string; description: string; includes?: string[]; state: string; until?: string | null; writable: boolean;
   price_monthly: string; price_yearly: string; free_until?: string | null; trial_days: number; offered: boolean; included?: boolean;
 };
-const ICONS: Record<string, typeof Users> = { people: Users, documents: FileText, portfolios: Briefcase, groups: Building2, loyalty: Gift, store: Globe, assets: Wrench, scoring: Music, performance: Target };
+const ICONS: Record<string, typeof Users> = { people: Users, documents: FileText, portfolios: Briefcase, groups: Building2, loyalty: Gift, store: Globe, assets: Wrench, scoring: Music, performance: Target, assistant: Sparkles };
 
 /** What each state means to the business, in a few words. */
 function stateNote(a: AddonRow): { tone: "green" | "amber" | "red" | "stone"; text: string } {

@@ -5,21 +5,26 @@ import clsx from "clsx";
 import { ChevronDown, ChevronRight, CircleAlert, Plus } from "lucide-react";
 import { Fragment, useState } from "react";
 
+import { ActionMenu } from "@/components/action-menu";
 import { MonthChart } from "@/components/charts";
 import { ask } from "@/components/confirm";
 import { AsPage, Button, Card, ErrorState, Field, FormError, Input, Modal, PageHeader, Select, Spinner, Textarea } from "@/components/ui";
+import { ForecastSettingsForm, WeeklyForecast } from "@/components/weekly-forecast";
 import { api, unwrap } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { fmt, fmtDate } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
-import { useFormItem } from "@/lib/page-form";
+import { useFormFlag, useFormItem, useFormParam } from "@/lib/page-form";
 
 type Planned = components["schemas"]["PlannedCashItem"];
 const REPEAT = [["once", "Once"], ["weekly", "Every week"], ["monthly", "Every month"], ["quarterly", "Every 3 months"], ["half_yearly", "Every 6 months"], ["yearly", "Every year"]] as const;
 
-/** Where cash is heading, month by month, if nothing new is decided, and when it would go below the floor. */
+/** Where cash is heading, week by week or month by month, if nothing new is decided, and when it would go below the floor. */
 export default function CashProjectionPage() {
   const { slug, can } = useWorkspace();
+  const [view, setView] = useFormParam("view");
+  const byMonth = view === "months";
+  const [settings, setSettings] = useFormFlag("settings");
   const [months, setMonths] = useState("6");
   const [floor, setFloor] = useState("");
   const [out, setOut] = useState<Set<string>>(new Set());
@@ -27,7 +32,7 @@ export default function CashProjectionPage() {
   const [openSource, setOpenSource] = useState<string | null>(null);
   const leaveOut = [...out].sort().join(",");
   const q = useQuery({
-    queryKey: ["cash-forecast", slug, months, floor, leaveOut],
+    queryKey: ["cash-forecast", slug, months, floor, leaveOut], enabled: byMonth,
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/reports/cash-forecast/", {
       params: { path: { workspace: slug }, query: { months: Number(months), ...(floor ? { floor: Number(floor) } : {}), ...(leaveOut ? { leave_out: leaveOut } : {}) } },
     })),
@@ -37,7 +42,7 @@ export default function CashProjectionPage() {
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/reports/cash-forecast/planned/", { params: { path: { workspace: slug } } })),
   });
   const history = useQuery({
-    queryKey: ["history", slug, 6],
+    queryKey: ["history", slug, 6], enabled: byMonth,
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/reports/history/", { params: { path: { workspace: slug }, query: { months: 6 } } })),
   });
   const f = q.data;
@@ -51,14 +56,25 @@ export default function CashProjectionPage() {
   const manage = can("banking.spend");
   const sources = f?.included ?? [];
 
+  if (settings) return <AsPage guide="cash-forecast"><ForecastSettingsForm onClose={() => setSettings(false)} /></AsPage>;
   if (editing !== undefined) {
     return <AsPage guide="banking"><PlannedForm item={editing} onClose={() => setEditing(undefined)} /></AsPage>;
   }
   return (
     <div className="w-full">
-      <PageHeader title="Cash projection" guide="banking"
-        description="Where cash is heading if nothing new is decided: today's cash, plus everything MannaBooks knows is coming in and going out, and what you plan here. Untick a line below to leave it out."
-        actions={manage ? <Button onClick={() => setEditing(null)}><Plus className="h-4 w-4" /> Planned payment</Button> : undefined} />
+      <PageHeader title="Cash forecast" guide="cash-forecast"
+        description="Where cash is heading if nothing new is decided: today's cash, plus everything MannaBooks knows is coming in and going out, and what you plan here."
+        actions={<ActionMenu label="Actions" primary actions={[
+          { label: "Planned payment or money in", onClick: () => setEditing(null), hidden: !manage },
+          { label: "Weekly forecast settings", onClick: () => setSettings(true), hidden: !can("workspace.manage") },
+        ]} />} />
+      <div className="mb-4 inline-flex rounded-md border border-stone-300 bg-white p-0.5 text-sm" role="group" aria-label="View">
+        {([["weeks", "By week"], ["months", "By month"]] as const).map(([k, l]) => (
+          <button key={k} type="button" aria-pressed={byMonth === (k === "months")} onClick={() => setView(k === "months" ? "months" : null)}
+            className={clsx("rounded px-3 py-1.5", byMonth === (k === "months") ? "bg-brand-700 font-medium text-white" : "text-stone-600 hover:bg-stone-50")}>{l}</button>
+        ))}
+      </div>
+      {!byMonth ? <WeeklyForecast /> : <>
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <Field label="Look ahead"><Select value={months} onChange={(e) => setMonths(e.target.value)}>{["3", "6", "9", "12", "18"].map((m) => <option key={m} value={m}>{m} months</option>)}</Select></Field>
         <Field label="Warn me below" hint="Blank: the accounts' minimums"><Input type="number" min="0" className="w-40" value={floor} onChange={(e) => setFloor(e.target.value)} placeholder="e.g. 150000" /></Field>
@@ -146,7 +162,11 @@ export default function CashProjectionPage() {
             ))}
           </div>
 
-          <Card className="mb-4">
+          <p className="mb-4 text-xs text-stone-500">It knows only what is in the books and what you plan here: a guide, not a promise. Something already in the books (a bill, a recurring invoice) needn&apos;t be planned again.</p>
+        </>
+      )}
+      </>}
+          <Card className="mb-4 mt-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 px-4 py-2">
               <div><h2 className="text-sm font-semibold">Planned payments and money in</h2>
                 <p className="text-xs text-stone-500">What isn&apos;t in the books yet: bonuses, loan repayments, subscriptions, a grant. Once or on a schedule.</p></div>
@@ -165,9 +185,6 @@ export default function CashProjectionPage() {
               </ul>
             )}
           </Card>
-          <p className="text-xs text-stone-500">It knows only what is in the books and what you plan here: a guide, not a promise. Something already in the books (a bill, a recurring invoice) needn&apos;t be planned again.</p>
-        </>
-      )}
     </div>
   );
 }
@@ -179,7 +196,7 @@ function PlannedForm({ item, onClose }: { item: Planned | null; onClose: () => v
     name: item?.name ?? "", direction: item?.direction ?? "out", amount: item?.amount ?? "", first_date: item?.first_date ?? "",
     repeat: item?.repeat ?? "once", end_date: item?.end_date ?? "", notes: item?.notes ?? "",
   });
-  const done = () => { void qc.invalidateQueries({ queryKey: ["cash-planned", slug] }); void qc.invalidateQueries({ queryKey: ["cash-forecast", slug] }); onClose(); };
+  const done = () => { void qc.invalidateQueries({ queryKey: ["cash-planned", slug] }); void qc.invalidateQueries({ queryKey: ["cash-forecast", slug] }); void qc.invalidateQueries({ queryKey: ["cash-forecast-weeks", slug] }); onClose(); };
   const body = { ...f, end_date: f.repeat === "once" || !f.end_date ? null : f.end_date } as never;
   const save = useMutation({
     mutationFn: async () => item

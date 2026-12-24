@@ -2385,6 +2385,146 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/assistant/conversations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Your own conversations, the latest first. POST asks a question: the answer arrives in the conversation a little later. */
+        get: operations["w_assistant_conversations_list"];
+        put?: never;
+        /** @description Your own conversations, the latest first. POST asks a question: the answer arrives in the conversation a little later. */
+        post: operations["w_assistant_conversations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/assistant/conversations/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        get: operations["w_assistant_conversations_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        delete: operations["w_assistant_conversations_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/assistant/messages/{id}/feedback/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Say whether an answer helped. */
+        post: operations["w_assistant_messages_feedback_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/assistant/receipts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Read a photo or PDF of a receipt or bill. The form's fields arrive on the reading a little later; nothing is recorded. */
+        post: operations["w_assistant_receipts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/assistant/receipts/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        get: operations["w_assistant_receipts_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/assistant/settings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The business's choices. Only an owner switches it on, after reading what is sent to Anthropic; an admin can switch it off. */
+        get: operations["w_assistant_settings_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description The business's choices. Only an owner switches it on, after reading what is sent to Anthropic; an admin can switch it off. */
+        patch: operations["w_assistant_settings_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/assistant/status/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Whether this person can ask and read receipts, and what is left this month. Answers whether or not the add-on is on. */
+        get: operations["w_assistant_status_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/attachments/": {
         parameters: {
             query?: never;
@@ -11934,6 +12074,44 @@ export interface paths {
         patch: operations["w_reports_cash_forecast_planned_partial_update"];
         trace?: never;
     };
+    "/api/v1/w/{workspace}/reports/cash-forecast/settings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description How the weekly forecast is worked out and when people are warned. */
+        get: operations["w_reports_cash_forecast_settings_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description How the weekly forecast is worked out and when people are warned. */
+        patch: operations["w_reports_cash_forecast_settings_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/reports/cash-forecast/weeks/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Cash week by week, day by day inside each week: which weeks could run short, by how much, and what makes them short.
+         *     Customers' money is expected as late as each usually pays.
+         */
+        get: operations["w_reports_cash_forecast_weeks_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/reports/glance/": {
         parameters: {
             query?: never;
@@ -14872,6 +15050,122 @@ export interface paths {
         patch: operations["w_units_partial_update"];
         trace?: never;
     };
+    "/api/v1/w/{workspace}/unusual-entries/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Bills and expenses worth a second look. */
+        get: operations["w_unusual_entries_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/unusual-entries/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Mark one as checked (or to look at again), with a note. */
+        get: operations["w_unusual_entries_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Mark one as checked (or to look at again), with a note. */
+        patch: operations["w_unusual_entries_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/unusual-entries/check/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Before saving: anything unusual about the bill or expense on the form? Saves nothing. */
+        post: operations["w_unusual_entries_check_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/unusual-entries/scan/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Look over the last months' bills and expenses. Runs in the background; whoever asked gets a message when it is done. */
+        post: operations["w_unusual_entries_scan_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/unusual-entries/settings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        get: operations["w_unusual_entries_settings_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        patch: operations["w_unusual_entries_settings_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/unusual-entries/summary/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Alerts on the documents this person may see: bills with bills.view, expenses with banking.view, their department's if limited. */
+        get: operations["w_unusual_entries_summary_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/voided/": {
         parameters: {
             query?: never;
@@ -15436,6 +15730,37 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        AlertSettings: {
+            /** @description Flag bills and expenses that may have been entered twice */
+            duplicates?: boolean;
+            /** @description Same supplier and amount within this many days */
+            bill_days?: number;
+            /** @description Expenses paid to the same person for the same amount within this many days */
+            expense_days?: number;
+            /** @description Flag a price far above the last one paid */
+            prices?: boolean;
+            /** @description Above the last price by more than this % */
+            price_percent?: number;
+            /** @description Flag an amount much bigger than normal for its account */
+            large?: boolean;
+            /**
+             * Format: decimal
+             * @description More than this many times the usual amount
+             */
+            large_times?: string;
+            /** @description Earlier entries on the account needed before its usual amount is known */
+            min_history?: number;
+            lookback_months?: number;
+            /**
+             * Format: decimal
+             * @description Leave out anything smaller than this
+             */
+            min_amount?: string;
+            /** @description Send an in-app message to the people who can review them (never an email) */
+            notify?: boolean;
+            /** @description People may review alerts on what they entered themselves */
+            own_review?: boolean;
+        };
         AllocateRequest: {
             allocations: components["schemas"]["AllocationRequest"][];
         };
@@ -15451,6 +15776,12 @@ export interface components {
             invoice_id: string;
             /** Format: decimal */
             amount: string;
+        };
+        Allowance: {
+            limit: number;
+            used: number;
+            left: number;
+            trial: boolean;
         };
         Analytics: {
             /** @description The days the features list covers */
@@ -15788,6 +16119,19 @@ export interface components {
          * @enum {string}
          */
         AreaEnum: "client" | "business";
+        AskRequest: {
+            text: string;
+            /**
+             * Format: uuid
+             * @description Blank: a new conversation
+             */
+            conversation_id?: string | null;
+            /**
+             * @description The page it was asked from
+             * @default
+             */
+            page: string;
+        };
         /**
          * @description * `dispose` - dispose
          *     * `undo_disposal` - undo_disposal
@@ -15991,14 +16335,8 @@ export interface components {
             category?: string;
             notes?: string;
         };
-        /**
-         * @description * `bill` - bill
-         *     * `expense` - expense
-         * @enum {string}
-         */
-        AssetFromLineKindEnum: "bill" | "expense";
         AssetFromLineRequest: {
-            kind: components["schemas"]["AssetFromLineKindEnum"];
+            kind: components["schemas"]["KindA7eEnum"];
             /** Format: uuid */
             line_id: string;
             name?: string;
@@ -16455,6 +16793,63 @@ export interface components {
             readonly id: string;
             name: string;
             readonly people: number;
+        };
+        AssistantMessage: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly role: components["schemas"]["AssistantMessageRoleEnum"];
+            readonly text: string;
+            readonly status: components["schemas"]["StatusBeeEnum"];
+            /** @description What was looked up, in words */
+            readonly steps: unknown;
+            readonly error: string;
+            helpful?: boolean | null;
+            feedback?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `user` - Question
+         *     * `assistant` - Answer
+         * @enum {string}
+         */
+        AssistantMessageRoleEnum: "user" | "assistant";
+        AssistantSettings: {
+            enabled?: boolean;
+            readonly enabled_by_name: string;
+            /** Format: date-time */
+            readonly enabled_at: string | null;
+            scope?: components["schemas"]["AssistantSettingsScopeEnum"];
+            /** @description Fill in the expense and bill forms from a photo or PDF */
+            read_receipts?: boolean;
+            /** @description Your own limit a month, below the add-on's; blank: the add-on's */
+            questions_month?: number | null;
+            /** @description Questions one person may ask in a day */
+            questions_day?: number;
+            /** @description Days a conversation is kept */
+            keep_days?: number;
+        };
+        /**
+         * @description * `business` - Help with MannaBooks, and questions about my business
+         *     * `help` - Help with MannaBooks only (nothing from my books is sent)
+         * @enum {string}
+         */
+        AssistantSettingsScopeEnum: "business" | "help";
+        /** @description What this person can do with the assistant now. */
+        AssistantStatus: {
+            /** @description The add-on is on and paid, free or in its trial */
+            addon: boolean;
+            /** @description MannaBooks has it set up on this server */
+            set_up: boolean;
+            /** @description The owner has switched it on */
+            enabled: boolean;
+            is_owner: boolean;
+            scope: string;
+            can_ask: boolean;
+            can_read_expenses: boolean;
+            can_read_bills: boolean;
+            questions: components["schemas"]["Allowance"] | null;
+            receipts: components["schemas"]["Allowance"] | null;
         };
         Attachment: {
             /** Format: uuid */
@@ -18300,6 +18695,7 @@ export interface components {
         /**
          * @description * `checklist` - checklist
          *     * `coming_up` - coming_up
+         *     * `watch` - watch
          *     * `period` - period
          *     * `accounts` - accounts
          *     * `money` - money
@@ -18311,7 +18707,34 @@ export interface components {
          *     * `role` - role
          * @enum {string}
          */
-        CardsEnum: "checklist" | "coming_up" | "period" | "accounts" | "money" | "goals" | "tasks" | "department_tasks" | "inbox" | "scoring" | "role";
+        CardsEnum: "checklist" | "coming_up" | "watch" | "period" | "accounts" | "money" | "goals" | "tasks" | "department_tasks" | "inbox" | "scoring" | "role";
+        CashForecastSettings: {
+            /** @description Weeks to look ahead */
+            weeks?: number;
+            /**
+             * Format: decimal
+             * @description A week is short when cash falls below this; blank: the accounts' minimums added up, or zero
+             */
+            floor?: string | null;
+            /** @description Expect each customer's money as late as they usually pay, not on the due date */
+            use_lateness?: boolean;
+            /** @description Paid invoices needed before a customer's own habit is used */
+            min_invoices?: number;
+            /** @description How far back to look at how customers paid */
+            lookback_months?: number;
+            /** @description An invoice already later than usual is expected this many days from today */
+            overdue_days?: number;
+            /** @description Tell the people who see reports and banking when a week could run short */
+            warn?: boolean;
+            /** @description Warn about weeks this far ahead */
+            warn_weeks?: number;
+            /** Format: date */
+            readonly next_short_week: string | null;
+            /** Format: decimal */
+            readonly next_short_by: string | null;
+            /** Format: date-time */
+            readonly checked_at: string | null;
+        };
         Catalogue: {
             /** Format: uuid */
             readonly id: string;
@@ -18541,6 +18964,35 @@ export interface components {
              */
             value?: string | null;
             note?: string;
+        };
+        /** @description A bill or an expense as it stands on the form. */
+        CheckRequest: {
+            document_type: components["schemas"]["DocumentTypeA7eEnum"];
+            /**
+             * Format: uuid
+             * @description The draft being changed, so it isn't compared with itself
+             */
+            id?: string | null;
+            /** Format: date */
+            date: string;
+            /** Format: uuid */
+            supplier_id?: string | null;
+            /** @default  */
+            payee: string;
+            /**
+             * @description The supplier's invoice number, or the payment reference
+             * @default
+             */
+            number: string;
+            /** @default  */
+            method: string;
+            /** @default  */
+            etims: string;
+            /** @default  */
+            currency: string;
+            /** @default false */
+            prices_include_tax: boolean;
+            lines: components["schemas"]["PurchaseLineRequest"][];
         };
         ChecklistHideRequest: {
             hidden: boolean;
@@ -18919,6 +19371,25 @@ export interface components {
             /** @description App modules the plan includes */
             modules: string[];
             features: string[];
+        };
+        Conversation: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly title: string;
+            /** Format: date-time */
+            readonly last_at: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        ConversationDetail: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly title: string;
+            /** Format: date-time */
+            readonly last_at: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly messages: components["schemas"]["AssistantMessage"][];
         };
         Converted: {
             /** Format: uuid */
@@ -19908,6 +20379,18 @@ export interface components {
          */
         DocumentStatusEnum: "draft" | "signing" | "final" | "cancelled";
         /**
+         * @description * `bill` - Bill
+         *     * `expense` - Expense
+         * @enum {string}
+         */
+        DocumentType55bEnum: "bill" | "expense";
+        /**
+         * @description * `bill` - bill
+         *     * `expense` - expense
+         * @enum {string}
+         */
+        DocumentTypeA7eEnum: "bill" | "expense";
+        /**
          * @description * `starter` - Whoever starts the list
          *     * `person` - The employee it's for
          *     * `manager` - That employee's manager
@@ -20215,6 +20698,56 @@ export interface components {
          * @enum {string}
          */
         EmploymentTypeEnum: "permanent" | "contract" | "casual" | "work_for_hire" | "volunteer" | "intern";
+        EntryAlert: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly kind: components["schemas"]["EntryAlertKindEnum"];
+            readonly kind_label: string;
+            readonly document_type: components["schemas"]["DocumentType55bEnum"];
+            /** Format: uuid */
+            readonly object_id: string;
+            readonly document_label: string;
+            /** Format: date */
+            readonly document_date: string;
+            /**
+             * Format: decimal
+             * @description The document's total, in its own currency
+             */
+            readonly amount: string;
+            readonly title: string;
+            readonly detail: string;
+            readonly other_type: string;
+            /**
+             * Format: uuid
+             * @description The document it looks like, or the last purchase
+             */
+            readonly other_id: string | null;
+            readonly other_label: string;
+            status?: components["schemas"]["EntryAlertStatusEnum"];
+            readonly status_label: string;
+            readonly entered_by_name: string;
+            readonly reviewed_by_name: string;
+            /** Format: date-time */
+            readonly reviewed_at: string | null;
+            note?: string;
+            readonly can_review: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `duplicate` - Possible duplicate
+         *     * `price` - Price far above the last one
+         *     * `large` - Much bigger than normal
+         * @enum {string}
+         */
+        EntryAlertKindEnum: "duplicate" | "price" | "large";
+        /**
+         * @description * `open` - To review
+         *     * `fine` - Checked: it's fine
+         *     * `cleared` - No longer applies
+         * @enum {string}
+         */
+        EntryAlertStatusEnum: "open" | "fine" | "cleared";
         /**
          * @description * `A` - A: Exempt
          *     * `B` - B: 16%
@@ -20470,6 +21003,11 @@ export interface components {
             /** Format: binary */
             photo?: string | null;
         };
+        FeedbackRequest: {
+            helpful: boolean | null;
+            /** @default  */
+            feedback: string;
+        };
         File: {
             /** Format: uuid */
             readonly id: string;
@@ -20567,6 +21105,15 @@ export interface components {
             /** Format: date */
             filed_on?: string | null;
             notes?: string;
+        };
+        Finding: {
+            kind: string;
+            title: string;
+            detail: string;
+            other_type: string;
+            /** Format: uuid */
+            other_id: string | null;
+            other_label: string;
         };
         FiscalYear: {
             /** Format: uuid */
@@ -20933,6 +21480,43 @@ export interface components {
             left_out: boolean;
             /** @description What makes it up, dated (empty for averages and payroll) */
             lines: components["schemas"]["ForecastLine"][];
+        };
+        ForecastWeek: {
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            end: string;
+            label: string;
+            /** Format: decimal */
+            opening: string;
+            /** Format: decimal */
+            money_in: string;
+            /** Format: decimal */
+            money_out: string;
+            /** Format: decimal */
+            closing: string;
+            /**
+             * Format: decimal
+             * @description The lowest cash gets on any day of the week
+             */
+            lowest: string;
+            /** Format: date */
+            lowest_on: string;
+            /** @description Cash falls below the floor on some day of the week */
+            short: boolean;
+            /** Format: decimal */
+            short_by: string;
+            parts: {
+                [key: string]: string;
+            };
+            lines_in: components["schemas"]["WeeklyLine"][];
+            lines_out: components["schemas"]["WeeklyLine"][];
+            /**
+             * Format: decimal
+             * @description Due by the end of the week but expected after it
+             */
+            late_money: string;
+            late_lines: components["schemas"]["WeeklyLine"][];
         };
         /**
          * @description * `23.976` - 23.976
@@ -22287,6 +22871,12 @@ export interface components {
          */
         Kind3e9Enum: "customers" | "suppliers" | "products" | "opening_balances" | "employees" | "leads" | "accounts" | "fixed_assets" | "product_prices" | "product_units" | "recipes" | "stock_counts" | "open_invoices" | "open_bills";
         /**
+         * @description * `expense` - Expense
+         *     * `bill` - Bill
+         * @enum {string}
+         */
+        Kind55bEnum: "expense" | "bill";
+        /**
          * @description * `report` - Report
          *     * `task` - Task
          * @enum {string}
@@ -22308,6 +22898,12 @@ export interface components {
          * @enum {string}
          */
         Kind8ebEnum: "text" | "money" | "number" | "percent" | "date" | "month";
+        /**
+         * @description * `bill` - bill
+         *     * `expense` - expense
+         * @enum {string}
+         */
+        KindA7eEnum: "bill" | "expense";
         /**
          * @description * `etims` - eTIMS invoice
          *     * `supplier_invoice` - Supplier invoice
@@ -22371,6 +22967,12 @@ export interface components {
             number?: string;
             pin?: string;
             card?: string;
+        };
+        LateCustomer: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            days_late: number;
         };
         Layout: {
             cards: components["schemas"]["CardsEnum"][];
@@ -24125,7 +24727,7 @@ export interface components {
             /** Format: uuid */
             readonly id: string;
             name: string;
-            role?: components["schemas"]["RoleEnum"];
+            role?: components["schemas"]["Role0d0Enum"];
             readonly role_label: string;
             phone?: string;
             email?: string;
@@ -24201,7 +24803,7 @@ export interface components {
         };
         OwnerRequest: {
             name: string;
-            role?: components["schemas"]["RoleEnum"];
+            role?: components["schemas"]["Role0d0Enum"];
             phone?: string;
             email?: string;
             /** @description National ID or passport */
@@ -24274,7 +24876,7 @@ export interface components {
             /** Format: uuid */
             readonly id: string;
             name: string;
-            role?: components["schemas"]["RoleEnum"];
+            role?: components["schemas"]["Role0d0Enum"];
             readonly role_label: string;
             phone?: string;
             email?: string;
@@ -24714,6 +25316,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["CompanyGroup"][];
         };
+        PaginatedConversationList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Conversation"][];
+        };
         PaginatedCouponList: {
             /** @example 123 */
             count: number;
@@ -24863,6 +25480,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["Employee"][];
+        };
+        PaginatedEntryAlertList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["EntryAlert"][];
         };
         PaginatedEtimsSubmissionList: {
             /** @example 123 */
@@ -26134,6 +26766,37 @@ export interface components {
             withholding_credits?: string | null;
             notes?: string;
         };
+        PatchedAlertSettingsRequest: {
+            /** @description Flag bills and expenses that may have been entered twice */
+            duplicates?: boolean;
+            /** @description Same supplier and amount within this many days */
+            bill_days?: number;
+            /** @description Expenses paid to the same person for the same amount within this many days */
+            expense_days?: number;
+            /** @description Flag a price far above the last one paid */
+            prices?: boolean;
+            /** @description Above the last price by more than this % */
+            price_percent?: number;
+            /** @description Flag an amount much bigger than normal for its account */
+            large?: boolean;
+            /**
+             * Format: decimal
+             * @description More than this many times the usual amount
+             */
+            large_times?: string;
+            /** @description Earlier entries on the account needed before its usual amount is known */
+            min_history?: number;
+            lookback_months?: number;
+            /**
+             * Format: decimal
+             * @description Leave out anything smaller than this
+             */
+            min_amount?: string;
+            /** @description Send an in-app message to the people who can review them (never an email) */
+            notify?: boolean;
+            /** @description People may review alerts on what they entered themselves */
+            own_review?: boolean;
+        };
         PatchedApplicationRequest: {
             status?: components["schemas"]["ApplicationStatusEnum"];
             /** @description For MannaBooks staff only */
@@ -26277,6 +26940,20 @@ export interface components {
             replace_at_percent?: number;
             /** @description [{key, label, rate, method: straight_line|reducing_balance}] */
             tax_classes?: unknown;
+        };
+        PatchedAssistantSettingsRequest: {
+            enabled?: boolean;
+            /** @description The owner has read what is sent to Anthropic; needed to switch it on */
+            agreed?: boolean;
+            scope?: components["schemas"]["AssistantSettingsScopeEnum"];
+            /** @description Fill in the expense and bill forms from a photo or PDF */
+            read_receipts?: boolean;
+            /** @description Your own limit a month, below the add-on's; blank: the add-on's */
+            questions_month?: number | null;
+            /** @description Questions one person may ask in a day */
+            questions_day?: number;
+            /** @description Days a conversation is kept */
+            keep_days?: number;
         };
         PatchedAttachmentRequest: {
             kind?: components["schemas"]["KindC33Enum"];
@@ -26556,6 +27233,27 @@ export interface components {
             start_time?: string | null;
             /** Format: uuid */
             department_id?: string | null;
+        };
+        PatchedCashForecastSettingsRequest: {
+            /** @description Weeks to look ahead */
+            weeks?: number;
+            /**
+             * Format: decimal
+             * @description A week is short when cash falls below this; blank: the accounts' minimums added up, or zero
+             */
+            floor?: string | null;
+            /** @description Expect each customer's money as late as they usually pay, not on the due date */
+            use_lateness?: boolean;
+            /** @description Paid invoices needed before a customer's own habit is used */
+            min_invoices?: number;
+            /** @description How far back to look at how customers paid */
+            lookback_months?: number;
+            /** @description An invoice already later than usual is expected this many days from today */
+            overdue_days?: number;
+            /** @description Tell the people who see reports and banking when a week could run short */
+            warn?: boolean;
+            /** @description Warn about weeks this far ahead */
+            warn_weeks?: number;
         };
         PatchedCatalogueRequest: {
             /** @description For example: Laptops for Acme Ltd */
@@ -27235,7 +27933,7 @@ export interface components {
         };
         PatchedOwnerRequest: {
             name?: string;
-            role?: components["schemas"]["RoleEnum"];
+            role?: components["schemas"]["Role0d0Enum"];
             phone?: string;
             email?: string;
             /** @description National ID or passport */
@@ -27801,6 +28499,10 @@ export interface components {
             description?: string;
             is_active?: boolean;
         };
+        PatchedReviewRequest: {
+            status?: components["schemas"]["ReviewStatusEnum"];
+            note?: string;
+        };
         PatchedRfqRequest: {
             title?: string;
             /** Format: uuid */
@@ -28011,7 +28713,7 @@ export interface components {
             text?: string;
         };
         PatchedScoringStageRequest: {
-            scope?: components["schemas"]["ScopeEnum"];
+            scope?: components["schemas"]["ScoringStageScopeEnum"];
             name?: string;
             /** @description What happens in this stage */
             objective?: string;
@@ -31324,6 +32026,55 @@ export interface components {
             periods: number;
             coupon?: string;
         };
+        Reading: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly kind: components["schemas"]["Kind55bEnum"];
+            readonly file_name: string;
+            readonly status: components["schemas"]["StatusBeeEnum"];
+            readonly error: string;
+            readonly result: components["schemas"]["ReadingResult"] | null;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        ReadingLine: {
+            description: string;
+            quantity: string;
+            unit_cost: string;
+            /** Format: uuid */
+            tax_rate_id: string | null;
+            /** Format: uuid */
+            product_id: string | null;
+            /** Format: uuid */
+            account_id: string | null;
+        };
+        ReadingResult: {
+            /** Format: uuid */
+            supplier_id: string | null;
+            supplier_name: string;
+            supplier_pin: string;
+            /** Format: date */
+            date: string | null;
+            /** Format: date */
+            due_date: string | null;
+            number: string;
+            etims_number: string;
+            method: string;
+            reference: string;
+            currency: string;
+            prices_include_tax: boolean;
+            lines: components["schemas"]["ReadingLine"][];
+            /** @description As printed */
+            total: string | null;
+            lines_total: string;
+            /** @description What to check */
+            notes: string[];
+        };
+        ReadingUploadRequest: {
+            kind: components["schemas"]["KindA7eEnum"];
+            /** Format: binary */
+            file: string;
+        };
         ReadyMade: {
             key: string;
             readonly name: string;
@@ -32013,6 +32764,7 @@ export interface components {
          *     * `loyalty` - loyalty
          *     * `portfolio` - portfolio
          *     * `low_balances` - low_balances
+         *     * `cash_forecast` - cash_forecast
          *     * `card_payouts` - card_payouts
          *     * `scheduled_reports` - scheduled_reports
          *     * `documents` - documents
@@ -32023,7 +32775,7 @@ export interface components {
          *     * `scoring` - scoring
          * @enum {string}
          */
-        ReminderChangeKindEnum: "tasks" | "work_overdue" | "attendance" | "work_reports" | "goal_reviews" | "payment_reminders" | "recurring_invoices" | "accounting_jobs" | "gift_vouchers" | "loyalty" | "portfolio" | "low_balances" | "card_payouts" | "scheduled_reports" | "documents" | "supplier_documents" | "registers" | "assets" | "financial_years" | "scoring";
+        ReminderChangeKindEnum: "tasks" | "work_overdue" | "attendance" | "work_reports" | "goal_reviews" | "payment_reminders" | "recurring_invoices" | "accounting_jobs" | "gift_vouchers" | "loyalty" | "portfolio" | "low_balances" | "cash_forecast" | "card_payouts" | "scheduled_reports" | "documents" | "supplier_documents" | "registers" | "assets" | "financial_years" | "scoring";
         ReminderKind: {
             kind: string;
             label: string;
@@ -32537,6 +33289,12 @@ export interface components {
             /** @default  */
             comment: string;
         };
+        /**
+         * @description * `fine` - It's fine
+         *     * `open` - Look at it again
+         * @enum {string}
+         */
+        ReviewStatusEnum: "fine" | "open";
         Rfq: {
             /** Format: uuid */
             readonly id: string;
@@ -32731,7 +33489,7 @@ export interface components {
          *     * `shareholder` - Shareholder
          * @enum {string}
          */
-        RoleEnum: "owner" | "partner" | "director" | "shareholder";
+        Role0d0Enum: "owner" | "partner" | "director" | "shareholder";
         RoleRequest: {
             name: string;
             description?: string;
@@ -32982,6 +33740,10 @@ export interface components {
             /** @description Everyone who may see the report sees this saved view */
             shared?: boolean;
         };
+        ScanRequest: {
+            /** @default 3 */
+            months: number;
+        };
         /**
          * @description * `daily` - Every day (yesterday)
          *     * `weekly` - Every Monday (last week)
@@ -33012,12 +33774,6 @@ export interface components {
             /** Format: decimal */
             closing: string;
         };
-        /**
-         * @description * `film` - Whole film
-         *     * `cue` - Each cue
-         * @enum {string}
-         */
-        ScopeEnum: "film" | "cue";
         ScoreProject: {
             /** Format: uuid */
             readonly id: string;
@@ -34215,7 +34971,7 @@ export interface components {
         ScoringStage: {
             /** Format: uuid */
             readonly id: string;
-            scope: components["schemas"]["ScopeEnum"];
+            scope: components["schemas"]["ScoringStageScopeEnum"];
             /** @description Its place in the order, from 1 */
             readonly number: number;
             name: string;
@@ -34247,7 +35003,7 @@ export interface components {
             is_active?: boolean;
         };
         ScoringStageRequest: {
-            scope: components["schemas"]["ScopeEnum"];
+            scope: components["schemas"]["ScoringStageScopeEnum"];
             name: string;
             /** @description What happens in this stage */
             objective?: string;
@@ -34274,6 +35030,12 @@ export interface components {
             skip_songs?: boolean;
             is_active?: boolean;
         };
+        /**
+         * @description * `film` - Whole film
+         *     * `cue` - Each cue
+         * @enum {string}
+         */
+        ScoringStageScopeEnum: "film" | "cue";
         ScoringStep: {
             /** @default  */
             at: string;
@@ -35262,6 +36024,13 @@ export interface components {
          */
         StatusBe4Enum: "active" | "on_hold" | "done" | "cancelled";
         /**
+         * @description * `working` - Working
+         *     * `done` - Done
+         *     * `failed` - Failed
+         * @enum {string}
+         */
+        StatusBeeEnum: "working" | "done" | "failed";
+        /**
          * @description * `active` - In progress
          *     * `done` - Done
          *     * `omitted` - Dropped
@@ -35667,6 +36436,12 @@ export interface components {
             reference: string;
             readonly amount: string;
             source: string;
+        };
+        Summary: {
+            open: number;
+            duplicate: number;
+            price: number;
+            large: number;
         };
         SummaryRow: {
             /** Format: uuid */
@@ -36943,6 +37718,48 @@ export interface components {
             address?: string;
             is_default?: boolean;
             is_active?: boolean;
+        };
+        WeeklyForecast: {
+            /** Format: date */
+            today: string;
+            /** Format: decimal */
+            cash_now: string;
+            /** Format: decimal */
+            floor: string;
+            /** @description False: nobody set a floor or a minimum, so zero is used */
+            floor_set: boolean;
+            weeks: components["schemas"]["ForecastWeek"][];
+            short_weeks: number;
+            /** Format: date */
+            first_short: string | null;
+            /** Format: decimal */
+            most_short_by: string;
+            use_lateness: boolean;
+            /** @description The business's own figure, for customers without enough paid invoices */
+            usual_days_late: number;
+            /** @description Customers who usually pay late, the latest first */
+            customers: components["schemas"]["LateCustomer"][];
+        };
+        WeeklyLine: {
+            /** @description The source it comes from */
+            key: string;
+            /**
+             * Format: date
+             * @description When it is expected
+             */
+            date: string;
+            /**
+             * Format: date
+             * @description When it is due; earlier than `date` for a customer who usually pays late
+             */
+            due: string;
+            label: string;
+            /** @description Its page within the workspace */
+            path: string;
+            /** Format: decimal */
+            amount: string;
+            overdue: boolean;
+            days_late: number;
         };
         Workspace: {
             /** Format: uuid */
@@ -41648,6 +42465,250 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    w_assistant_conversations_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedConversationList"];
+                };
+            };
+        };
+    };
+    w_assistant_conversations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AskRequest"];
+                "multipart/form-data": components["schemas"]["AskRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationDetail"];
+                };
+            };
+        };
+    };
+    w_assistant_conversations_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationDetail"];
+                };
+            };
+        };
+    };
+    w_assistant_conversations_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_assistant_messages_feedback_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeedbackRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["FeedbackRequest"];
+                "multipart/form-data": components["schemas"]["FeedbackRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantMessage"];
+                };
+            };
+        };
+    };
+    w_assistant_receipts_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["ReadingUploadRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reading"];
+                };
+            };
+        };
+    };
+    w_assistant_receipts_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reading"];
+                };
+            };
+        };
+    };
+    w_assistant_settings_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantSettings"];
+                };
+            };
+        };
+    };
+    w_assistant_settings_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAssistantSettingsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAssistantSettingsRequest"];
+                "multipart/form-data": components["schemas"]["PatchedAssistantSettingsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantSettings"];
+                };
+            };
+        };
+    };
+    w_assistant_status_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantStatus"];
                 };
             };
         };
@@ -59547,6 +60608,82 @@ export interface operations {
             };
         };
     };
+    w_reports_cash_forecast_settings_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashForecastSettings"];
+                };
+            };
+        };
+    };
+    w_reports_cash_forecast_settings_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCashForecastSettingsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCashForecastSettingsRequest"];
+                "multipart/form-data": components["schemas"]["PatchedCashForecastSettingsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashForecastSettings"];
+                };
+            };
+        };
+    };
+    w_reports_cash_forecast_weeks_retrieve: {
+        parameters: {
+            query?: {
+                floor?: number;
+                /** @description Sources to leave out, comma separated */
+                leave_out?: string;
+                /** @description Blank: the business's setting */
+                use_lateness?: boolean;
+                weeks?: number;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklyForecast"];
+                };
+            };
+        };
+    };
     w_reports_glance_retrieve: {
         parameters: {
             query?: {
@@ -65340,6 +66477,228 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Unit"];
+                };
+            };
+        };
+    };
+    w_unusual_entries_list: {
+        parameters: {
+            query?: {
+                document_date__gte?: string;
+                document_date__lte?: string;
+                /**
+                 * @description * `bill` - Bill
+                 *     * `expense` - Expense
+                 */
+                document_type?: "bill" | "expense";
+                /**
+                 * @description * `duplicate` - Possible duplicate
+                 *     * `price` - Price far above the last one
+                 *     * `large` - Much bigger than normal
+                 */
+                kind?: "duplicate" | "large" | "price";
+                object_id?: string;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+                /**
+                 * @description * `open` - To review
+                 *     * `fine` - Checked: it's fine
+                 *     * `cleared` - No longer applies
+                 */
+                status?: "cleared" | "fine" | "open";
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedEntryAlertList"];
+                };
+            };
+        };
+    };
+    w_unusual_entries_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntryAlert"];
+                };
+            };
+        };
+    };
+    w_unusual_entries_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedReviewRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedReviewRequest"];
+                "multipart/form-data": components["schemas"]["PatchedReviewRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntryAlert"];
+                };
+            };
+        };
+    };
+    w_unusual_entries_check_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CheckRequest"];
+                "multipart/form-data": components["schemas"]["CheckRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Finding"][];
+                };
+            };
+        };
+    };
+    w_unusual_entries_scan_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ScanRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ScanRequest"];
+                "multipart/form-data": components["schemas"]["ScanRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_unusual_entries_settings_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertSettings"];
+                };
+            };
+        };
+    };
+    w_unusual_entries_settings_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAlertSettingsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAlertSettingsRequest"];
+                "multipart/form-data": components["schemas"]["PatchedAlertSettingsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertSettings"];
+                };
+            };
+        };
+    };
+    w_unusual_entries_summary_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Summary"];
                 };
             };
         };

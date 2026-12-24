@@ -8,8 +8,10 @@ import toast from "react-hot-toast";
 
 import { useDefaultVat } from "@/components/lines-editor";
 import { BuyLine, PurchaseLinesEditor, blankBuyLine, buyLinesToRequest } from "@/components/purchase-lines";
+import { ReceiptReader, keepReceipt } from "@/components/receipt-reader";
 import { TagPickers, tagsBody } from "@/components/tag-pickers";
 import { Button, Card, Field, FormError, Input, PageHeader, Select, Textarea } from "@/components/ui";
+import { saveAnyway } from "@/components/unusual";
 import { useBankAccounts } from "@/lib/api/banking";
 import { api, unwrap } from "@/lib/api/client";
 import { RateField } from "@/lib/api/currency";
@@ -32,17 +34,32 @@ export default function NewExpensePage() {
   const setLines = (u: (p: BuyLine[]) => BuyLine[]) => setStored((p) => u(p ?? [blankBuyLine(defaultVat)]));
   const active = (accounts.data?.results ?? []).filter((a) => a.is_active);
   const fallback = active.find((a) => a.kind === (head.method === "mpesa" ? "mobile" : head.method === "cash" ? "cash" : "bank"))?.id ?? active[0]?.id ?? "";
+  const [photo, setPhoto] = useState<File | null>(null);
   const save = useMutation({
-    mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/expenses/", {
-      ...wsPath(slug), body: { ...head, paid_from_id: head.paid_from_id || fallback, supplier_id: head.supplier_id || null, prices_include_tax: includeTax, lines: buyLinesToRequest(lines), ...tagsBody(tags), exchange_rate: rate || undefined } as never,
-    })),
-    onSuccess: (x) => { toast.success(`${x.number} saved`); router.push(`/w/${slug}/banking/expenses/${x.id}`); },
+    mutationFn: async () => {
+      const ok = await saveAnyway(slug, { document_type: "expense", date: head.expense_date, supplier_id: head.supplier_id || null, payee: head.payee, number: head.reference, method: head.method,
+        etims: head.supplier_etims_number, currency: active.find((a) => a.id === (head.paid_from_id || fallback))?.currency ?? "", prices_include_tax: includeTax, lines: buyLinesToRequest(lines) });
+      if (!ok) return null;
+      const x = unwrap(await api.POST("/api/v1/w/{workspace}/expenses/", {
+        ...wsPath(slug), body: { ...head, paid_from_id: head.paid_from_id || fallback, supplier_id: head.supplier_id || null, prices_include_tax: includeTax, lines: buyLinesToRequest(lines), ...tagsBody(tags), exchange_rate: rate || undefined } as never,
+      }));
+      if (photo) await keepReceipt(slug, "expense", x.id, photo);
+      return x;
+    },
+    onSuccess: (x) => { if (!x) return; toast.success(`${x.number} saved`); router.push(`/w/${slug}/banking/expenses/${x.id}`); },
   });
   const set = (key: keyof typeof head) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setHead((p) => ({ ...p, [key]: e.target.value }));
   return (
     <div className="w-full">
       <Link href={`/w/${slug}/banking/expenses`} className="text-sm text-stone-500 hover:underline">&larr; Expenses</Link>
       <PageHeader title="Spend money" description="For costs paid on the spot. For a supplier's invoice you pay later, enter a bill instead." guide="expenses" />
+      <ReceiptReader kind="expense" onRead={(r, file) => {
+        setPhoto(file);
+        setHead((p) => ({ ...p, expense_date: r.date ?? p.expense_date, payee: r.supplier_id ? "" : r.supplier_name, supplier_id: r.supplier_id ?? "", method: r.method || p.method,
+          paid_from_id: r.method && r.method !== p.method ? "" : p.paid_from_id, reference: r.reference || r.number, supplier_etims_number: r.etims_number }));
+        setIncludeTax(r.prices_include_tax);
+        if (r.lines.length) setStored(r.lines.map((l) => ({ product_id: l.product_id ?? "", description: l.description, quantity: l.quantity, unit_cost: l.unit_cost, tax_rate_id: l.tax_rate_id ?? "", account_id: l.account_id ?? "" })));
+      }} />
       <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         <Card className="grid gap-3 p-4 sm:grid-cols-4">
           <Field label="Date"><Input type="date" required value={head.expense_date} onChange={set("expense_date")} /></Field>

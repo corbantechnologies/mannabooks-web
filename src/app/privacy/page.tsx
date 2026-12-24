@@ -53,8 +53,21 @@ const SECTIONS: LegalSection[] = [
         "Email delivery providers that send your documents, reminders and our replies.",
         "Safaricom (M-Pesa Daraja), through each business's own connection, when payments are requested or received.",
         "Kenya Revenue Authority (eTIMS), when a business switches on eTIMS signing.",
+        "Anthropic, a company in the United States, only where a business's owner switches on the Assistant. See \"The Assistant\" below.",
       ],
       "We may disclose data where the law requires it, for example to comply with a court order or a request from a lawful authority.",
+    ],
+  },
+  {
+    heading: "The Assistant",
+    body: [
+      "The Assistant is an optional add-on that answers questions and reads receipts. It is off until an owner of the business reads what is sent and switches it on. It runs on Claude, a service of Anthropic, and nothing is sent when nobody uses it. When someone does, we send Anthropic:",
+      [
+        "the question, the earlier messages in that conversation, the business's name and the person's role;",
+        "the records needed to answer it, which can include names and amounts of customers, suppliers and staff, and only those the person asking is allowed to see;",
+        "the photo or PDF of a receipt or bill the person chooses to have read.",
+      ],
+      "Anthropic keeps this for up to 30 days for safety checks. We keep conversations for 30 days unless the business chooses another period, and we delete a receipt's photo from the Assistant once it has been read. If the person saves the bill or expense, the photo is attached to it like any other file.",
     ],
   },
   {
@@ -106,7 +119,7 @@ const SECTIONS: LegalSection[] = [
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy policy" updated="21 October 2026" sections={SECTIONS}
+    <LegalPage title="Privacy policy" updated="24 December 2026" sections={SECTIONS}
       intro="Your books hold some of your most sensitive information. This policy explains what personal data we collect, why, who we share it with, and the rights you have over it." />
   );
 }

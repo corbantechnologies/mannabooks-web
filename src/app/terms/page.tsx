@@ -65,6 +65,12 @@ const SECTIONS: LegalSection[] = [
     ],
   },
   {
+    heading: "The Assistant",
+    body: [
+      "The Assistant uses artificial intelligence and can be wrong. Check its answers, and what it reads from a receipt or bill, before you rely on them. It is not tax, legal, accounting or financial advice. It works through Anthropic's service, and an owner must agree to the records it needs being sent there before it can be used. Questions and receipts are limited to what your plan or add-on includes.",
+    ],
+  },
+  {
     heading: "Availability and changes",
     body: [
       "We work to keep MannaBooks available and your data safe, but we cannot promise it will always be uninterrupted or error-free. We may improve, change or remove features; if we remove something important to a paid plan, we will tell you in advance.",
@@ -96,7 +102,7 @@ const SECTIONS: LegalSection[] = [
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of service" updated="21 October 2026" sections={SECTIONS}
+    <LegalPage title="Terms of service" updated="24 December 2026" sections={SECTIONS}
       intro="These terms explain what you can expect from MannaBooks and what we expect from you. We have tried to keep them short and in plain language." />
   );
 }

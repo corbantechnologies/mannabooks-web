@@ -83,6 +83,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       { name: "Catch up in bulk", text: "Record months of past money in and out in one sitting. Each sale becomes a paid invoice and each purchase a paid bill, new customers and suppliers are added as you go, and the details can be added later.", guide: "bulk-money", isNew: true },
       { name: "Each account's transactions", text: "Newest first, filtered by dates, money in or out and type. Open any one to see where the money went, record money in, out or a transfer, and export or print the statement.", guide: "banking", isNew: true },
       { name: "Statement import and reconciliation", text: "Bring in any bank's or M-Pesa's statement, or fill our template. The obvious lines match the books by themselves; match the rest and close the month. Matched transactions are protected.", guide: "bank-reconciliation" },
+      { name: "Weekly cash forecast", text: "The weeks when money may run short, from unpaid invoices, bills, payroll and how late each customer usually pays.", guide: "cash-forecast", isNew: true },
       { name: "Expenses and other income", text: "Rent, fuel and small costs with their VAT, one at a time or a week of them in bulk, and income that isn't a sale.", guide: "expenses" },
       { name: "Owners and directors", text: "Capital and shares kept apart, director loans either way, and drawings, with a running account for each person. Record a month of their money in bulk.", guide: "owners", isNew: true },
       { name: "Share register and loan interest", text: "Who holds how many shares on any date, with transfers and certificates, and monthly interest on directors' loans worked out for you.", guide: "owners", isNew: true },
@@ -118,6 +119,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
     items: [
       { name: "Approval chains", text: "Orders, vouchers, payroll and budgets approved by the right people, by amount.", guide: "approvals" },
       { name: "Budgets month by month", text: "For the whole business, a department, a cost centre or a project, compared with the actual figures every month.", guide: "budgets" },
+      { name: "Unusual entry alerts", text: "A bill entered twice, a price far above the last one or an expense much bigger than normal is pointed out before it is saved.", guide: "unusual-entries", isNew: true },
       { name: "Department budgets", text: "Department heads draft their own budget and send it to finance, who approve it.", guide: "budgets", isNew: true },
       { name: "My department", text: "A page for each head: their people, leave waiting, the department's money against its budget, and late reports.", guide: "departments", isNew: true },
       { name: "Stand-ins and department groups", text: "Name someone to be in charge while you are on leave: your team, approvals and work, for those dates. Group departments under an executive head.", guide: "departments", isNew: true },
@@ -134,6 +136,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
     summary: "Accounts that are always up to date, because every document posts to the books as it happens.",
     items: [
       { name: "Business analytics", text: "One page for today: sales against last month, money in, what is overdue or due soon, and quotes waiting.", guide: "analytics", isNew: true },
+      { name: "Ask your books", text: "Type \"Who owes me the most?\" and get an answer with links to the figures. An add-on that also reads receipts into your forms.", guide: "assistant", isNew: true },
       { name: "Financial statements", text: "Profit and loss, balance sheet and trial balance, by month, branch, department or project.", guide: "financial-reports" },
       { name: "Who owes you, and what you owe", text: "Aged receivables and payables, with statements to send.", guide: "financial-reports" },
       { name: "VAT summary", text: "Output and input VAT for the month, ready for your return.", guide: "tax-rates" },

@@ -2,12 +2,13 @@
 
 import clsx from "clsx";
 import {
-  ArrowDownToLine, ArrowDownUp, ArrowLeftRight, ArrowUpFromLine, BadgeCheck, Ban, Banknote, Bell, BookImage, BookOpen, BookOpenCheck, Boxes, Briefcase, Building, Building2, CalendarClock, CalendarDays, CalendarRange, ChartNoAxesCombined, ChartPie, CheckCheck, ChevronDown, ChevronsUpDown, ChevronUp, ClipboardCheck, ClipboardList, Clock, Coins, CreditCard, Factory, FileBarChart, FileInput, FileMinus, FilePlus, FileText, FolderKanban, Gift, Globe, HandCoins, Handshake, History, Inbox, Kanban, Landmark, Layers, LayoutDashboard, LifeBuoy, Link2, ListChecks, ListMusic, ListTodo, ListTree, MailWarning, MapPin, Menu, MonitorSmartphone, Columns3, Music, Network, NotebookPen, Package, PackageCheck, PanelLeftClose, PanelLeftOpen, Percent, Puzzle, Receipt, ReceiptText, Repeat, Scale, ScrollText, Settings, ShieldCheck, SlidersHorizontal, Smartphone, Star, Store, Tag, Tags, Target, Ticket, Timer, TrendingUp, Truck, Truck as TruckIcon, UserCog, UserPlus, UserRound, Users, UsersRound, Wallet, Wallet as WalletIcon, Warehouse as WarehouseIcon, Wrench, X,
+  ArrowDownToLine, ArrowDownUp, ArrowLeftRight, ArrowUpFromLine, BadgeCheck, Ban, Banknote, Bell, BookImage, BookOpen, BookOpenCheck, Boxes, Briefcase, Building, Building2, CalendarClock, CalendarDays, CalendarRange, ChartNoAxesCombined, ChartPie, CheckCheck, ChevronDown, ChevronsUpDown, ChevronUp, ClipboardCheck, ClipboardList, Clock, Coins, CreditCard, Factory, FileBarChart, FileInput, FileMinus, FilePlus, FileText, FolderKanban, Gift, Globe, HandCoins, Handshake, History, Inbox, Kanban, Landmark, Layers, LayoutDashboard, LifeBuoy, Link2, ListChecks, ListMusic, ListTodo, ListTree, MailWarning, MapPin, Menu, MonitorSmartphone, Columns3, Music, Network, NotebookPen, Package, PackageCheck, PanelLeftClose, PanelLeftOpen, Percent, Puzzle, Receipt, ReceiptText, Repeat, Scale, ScrollText, Settings, ShieldCheck, SlidersHorizontal, Smartphone, Sparkles, Star, Store, Tag, Tags, Target, Ticket, Timer, TrendingUp, TriangleAlert, Truck, Truck as TruckIcon, UserCog, UserPlus, UserRound, Users, UsersRound, Wallet, Wallet as WalletIcon, Warehouse as WarehouseIcon, Wrench, X,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
+import { AssistantButton } from "@/components/assistant";
 import { CameFrom } from "@/components/came-from";
 import { PeriodFixDialog } from "@/components/period-fix-dialog";
 import { PeriodSwitcher } from "@/components/period-switcher";
@@ -27,6 +28,7 @@ const NAV: { section: string | null; items: NavItem[] }[] = [
     { href: "/coming-up", label: "Coming up", icon: CalendarClock, perm: null },
     { href: "/analytics", label: "Analytics", icon: ChartNoAxesCombined, perm: null },
       { href: "/reports", label: "Reports", icon: FileBarChart, perm: null },
+    { href: "/assistant", label: "Assistant", icon: Sparkles, perm: ["assistant.use"] },
     { href: "/my-department", label: "My department", icon: Network, perm: null },
     { href: "/all-departments", label: "All departments", icon: Network, perm: ["reports.view"] },
     { href: "/my-team", label: "My team", icon: UsersRound, perm: null },
@@ -111,7 +113,7 @@ const NAV: { section: string | null; items: NavItem[] }[] = [
       { href: "/banking", label: "Accounts", icon: Landmark, perm: ["banking.view"] },
       { href: "/banking/money", label: "Money in and out", icon: ArrowLeftRight, perm: ["banking.view"] },
       { href: "/banking/sales-and-purchases", label: "Sales and purchases", icon: ArrowDownUp, perm: ["invoices.view", "receipts.view", "bills.view", "banking.view"] },
-      { href: "/banking/projection", label: "Cash projection", icon: TrendingUp, perm: ["reports.view"] },
+      { href: "/banking/projection", label: "Cash forecast", icon: TrendingUp, perm: ["reports.view"] },
       { href: "/banking/expenses", label: "Expenses", icon: ArrowUpFromLine, perm: ["banking.view"] },
       { href: "/banking/income", label: "Other income", icon: ArrowDownToLine, perm: ["banking.view"] },
       { href: "/banking/transfers", label: "Transfers", icon: Repeat, perm: ["banking.view"] },
@@ -123,6 +125,7 @@ const NAV: { section: string | null; items: NavItem[] }[] = [
     items: [
       { href: "/accounting/chart", label: "Chart of accounts", icon: ListTree, perm: ["ledgeraccounts.view"] },
       { href: "/accounting/journals", label: "Journal entries", icon: NotebookPen, perm: ["journals.view"] },
+      { href: "/accounting/unusual-entries", label: "Unusual entries", icon: TriangleAlert, perm: ["bills.view", "banking.view"] },
       { href: "/accounting/voided", label: "Voided documents", icon: Ban, perm: ["invoices.view", "bills.view", "banking.view"] },
       { href: "/accounting/reports", label: "Reports", icon: ChartPie, perm: ["reports.view"] },
       { href: "/accounting/trial-balance", label: "Trial balance", icon: Scale, perm: ["reports.view"] },
@@ -216,7 +219,7 @@ const WHOLE_BUSINESS = ["/accounting/chart", "/accounting/journals", "/accountin
 /** The module a menu item belongs to; switched-off modules leave the menu (their data stays). Null: always shown. */
 /** Pages that belong to an add-on (People and Documents are handled on their own: admins see them to switch them on). */
 const ADDON_PAGES: Record<string, string> = {
-  "/portfolios": "portfolios", "/sales/loyalty": "loyalty", "/sales/gift-vouchers": "loyalty", "/sales/online-orders": "store",
+  "/assistant": "assistant", "/portfolios": "portfolios", "/sales/loyalty": "loyalty", "/sales/gift-vouchers": "loyalty", "/sales/online-orders": "store",
   "/assets/maintenance": "assets", "/assets/locations": "assets", "/assets/counts": "assets", "/assets/handovers": "assets", "/assets/report": "assets", "/scoring": "scoring", "/scoring/my-work": "scoring", "/scoring/board": "scoring", "/scoring/library": "scoring", "/goals": "performance",
 };
 
@@ -412,7 +415,7 @@ export default function WorkspaceLayout({ children }: { children: React.ReactNod
   return (
     <WorkspaceProvider slug={slug} context={context}>
       <PeriodProvider slug={slug} context={context}>
-      <TopBar>
+      <TopBar tools={addonsOn.includes("assistant") && grants(context.permissions, "assistant.use") && <AssistantButton slug={slug} />}>
         <button className="rounded p-1.5 text-stone-600 hover:bg-stone-100 md:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close menu" : "Menu"} aria-expanded={menuOpen}>
           {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>

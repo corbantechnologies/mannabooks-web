@@ -13,6 +13,7 @@ import { ScoringBoardCard } from "@/components/scoring-board";
 import { PeriodDashboard } from "@/components/period-dashboard";
 import { SetupGuide } from "@/components/setup-guide";
 import { YearCoverage } from "@/components/year-coverage";
+import { WatchCard } from "@/components/watch-card";
 import { TaskInsights } from "@/components/task-insights";
 import { Badge, Button, Card, FormError, Modal, PageHeader, Spinner } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
@@ -24,7 +25,7 @@ import { useFormParam } from "@/lib/page-form";
 
 /** Who can use each card: a card someone can't use is left out of their Overview and their choices. */
 const CARD_PERM: Record<string, string | null> = {
-  checklist: null, coming_up: null, period: "reports.view", accounts: "banking.view", money: "banking.view", tasks: null, department_tasks: null, inbox: "inbox.view", role: null,
+  checklist: null, coming_up: null, watch: null, period: "reports.view", accounts: "banking.view", money: "banking.view", tasks: null, department_tasks: null, inbox: "inbox.view", role: null,
 };
 
 export default function OverviewPage() {
@@ -41,6 +42,7 @@ export default function OverviewPage() {
     if (key === "money" && context.limited_department) return false;
     if (context.own_only && !OWN_CARDS.includes(key)) return false;  // Self-service: their own day, tasks and goals only
     if (PERFORMANCE_CARDS.includes(key) && !((context.addons_on ?? []) as string[]).includes("performance")) return false;  // the Performance add-on
+    if (key === "watch") return ["reports.view", "bills.view", "banking.view"].some((c) => can(c));
     if (key === "scoring") return ((context.addons_on ?? []) as string[]).includes("scoring") && ["scoring.view", "scoring.work", "scoring.manage"].some((c) => can(c));
     return perm === null || perm === undefined || can(perm);
   };
@@ -108,6 +110,8 @@ function OverviewCard({ card }: { card: string }) {
       return <MyDayCard />;
     case "coming_up":
       return <ComingUp compact />;
+    case "watch":
+      return <WatchCard />;
     case "period":
       return context.limited_department ? (
         <Link href={`/w/${slug}/accounting/reports/by-department`} className="block rounded-lg border border-stone-200 bg-white p-4 text-sm hover:border-brand-300">

@@ -24,6 +24,7 @@ import { useWorkspace } from "@/lib/workspace";
 import { ask } from "@/components/confirm";
 import { PartyLink } from "@/components/party-link";
 import { Attachments } from "@/components/attachments";
+import { UnusualBanner } from "@/components/unusual";
 
 export default function BillPage() {
   const { slug, can } = useWorkspace();
@@ -65,6 +66,7 @@ export default function BillPage() {
         } />
       {b.needs_details && b.status !== "void" && <DetailsToAdd kind="bill" doc={b as never} canEdit={can("bills.create")} />}
       {b.status !== "draft" && b.status !== "void" && <TaxCertified docType="bill" id={id} side="purchases" />}
+      {b.status !== "void" && <UnusualBanner docType="bill" id={id} />}
       <RelatedDocuments kind="bill" id={id} />
       <VoidLinks kind="bill" id={id} voided={b.status === "void"} />
       <Attachments docType="bill" id={id} side="purchase" canAdd={can("bills.create")} missingEtims={b.status !== "draft" && !b.supplier_etims_number} />
