@@ -12,7 +12,7 @@ import { fmtDate } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
 import { ask } from "@/components/confirm";
 
-export type AttachDoc = "invoice" | "payment" | "bill" | "payment_voucher" | "supplier_payment" | "expense" | "journal" | "register_item" | "score_stage" | "asset_job";
+export type AttachDoc = "invoice" | "payment" | "bill" | "payment_voucher" | "supplier_payment" | "expense" | "journal" | "register_item" | "score_stage" | "score_application" | "asset_job";
 
 const KINDS = {
   sales: [["etims", "eTIMS invoice"], ["lpo", "LPO / purchase order"], ["delivery", "Proof of delivery"], ["contract", "Contract"],

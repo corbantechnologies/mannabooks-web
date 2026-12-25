@@ -4,12 +4,13 @@ Work moves from stage to stage only when its **gate** is complete and someone **
 
 ## The gate
 
-Every stage has a checklist, its gate. Each item is one of three kinds:
+Every stage has a checklist, its gate. Each item is one of four kinds:
 
 | Kind | Who ticks it | What it needs |
 |---|---|---|
 | **To tick** | The person with the stage | Just the tick. *IN and OUT timecodes locked.* |
 | **A document** | The person with the stage | The tick **and a file attached to the stage**. *Pre-flight handoff checklist*, *Stereo reference bounce*. |
+| **Writers and shares** | The person with the stage | The tick, once the cue has its writers and the shares add up. *Writers, publishers and shares filled in.* **Add or check them** beside it opens the form. |
 | **An approval** | Whoever accepts the stage (or a studio manager) | The tick, by them. *Approved by the lead composer*, *Client approved the cue*. |
 
 The work card shows each item, its kind, and who ticked it. A ticked document with no file yet shows as *(attach the file)* until one is added.
@@ -29,6 +30,13 @@ If anything other than an approval is still open, MannaBooks won't hand off and 
 The stage now shows **Waiting for acceptance**, and the acceptor gets a message.
 
 Until it's accepted, you can **Take it back** to change something.
+
+### What a stage always needs
+
+Some handoffs must carry the same thing every time. A mix for picture, for example, can't start without the plugin that keeps the music clear of the dialogue. Write it once under **Stages and gates > Always needed at this handoff**. It then shows:
+
+- to whoever hands work **into** that stage, as they write their note;
+- in the message to whoever gets it, and on their work card.
 
 ## Accepting or sending back
 

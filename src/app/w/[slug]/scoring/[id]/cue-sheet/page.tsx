@@ -51,7 +51,7 @@ export default function CueSheetPage() {
           { label: "Writers, publishers and top lines", onClick: () => setForm("rights"), hidden: !manage },
         ]} />} />
       <ProjectTabs id={id} />
-      {d.incomplete > 0 && <p className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 print:hidden">{d.incomplete === 1 ? "One cue has" : `${d.incomplete} cues have`} something missing. You can still download the sheet, but a society may send it back.</p>}
+      {d.incomplete > 0 && <p className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 print:hidden">{d.incomplete === 1 ? "One cue has" : `${d.incomplete} cues have`} something missing. You can still download the sheet, but a society may send it back.{manage && d.rows.some((r) => !r.writers.length) && <> <button type="button" className="font-semibold underline" onClick={() => setForm("rights")}>Add the writers and publishers</button></>}</p>}
       <Card className="grid gap-3 p-4 text-sm sm:grid-cols-3 xl:grid-cols-5">
         {[["Title", d.title], ...d.header.map((h) => [h.label, h.value]), ["Total music", seconds(d.seconds)]].map(([k, v], i) => <div key={i} className="min-w-0"><p className="text-xs text-stone-500">{k}</p><p className="break-words font-medium">{v}</p></div>)}
       </Card>
@@ -89,7 +89,7 @@ function CueForm({ row, usages, onDone, onCancel }: { row: Row; usages: string[]
   const { slug } = useWorkspace();
   const [usage, setUsage] = useState(row.usage);
   const [vocal, setVocal] = useState(row.vocal);
-  const [own, setOwn] = useState(row.own_rights);
+  const [own, setOwn] = useState(row.own_rights || !row.writers.length);
   const [writers, setWriters] = useState<Right[]>(rightsOf(row.writers));
   const [publishers, setPublishers] = useState<Right[]>(rightsOf(row.publishers));
   const save = useMutation({

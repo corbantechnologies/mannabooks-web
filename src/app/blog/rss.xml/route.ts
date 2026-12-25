@@ -1,14 +1,16 @@
-import { BLOG_DESCRIPTION, BLOG_TITLE, POSTS, postUrl } from "@/content/blog";
+import { BLOG_DESCRIPTION, BLOG_TITLE, publishedPosts, postUrl } from "@/content/blog";
 import { SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-static";
+export const revalidate = 3600;
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const rfc822 = (iso: string) => new Date(`${iso}T09:00:00+03:00`).toUTCString();
 
-/** The blog as an RSS feed (/blog/rss.xml), for feed readers and anyone following the Friday posts. */
+/** The blog as an RSS feed (/blog/rss.xml), for feed readers and anyone following the posts. */
 export function GET() {
-  const items = POSTS.map((p) => `    <item>
+  const posts = publishedPosts();
+  const items = posts.map((p) => `    <item>
       <title>${esc(p.title)}</title>
       <link>${postUrl(p.slug)}</link>
       <guid isPermaLink="true">${postUrl(p.slug)}</guid>
@@ -24,7 +26,7 @@ export function GET() {
     <description>${esc(BLOG_DESCRIPTION)}</description>
     <language>en-ke</language>
     <atom:link href="${SITE_URL}/blog/rss.xml" rel="self" type="application/rss+xml" />
-${POSTS[0] ? `    <lastBuildDate>${rfc822(POSTS[0].updated ?? POSTS[0].date)}</lastBuildDate>\n` : ""}${items}
+${posts[0] ? `    <lastBuildDate>${rfc822(posts[0].updated ?? posts[0].date)}</lastBuildDate>\n` : ""}${items}
   </channel>
 </rss>
 `;

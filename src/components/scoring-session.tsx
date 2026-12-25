@@ -7,10 +7,12 @@ import toast from "react-hot-toast";
 
 import { ask } from "@/components/confirm";
 import { APPROACH, PeopleOptions } from "@/components/scoring";
+import { Chip, type Layer, toLayers, useScoringSettings } from "@/components/scoring-palette";
+import { changes } from "@/components/scoring-timeline";
 import { TimecodeInput } from "@/components/timecode-input";
 import { Badge, Button, Card, Field, FormError, Input, Modal, Select, Textarea } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
-import type { ScoringCueDetail, ScoringRevision, ScoringSpot } from "@/lib/api/types";
+import type { ScoringCueDetail, ScoringRevision, ScoringSpot, ScoringStep } from "@/lib/api/types";
 import { fmtDate, todayIso } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
 
@@ -18,17 +20,30 @@ export function ApproachTags({ approach }: { approach?: string[] | null }) {
   return <>{(approach ?? []).map((a) => <span key={a} className="mr-1" title={APPROACH[a]?.hint}><Badge tone={APPROACH[a]?.tone ?? "stone"}>{APPROACH[a]?.short ?? a}</Badge></span>)}</>;
 }
 
-export function StepList({ steps }: { steps: { at?: string; until?: string; title?: string; text?: string }[] }) {
+/** The parts of a cue. One with its own palette says what it leaves out of the cue's (`base`) and brings in. */
+export function StepList({ steps, base }: { steps: ScoringStep[]; base: Layer[] }) {
+  const settings = useScoringSettings();
+  const functions = settings.data?.functions ?? [];
   return (
     <ol className="divide-y divide-stone-100">
       {steps.map((x, i) => (
         <li key={i} className="px-4 py-3 text-sm">
           <p className="font-medium">{(x.at || x.until) && <span className="mr-2 font-mono text-xs font-normal text-stone-500">{[x.at, x.until].filter(Boolean).join(" – ")}</span>}{x.title}</p>
           {x.text && <p className="mt-1 whitespace-pre-line text-stone-700">{x.text}</p>}
+          {x.layers && <PartPalette base={base} own={toLayers(x.layers)} functions={functions} />}
         </li>
       ))}
     </ol>
   );
+}
+
+function PartPalette({ base, own, functions }: { base: Layer[]; own: Layer[]; functions: string[] }) {
+  const { added, out } = changes(base, own);
+  if (!added.length && !out.length) return <p className="mt-1.5 text-xs text-stone-500">The same instruments as the cue.</p>;
+  const row = (label: string, rows: Layer[]) => rows.length > 0 && (
+    <div className="mt-1.5 flex flex-wrap items-center gap-1.5"><span className="w-7 text-xs font-medium text-stone-500">{label}</span>{rows.map((x, i) => <Chip key={i} x={x} functions={functions} />)}</div>
+  );
+  return <>{row("Out", out)}{row("In", added)}{own.length === 0 && <p className="mt-1.5 text-xs text-stone-500">Nothing plays here.</p>}</>;
 }
 
 export function SpotLine({ spot }: { spot: ScoringSpot }) {

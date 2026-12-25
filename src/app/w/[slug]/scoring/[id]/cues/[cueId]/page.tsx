@@ -10,7 +10,9 @@ import { ActionMenu } from "@/components/action-menu";
 import { ask } from "@/components/confirm";
 import { APPROACH, TRANSITIONS, WORK_STATUS, WorkCard } from "@/components/scoring";
 import { CueForm } from "@/components/scoring-cue-form";
-import { PaletteGrid, sectionColumns, toLayers } from "@/components/scoring-palette";
+import { PaletteGrid, sectionColumns, toLayers, toParts } from "@/components/scoring-palette";
+import { RightsCard } from "@/components/scoring-rights-card";
+import { CueTimeline, hasTimes } from "@/components/scoring-timeline";
 import { RevisionCard, RevisionForm, SpotsCard, StepList } from "@/components/scoring-session";
 import { AsPage, Badge, Button, Card, ErrorState, PageHeader, Spinner } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
@@ -56,7 +58,7 @@ export default function CuePage() {
     return (
       <AsPage guide="scoring">
         <h1 className="mb-4 text-xl font-semibold">Change {c.code}</h1>
-        <CueForm projectId={id} cue={c} song={song} onCancel={() => setForm(null)} onDone={() => { refresh(); setForm(null); }} />
+        <CueForm projectId={id} cue={c} song={song} rate={project.data?.frame_rate} onCancel={() => setForm(null)} onDone={() => { refresh(); setForm(null); }} />
       </AsPage>
     );
   }
@@ -92,6 +94,12 @@ export default function CuePage() {
       )}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <div className="min-w-0 space-y-4 xl:col-span-2">
+          {!song && hasTimes(c, project.data?.frame_rate) && ((c.layers ?? []).length > 0 || (c.steps ?? []).length > 0 || (c.spots ?? []).length > 0) && (
+            <Card>
+              <p className="border-b border-stone-200 px-4 py-3 text-sm font-semibold">Timeline</p>
+              <CueTimeline cue={c} layers={toLayers(c.layers)} parts={toParts(c.steps)} spots={c.spots} rate={project.data?.frame_rate} />
+            </Card>
+          )}
           {(c.layers ?? []).length > 0 && (
             <Card>
               <p className="border-b border-stone-200 px-4 py-3 text-sm font-semibold">Palette</p>
@@ -107,7 +115,7 @@ export default function CuePage() {
           {(c.steps ?? []).length > 0 && (
             <Card>
               <p className="border-b border-stone-200 px-4 py-3 text-sm font-semibold">How to build it</p>
-              <StepList steps={c.steps ?? []} />
+              <StepList steps={c.steps ?? []} base={toLayers(c.layers)} />
             </Card>
           )}
           <Card>
@@ -134,6 +142,7 @@ export default function CuePage() {
             ) : null)}
             {!c.perspective && !c.progression && !c.mix_note && !c.in_action && !c.hit_points && !c.palette && !c.notes && <p className="text-stone-500">None yet. Add them under Change details.</p>}
           </Card>
+          {project.data && <RightsCard cue={c} project={project.data} one={song ? "song" : "cue"} canEdit={can("scoring.manage") || project.data.lead_id === context.membership_id || Boolean(current && current.assignee_id === context.membership_id)} />}
           <Card className="space-y-2 p-5 text-sm">
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs font-semibold uppercase text-stone-500">Client revisions</p>

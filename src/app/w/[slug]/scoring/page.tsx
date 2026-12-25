@@ -7,6 +7,7 @@ import { useState } from "react";
 
 import { ActionMenu } from "@/components/action-menu";
 import { PROJECT_STATUS } from "@/components/scoring";
+import { ProgressBar } from "@/components/scoring-progress";
 import { ScoreProjectForm } from "@/components/scoring-project-form";
 import { AsPage, Badge, Card, EmptyState, ErrorState, Input, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
@@ -38,7 +39,7 @@ export default function ScoringPage() {
     { label: "My scoring work", href: `/w/${slug}/scoring/my-work` },
     ...(can("scoring.manage") ? [{ label: "Stages and gates", href: `/w/${slug}/scoring/stages` }] : []),
     { label: "Instrument library", href: `/w/${slug}/scoring/library` },
-    ...(can("scoring.manage") ? [{ label: "Scoring settings", href: `/w/${slug}/scoring/settings` }] : []),
+    ...(can("scoring.manage") ? [{ label: "Applications from clients", href: `/w/${slug}/scoring/applications` }, { label: "Scoring settings", href: `/w/${slug}/scoring/settings` }] : []),
   ];
   return (
     <div className="w-full space-y-4">
@@ -56,13 +57,14 @@ export default function ScoringPage() {
         <EmptyState title="No scoring projects yet">{can("scoring.manage") ? "Start one from Actions: it begins at contracting, with a 30/50/20 payment plan you can change." : "Projects you lead or have a stage in show here."}</EmptyState>
       ) : (
         <Card>
-          <Table head={["Code", "Title", "Client", "Stage", "Cues or songs", "Lead", "Contract", "Due", "Status"]}>
+          <Table head={["Code", "Title", "Client", "Stage", "Done", "Cues or songs", "Lead", "Contract", "Due", "Status"]}>
             {(q.data ?? []).map((p) => (
               <tr key={p.id} className="cursor-pointer hover:bg-stone-50" onClick={() => router.push(`/w/${slug}/scoring/${p.id}`)}>
                 <Td className="whitespace-nowrap font-medium"><Link href={`/w/${slug}/scoring/${p.id}`} onClick={(e) => e.stopPropagation()}>{p.code}</Link></Td>
                 <Td>{p.title}{p.kind === "song" && <span className="ml-2"><Badge>Songs</Badge></span>}</Td>
                 <Td>{p.customer_name ?? "—"}</Td>
                 <Td><span className="text-xs text-stone-500">{p.stage}.</span> {p.stage_name}</Td>
+                <Td className="min-w-32"><span className="text-xs tabular-nums text-stone-600">{p.percent}%</span><ProgressBar percent={p.percent} label={`${p.code} progress`} /></Td>
                 <Td className="whitespace-nowrap tabular-nums">{p.cues_done} of {p.cues_count} done</Td>
                 <Td>{p.lead_name ?? "—"}</Td>
                 <Td className="whitespace-nowrap text-right tabular-nums">{p.currency} {fmt(p.contract_value)}</Td>

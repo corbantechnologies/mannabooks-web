@@ -6,7 +6,7 @@ MannaBooks builds it from your cues, in the film's order by their IN timecode. D
 
 ## Setting it up once
 
-**Actions > Writers, publishers and top lines** on the Cue sheet tab (needs **Scoring: manage**):
+**Actions > Writers, publishers and top lines** on the Cue sheet tab, or **Actions > Writers and publishers** on the project page (needs **Scoring: manage**). Each cue's page also shows them, with a link to add them:
 
 - **Writers:** name, role (composer, lyricist, arranger), society, IPI number and share.
 - **Publishers:** the same, without a role.

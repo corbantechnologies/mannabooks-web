@@ -10,6 +10,16 @@ A **palette** says which instruments play, how high or low they sit, and what ea
 2. Add its instruments one by one, or several at once separated by commas: *Violins, Violas, Cellos*.
 3. Save, and add the next group.
 
+**Details** on an instrument holds more:
+
+- **Articulations:** how it can be played, separated by commas: *Long, Spiccato, Pizzicato, Tremolo*.
+- **Lowest layer** and **Highest layer:** where it may go in a palette. With 5 and 8 on *Piccolo*, it is offered only in layers 5 to 8. Blank means anywhere.
+- **Adds to a client's price** and **Clients can ask for it**, for your [application page](/guide/scoring-client-applications).
+
+Already have instruments? **Actions > Add the usual articulations** fills them in for the ones that have none.
+
+**Recordings.** Open a saved group and add short sound files (MP3, M4A, WAV or OGG, up to 10 MB) of the whole section, or of one instrument and articulation. Your team can listen here, and clients on the application page.
+
 With an empty library you can choose **Start with a standard orchestra** and take off what you don't have.
 
 - **Place in the list** puts the groups in the order you like.
@@ -22,12 +32,13 @@ A cue's palette is on its form: **Add a cue**, or **Change details** on the cue'
 
 1. Click a **layer**. Layer 0 is the bottom and layer 8 the top.
 2. Choose **Add an instrument to layer 6**, then *Violins* under *Strings*.
-3. Say what it does: **Melody**, **Texture**, **Chords**, **Rhythm** or **Movement**.
-4. Add a **note** if it helps: *con sordino*, *only the last two bars*.
+3. Choose its **articulation**, such as *Spiccato*. The list is the instrument's own.
+4. Say what it does: **Melody**, **Texture**, **Chords**, **Rhythm** or **Movement**.
+5. Add a **note** if it helps: *con sordino*, *only the last two bars*.
 
-Click another layer and carry on. The same instrument can be in several layers, or do two things in one. To move one, change its layer.
+Click another layer and carry on. The same instrument can be in several layers, or do two things in one: long notes for the chords and spiccato for the rhythm. To move one, change its layer.
 
-The palette is drawn as you build it: a row a layer, each instrument in the colour of what it does. The same picture is on the cue's page and in the scene briefs, so the person you hand off to sees *Violins, layer 6, Melody*.
+The palette is drawn as you build it: a row a layer, each instrument in the colour of what it does. The same picture is on the cue's page and in the scene briefs, so the person you hand off to sees *Violins, spiccato, layer 6, Melody*.
 
 **More about the palette** is for anything the layers don't say. Palettes typed before layers existed are kept there.
 
@@ -65,6 +76,8 @@ Songs skip *Spotting and cue bible* and *Spotting and time lock*, and aren't ask
 
 ## Common questions
 
-**Does it stop me putting a cello too high?** No. Any instrument can go in any layer.
+**Does it stop me putting a cello too high?** Only if you ask it to. Give the cello a **Highest layer** in the instrument library. Palettes that already have it higher stay as they are.
+
+**Can the palette change partway through a cue?** Yes: divide the cue into parts. See *Scene briefs* in [Scoring spotting session](/guide/scoring-spotting-session).
 
 **Does the client see palettes?** No. The client link shows stages only. Print the sheets to share them.

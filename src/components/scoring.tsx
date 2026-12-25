@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, CircleDashed, FileText, Lock, ShieldCheck } from "lucide-react";
+import { Check, CircleDashed, FileText, Lock, ShieldCheck, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -26,7 +26,7 @@ export const PROJECT_STATUS: Record<string, string> = { active: "In progress", o
 export const TRANSITIONS: [string, string][] = [["", "Not set"], ["hard_cut", "Hard cut (no tail)"], ["bleed_over", "Bleeds over"], ["natural_decay", "Natural decay"]];
 
 export function seconds(n: number | null | undefined): string {
-  const v = n ?? 0;
+  const v = Math.round(Number(n ?? 0)); // 0.12 minutes is 7.2 seconds: shown as 0:07
   return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}`;
 }
 
@@ -90,7 +90,7 @@ export const pieces = (kind?: string) => (kind === "song"
   ? { song: true, one: "song", many: "songs", One: "Song", Many: "Songs", whole: "the project", Whole: "The project" }
   : { song: false, one: "cue", many: "cues", One: "Cue", Many: "Cues", whole: "the film", Whole: "The film" });
 
-const KIND_ICON = { check: CircleDashed, document: FileText, approval: ShieldCheck } as const;
+const KIND_ICON = { check: CircleDashed, document: FileText, approval: ShieldCheck, rights: Users } as const;
 
 /**
  * One stage's work on a film or a cue: who has it, the gate checklist, and the handoff. The person working ticks the items
@@ -114,7 +114,7 @@ export function WorkCard({ work, onChanged, compact }: { work: ScoringWork; onCh
   });
   const st = WORK_STATUS[work.status] ?? WORK_STATUS.open;
   const checks = (work.checks ?? {}) as Record<string, { done?: boolean; by?: string }>;
-  const items = (work.stage.checklist ?? []) as { key: string; label: string; kind: "check" | "document" | "approval" }[];
+  const items = (work.stage.checklist ?? []) as { key: string; label: string; kind: "check" | "document" | "approval" | "rights" }[];
   const locked = Boolean(work.blocked);
   const done = work.status === "accepted";
   const canTick = (kind: string) => !done && !locked && (kind === "approval" ? work.can_accept : work.can_work && work.status !== "handed_off");
@@ -129,6 +129,7 @@ export function WorkCard({ work, onChanged, compact }: { work: ScoringWork; onCh
         <Badge tone={st.tone}>{st.label}</Badge>
       </div>
       {!compact && work.stage.objective && <p className="text-sm text-stone-600">{work.stage.objective}</p>}
+      {work.stage.handoff_note && !done && <p className="whitespace-pre-line rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-950"><strong>Always needed here:</strong> {work.stage.handoff_note}</p>}
       {locked && <p className="flex items-center gap-2 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800"><Lock size={14} /> {work.blocked}</p>}
       {work.note && work.status !== "accepted" && (
         <p className={clsx("rounded-md px-3 py-2 text-sm", work.status === "sent_back" ? "bg-red-50 text-red-800" : "bg-stone-50 text-stone-700")}>
@@ -147,7 +148,8 @@ export function WorkCard({ work, onChanged, compact }: { work: ScoringWork; onCh
                     onChange={(e) => act.mutate({ action: "tick", key: i.key, done: e.target.checked })} />
                   <span className="min-w-0 flex-1">
                     <span className={clsx(c?.done && "text-stone-500 line-through")}>{i.label}</span>
-                    {i.kind !== "check" && <span className="ml-2 inline-flex items-center gap-1 text-xs text-stone-500"><Icon size={12} />{i.kind === "document" ? "file needed" : "approval"}</span>}
+                    {i.kind === "rights" && !done && <Link className="ml-2 text-xs text-brand-700 underline" href={`/w/${slug}/scoring/${work.project}/cue-sheet?form=${work.cue ?? "rights"}`}>Add or check them</Link>}
+                    {i.kind !== "check" && i.kind !== "rights" && <span className="ml-2 inline-flex items-center gap-1 text-xs text-stone-500"><Icon size={12} />{i.kind === "document" ? "file needed" : "approval"}</span>}
                     {c?.done && c.by && <span className="ml-2 text-xs text-stone-400">{c.by}</span>}
                   </span>
                 </label>
@@ -189,6 +191,7 @@ export function WorkCard({ work, onChanged, compact }: { work: ScoringWork; onCh
           {dialog === "hand_off" && work.missing.length > 0 && (
             <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">Still open: {work.missing.join("; ")}. Approvals are ticked by whoever accepts.</p>
           )}
+          {dialog === "hand_off" && work.next_note && <p className="whitespace-pre-line rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-950"><strong>{work.next_name} always needs:</strong> {work.next_note}</p>}
           <Field label={dialog === "hand_off" ? "Note for whoever accepts (optional)" : "What needs doing before it can be accepted"}>
             <Textarea rows={4} value={note} required={dialog === "send_back"} onChange={(e) => setNote(e.target.value)} />
           </Field>

@@ -10,6 +10,7 @@ import { ActionMenu } from "@/components/action-menu";
 import { ask } from "@/components/confirm";
 import { FilmStages, pieces, Point, PROJECT_STATUS, ProjectTabs, seconds, WORK_STATUS, WorkCard } from "@/components/scoring";
 import { CueForm } from "@/components/scoring-cue-form";
+import { ProgressBar } from "@/components/scoring-progress";
 import { ScoreProjectForm } from "@/components/scoring-project-form";
 import { AsPage, Badge, Button, Card, EmptyState, ErrorState, Field, Modal, PageHeader, Select, Spinner, Table, Td, Textarea } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
@@ -75,7 +76,7 @@ export default function ScoreProjectPage() {
     return (
       <AsPage description={w.song ? "Built in bars: each section with its instruments, their layers and what they do." : "From the spotting session: where it sits, how it comes in and out, and what it sounds like. It starts at the first cue stage."} guide={w.song ? "scoring-songs-and-palettes" : "scoring"}>
         <h1 className="mb-4 text-xl font-semibold">New {w.one} in {d.code}</h1>
-        <CueForm projectId={id} song={w.song} onCancel={() => setForm(null)} onDone={() => { refresh(); setForm(null); }} />
+        <CueForm projectId={id} song={w.song} rate={d.frame_rate} onCancel={() => setForm(null)} onDone={() => { refresh(); setForm(null); }} />
       </AsPage>
     );
   }
@@ -85,13 +86,14 @@ export default function ScoreProjectPage() {
   const actions = [
     ...(canAddCue ? [{ label: `Add a ${w.one}`, onClick: () => setForm("cue") }] : []),
     ...(manage ? [{ label: "Change details", onClick: () => setForm("edit") }] : []),
+    ...(manage ? [{ label: "Writers and publishers", href: `/w/${slug}/scoring/${id}/cue-sheet?form=rights` }] : []),
     ...(manage ? [{ label: "Stages and gates", href: `/w/${slug}/scoring/stages` }] : []),
     ...(manage && d.status === "active" ? [{ label: "Put on hold", onClick: () => setStatus.mutate("on_hold") }] : []),
     ...(manage && d.status !== "active" ? [{ label: "Put back in progress", onClick: () => setStatus.mutate("active") }] : []),
     ...(manage && d.status !== "cancelled" ? [{ label: "Cancel project", danger: true, onClick: () => void ask(`Cancel ${d.code}? Its history stays, and the client link stops working. You can put it back in progress later.`, { confirmLabel: "Cancel the project" }).then((ok) => ok && setStatus.mutate("cancelled")) }] : []),
     ...(manage ? [{ label: "Delete project", danger: true, onClick: () => void ask(`Delete ${d.code} ${d.title}, with its cues, files and history? This can't be undone. Invoices linked to it stay.`, { typeToConfirm: d.code, confirmLabel: "Delete the project" }).then((ok) => ok && remove.mutate(d.code)) }] : []),
   ];
-  const contracted = d.contracted_minutes ? Number(d.contracted_minutes) * 60 : null;
+  const contracted = d.contracted_minutes ? Math.round(Number(d.contracted_minutes) * 60) : null;
   return (
     <div className="w-full space-y-4">
       <PageHeader title={`${d.code} ${d.title}`} guide="scoring"
@@ -106,6 +108,14 @@ export default function ScoreProjectPage() {
           {manage && !d.minutes_waived && d.minutes_rule === "block" && <Button variant="secondary" onClick={() => setAllowing(true)}>Go on with less music</Button>}
         </div>
       )}
+      <Card className="space-y-2 p-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <p className="font-semibold"><span className="text-2xl tabular-nums">{b.progress.percent}%</span> done</p>
+          <p className="text-sm text-stone-600">{current ? `Now: ${current.name}` : "Delivered"}</p>
+        </div>
+        <ProgressBar percent={b.progress.percent} label={`${d.code} progress`} />
+        {b.progress.needed_seconds > 0 && <p className="text-xs text-stone-500">{seconds(b.progress.finished_seconds)} of {seconds(b.progress.needed_seconds)} of music has passed every {w.one} stage.{d.minutes.short && d.minutes_rule === "block" && !d.minutes_waived ? ` The rest, ${seconds(d.minutes.missing)}, isn't ${w.song ? "written" : "spotted"} yet, so finished ${w.many} move the line but ${w.whole} waits.` : ""}</p>}
+      </Card>
       <FilmStages film={b.film} />
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

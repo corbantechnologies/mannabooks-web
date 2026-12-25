@@ -6,9 +6,11 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 
 import { ActionMenu } from "@/components/action-menu";
+import { Light, LightCounts } from "@/components/asset-light";
 import { ask } from "@/components/confirm";
 import { Badge, Button, Card, EmptyState, ErrorState, Field, FormError, Input, Modal, PageHeader, Select, Spinner } from "@/components/ui";
 import { LOCATION_KINDS, type AssetLocation, useAssetLocations } from "@/lib/api/assets";
+import { allPages } from "@/lib/api/all-pages";
 import { api, unwrap } from "@/lib/api/client";
 import { useWorkspace } from "@/lib/workspace";
 
@@ -19,6 +21,7 @@ export default function AssetLocationsPage() {
   const places = useAssetLocations(slug);
   const [editing, setEditing] = useState<AssetLocation | "new" | null>(null);
   const [parentFor, setParentFor] = useState("");
+  const [open, setOpen] = useState<string[]>([]);
   const remove = useMutation({
     mutationFn: async (id: string) => unwrap(await api.DELETE("/api/v1/w/{workspace}/assets/locations/{id}/", { params: { path: { workspace: slug, id } } })),
     onSuccess: () => { toast.success("Removed"); void qc.invalidateQueries({ queryKey: ["asset-locations", slug] }); }, onError: (e) => toast.error(e.message),
@@ -32,13 +35,18 @@ export default function AssetLocationsPage() {
         <Link className="font-medium hover:underline" href={`/w/${slug}/accounting/fixed-assets?place=${p.id}`}>{p.name}</Link>
         <span className="text-xs text-stone-500">{LOCATION_KINDS.find(([k]) => k === p.kind)?.[1]}{p.branch_name ? ` · ${p.branch_name}` : ""}</span>
         {!p.is_active && <Badge>Off</Badge>}
-        <span className="ml-auto text-xs text-stone-600">{p.asset_count ?? 0} asset{p.asset_count === 1 ? "" : "s"}</span>
+        <LightCounts lights={p.lights} />
+        {(p.asset_count ?? 0) > 0 ? (
+          <button type="button" aria-expanded={open.includes(p.id)} className="ml-auto text-xs font-medium text-brand-700 hover:underline" onClick={() => setOpen(open.includes(p.id) ? open.filter((x) => x !== p.id) : [...open, p.id])}>
+            {open.includes(p.id) ? "Hide" : "Show"} {p.asset_count} asset{p.asset_count === 1 ? "" : "s"}</button>
+        ) : <span className="ml-auto text-xs text-stone-500">Nothing kept here</span>}
         {manage && <span className="flex gap-3 text-xs">
           <button type="button" className="text-brand-700 hover:underline" onClick={() => { setParentFor(p.id); setEditing("new"); }}>Add inside</button>
           <button type="button" className="text-brand-700 hover:underline" onClick={() => setEditing(p)}>Edit</button>
           <button type="button" className="text-red-600 hover:underline" onClick={() => void ask(`Remove ${p.name}?`).then((ok) => ok && remove.mutate(p.id))}>Remove</button>
         </span>}
       </div>
+      {open.includes(p.id) && <AssetsHere place={p.id} indent={16 + (depth + 1) * 24} />}
       {children(p.id).map((c) => node(c, depth + 1))}
     </div>
   );
@@ -58,6 +66,29 @@ export default function AssetLocationsPage() {
       {editing && <LocationDialog place={editing === "new" ? null : editing} parentId={parentFor} all={all} onClose={() => setEditing(null)}
         onDone={() => { setEditing(null); void qc.invalidateQueries({ queryKey: ["asset-locations", slug] }); }} />}
     </div>
+  );
+}
+
+/** What is in one place itself, each with its light. */
+function AssetsHere({ place, indent }: { place: string; indent: number }) {
+  const { slug } = useWorkspace();
+  const q = useQuery({
+    queryKey: ["fixed-assets", slug, "here", place], refetchInterval: 60_000,
+    queryFn: () => allPages(async (page) => unwrap(await api.GET("/api/v1/w/{workspace}/fixed-assets/", { params: { path: { workspace: slug }, query: { page, page_size: 200, place } as never } }))),
+  });
+  if (q.isLoading) return <Spinner />;
+  if (q.error) return <ErrorState error={q.error} />;
+  const rows = (q.data?.results ?? []).filter((a) => a.place_id === place && a.status !== "disposed");
+  return (
+    <ul className="border-b border-stone-200 bg-stone-50">
+      {rows.map((a) => (
+        <li key={a.id} className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 border-t border-stone-100 py-2 pr-4 text-sm" style={{ paddingLeft: `${indent}px` }}>
+          <span className="min-w-0"><Link className="font-medium hover:underline" href={`/w/${slug}/accounting/fixed-assets/${a.id}`}>{a.name}</Link>{(a.quantity ?? 1) > 1 && ` × ${a.quantity}`} <span className="font-mono text-xs text-stone-500">{a.number}</span>
+            {a.custodian_name && <span className="block text-xs text-stone-500">{a.custodian_name}</span>}</span>
+          <Light light={a.light} />
+        </li>
+      ))}
+    </ul>
   );
 }
 

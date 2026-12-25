@@ -8,13 +8,14 @@ import { useState } from "react";
 
 import { Button, Card, Field, Input, Select, Textarea } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
-import type { ScoringInstrumentGroup, ScoringLayer, ScoringSection } from "@/lib/api/types";
+import type { ScoringInstrumentGroup, ScoringLayer, ScoringSection, ScoringStep } from "@/lib/api/types";
 import { useWorkspace } from "@/lib/workspace";
 
-export type Layer = { layer: number; instrument: string; name: string; group: string; function: string; note: string };
+export type Layer = { layer: number; instrument: string; name: string; group: string; function: string; articulation: string; note: string };
 export type Section = { title: string; from_bar: string; to_bar: string; note: string; layers: Layer[] };
 
-export const toLayers = (rows?: ScoringLayer[]): Layer[] => (rows ?? []).map((x) => ({ layer: x.layer, instrument: x.instrument, name: x.name, group: x.group, function: x.function ?? "", note: x.note ?? "" }));
+export const toLayers = (rows?: ScoringLayer[]): Layer[] => (rows ?? []).map((x) => ({ layer: x.layer, instrument: x.instrument, name: x.name, group: x.group, function: x.function ?? "", articulation: x.articulation ?? "", note: x.note ?? "" }));
+export const toParts = (rows?: ScoringStep[]) => (rows ?? []).map((x) => ({ at: x.at ?? "", until: x.until ?? "", title: x.title ?? "", text: x.text ?? "", layers: x.layers ? toLayers(x.layers) : null }));
 export const toSections = (rows?: ScoringSection[]): Section[] => (rows ?? []).map((x) => ({ title: x.title ?? "", from_bar: String(x.from_bar), to_bar: String(x.to_bar), note: x.note ?? "", layers: toLayers(x.layers) }));
 export const barsIn = (s: { from_bar: number | string; to_bar: number | string }) => Math.max(0, Number(s.to_bar) - Number(s.from_bar) + 1) || 0;
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
@@ -31,12 +32,12 @@ export function useLibrary() {
 
 const TONES = ["border-blue-300 bg-blue-50 text-blue-950", "border-amber-300 bg-amber-50 text-amber-950", "border-green-300 bg-green-50 text-green-950",
   "border-rose-300 bg-rose-50 text-rose-950", "border-violet-300 bg-violet-50 text-violet-950", "border-teal-300 bg-teal-50 text-teal-950"];
-const tone = (functions: string[], f: string) => TONES[functions.indexOf(f)] ?? "border-stone-300 bg-stone-50 text-stone-900";
+export const tone = (functions: string[], f: string) => TONES[functions.indexOf(f)] ?? "border-stone-300 bg-stone-50 text-stone-900";
 
-function Chip({ x, functions }: { x: Layer; functions: string[] }) {
+export function Chip({ x, functions }: { x: Layer; functions: string[] }) {
   return (
     <span className={clsx("inline-block max-w-full rounded-md border px-2 py-1 text-left text-xs leading-snug", tone(functions, x.function))} title={`${x.group}: ${x.name}`}>
-      <span className="font-semibold">{x.name}</span>{x.function && <span> · {x.function}</span>}
+      <span className="font-semibold">{x.name}</span>{x.articulation && <span className="italic"> {x.articulation.toLowerCase()}</span>}{x.function && <span> · {x.function}</span>}
       {x.note && <span className="block whitespace-pre-line break-words opacity-80">{x.note}</span>}
     </span>
   );
@@ -91,13 +92,17 @@ export function PaletteGrid({ columns }: { columns: { title: string; sub?: strin
 /** A song's sections as columns for the grid. */
 export const sectionColumns = (sections?: ScoringSection[]) => (sections ?? []).map((s) => ({ title: s.title || "Section", sub: `Bars ${s.from_bar} to ${s.to_bar} (${barsIn(s)})`, note: s.note, layers: toLayers(s.layers) }));
 
-function InstrumentOptions({ groups, keep }: { groups: ScoringInstrumentGroup[]; keep?: Layer }) {
-  const known = groups.some((g) => (g.instruments ?? []).some((i) => i.id === keep?.instrument && i.is_active !== false));
+/** Whether the library lets an instrument play in a layer. */
+const fits = (i: { lowest_layer?: number | null; highest_layer?: number | null }, n: number) => (i.lowest_layer ?? 0) <= n && n <= (i.highest_layer ?? 99);
+
+function InstrumentOptions({ groups, keep, layer }: { groups: ScoringInstrumentGroup[]; keep?: Layer; layer: number }) {
+  const usable = (g: ScoringInstrumentGroup) => (g.instruments ?? []).filter((i) => i.is_active !== false && (fits(i, layer) || i.id === keep?.instrument));
+  const known = groups.some((g) => usable(g).some((i) => i.id === keep?.instrument));
   return (
     <>
       {keep && !known && <option value={keep.instrument}>{keep.name} (not in use now)</option>}
-      {groups.map((g) => (
-        <optgroup key={g.id} label={g.name}>{(g.instruments ?? []).filter((i) => i.is_active !== false).map((i) => <option key={i.id} value={i.id ?? ""}>{i.name}</option>)}</optgroup>
+      {groups.filter((g) => usable(g).length > 0).map((g) => (
+        <optgroup key={g.id} label={g.name}>{usable(g).map((i) => <option key={i.id} value={i.id ?? ""}>{i.name}</option>)}</optgroup>
       ))}
     </>
   );
@@ -113,7 +118,9 @@ export function PaletteEditor({ value, onChange }: { value: Layer[]; onChange: (
   const groups = library.data ?? [];
   const rows = rowsOf(settings.data?.top_layer ?? 8, value);
   const find = (id: string) => { for (const g of groups) { const i = (g.instruments ?? []).find((x) => x.id === id); if (i) return { instrument: id, name: i.name, group: g.name }; } return null; };
+  const played = (id: string, now: string) => { for (const g of groups) { const i = (g.instruments ?? []).find((x) => x.id === id); if (i) return [...new Set([...(i.articulations ?? []), now])].filter(Boolean); } return now ? [now] : []; };
   const put = (i: number, patch: Partial<Layer>) => onChange(value.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+  const allowed = (id: string, n: number) => { for (const g of groups) { const i = (g.instruments ?? []).find((x) => x.id === id); if (i) return fits(i, n); } return true; };
   if (library.isSuccess && groups.length === 0 && value.length === 0) {
     return (
       <p className="rounded-md bg-stone-50 px-4 py-3 text-sm text-stone-700">Palettes choose from your own instruments, and your library is empty.{" "}
@@ -138,18 +145,21 @@ export function PaletteEditor({ value, onChange }: { value: Layer[]; onChange: (
             {on && (
               <div className="space-y-3 px-3 pb-3">
                 {here.map(({ x, i }) => (
-                  <div key={i} className="grid grid-cols-2 gap-2 md:grid-cols-[1fr_10rem_1.5fr_6rem_auto]">
-                    <Select aria-label="Instrument" value={x.instrument} onChange={(e) => { const f = find(e.target.value); if (f) put(i, f); }}><InstrumentOptions groups={groups} keep={x} /></Select>
+                  <div key={i} className="grid grid-cols-2 gap-2 md:grid-cols-[1fr_9rem_9rem_1.3fr_6rem_auto]">
+                    <Select aria-label="Instrument" value={x.instrument} onChange={(e) => { const f = find(e.target.value); if (f) put(i, { ...f, articulation: played(f.instrument, "").includes(x.articulation) ? x.articulation : "" }); }}><InstrumentOptions groups={groups} keep={x} layer={n} /></Select>
+                    <Select aria-label={`How ${x.name} is played`} value={x.articulation} disabled={played(x.instrument, x.articulation).length === 0} onChange={(e) => put(i, { articulation: e.target.value })}>
+                      <option value="">{played(x.instrument, x.articulation).length ? "Articulation…" : "No articulations"}</option>{played(x.instrument, x.articulation).map((a) => <option key={a} value={a}>{a}</option>)}
+                    </Select>
                     <Select aria-label={`What ${x.name} does`} value={x.function} onChange={(e) => put(i, { function: e.target.value })}>
                       <option value="">Function…</option>{[...new Set([...functions, x.function])].filter(Boolean).map((f) => <option key={f} value={f}>{f}</option>)}
                     </Select>
                     <Input aria-label={`Note on ${x.name}`} className="max-md:col-span-2" maxLength={300} placeholder="Note: how it's played" value={x.note} onChange={(e) => put(i, { note: e.target.value })} />
-                    <Select aria-label={`Layer of ${x.name}`} value={x.layer} onChange={(e) => { put(i, { layer: Number(e.target.value) }); setOpen(Number(e.target.value)); }}>{rows.map((r) => <option key={r} value={r}>Layer {r}</option>)}</Select>
+                    <Select aria-label={`Layer of ${x.name}`} value={x.layer} onChange={(e) => { put(i, { layer: Number(e.target.value) }); setOpen(Number(e.target.value)); }}>{rows.filter((r) => r === x.layer || allowed(x.instrument, r)).map((r) => <option key={r} value={r}>Layer {r}</option>)}</Select>
                     <Button type="button" variant="ghost" aria-label={`Remove ${x.name}`} onClick={() => onChange(value.filter((_, j) => j !== i))}><Trash2 size={14} /></Button>
                   </div>
                 ))}
-                <Select aria-label={`Add an instrument to layer ${n}`} className="w-full sm:w-72" value="" onChange={(e) => { const f = find(e.target.value); if (f) onChange([...value, { ...f, layer: n, function: "", note: "" }]); }}>
-                  <option value="">+ Add an instrument to layer {n}</option><InstrumentOptions groups={groups} />
+                <Select aria-label={`Add an instrument to layer ${n}`} className="w-full sm:w-72" value="" onChange={(e) => { const f = find(e.target.value); if (f) onChange([...value, { ...f, layer: n, function: "", articulation: "", note: "" }]); }}>
+                  <option value="">+ Add an instrument to layer {n}</option><InstrumentOptions groups={groups} layer={n} />
                 </Select>
               </div>
             )}

@@ -2,13 +2,15 @@
 
 import { useMutation, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
 import { ActionMenu } from "@/components/action-menu";
+import { LightCounts } from "@/components/asset-light";
 import { Badge, Card, EmptyState, ErrorState, Input, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
 import { planDue, planLate } from "@/components/asset-care";
-import { JOB_KINDS, JOB_STATUS } from "@/lib/api/assets";
+import { JOB_KINDS, JOB_STATUS, useAssetLights } from "@/lib/api/assets";
 import { api, unwrap } from "@/lib/api/client";
 import { fmt, fmtDate, todayIso } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
@@ -18,6 +20,8 @@ const VIEWS: [string, string][] = [["open", "Open jobs"], ["away", "Away for rep
 /** Services, repairs, inspections and upgrades: what is away, with whom, since when and what it costs; and maintenance coming due. */
 export default function MaintenancePage() {
   const { slug, can } = useWorkspace();
+  const router = useRouter();
+  const lights = useAssetLights(slug);
   const [view, setView] = useState("open");
   const [kind, setKind] = useState("");
   const [typed, setTyped] = useState("");
@@ -60,6 +64,7 @@ export default function MaintenancePage() {
           <button type="button" className="font-medium underline" disabled={move.isPending} onClick={() => move.mutate(r.id)}>Move them in</button>
         </div>
       ))}
+      <div className="mb-4"><LightCounts lights={lights.data} onChoose={(k) => router.push(`/w/${slug}/accounting/fixed-assets?light=${k}`)} /></div>
       <div className="mb-4 flex flex-wrap gap-3">
         <div className="w-56"><Select aria-label="Show" value={view} onChange={(e) => setView(e.target.value)}>{VIEWS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select></div>
         {view !== "due" && <>

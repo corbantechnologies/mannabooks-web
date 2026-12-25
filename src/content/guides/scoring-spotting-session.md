@@ -31,6 +31,8 @@ The project's tonal matrix shows here too.
 - A **soft spot** is where the music eases: sneaks in under a line, ducks under dialogue, bleeds into the next scene.
 - A **hard spot** is exact to the frame: a hit, or a cut to silence.
 
+On the cue's timeline, a hard spot is a solid red line and a soft spot a dashed blue one, numbered, with the words below. In a ten-second cue, a knock on the door five seconds in is a red line halfway. A spot whose timecode falls outside the cue isn't drawn; the page says so, so you can check it.
+
 On the cue page, **Soft and hard spots > Add**: the kind, its timecode, what the music does, and its approach if that spot differs from the rest of the cue. **Save and add another** keeps the box open for the next one. Click the pencil to change or remove a spot.
 
 Studio managers, the project lead and whoever has the cue's current stage can add them.
@@ -47,8 +49,20 @@ A brief is what you talk through for one scene. On the cue page choose **Actions
 
 - **Perspective and emotional arc**: whose scene it is and how the feeling changes.
 - **Key**, **tempo** and **progression**.
-- **How to build it**: timed steps. For each, from and to, what happens, and the instruments and how they're played.
 - **Mix note**.
+
+**How to build it** divides the cue into parts by time. For each part give from and to, what happens, and how to play it. Then choose what plays:
+
+- **The cue's palette**: nothing changes.
+- **Its own palette**: starts as a copy of the cue's. Take instruments out, or bring others in, for this part only.
+
+For example, a seven-second cue runs from 01:02:03:00 to 01:02:10:00, with piccolo in layer 6, clarinets in layer 5 and timpani in layer 0. From 01:02:05:00 to 01:02:07:00 someone speaks:
+
+1. Click **Add a part**. Type the two timecodes, and *Dialogue*.
+2. Choose **Its own palette**.
+3. Click layer 6 and remove the piccolo. Click layer 5, remove the clarinets and add soft violas.
+
+The timeline above the parts redraws as you go. The piccolo and clarinets stop at two seconds and come back at four, the violas play in between, and the timpani carries on through all of it. Time with no part written uses the cue's palette.
 
 On the **Spotting log** page, choose **Scene briefs** to read them all together, scene by scene, or print them.
 

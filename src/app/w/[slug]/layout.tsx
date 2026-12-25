@@ -153,6 +153,7 @@ const NAV: { section: string | null; items: NavItem[] }[] = [
       { href: "/scoring", label: "Scoring", icon: Music, perm: ["scoring.view", "scoring.work", "scoring.manage"] },
       { href: "/scoring/board", label: "Scoring board", icon: Columns3, perm: ["scoring.view", "scoring.work", "scoring.manage"] },
       { href: "/scoring/library", label: "Instrument library", icon: ListMusic, perm: ["scoring.view", "scoring.work", "scoring.manage"] },
+      { href: "/scoring/applications", label: "Music applications", icon: Inbox, perm: ["scoring.manage"] },
       { href: "/scoring/my-work", label: "My scoring work", icon: ListTodo, perm: ["scoring.work", "scoring.manage"] },
     ],
   },
@@ -220,7 +221,7 @@ const WHOLE_BUSINESS = ["/accounting/chart", "/accounting/journals", "/accountin
 /** Pages that belong to an add-on (People and Documents are handled on their own: admins see them to switch them on). */
 const ADDON_PAGES: Record<string, string> = {
   "/assistant": "assistant", "/portfolios": "portfolios", "/sales/loyalty": "loyalty", "/sales/gift-vouchers": "loyalty", "/sales/online-orders": "store",
-  "/assets/maintenance": "assets", "/assets/locations": "assets", "/assets/counts": "assets", "/assets/handovers": "assets", "/assets/report": "assets", "/scoring": "scoring", "/scoring/my-work": "scoring", "/scoring/board": "scoring", "/scoring/library": "scoring", "/goals": "performance",
+  "/assets/maintenance": "assets", "/assets/locations": "assets", "/assets/counts": "assets", "/assets/handovers": "assets", "/assets/report": "assets", "/scoring": "scoring", "/scoring/my-work": "scoring", "/scoring/board": "scoring", "/scoring/library": "scoring", "/scoring/applications": "scoring", "/goals": "performance",
 };
 
 function moduleOf(href: string): string | null {

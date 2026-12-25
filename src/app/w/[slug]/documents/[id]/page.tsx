@@ -146,7 +146,7 @@ function FieldBox({ f, value, readOnly, onChange }: { f: FieldSpec; value: unkno
       </div>
     );
   }
-  if (readOnly) return <div className="text-sm"><p className="font-medium text-stone-700">{f.label}</p><p className="whitespace-pre-wrap text-stone-900">{typeof value === "boolean" ? (value ? "Yes" : "No") : s || "-"}</p></div>;
+  if (readOnly) return <div className="text-sm"><p className="font-medium text-stone-700">{f.label}</p><p className="whitespace-pre-wrap text-stone-900">{typeof value === "boolean" ? (value ? "Yes" : "No") : (f.type === "date" && s ? fmtDate(s) : s) || "-"}</p></div>;
   const pick = (list: { id: string; name?: string; full_name?: string }[]) => (
     <Select value={s} onChange={(e) => onChange(e.target.value)}><option value="">Choose</option>{list.map((x) => { const n = x.name ?? x.full_name ?? ""; return <option key={x.id} value={n}>{n}</option>; })}</Select>
   );

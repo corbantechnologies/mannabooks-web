@@ -6,10 +6,11 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import { Breadcrumbs, CtaBand, JsonLd, PublicPage } from "@/components/marketing";
-import { BLOG_TITLE, POSTS, findPost, postDate, postIso, postUrl } from "@/content/blog";
+import { BLOG_TITLE, POSTS, findPost, postDate, postIso, postUrl, publishedPosts } from "@/content/blog";
 import { SITE_URL } from "@/lib/site";
 
 export const dynamicParams = false;
+export const revalidate = 3600;
 
 export function generateStaticParams() {
   return POSTS.map((p) => ({ slug: p.slug }));
@@ -23,6 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: post.title,
     description: post.description,
+    ...(publishedPosts().includes(post) ? {} : { robots: { index: false } }), // dated ahead: only for checking
     keywords: post.tags ?? ["MannaBooks", "accounting software Kenya", "M-Pesa", "payroll Kenya", "what's new"],
     alternates: { canonical: url, types: { "application/rss+xml": "/blog/rss.xml" } },
     authors: [{ name: "MannaBooks", url: SITE_URL }],
@@ -37,9 +39,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const post = findPost((await params).slug);
   if (!post) notFound();
-  const i = POSTS.indexOf(post);
-  const newer = POSTS[i - 1];
-  const older = POSTS[i + 1];
+  const posts = publishedPosts();
+  const newer = posts.findLast((p) => p.date > post.date);
+  const older = posts.find((p) => p.date < post.date);
   return (
     <PublicPage>
       <JsonLd data={{

@@ -5,11 +5,13 @@ import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
+import { MinutesInput } from "@/components/minutes-input";
 import { PeopleOptions, useScoringPeople } from "@/components/scoring";
+import { useScoringSettings } from "@/components/scoring-palette";
+import { cleanPayees, PayeesEditor, toPayees } from "@/components/scoring-payees";
 import { TimecodeInput } from "@/components/timecode-input";
 import { Button, Card, Field, FormError, Input, Select, Textarea } from "@/components/ui";
 import { api, fieldError, unwrap } from "@/lib/api/client";
-import { useSuppliers } from "@/lib/api/purchasing";
 import type { ScoreProjectDetail } from "@/lib/api/types";
 import { useWorkspace } from "@/lib/workspace";
 
@@ -21,7 +23,6 @@ const RATES = ["23.976", "24", "25", "29.97", "30"];
 /** A scoring project's details, tonal matrix and payment milestones: new (`project` blank) or changing one. */
 export function ScoreProjectForm({ project, onDone, onCancel }: { project?: ScoreProjectDetail; onDone: (id: string) => void; onCancel: () => void }) {
   const { slug, can } = useWorkspace();
-  const suppliers = useSuppliers(slug);
   const cueStages = useQuery({
     queryKey: ["scoring-stages", slug],
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/scoring/stages/", { params: { path: { workspace: slug } } })),
@@ -38,25 +39,31 @@ export function ScoreProjectForm({ project, onDone, onCancel }: { project?: Scor
   });
   const [f, setF] = useState({
     kind: (project?.kind ?? "film") as string, code: project?.code ?? "", title: project?.title ?? "", customer_id: project?.customer_id ?? "", project_id: project?.project_id ?? "", director: project?.director ?? "",
-    lead_id: project?.lead_id ?? "", frame_rate: project?.frame_rate ?? "24", sample_rate: project?.sample_rate ?? "48 kHz / 24-bit",
-    two_pop: project?.two_pop ?? "00:59:58:00", first_frame: project?.first_frame ?? "01:00:00:00", contracted_minutes: project?.contracted_minutes ?? "",
+    lead_id: project?.lead_id ?? "", frame_rate: project?.frame_rate ?? "24", sample_rate: project?.sample_rate ?? "",
+    two_pop: project?.two_pop ?? "00:59:58:00", first_frame: project?.first_frame ?? "01:00:00:00",
     contract_value: project?.contract_value ?? "", currency: project?.currency ?? "KES", max_revisions: String(project?.max_revisions ?? 2),
     started_on: project?.started_on ?? "", due_on: project?.due_on ?? "", folder: project?.folder ?? "", notes: project?.notes ?? "",
     status: project?.status ?? "active", client_name: project?.client_name ?? "", minutes_rule: project?.minutes_rule ?? "block",
-    minutes_tolerance: String(project?.minutes_tolerance ?? 5), payee_id: project?.payee_id ?? "", payee_name: project?.payee_name ?? "",
-    rate_per_minute: project?.rate_per_minute ?? "", payout_cap: project?.payout_cap ?? "", payout_after: project?.payout_after ? String(project.payout_after) : "",
+    minutes_tolerance: String(project?.minutes_tolerance ?? 5),
     isrc_prefix: project?.isrc_prefix ?? "", registries: (project?.registries ?? ["Mechanical rights", "Digital performance rights"]).join(", "),
   });
   const [typed, setTyped] = useState(Boolean(project && !project.customer_id && project.client_name));
   const [addCustomer, setAddCustomer] = useState(true);
-  const [newPayee, setNewPayee] = useState<string | null>(null);  // a supplier being added from here
-  const [needsIsrc, setNeedsIsrc] = useState(project?.payout_needs_isrc ?? true);
+  const [payees, setPayees] = useState(() => toPayees(project?.payees));
+  const [music, setMusic] = useState<number | null>(project?.contracted_minutes ? Math.round(Number(project.contracted_minutes) * 60) : null);
   const [tonal, setTonal] = useState<Tonal[]>(((project?.tonal_matrix ?? []) as Tonal[]).map((t) => ({ force: t.force, key: t.key ?? "", palette: t.palette ?? "", behaviour: t.behaviour ?? "" })));
   const [ms, setMs] = useState<Ms[]>(project
     ? (project.milestones_list ?? []).map((m) => ({ name: m.name, percent: String(Number(m.percent)), due_on: m.due_on ?? "" }))
     : [{ name: "Signing retainer", percent: "30", due_on: "" }, { name: "Mockup approval", percent: "50", due_on: "" }, { name: "Final delivery", percent: "20", due_on: "" }]);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF((p) => ({ ...p, [k]: e.target.value }));
   const song = f.kind === "song";
+  const settings = useScoringSettings();
+  const allowed = (song ? settings.data?.song_sample_rates : settings.data?.film_sample_rates) ?? [];
+  const plain = (x: string) => x.replace(/\s/g, "").toLowerCase();
+  // a new project starts on the usual rate; an old one keeps showing what it has, even if the settings no longer allow it
+  const match = allowed.find((r) => plain(r) === plain(f.sample_rate));
+  const rate = match ?? (project ? f.sample_rate : allowed[0] ?? f.sample_rate);
+  const ok = allowed.includes(rate);
   const total = ms.reduce((n, m) => n + (Number(m.percent) || 0), 0);
 
   const save = useMutation({
@@ -72,19 +79,9 @@ export function ScoreProjectForm({ project, onDone, onCancel }: { project?: Scor
         client_name = "";
         void qc.invalidateQueries({ queryKey: ["customers-pick", slug] });
       }
-      let payee_id: string | null = f.payee_id || null;
-      if (newPayee?.trim()) {
-        const name = newPayee.trim();
-        const known = (suppliers.data?.results ?? []).find((x) => x.name.trim().toLowerCase() === name.toLowerCase());
-        payee_id = known ? known.id : unwrap(await api.POST("/api/v1/w/{workspace}/suppliers/", { params: { path: { workspace: slug } }, body: { name } as never })).id;
-        setF((p) => ({ ...p, payee_id: payee_id ?? "" }));
-        setNewPayee(null);
-        void suppliers.refetch();
-      }
       const body = {
-        ...f, customer_id, client_name, payee_id, payee_name: f.payee_name.trim(), rate_per_minute: f.rate_per_minute || null,
-        payout_cap: f.payout_cap || null, payout_after: f.payout_after ? Number(f.payout_after) : null, payout_needs_isrc: needsIsrc,
-        minutes_tolerance: Number(f.minutes_tolerance) || 0, registries: f.registries.split(",").map((x) => x.trim()).filter(Boolean), project_id: f.project_id || null, lead_id: f.lead_id || null, contracted_minutes: f.contracted_minutes || null,
+        ...f, sample_rate: rate, customer_id, client_name, payees: cleanPayees(payees),
+        minutes_tolerance: Number(f.minutes_tolerance) || 0, registries: f.registries.split(",").map((x) => x.trim()).filter(Boolean), project_id: f.project_id || null, lead_id: f.lead_id || null, contracted_minutes: music ? (music / 60).toFixed(2) : null,
         contract_value: f.contract_value || "0", max_revisions: Number(f.max_revisions) || 0, started_on: f.started_on || null, due_on: f.due_on || null,
         tonal_matrix: tonal.filter((t) => t.force.trim()),
       };
@@ -158,7 +155,9 @@ export function ScoreProjectForm({ project, onDone, onCancel }: { project?: Scor
         <h2 className="font-semibold">{song ? "Session" : "Picture and sync"}</h2>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {!song && <Field label="Frame rate"><Select value={f.frame_rate} onChange={set("frame_rate")}>{RATES.map((r) => <option key={r} value={r}>{r} fps</option>)}</Select></Field>}
-          <Field label="Sample rate and bit depth"><Input value={f.sample_rate} onChange={set("sample_rate")} /></Field>
+          <Field label="Sample rate and bit depth" hint={!allowed.length || ok ? undefined : `${rate} isn't one your settings allow for ${song ? "songs" : "films"}. Choose another.`}>
+            {allowed.length ? <Select value={rate} onChange={set("sample_rate")}>{!ok && <option value={rate}>{rate}</option>}{allowed.map((r) => <option key={r} value={r}>{r}</option>)}</Select>
+              : <Input value={f.sample_rate} onChange={set("sample_rate")} maxLength={40} />}</Field>
           {!song && <><Field label="2-pop" hint="Type the digits: the colons are added"><TimecodeInput value={f.two_pop} onChange={(v) => setF((p) => ({ ...p, two_pop: v }))} placeholder="00:59:58:00" /></Field>
           <Field label="First frame of action" hint="HH:MM:SS:FF"><TimecodeInput value={f.first_frame} onChange={(v) => setF((p) => ({ ...p, first_frame: v }))} placeholder="01:00:00:00" /></Field></>}
           <Field label="Files live in" hint="A drive or vault path"><Input value={f.folder} onChange={set("folder")} /></Field>
@@ -169,7 +168,7 @@ export function ScoreProjectForm({ project, onDone, onCancel }: { project?: Scor
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <Field label="Contract value"><Input inputMode="decimal" value={f.contract_value} onChange={set("contract_value")} /></Field>
           <Field label="Currency"><Input value={f.currency} onChange={set("currency")} maxLength={3} className="uppercase" /></Field>
-          <Field label="Contracted minutes of music"><Input inputMode="decimal" value={f.contracted_minutes} onChange={set("contracted_minutes")} /></Field>
+          <MinutesInput label="Contracted music" value={music} onChange={setMusic} />
           <Field label={song ? "If less music is written" : "If less music is spotted"} hint={song ? "Checked as the songs move on, and at delivery" : "Checked as the film leaves spotting, and at delivery"}>
             <Select value={f.minutes_rule} onChange={set("minutes_rule")}>
               <option value="block">Stop {song ? "the project" : "the film"} and tell the lead</option><option value="warn">Tell the lead and carry on</option><option value="off">Don&apos;t check</option>
@@ -194,26 +193,12 @@ export function ScoreProjectForm({ project, onDone, onCancel }: { project?: Scor
       </Card>
       <Card className="space-y-3 p-5">
         <h2 className="font-semibold">Instalments you pay, and rights</h2>
-        <p className="text-xs text-stone-500">Only if you pay someone for each finished cue, such as a director under a co-production deal. Leave the rate blank otherwise.</p>
+        <p className="text-xs text-stone-500">Everyone you pay as cues are finished: an assistant composer, a music editor, a Dolby Atmos engineer, or a director under a co-production deal. Each has their own rate and stage.</p>
+        <PayeesEditor value={payees} onChange={setPayees} currency={f.currency} stages={(cueStages.data ?? []).filter((x) => x.scope === "cue")} one={song ? "song" : "cue"} />
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <Field label="Paid to: studio or supplier" hint="Leave as is if you pay a person directly">
-            <Select value={newPayee !== null ? "new" : f.payee_id} onChange={(e) => { const v = e.target.value; setNewPayee(v === "new" ? "" : null); if (v !== "new") setF((p) => ({ ...p, payee_id: v })); }}>
-              <option value="">No studio or supplier</option>
-              {can("suppliers.manage") && <option value="new">+ Add a new studio or supplier</option>}
-              {(suppliers.data?.results ?? []).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-            </Select>
-          </Field>
-          {newPayee !== null && <Field label="New studio or supplier's name" hint="Added to Suppliers when you save"><Input required autoFocus value={newPayee} onChange={(e) => setNewPayee(e.target.value)} maxLength={200} /></Field>}
-          <Field label="Person's name" hint={f.payee_id || newPayee !== null ? "Who it's for at that studio or supplier" : "Anyone: they needn't be a supplier"}><Input value={f.payee_name} onChange={set("payee_name")} maxLength={200} /></Field>
-          <Field label={`Rate per finished minute (${f.currency || "currency"})`}><Input inputMode="decimal" value={f.rate_per_minute} onChange={set("rate_per_minute")} /></Field>
-          <Field label="Most paid in all" hint="Blank: no cap"><Input inputMode="decimal" value={f.payout_cap} onChange={set("payout_cap")} /></Field>
-          <Field label="Due once the cue is past">
-            <Select value={f.payout_after} onChange={set("payout_after")}><option value="">Every stage</option>{(cueStages.data ?? []).filter((x) => x.scope === "cue").map((x) => <option key={x.id} value={x.number}>{x.number}. {x.name}</option>)}</Select>
-          </Field>
           <Field label="ISRC prefix" hint="Suggests the next code, e.g. XX-ABC-26-"><Input value={f.isrc_prefix} onChange={set("isrc_prefix")} maxLength={20} className="uppercase" /></Field>
           <Field label="Where cues are registered" hint="Separate with commas"><Input value={f.registries} onChange={set("registries")} /></Field>
         </div>
-        <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-0.5" checked={needsIsrc} onChange={(e) => setNeedsIsrc(e.target.checked)} /> An instalment waits for the cue&apos;s ISRC</label>
       </Card>
       <Card className="space-y-3 p-5">
         <h2 className="font-semibold">Tonal matrix</h2>

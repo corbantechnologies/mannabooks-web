@@ -24,6 +24,7 @@ The default pipeline is set up the first time anyone opens Scoring, so there's a
 | **Column on the live board** | Cue stages only. Stages with the same column name share one column on the **Scoring board**. Blank: the stage gets a column of its own. |
 | **Spans cue stages from … to** | Film stages only. A film stage that spans cue stages finishes by itself when every cue is past the last of them. Leave blank for a film stage with its own checklist, like contracting or final settlement. |
 | **What happens in this stage** | A short description, shown on the work card so everyone knows what's expected. |
+| **Always needed at this handoff** | What must come with the work every time, such as a plugin the mix can't start without. Shown to whoever hands work into this stage and whoever gets it. |
 | **Someone accepts the handoff** | Off: handing off moves the work on at once, with no acceptance step. |
 | **In use** | Off: the stage is skipped from now on. Work already in it can still be finished. |
 
@@ -34,6 +35,10 @@ The gate is the checklist done before handing off. **Add an item**, write it as 
 - **To tick**: a fact the person working confirms. *Low end and low-mids cleaned up.*
 - **A document**: something that must be attached as a file. *Sketch and MIDI exported for the assistant.* MannaBooks won't accept the stage until a file is attached.
 - **An approval**: a sign-off only the acceptor (or a studio manager) can tick. *Approved by the lead composer.*
+
+- **Writers and shares**: can be ticked only once the cue has its writers, and the shares add up.
+
+**Ready-made checks** adds a whole set at once: timecode and sync, MIDI clean-up, routing and headroom, reference bounce and files, rights, and handoff to the mix. Reword them, or take off what you don't need. Studios that started before January 2027 can add **Rights** to their registration stage, and **Handoff to the mix** to their mixing stage, this way.
 
 Tips:
 
@@ -64,6 +69,10 @@ If you add or remove cue stages, check that the film stages' **Spans cue stages*
 **Scoring > Actions > Scoring settings** (Scoring: manage). Under **Choose leads from**, pick a department. The **Lead** list on a project then shows only people whose department that is, or who also work in it. They need to be linked to an employee record, and able to sign in.
 
 Tick **Give stages, handoffs and client changes only to them too** to narrow those lists as well. Leave it off if someone outside the department accepts a stage. Whoever is already chosen stays.
+
+## Sample rates
+
+Also under **Scoring settings**. **Films** and **Songs** each have a list of the sample rates a project can choose, separated by commas, with the usual one first. Films start with *48 kHz / 24-bit* and *48 kHz / 32-bit float*. Clear a list to let people type anything.
 
 ## Songs
 

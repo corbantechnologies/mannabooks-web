@@ -12,6 +12,7 @@ This guide is the overview. The details are in seven more guides:
 - [Scoring payments and the client link](/guide/scoring-payments-and-client-link): milestones that unlock work, linking invoices, the client's read-only page.
 - [Scoring spotting session](/guide/scoring-spotting-session): the score bible, the spotting log with soft and hard spots, and scene briefs.
 - [Scoring instalments and soundtrack](/guide/scoring-instalments-and-soundtrack): paying per finished minute, ISRCs and registrations, and the album.
+- [Applications from clients](/guide/scoring-client-applications): a public page where clients hear your instruments and ask for a score or a song.
 - [Scoring cue sheet](/guide/scoring-cue-sheet): the sheet collecting societies and broadcasters ask for.
 - [Scoring stages setup](/guide/scoring-stages-setup): changing the pipeline to the way your studio works.
 
@@ -88,7 +89,7 @@ From then on, people work from **My scoring work** and the bell; you watch the p
 ## The pages
 
 - **Scoring**: every project with its film stage, cues done, lead, contract value, due date and status. Search by code, title, client or director.
-- **A project**: the film's stage bar, the film stage's own work (when it has one), payment milestones, the client link, the cues (ledger or board), minutes through each cue stage, and the history.
+- **A project**: the film's stage bar, the film stage's own work (when it has one), payment milestones, how much is done, the client link, the cues (ledger or board), minutes through each cue stage, and the history.
 - **A cue**: its timing and spotting notes, the stage it's in now with its checklist, every stage it has been through, and its revisions.
 - **Its other pages**, in the tabs under the title: **Score bible**, **Spotting log**, **Instalments and rights** and **Soundtrack**.
 - **Scoring board**: every cue in progress across your projects, live. The Overview has a card with the same counts.

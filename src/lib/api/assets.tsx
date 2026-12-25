@@ -44,6 +44,8 @@ export const JOB_KINDS: [string, string][] = [["repair", "Repair"], ["service", 
 export const JOB_STATUS: Record<string, { label: string; tone: Tone }> = {
   reported: { label: "Reported", tone: "amber" }, sent: { label: "Away or in progress", tone: "blue" }, done: { label: "Done", tone: "green" }, cancelled: { label: "Cancelled", tone: "stone" },
 };
+export type AssetLight = S["AssetLight"];
+export type AssetLightCount = S["AssetLightCount"];
 export type AssetLocation = S["AssetLocation"];
 export type AssetJob = S["AssetJob"];
 export type MaintenancePlan = S["MaintenancePlan"];
@@ -69,8 +71,17 @@ export function useAllAssets(slug: string) {
 
 export function useAssetLocations(slug: string, enabled = true) {
   return useQuery({
+    refetchInterval: 60_000, // lights change as faults come in
     queryKey: ["asset-locations", slug], enabled,
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/assets/locations/", { params: { path: { workspace: slug } } })),
+  });
+}
+
+/** How many assets show each light. */
+export function useAssetLights(slug: string, enabled = true) {
+  return useQuery({
+    queryKey: ["asset-lights", slug], enabled, refetchInterval: 60_000,
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/assets/lights/", { params: { path: { workspace: slug } } })),
   });
 }
 

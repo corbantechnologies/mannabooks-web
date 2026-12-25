@@ -49,7 +49,11 @@ Signatories are set under **Documents > Actions > Signatories**, each with their
 
 When everyone has signed, the document is **final**: numbered and locked. To change a final document, choose **New version**; the old one is kept.
 
+**If the template changes later:** a document keeps the fields and text it had when it was finished, and prints the same. A draft follows the template until you finish it.
+
 ## Downloading
+
+Dates print in words, such as *24 December 2026*.
 
 **Actions > Download PDF** or **Download Word**. A draft prints marked DRAFT.
 

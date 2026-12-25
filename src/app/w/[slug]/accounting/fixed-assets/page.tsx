@@ -7,8 +7,9 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 
 import { ActionMenu } from "@/components/action-menu";
+import { Light, LightCounts } from "@/components/asset-light";
 import { Badge, Card, EmptyState, ErrorState, Input, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
-import { ASSET_STATUS, AVAILABILITY, downloadFile, useAssetLocations } from "@/lib/api/assets";
+import { ASSET_STATUS, AVAILABILITY, downloadFile, useAssetLights, useAssetLocations } from "@/lib/api/assets";
 import { api, unwrap } from "@/lib/api/client";
 import { downloadCsv, fmt, fmtDate, todayIso } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
@@ -24,12 +25,14 @@ export default function FixedAssetsPage() {
   const [place, setPlace] = useState(params.get("place") ?? "");
   const [availability, setAvailability] = useState("");
   const [books, setBooks] = useState("");
+  const [light, setLight] = useState(params.get("light") ?? "");
   const places = useAssetLocations(slug, addon);
-  const [listPage, setListPage] = usePage(["fixed-assets", slug, search, status, place, availability, books]);
+  const lights = useAssetLights(slug, addon && can("assets.view"));
+  const [listPage, setListPage] = usePage(["fixed-assets", slug, search, status, place, availability, books, light]);
   const list = useQuery({
-    queryKey: ["fixed-assets", slug, search, status, place, availability, books, listPage],
+    queryKey: ["fixed-assets", slug, search, status, place, availability, books, light, listPage], refetchInterval: addon ? 60_000 : false,
     queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/fixed-assets/", {
-      params: { path: { workspace: slug }, query: { page: listPage, search: search || undefined, status: (status || undefined) as never, place: place || undefined,
+      params: { path: { workspace: slug }, query: { page: listPage, search: search || undefined, status: (status || undefined) as never, place: place || undefined, light: light || undefined,
         availability: (availability || undefined) as never, capitalised: books ? books === "books" : undefined, page_size: 200 } as never },
     })),
   });
@@ -58,9 +61,9 @@ export default function FixedAssetsPage() {
           { label: "Who has what", href: `/w/${slug}/assets/handovers`, hidden: !addon || !can("assets.view") },
           { label: "Asset reports", href: `/w/${slug}/reports`, hidden: !addon || !can("assets.view") },
           { label: "Download the register (PDF)", onClick: () => void downloadFile(`/api/v1/w/${slug}/fixed-assets/register-pdf/?as_at=${todayIso()}`, `asset-register-${todayIso()}.pdf`).catch((e) => toast.error(e.message)) },
-          { label: "Download the register (CSV)", onClick: () => downloadCsv("asset-register.csv", [["Number", "Name", "Category", "Serial", "Tag", "Where", "Held by", "Bought", "Quantity", "Cost", "Depreciation", "Book value", "Status", "In the books"],
+          { label: "Download the register (CSV)", onClick: () => downloadCsv("asset-register.csv", [["Number", "Name", "Category", "Serial", "Tag", "Where", "Held by", "Bought", "Quantity", "Cost", "Depreciation", "Book value", "Status", "Light", "Why", "In the books"],
             ...rows.map((r) => [r.number, r.name, r.category ?? "", r.serial_number ?? "", r.tag ?? "", r.place_name ?? r.location_name ?? "", r.custodian_name ?? "", r.purchase_date ?? "",
-              String(r.quantity ?? 1), r.cost ?? "0", r.accumulated_depreciation, r.book_value, r.status ?? "", r.capitalised ? "Yes" : "No"])]) },
+              String(r.quantity ?? 1), r.cost ?? "0", r.accumulated_depreciation, r.book_value, r.status ?? "", r.light?.label ?? "", r.light?.reason ?? "", r.capitalised ? "Yes" : "No"])]) },
           { label: "Settings", href: `${base}/settings`, hidden: !can("fixedassets.manage") },
         ]} />} />
       {waiting > 0 && (
@@ -80,9 +83,10 @@ export default function FixedAssetsPage() {
             <option value="books">In the books</option><option value="tracked">Tracked only</option></Select></div>
         </>}
       </div>
+      {addon && <div className="mb-4"><LightCounts lights={lights.data} chosen={light} onChoose={setLight} /></div>}
       <Card>
         {list.isLoading ? <div className="px-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
-          <EmptyState title="No assets yet">Add the vehicles, computers, furniture, machinery and equipment the business owns.</EmptyState>
+          <EmptyState title={search || status || place || availability || books || light ? "Nothing matches" : "No assets yet"}>Add the vehicles, computers, furniture, machinery and equipment the business owns.</EmptyState>
         ) : (
           <><Table head={["Number", "Asset", addon ? "Where" : "Bought", "Held by", "Cost", "Depreciation", "Book value", "Status"]}>
             {rows.map((r) => (
@@ -95,8 +99,8 @@ export default function FixedAssetsPage() {
                 <Td className="text-right font-mono">{fmt(r.cost)}</Td>
                 <Td className="text-right font-mono text-stone-600">{r.capitalised ? fmt(r.accumulated_depreciation) : "-"}</Td>
                 <Td className="text-right font-mono font-medium">{r.capitalised ? fmt(r.book_value) : "-"}</Td>
-                <Td className="space-x-1 whitespace-nowrap"><Badge tone={ASSET_STATUS[r.status ?? "active"].tone}>{ASSET_STATUS[r.status ?? "active"].label}</Badge>
-                  {r.availability && r.availability !== "in_use" && r.status !== "disposed" && <Badge tone={AVAILABILITY[r.availability].tone}>{AVAILABILITY[r.availability].label}</Badge>}</Td>
+                <Td className="space-x-1">{r.light && r.light.key !== "gone" && <Light light={r.light} className="mb-1 min-w-36" />}{(!r.light || r.status !== "active") && <Badge tone={ASSET_STATUS[r.status ?? "active"].tone}>{ASSET_STATUS[r.status ?? "active"].label}</Badge>}
+                  {r.availability && r.availability !== "in_use" && !r.light && r.status !== "disposed" && <Badge tone={AVAILABILITY[r.availability].tone}>{AVAILABILITY[r.availability].label}</Badge>}</Td>
               </tr>
             ))}
             <tr className="bg-stone-50 font-semibold"><Td colSpan={4}>Total in the books (excluding disposed)</Td><Td className="text-right font-mono">{fmt(sum("cost"))}</Td>

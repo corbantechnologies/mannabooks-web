@@ -18,20 +18,20 @@ A **project** is one film (or episode, documentary or advert). Its **cues** are 
 **Picture and sync**
 
 - **Frame rate**: 23.976, 24, 25, 29.97 or 30 fps. Cue lengths are worked out at this rate, so set it before adding cues.
-- **Sample rate and bit depth**: for the record, such as *48 kHz / 24-bit*.
+- **Sample rate and bit depth**: choose one your business allows. Films start with 48 kHz only, and songs with 44.1, 48, 88.2 and 96 kHz. Change the lists under **Scoring settings > Sample rates**. An older project on a rate that is no longer allowed keeps it, with a note to choose another.
 - **2-pop** and **first frame of action** (FFOA): usually `00:59:58:00` and `01:00:00:00`.
 - **Files live in**: the drive or vault path where the session files are, so everyone looks in the same place.
 
 **Contract and payments**
 
 - **Contract value** and **currency**.
-- **Contracted minutes of music**: see *When the music is short* below.
+- **Contracted music**, in minutes and seconds: see *When the music is short* below.
 - **Revision passes included per cue** (2 to start with). Each cue shows when the client has gone beyond this.
 - **Payment milestones**: 30% on signing, 50% on mockup approval and 20% on final delivery to start with. Change the names, percentages and due dates, add or remove lines; they must add up to 100%. Amounts follow the contract value. See [Scoring payments and the client link](/guide/scoring-payments-and-client-link).
 
 **Instalments you pay, and rights**
 
-Only for projects where you pay someone for each finished cue. See [Scoring instalments and soundtrack](/guide/scoring-instalments-and-soundtrack).
+Only for projects where you pay people as cues are finished. Add as many as you like, each with their own rate. See [Scoring instalments and soundtrack](/guide/scoring-instalments-and-soundtrack).
 
 **Tonal matrix**
 
@@ -54,7 +54,7 @@ Changing the contract value updates the amounts of milestones not yet invoiced. 
 
 ### When the music is short
 
-If the cues spotted add up to less than the contracted minutes, the project page says how much is missing. What happens next is the project's own setting, **If less music is spotted**:
+If the cues spotted add up to less than the contracted music, the project page says how much is missing. What happens next is the project's own setting, **If less music is spotted**:
 
 | Setting | What happens |
 |---|---|
@@ -102,6 +102,10 @@ Use timecodes, bars, or both. With **bars only**, the length comes from the bars
 
 A new cue starts at the **first cue stage**, given to that stage's default owner (or to nobody, so anyone with Scoring: work can pick it up).
 
+### Writers and publishers
+
+The cue's page shows who wrote and publishes it, at every stage. **Add for every cue** sets them once for the project; **Only for this cue** is for one with a co-writer or lyricist of its own. You can do it on day one: **Actions > Writers and publishers** on the project page. They go on the [cue sheet](/guide/scoring-cue-sheet).
+
 ### Changing and dropping cues
 
 On the cue page, **Actions > Change details**: studio managers, the project lead, and whoever has the cue's current stage. Changing IN or OUT works out the length again.
@@ -116,7 +120,11 @@ The project page shows the cues two ways. Switch with **Ledger** and **Board**.
 
 **Board**: a column for each cue stage and one for **Done**. Each card shows the cue, its length and who has it. The board shows at a glance where work is piling up.
 
-Above them:
+Above them is **how much is done**, as a line that fills up to 100%. Every stage of the film counts the same. Stages that cues go through count the **music** past them, out of the music contracted. So with 7:00 contracted, one finished cue of 0:07 moves the line only a little, and the text under it says how much music is still to be written. The line also shows in the list of projects and on the client's link. It reaches 100% when the project is delivered.
+
+**Adding a cue late.** The film goes back to the first stage the new cue still has to go through, and the line goes back with it, even if the film had reached final settlement or been delivered. The history says why, and the people in charge are told. Final settlement waits until the new cue is through; what was already ticked there stays ticked.
+
+Then:
 
 - **The film is at**: the film's current stage and who acts in it.
 - **Cues done**: cues past every stage, against all cues.
@@ -142,8 +150,9 @@ The **Overview** has a **Scoring** card with the count in each column. If you do
 - **The facts**: IN, OUT, length, tempo, key, out-point, version, ISRC.
 - **Now**: the stage the cue is in, with its checklist and handoff buttons (see [Scoring gates and handoffs](/guide/scoring-gates-and-handoffs)).
 - **Every stage**: the stages it has been through and where it is now. Click a past stage to see who ticked what and who accepted it.
+- **Timeline**: the cue from IN to OUT, once it has both timecodes. Each instrument is a bar in its layer, as long as it plays. The parts of the cue run along the top, and soft and hard spots are vertical lines. See [Scoring spotting session](/guide/scoring-spotting-session).
 - **Palette**: the instruments by layer, and what each does.
-- **How to build it**: the timed steps of the scene brief.
+- **How to build it**: the parts of the cue, with the instruments each one leaves out or brings in.
 - **Soft and hard spots**: see [Scoring spotting session](/guide/scoring-spotting-session).
 - **Spotting notes**: perspective, progression, IN action, hit points, mix note and notes.
 - **Client revisions**: each round of changes.

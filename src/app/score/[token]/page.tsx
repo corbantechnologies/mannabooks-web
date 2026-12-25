@@ -5,6 +5,7 @@ import clsx from "clsx";
 import { Check } from "lucide-react";
 import { useParams } from "next/navigation";
 
+import { ProgressBar } from "@/components/scoring-progress";
 import { Card, ErrorState, Spinner, Table, Td } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 
@@ -21,7 +22,6 @@ export default function ScoreLinkPage() {
   if (q.error || !q.data) return <div className="mx-auto max-w-lg p-8"><ErrorState error={q.error} /></div>;
   const d = q.data;
   const song = d.kind === "song";
-  const pct = d.cues_total ? Math.round((d.cues_done / d.cues_total) * 100) : 0;
   return (
     <main className="mx-auto w-full max-w-6xl space-y-5 px-4 py-8">
       <header className="flex flex-wrap items-center justify-between gap-3">
@@ -41,12 +41,16 @@ export default function ScoreLinkPage() {
         <p className="text-sm text-stone-600">{[d.director && (song ? d.director : `Director: ${d.director}`), d.lead && `Lead: ${d.lead}`, d.status_label].filter(Boolean).join(" · ")}</p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <Card className="space-y-2 p-4">
+        <p className="font-semibold"><span className="text-2xl tabular-nums">{d.percent}%</span> done</p>
+        <ProgressBar percent={d.percent} label="Progress" />
+      </Card>
+
+      <div className="grid gap-3 sm:grid-cols-2">
         <Card className="p-4"><p className="text-xs text-stone-500">{song ? "The music is at" : "The score is at"}</p><p className="break-words text-lg font-semibold">{d.stage || "Delivered"}</p></Card>
         <Card className="p-4">
           <p className="text-xs text-stone-500">{song ? "Songs finished" : "Cues finished"}</p>
           <p className="break-words text-xl tabular-nums sm:text-2xl">{d.cues_done} of {d.cues_total}</p>
-          <div className="mt-2 h-1.5 rounded-full bg-stone-100"><div className="h-1.5 rounded-full bg-green-600" style={{ width: `${pct}%` }} /></div>
         </Card>
       </div>
 

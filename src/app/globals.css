@@ -22,6 +22,12 @@ body {
   font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
 
+/* A light that needs attention: a soft pulse. It stays still for people who asked for less movement. */
+@keyframes asset-light { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 7px transparent; } }
+@keyframes asset-light-dim { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.asset-light { animation: asset-light 1.6s ease-out infinite, asset-light-dim 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce), print { .asset-light { animation: none; } }
+
 .prose-guide h1 { font-size: 1.6rem; font-weight: 700; margin: 0 0 0.75rem; }
 .prose-guide h2 { font-size: 1.15rem; font-weight: 600; margin: 1.75rem 0 0.5rem; }
 .prose-guide h3 { font-size: 1rem; font-weight: 600; margin: 1.25rem 0 0.4rem; }
@@ -34,5 +40,6 @@ body {
 .prose-guide table { width: 100%; border-collapse: collapse; margin: 0.9rem 0; font-size: 0.9rem; }
 .prose-guide th, .prose-guide td { border: 1px solid #e7e5e4; padding: 0.45rem 0.6rem; text-align: left; vertical-align: top; }
 .prose-guide th { background: #f5f5f4; font-weight: 600; }
+.prose-guide img { display: block; max-width: 100%; height: auto; margin: 1.1rem 0; border: 1px solid #e7e5e4; border-radius: 12px; }
 .prose-guide a { color: #047857; text-decoration: underline; }
 .prose-guide blockquote { border-left: 3px solid #a7f3d0; padding-left: 0.9rem; color: #57534e; margin: 0.9rem 0; }

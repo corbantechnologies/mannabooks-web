@@ -66,9 +66,31 @@ The classes and rates start from Kenya's Second Schedule and can be changed in *
 
 ## Locations, moves and custody (Asset management)
 
-**Asset locations** holds your sites, buildings, floors and rooms, each inside another (*Head office > Floor 2 > Server room*). A location can belong to a branch. Opening a location lists what is there, including the rooms inside it.
+**Asset locations** holds your sites, buildings, floors and rooms, each inside another (*Head office > Floor 2 > Server room*). A location can belong to a branch. Opening a location lists what is there, including the rooms inside it. **Show assets** beside a location lists what is kept in it without leaving the page, so you can see that the generator is in the plant room and how it is doing.
 
 **Actions > Move or hand over** records a new location or holder. Each move is kept, with the date, who recorded it and a note. The asset's branch follows its new location's branch.
+
+## Lights: how each asset is doing (Asset management)
+
+Every asset has a light, worked out from its repairs, its maintenance plans and where it is. Nobody sets it.
+
+| Light | Means | Blinks |
+|---|---|---|
+| Red, **Fault reported** | Someone reported a repair and the work hasn't started, or its condition is *Not working* | Yes |
+| Purple, **Missing** | Marked missing, by hand or after a count | Yes |
+| Orange, **Service overdue** | A maintenance plan's date, km or hours has passed | Yes |
+| Amber, **Being worked on** | The repair or service has started, or it is away | Yes |
+| Blue, **Service due or booked** | A plan is within its reminder days, or a service is booked | No |
+| Green, **Healthy** | None of these | No |
+| Grey, **Spare, in store** | Kept in store, with nothing wrong | No |
+
+If more than one is true, the first in this table shows. The words are always beside the light, with the reason: *Won't start, reported 3 Dec 2026*.
+
+You see them on the **Asset register**, the asset's page, **Maintenance and repairs** and **Asset locations**. A location counts every light in it and in the rooms inside it, so one red light on *Head office* leads you to the room, then to the generator. On the register, click a light above the list to see only those assets. The pages update by themselves every minute.
+
+For example, staff report that the generator won't start: its light turns red. Someone sends it out for repair: amber. The job is marked done: green.
+
+To stop the blinking and keep the colours, untick **Blink the lights that need attention** in **Settings**. They also stay still for anyone whose device is set to reduce motion.
 
 ## Handing items to people (Asset management)
 

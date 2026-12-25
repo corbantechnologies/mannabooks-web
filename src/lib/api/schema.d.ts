@@ -505,6 +505,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/music/{slug}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The page where a client applies for a score or a song: no sign-in. */
+        get: operations["music_retrieve"];
+        put?: never;
+        /** @description Apply. The answer has the address of their private page. */
+        post: operations["music_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/music/{slug}/{token}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The client's own page after applying: how far it has got, and where they give the link to their video when asked. */
+        get: operations["music_retrieve_2"];
+        put?: never;
+        /** @description The client's own page after applying: how far it has got, and where they give the link to their video when asked. */
+        post: operations["music_create_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/music/{slug}/samples/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["music_samples_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/paylinks/{token}/": {
         parameters: {
             query?: never;
@@ -2164,6 +2216,23 @@ export interface paths {
         };
         /** @description What to print on labels, with QR codes (?ids=a,b,c, or ?place= with the rooms inside it, or ?category=; 500 at most). */
         get: operations["w_assets_labels_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/assets/lights/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description How many assets show each light. */
+        get: operations["w_assets_lights_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6465,10 +6534,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description The register. ?place= includes the rooms inside that location. */
+        /** @description The register. ?place= includes the rooms inside that location; ?light= one state (fault, missing, overdue, working, due, ok, store). */
         get: operations["w_fixed_assets_list"];
         put?: never;
-        /** @description The register. ?place= includes the rooms inside that location. */
+        /** @description The register. ?place= includes the rooms inside that location; ?light= one state (fault, missing, overdue, working, due, ok, store). */
         post: operations["w_fixed_assets_create"];
         delete?: never;
         options?: never;
@@ -12460,6 +12529,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/scoring/applications/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Clients who applied on the public page, newest first; the last 500 (Scoring: manage). */
+        get: operations["w_scoring_applications_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/scoring/applications/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description One application, with a price to start from. */
+        get: operations["w_scoring_applications_retrieve"];
+        put?: never;
+        /**
+         * @description Move it on: in touch, NDA sent, NDA signed, ask for the video (emails the client), decline (emails them), open again,
+         *     make a draft quotation (also needs Quotations: manage), or start the scoring project.
+         */
+        post: operations["w_scoring_applications_create"];
+        /** @description Delete an application for good, with the client's details and files. One that became a project stays. */
+        delete: operations["w_scoring_applications_destroy"];
+        options?: never;
+        head?: never;
+        /** @description The studio's own notes on it. */
+        patch: operations["w_scoring_applications_partial_update"];
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/scoring/board/": {
         parameters: {
             query?: never;
@@ -12572,6 +12681,23 @@ export interface paths {
         patch: operations["w_scoring_library_partial_update"];
         trace?: never;
     };
+    "/api/v1/w/{workspace}/scoring/library/{id}/samples/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Add a recording to listen to: of the section, or of one of its instruments (Scoring: manage). */
+        post: operations["w_scoring_library_samples_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/scoring/library/standard/": {
         parameters: {
             query?: never;
@@ -12581,7 +12707,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Fill an empty library with a standard orchestra, to change from there (Scoring: manage). */
+        /** @description Fill an empty library with a standard orchestra; in one with instruments, give those without articulations the usual ones (Scoring: manage). */
         post: operations["w_scoring_library_standard_create"];
         delete?: never;
         options?: never;
@@ -12759,11 +12885,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Instalments and registration: a row a cue, with its approved length, amount, cumulative total, ISRC, work number and payment. */
+        /** @description Each cue's approved length and registration, and for everyone paid by the finished cue, a row a cue with the amount and its payment. */
         get: operations["w_scoring_projects_ledger_retrieve"];
         put?: never;
         /**
-         * @description Pay the instalments of finished cues (Scoring: manage). With an account to pay from it is recorded as one expense,
+         * @description Pay one person their instalments for finished cues (Scoring: manage). With an account to pay from it is recorded as one expense,
          *     which also needs Cash and banking: spend.
          */
         post: operations["w_scoring_projects_ledger_create"];
@@ -12782,7 +12908,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Undo a cue's instalment payment, and the others paid with it; their expense is voided (Scoring: manage, and banking: spend if booked). */
+        /** @description Undo what someone was paid for a cue, and the others paid with it; their expense is voided (Scoring: manage, and banking: spend if booked). */
         post: operations["w_scoring_projects_ledger_undo_create"];
         delete?: never;
         options?: never;
@@ -12877,6 +13003,24 @@ export interface paths {
         head?: never;
         /** @description Change a round's notes, who asked, or when it was received, delivered and finished. */
         patch: operations["w_scoring_revisions_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/scoring/samples/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Listen to it. */
+        get: operations["w_scoring_samples_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description Remove it (Scoring: manage). */
+        delete: operations["w_scoring_samples_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/w/{workspace}/scoring/settings/": {
@@ -15906,6 +16050,22 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        ApplicationInstrument: {
+            /** Format: uuid */
+            instrument: string;
+            name: string;
+            group: string;
+            /** Format: decimal */
+            extra_cost: string;
+        };
+        ApplicationInstrumentRequest: {
+            /** Format: uuid */
+            instrument: string;
+            name: string;
+            group: string;
+            /** Format: decimal */
+            extra_cost: string;
+        };
         /**
          * @description * `new` - New
          *     * `contacted` - Contacted
@@ -16669,6 +16829,25 @@ export interface components {
             /** @description The QR code as an image (data URI) */
             qr: string;
         };
+        /** @description What state an asset is in now, or how many in a place are in it. */
+        AssetLight: {
+            key: components["schemas"]["KeyEnum"];
+            label: string;
+            /** @description Why, e.g. the fault and the day it was reported */
+            reason: string;
+            /** @description Needs attention, and the business has blinking on */
+            blink: boolean;
+        };
+        /** @description What state an asset is in now, or how many in a place are in it. */
+        AssetLightCount: {
+            key: components["schemas"]["KeyEnum"];
+            label: string;
+            /** @description Why, e.g. the fault and the day it was reported */
+            reason: string;
+            /** @description Needs attention, and the business has blinking on */
+            blink: boolean;
+            count: number;
+        };
         AssetLocation: {
             /** Format: uuid */
             readonly id: string;
@@ -16687,6 +16866,8 @@ export interface components {
              * @default 0
              */
             readonly asset_count: number;
+            /** @description How many show each light here and in the places inside, the most pressing first */
+            readonly lights: components["schemas"]["AssetLightCount"][];
             /** Format: date-time */
             readonly created_at: string;
         };
@@ -16750,6 +16931,8 @@ export interface components {
             collect_remind_days?: number;
             /** @description Suggest replacing an asset once a year's repairs pass this share of its cost */
             replace_at_percent?: number;
+            /** @description Lights that need attention blink (faults, missing, overdue, being worked on) */
+            lights_blink?: boolean;
             /** @description [{key, label, rate, method: straight_line|reducing_balance}] */
             tax_classes?: unknown;
         };
@@ -16913,9 +17096,10 @@ export interface components {
          *     * `register_item` - register_item
          *     * `asset_job` - asset_job
          *     * `score_stage` - score_stage
+         *     * `score_application` - score_application
          * @enum {string}
          */
-        AttachmentUploadDocumentTypeEnum: "invoice" | "payment" | "bill" | "payment_voucher" | "supplier_payment" | "expense" | "journal" | "register_item" | "asset_job" | "score_stage";
+        AttachmentUploadDocumentTypeEnum: "invoice" | "payment" | "bill" | "payment_voucher" | "supplier_payment" | "expense" | "journal" | "register_item" | "asset_job" | "score_stage" | "score_application";
         AttachmentUploadRequest: {
             document_type: components["schemas"]["AttachmentUploadDocumentTypeEnum"];
             /** Format: uuid */
@@ -17822,6 +18006,12 @@ export interface components {
             reference?: string;
             notes?: string;
         };
+        /**
+         * @description * `minute` - For each finished minute
+         *     * `cue` - For each finished cue
+         * @enum {string}
+         */
+        BasisFc6Enum: "minute" | "cue";
         Bill: {
             /** Format: uuid */
             readonly id: string;
@@ -20322,6 +20512,7 @@ export interface components {
             /** Format: uuid */
             template_id: string;
             readonly template_name: string;
+            /** @description As they were when it was finished; a draft follows its template */
             readonly fields_spec: unknown;
             /** @description Given when it becomes final */
             readonly number: string;
@@ -20786,6 +20977,11 @@ export interface components {
          * @enum {string}
          */
         EntryAlertStatusEnum: "open" | "fine" | "cleared";
+        EstimateLine: {
+            label: string;
+            /** Format: decimal */
+            amount: string;
+        };
         /**
          * @description * `A` - A: Exempt
          *     * `B` - B: 16%
@@ -21175,6 +21371,8 @@ export interface components {
         FixedAsset: {
             /** Format: uuid */
             readonly id: string;
+            /** @description Null without the Asset management add-on */
+            readonly light: components["schemas"]["AssetLight"] | null;
             readonly number: string;
             name: string;
             description?: string;
@@ -22882,6 +23080,18 @@ export interface components {
          * @enum {string}
          */
         JournalStatusEnum: "draft" | "posted" | "reversed";
+        /**
+         * @description * `fault` - fault
+         *     * `missing` - missing
+         *     * `overdue` - overdue
+         *     * `working` - working
+         *     * `due` - due
+         *     * `ok` - ok
+         *     * `store` - store
+         *     * `gone` - gone
+         * @enum {string}
+         */
+        KeyEnum: "fault" | "missing" | "overdue" | "working" | "due" | "ok" | "store" | "gone";
         /**
          * @description * `in` - Clocked in
          *     * `out` - Clocked out
@@ -26976,6 +27186,8 @@ export interface components {
             collect_remind_days?: number;
             /** @description Suggest replacing an asset once a year's repairs pass this share of its cost */
             replace_at_percent?: number;
+            /** @description Lights that need attention blink (faults, missing, overdue, being worked on) */
+            lights_blink?: boolean;
             /** @description [{key, label, rate, method: straight_line|reducing_balance}] */
             tax_classes?: unknown;
         };
@@ -28610,24 +28822,7 @@ export interface components {
             folder?: string;
             tonal_matrix?: components["schemas"]["ScoringTonalRowRequest"][];
             bible?: components["schemas"]["ScoringBibleRequest"];
-            /** Format: uuid */
-            payee_id?: string | null;
-            /** @description The person paid: on their own, or at the supplier */
-            payee_name?: string;
-            /**
-             * Format: decimal
-             * @description Paid per finished minute (blank: no instalments)
-             */
-            rate_per_minute?: string | null;
-            /**
-             * Format: decimal
-             * @description The most paid in all (blank: no cap)
-             */
-            payout_cap?: string | null;
-            /** @description An instalment is due once the cue is past this cue stage (blank: past them all) */
-            payout_after?: number | null;
-            /** @description An instalment waits for the cue's ISRC */
-            payout_needs_isrc?: boolean;
+            payees?: components["schemas"]["ScorePayeeRequest"][];
             registries?: string[];
             writers?: components["schemas"]["RightsRequest"][];
             publishers?: components["schemas"]["RightsRequest"][];
@@ -28641,6 +28836,10 @@ export interface components {
             due_on?: string | null;
             status?: components["schemas"]["StatusBe4Enum"];
             milestones?: components["schemas"]["ScoringMilestoneInRequest"][];
+        };
+        PatchedScoringApplicationRequest: {
+            /** @description The studio's own notes */
+            notes?: string;
         };
         PatchedScoringCueRequest: {
             /** @description e.g. 1M01: reel 1, music cue 1 */
@@ -28735,6 +28934,43 @@ export interface components {
             /** @description A palette's layers go from 0 at the bottom up to this one */
             top_layer?: number;
             functions?: string[];
+            /** @description Sample rates a film can use, the usual one first; empty: any */
+            film_sample_rates?: string[];
+            /** @description Sample rates songs can use, the usual one first; empty: any */
+            song_sample_rates?: string[];
+            /** @description Clients can apply on the public page */
+            applications_open?: boolean;
+            /** @description The words at the top of the page */
+            application_intro?: string;
+            /** @description Who owns the music of a score, in a sentence or two */
+            score_terms?: string;
+            /** @description Who owns a song, in a sentence or two */
+            song_terms?: string;
+            /** @description company, address, country, registration_number, tax_number, website; one left out isn't asked */
+            application_asks?: {
+                [key: string]: "optional" | "required";
+            };
+            /** @description The page shows what each paid instrument adds */
+            show_extra_costs?: boolean;
+            /**
+             * Format: decimal
+             * @description Usual price a minute of score, for the estimate only you see
+             */
+            score_rate?: string | null;
+            /**
+             * Format: decimal
+             * @description Usual price a minute of a song, for the estimate only you see
+             */
+            song_rate?: string | null;
+            /** @description The page asks whether they want Dolby Atmos */
+            atmos_offered?: boolean;
+            /**
+             * Format: decimal
+             * @description What Dolby Atmos adds to the price, in percent
+             */
+            atmos_percent?: string;
+            /** @description A client is asked for their video only once the NDA is signed */
+            video_needs_nda?: boolean;
         };
         PatchedScoringSpotRequest: {
             kind?: components["schemas"]["ScoringSpotKindEnum"];
@@ -28763,6 +28999,8 @@ export interface components {
             acceptor_id?: string | null;
             /** @description Off: handing off moves the work on at once */
             needs_acceptance?: boolean;
+            /** @description What must always be on the handoff into this stage: shown to whoever hands work over and whoever gets it */
+            handoff_note?: string;
             checklist?: components["schemas"]["ScoringChecklistItemRequest"][];
             /** @description The payment milestone (1, 2, 3 in the project's order) cleared before work can enter this stage */
             needs_milestone?: number | null;
@@ -31660,6 +31898,12 @@ export interface components {
             valid_until?: string | null;
             note?: string;
         };
+        PublicBusiness: {
+            name: string;
+            logo_url: string;
+            email: string;
+            phone: string;
+        };
         PublicCatalogue: {
             name: string;
             intro: string;
@@ -31688,6 +31932,94 @@ export interface components {
             receipt_number: string;
             voucher_code: string;
             message: string;
+        };
+        PublicMusicApplied: {
+            number: string;
+            token: string;
+        };
+        PublicMusicApplyRequest: {
+            kind: components["schemas"]["Kind8b7Enum"];
+            title: string;
+            name: string;
+            /** Format: email */
+            email: string;
+            phone: string;
+            details?: {
+                [key: string]: string;
+            };
+            /** @default  */
+            about: string;
+            /** @description Music wanted */
+            seconds?: number | null;
+            /** Format: date */
+            due_on?: string | null;
+            /** Format: decimal */
+            budget?: string | null;
+            /** @default false */
+            atmos: boolean;
+            /** @default false */
+            studio_chooses: boolean;
+            instrument_ids?: string[];
+            /**
+             * @description Hidden from people; robots fill it in
+             * @default
+             */
+            trap: string;
+        };
+        PublicMusicGroup: {
+            name: string;
+            samples: components["schemas"]["PublicMusicSample"][];
+            instruments: components["schemas"]["PublicMusicInstrument"][];
+        };
+        PublicMusicInstrument: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            articulations: string[];
+            /**
+             * Format: decimal
+             * @description Null: the studio doesn't show it
+             */
+            extra_cost: string | null;
+            /** @description It adds to the price */
+            paid: boolean;
+            samples: components["schemas"]["PublicMusicSample"][];
+        };
+        PublicMusicPage: {
+            business: components["schemas"]["PublicBusiness"];
+            intro: string;
+            score_terms: string;
+            song_terms: string;
+            asks: {
+                [key: string]: string;
+            };
+            atmos_offered: boolean;
+            currency: string;
+            groups: components["schemas"]["PublicMusicGroup"][];
+        };
+        PublicMusicSample: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            articulation: string;
+        };
+        PublicMusicStatus: {
+            business: components["schemas"]["PublicBusiness"];
+            number: string;
+            title: string;
+            kind: string;
+            name: string;
+            status: string;
+            /** Format: date-time */
+            created_at: string;
+            wants_video: boolean;
+            video_url: string;
+            /** @description The page that shows the score's stages, once the studio shares it */
+            progress: string;
+        };
+        PublicMusicVideoRequest: {
+            /** Format: uri */
+            url: string;
         };
         /** @description What the customer sees on their order page (no internal details). */
         PublicOrder: {
@@ -33812,6 +34144,64 @@ export interface components {
             /** Format: decimal */
             closing: string;
         };
+        ScorePayee: {
+            /**
+             * Format: uuid
+             * @description Blank: a new one
+             */
+            id?: string | null;
+            /** @description What they do, e.g. Assistant composer */
+            role?: string;
+            /** Format: uuid */
+            supplier_id?: string | null;
+            /** @description The person: on their own, or at the supplier */
+            name?: string;
+            /** @description Studio (Person), the studio, or the person */
+            readonly paid_to: string;
+            basis?: components["schemas"]["BasisFc6Enum"];
+            /**
+             * Format: decimal
+             * @description Paid for each finished minute or cue (blank: not agreed yet)
+             */
+            rate?: string | null;
+            /**
+             * Format: decimal
+             * @description The most paid in all (blank: no cap)
+             */
+            cap?: string | null;
+            /** @description Due once the cue is past this cue stage (blank: past them all) */
+            after?: number | null;
+            /** @description Waits for the cue's ISRC */
+            needs_isrc?: boolean;
+        };
+        ScorePayeeRequest: {
+            /**
+             * Format: uuid
+             * @description Blank: a new one
+             */
+            id?: string | null;
+            /** @description What they do, e.g. Assistant composer */
+            role?: string;
+            /** Format: uuid */
+            supplier_id?: string | null;
+            /** @description The person: on their own, or at the supplier */
+            name?: string;
+            basis?: components["schemas"]["BasisFc6Enum"];
+            /**
+             * Format: decimal
+             * @description Paid for each finished minute or cue (blank: not agreed yet)
+             */
+            rate?: string | null;
+            /**
+             * Format: decimal
+             * @description The most paid in all (blank: no cap)
+             */
+            cap?: string | null;
+            /** @description Due once the cue is past this cue stage (blank: past them all) */
+            after?: number | null;
+            /** @description Waits for the cue's ISRC */
+            needs_isrc?: boolean;
+        };
         ScoreProject: {
             /** Format: uuid */
             readonly id: string;
@@ -33866,25 +34256,7 @@ export interface components {
             folder?: string;
             tonal_matrix?: components["schemas"]["ScoringTonalRow"][];
             bible?: components["schemas"]["ScoringBible"];
-            /** Format: uuid */
-            payee_id?: string | null;
-            /** @description The person paid: on their own, or at the supplier */
-            payee_name?: string;
-            readonly payee_label: string;
-            /**
-             * Format: decimal
-             * @description Paid per finished minute (blank: no instalments)
-             */
-            rate_per_minute?: string | null;
-            /**
-             * Format: decimal
-             * @description The most paid in all (blank: no cap)
-             */
-            payout_cap?: string | null;
-            /** @description An instalment is due once the cue is past this cue stage (blank: past them all) */
-            payout_after?: number | null;
-            /** @description An instalment waits for the cue's ISRC */
-            payout_needs_isrc?: boolean;
+            payees?: components["schemas"]["ScorePayee"][];
             registries?: string[];
             writers?: components["schemas"]["Rights"][];
             publishers?: components["schemas"]["Rights"][];
@@ -33906,6 +34278,8 @@ export interface components {
             readonly cues_count: number;
             /** @default 0 */
             readonly cues_done: number;
+            /** @description How much of the whole project is done */
+            readonly percent: number;
             /** @description The client's read-only link to the film's stages (blank: no link) */
             readonly share_token: string;
             /** @description The client's link lists each cue and its stage too */
@@ -33967,25 +34341,7 @@ export interface components {
             folder?: string;
             tonal_matrix?: components["schemas"]["ScoringTonalRow"][];
             bible?: components["schemas"]["ScoringBible"];
-            /** Format: uuid */
-            payee_id?: string | null;
-            /** @description The person paid: on their own, or at the supplier */
-            payee_name?: string;
-            readonly payee_label: string;
-            /**
-             * Format: decimal
-             * @description Paid per finished minute (blank: no instalments)
-             */
-            rate_per_minute?: string | null;
-            /**
-             * Format: decimal
-             * @description The most paid in all (blank: no cap)
-             */
-            payout_cap?: string | null;
-            /** @description An instalment is due once the cue is past this cue stage (blank: past them all) */
-            payout_after?: number | null;
-            /** @description An instalment waits for the cue's ISRC */
-            payout_needs_isrc?: boolean;
+            payees?: components["schemas"]["ScorePayee"][];
             registries?: string[];
             writers?: components["schemas"]["Rights"][];
             publishers?: components["schemas"]["Rights"][];
@@ -34007,6 +34363,8 @@ export interface components {
             readonly cues_count: number;
             /** @default 0 */
             readonly cues_done: number;
+            /** @description How much of the whole project is done */
+            readonly percent: number;
             /** @description The client's read-only link to the film's stages (blank: no link) */
             readonly share_token: string;
             /** @description The client's link lists each cue and its stage too */
@@ -34068,24 +34426,7 @@ export interface components {
             folder?: string;
             tonal_matrix?: components["schemas"]["ScoringTonalRowRequest"][];
             bible?: components["schemas"]["ScoringBibleRequest"];
-            /** Format: uuid */
-            payee_id?: string | null;
-            /** @description The person paid: on their own, or at the supplier */
-            payee_name?: string;
-            /**
-             * Format: decimal
-             * @description Paid per finished minute (blank: no instalments)
-             */
-            rate_per_minute?: string | null;
-            /**
-             * Format: decimal
-             * @description The most paid in all (blank: no cap)
-             */
-            payout_cap?: string | null;
-            /** @description An instalment is due once the cue is past this cue stage (blank: past them all) */
-            payout_after?: number | null;
-            /** @description An instalment waits for the cue's ISRC */
-            payout_needs_isrc?: boolean;
+            payees?: components["schemas"]["ScorePayeeRequest"][];
             registries?: string[];
             writers?: components["schemas"]["RightsRequest"][];
             publishers?: components["schemas"]["RightsRequest"][];
@@ -34136,6 +34477,101 @@ export interface components {
         ScoringAllowMinutesRequest: {
             reason: string;
         };
+        ScoringApplication: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly number: string;
+            readonly status: components["schemas"]["ScoringApplicationStatusEnum"];
+            readonly status_label: string;
+            readonly kind: components["schemas"]["Kind8b7Enum"];
+            readonly title: string;
+            readonly name: string;
+            /** Format: email */
+            readonly email: string;
+            readonly phone: string;
+            readonly details: {
+                [key: string]: string;
+            };
+            readonly about: string;
+            /** @description Music wanted */
+            readonly seconds: number | null;
+            /** Format: date */
+            readonly due_on: string | null;
+            /** Format: decimal */
+            readonly budget: string | null;
+            readonly currency: string;
+            readonly atmos: boolean;
+            /** @description They leave the instruments to the studio */
+            readonly studio_chooses: boolean;
+            readonly instruments: components["schemas"]["ApplicationInstrument"][];
+            /** @description The studio's own notes */
+            notes?: string;
+            /** Format: date */
+            readonly nda_signed_on: string | null;
+            /** Format: date-time */
+            readonly video_asked_at: string | null;
+            /** Format: uri */
+            readonly video_url: string;
+            /** Format: date-time */
+            readonly video_at: string | null;
+            readonly decline_reason: string;
+            /** Format: uuid */
+            readonly customer: string | null;
+            readonly customer_name: string;
+            /** Format: uuid */
+            readonly quotation: string | null;
+            readonly quotation_number: string;
+            /** Format: uuid */
+            readonly project: string | null;
+            readonly project_code: string;
+            /** @description The client's own page */
+            readonly private_link: string;
+            readonly estimate: components["schemas"]["ScoringEstimate"] | null;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `contacted` - contacted
+         *     * `nda_sent` - nda_sent
+         *     * `nda_signed` - nda_signed
+         *     * `ask_video` - ask_video
+         *     * `decline` - decline
+         *     * `reopen` - reopen
+         *     * `quote` - quote
+         *     * `start_project` - start_project
+         * @enum {string}
+         */
+        ScoringApplicationActionActionEnum: "contacted" | "nda_sent" | "nda_signed" | "ask_video" | "decline" | "reopen" | "quote" | "start_project";
+        ScoringApplicationActionRequest: {
+            action: components["schemas"]["ScoringApplicationActionActionEnum"];
+            /**
+             * Format: date
+             * @description nda_signed: when
+             */
+            date?: string | null;
+            /**
+             * @description decline: why, sent to the client
+             * @default
+             */
+            reason: string;
+            /**
+             * @description start_project: your code for it
+             * @default
+             */
+            code: string;
+            /** Format: uuid */
+            lead_id?: string | null;
+        };
+        /**
+         * @description * `new` - New
+         *     * `contacted` - In touch
+         *     * `nda_sent` - NDA sent
+         *     * `nda_signed` - NDA signed
+         *     * `accepted` - Project started
+         *     * `declined` - Declined
+         * @enum {string}
+         */
+        ScoringApplicationStatusEnum: "new" | "contacted" | "nda_sent" | "nda_signed" | "accepted" | "declined";
         ScoringBible: {
             movements?: components["schemas"]["ScoringMovement"][];
             characters?: components["schemas"]["ScoringCharacter"][];
@@ -34164,6 +34600,7 @@ export interface components {
             cues: number;
             done: number;
             total_seconds: number;
+            progress: components["schemas"]["ScoringProgress"];
         };
         ScoringBoardColumn: {
             name: string;
@@ -34224,9 +34661,10 @@ export interface components {
          * @description * `check` - check
          *     * `document` - document
          *     * `approval` - approval
+         *     * `rights` - rights
          * @enum {string}
          */
-        ScoringChecklistItemKindEnum: "check" | "document" | "approval";
+        ScoringChecklistItemKindEnum: "check" | "document" | "approval" | "rights";
         ScoringChecklistItemRequest: {
             key?: string;
             label: string;
@@ -34496,6 +34934,13 @@ export interface components {
             /** @description Minutes of music past it, in seconds (contractor payouts) */
             past_seconds: number;
         };
+        ScoringEstimate: {
+            lines: components["schemas"]["EstimateLine"][];
+            /** Format: decimal */
+            total: string;
+            /** @description What would make it complete */
+            missing: string[];
+        };
         ScoringFilmStage: {
             number: number;
             name: string;
@@ -34505,12 +34950,47 @@ export interface components {
             /** @description done, current or next */
             state: string;
         };
+        ScoringInstalment: {
+            /** Format: uuid */
+            cue: string;
+            code: string;
+            title: string;
+            seconds: number;
+            /** Format: decimal */
+            amount: string;
+            /** Format: decimal */
+            cumulative: string;
+            /** @description Can be paid now */
+            ready: boolean;
+            waiting: string[];
+            /** Format: date */
+            paid_on: string | null;
+            method: string;
+            reference: string;
+            /** Format: uuid */
+            expense: string | null;
+            expense_number: string;
+            /** @description Its expense was voided in the books: undo the payment here to pay it again */
+            expense_void: boolean;
+        };
         ScoringInstrument: {
             /** Format: uuid */
             id?: string | null;
             name: string;
             /** @description Off: palettes that use it keep it, but it can't be chosen again */
             is_active?: boolean;
+            articulations?: string[];
+            /** @description Palettes can't put it below this layer (blank: no limit) */
+            lowest_layer?: number | null;
+            /** @description Palettes can't put it above this layer (blank: no limit) */
+            highest_layer?: number | null;
+            /** @description Clients can choose it on the application page */
+            offered?: boolean;
+            /**
+             * Format: decimal
+             * @description What choosing it adds to a client's price; 0: included
+             */
+            extra_cost?: string;
         };
         ScoringInstrumentGroup: {
             /** Format: uuid */
@@ -34518,6 +34998,8 @@ export interface components {
             name: string;
             order?: number;
             instruments?: components["schemas"]["ScoringInstrument"][];
+            /** @description Recordings of the section, and of its instruments */
+            readonly samples: components["schemas"]["ScoringSample"][];
         };
         ScoringInstrumentGroupRequest: {
             name: string;
@@ -34530,6 +35012,18 @@ export interface components {
             name: string;
             /** @description Off: palettes that use it keep it, but it can't be chosen again */
             is_active?: boolean;
+            articulations?: string[];
+            /** @description Palettes can't put it below this layer (blank: no limit) */
+            lowest_layer?: number | null;
+            /** @description Palettes can't put it above this layer (blank: no limit) */
+            highest_layer?: number | null;
+            /** @description Clients can choose it on the application page */
+            offered?: boolean;
+            /**
+             * Format: decimal
+             * @description What choosing it adds to a client's price; 0: included
+             */
+            extra_cost?: string;
         };
         /** @description One instrument in a palette. Its name and group come from the library. */
         ScoringLayer: {
@@ -34544,6 +35038,11 @@ export interface components {
              * @default
              */
             function: string;
+            /**
+             * @description How it's played: Spiccato, Tremolo... one of the instrument's own
+             * @default
+             */
+            articulation: string;
             /** @default  */
             note: string;
         };
@@ -34558,30 +35057,28 @@ export interface components {
              * @default
              */
             function: string;
+            /**
+             * @description How it's played: Spiccato, Tremolo... one of the instrument's own
+             * @default
+             */
+            articulation: string;
             /** @default  */
             note: string;
         };
         ScoringLedger: {
-            payee: string;
-            /** Format: decimal */
-            rate: string | null;
-            /** Format: decimal */
-            cap: string | null;
             currency: string;
             registries: string[];
             rows: components["schemas"]["ScoringLedgerRow"][];
+            payees: components["schemas"]["ScoringPayeeLedger"][];
             seconds: number;
-            /** Format: decimal */
+            /**
+             * Format: decimal
+             * @description To everyone
+             */
             paid: string;
-            /**
-             * Format: decimal
-             * @description Still to pay, ready or not
-             */
+            /** Format: decimal */
             due: string;
-            /**
-             * Format: decimal
-             * @description Can be paid now
-             */
+            /** Format: decimal */
             ready: string;
             next_isrc: string;
         };
@@ -34591,27 +35088,13 @@ export interface components {
             code: string;
             title: string;
             seconds: number;
-            /** Format: decimal */
-            amount: string;
-            /** Format: decimal */
-            cumulative: string;
             isrc: string;
             work_number: string;
             registered: {
                 [key: string]: string;
             };
-            /** @description Can be paid now */
-            ready: boolean;
-            waiting: string[];
-            /** Format: date */
-            paid_on: string | null;
-            method: string;
-            reference: string;
-            /** Format: uuid */
-            expense: string | null;
-            expense_number: string;
-            /** @description Its expense was voided in the books: undo the payment here to pay it again */
-            expense_void: boolean;
+            /** @description Someone has been paid for it, so its length stays */
+            paid: boolean;
         };
         ScoringLiveBoard: {
             columns: components["schemas"]["ScoringBoardColumn"][];
@@ -34728,6 +35211,11 @@ export interface components {
          */
         ScoringPayMethodEnum: "bank" | "mpesa" | "cash" | "card" | "cheque";
         ScoringPayRequest: {
+            /**
+             * Format: uuid
+             * @description Who is paid, from the project's list
+             */
+            payee_id: string;
             cue_ids: string[];
             /** Format: date */
             paid_on: string;
@@ -34751,6 +35239,31 @@ export interface components {
              */
             account_amount?: string | null;
         };
+        ScoringPayeeLedger: {
+            /** Format: uuid */
+            id: string;
+            role: string;
+            paid_to: string;
+            basis: components["schemas"]["BasisFc6Enum"];
+            /** Format: decimal */
+            rate: string | null;
+            /** Format: decimal */
+            cap: string | null;
+            after: number | null;
+            rows: components["schemas"]["ScoringInstalment"][];
+            /** Format: decimal */
+            paid: string;
+            /**
+             * Format: decimal
+             * @description Still to pay, ready or not
+             */
+            due: string;
+            /**
+             * Format: decimal
+             * @description Can be paid now
+             */
+            ready: string;
+        };
         ScoringPeople: {
             department: string;
             /** @description Stages and client changes are given only to people in it too */
@@ -34763,6 +35276,14 @@ export interface components {
             name: string;
             /** @description In the department scoring's people are chosen from (true for everyone when none is set) */
             in_department: boolean;
+        };
+        ScoringProgress: {
+            /** @description Of the whole project; 100 only once it's delivered */
+            percent: number;
+            /** @description Music that has passed every cue stage */
+            finished_seconds: number;
+            /** @description Music contracted while it's short, else the music spotted */
+            needed_seconds: number;
         };
         ScoringRevision: {
             /** Format: uuid */
@@ -34829,6 +35350,31 @@ export interface components {
              */
             allow_extra: boolean;
         };
+        ScoringSample: {
+            /** Format: uuid */
+            readonly id: string;
+            /**
+             * Format: uuid
+             * @description Blank: the whole section
+             */
+            readonly instrument: string | null;
+            readonly articulation: string;
+            readonly title: string;
+            readonly size: number;
+        };
+        ScoringSampleInRequest: {
+            /** Format: binary */
+            file: string;
+            /**
+             * Format: uuid
+             * @description Blank: the whole section
+             */
+            instrument_id?: string | null;
+            /** @default  */
+            articulation: string;
+            /** @default  */
+            title: string;
+        };
         ScoringSection: {
             /** @default  */
             title: string;
@@ -34858,6 +35404,45 @@ export interface components {
             /** @description A palette's layers go from 0 at the bottom up to this one */
             top_layer?: number;
             functions?: string[];
+            /** @description Sample rates a film can use, the usual one first; empty: any */
+            film_sample_rates?: string[];
+            /** @description Sample rates songs can use, the usual one first; empty: any */
+            song_sample_rates?: string[];
+            /** @description Clients can apply on the public page */
+            applications_open?: boolean;
+            /** @description The words at the top of the page */
+            application_intro?: string;
+            /** @description Who owns the music of a score, in a sentence or two */
+            score_terms?: string;
+            /** @description Who owns a song, in a sentence or two */
+            song_terms?: string;
+            /** @description company, address, country, registration_number, tax_number, website; one left out isn't asked */
+            application_asks?: {
+                [key: string]: "optional" | "required";
+            };
+            /** @description The public page's address */
+            readonly application_link: string;
+            /** @description The page shows what each paid instrument adds */
+            show_extra_costs?: boolean;
+            /**
+             * Format: decimal
+             * @description Usual price a minute of score, for the estimate only you see
+             */
+            score_rate?: string | null;
+            /**
+             * Format: decimal
+             * @description Usual price a minute of a song, for the estimate only you see
+             */
+            song_rate?: string | null;
+            /** @description The page asks whether they want Dolby Atmos */
+            atmos_offered?: boolean;
+            /**
+             * Format: decimal
+             * @description What Dolby Atmos adds to the price, in percent
+             */
+            atmos_percent?: string;
+            /** @description A client is asked for their video only once the NDA is signed */
+            video_needs_nda?: boolean;
         };
         /**
          * @description * `on` - on
@@ -34892,6 +35477,8 @@ export interface components {
             stage: string;
             film: components["schemas"]["ScoringSharedStage"][];
             cue_stages: components["schemas"]["ScoringCueStageCount"][];
+            /** @description How much of the whole project is done */
+            percent: number;
             cues_total: number;
             cues_done: number;
             cues: components["schemas"]["ScoringSharedCue"][];
@@ -35025,6 +35612,8 @@ export interface components {
             readonly acceptor_name: string | null;
             /** @description Off: handing off moves the work on at once */
             needs_acceptance?: boolean;
+            /** @description What must always be on the handoff into this stage: shown to whoever hands work over and whoever gets it */
+            handoff_note?: string;
             checklist?: components["schemas"]["ScoringChecklistItem"][];
             /** @description The payment milestone (1, 2, 3 in the project's order) cleared before work can enter this stage */
             needs_milestone?: number | null;
@@ -35053,6 +35642,8 @@ export interface components {
             acceptor_id?: string | null;
             /** @description Off: handing off moves the work on at once */
             needs_acceptance?: boolean;
+            /** @description What must always be on the handoff into this stage: shown to whoever hands work over and whoever gets it */
+            handoff_note?: string;
             checklist?: components["schemas"]["ScoringChecklistItemRequest"][];
             /** @description The payment milestone (1, 2, 3 in the project's order) cleared before work can enter this stage */
             needs_milestone?: number | null;
@@ -35083,6 +35674,8 @@ export interface components {
             title: string;
             /** @default  */
             text: string;
+            /** @description Its own instruments; null: the cue's palette */
+            layers?: components["schemas"]["ScoringLayer"][] | null;
         };
         ScoringStepRequest: {
             /** @default  */
@@ -35093,6 +35686,8 @@ export interface components {
             title: string;
             /** @default  */
             text: string;
+            /** @description Its own instruments; null: the cue's palette */
+            layers?: components["schemas"]["ScoringLayerRequest"][] | null;
         };
         ScoringTonalRow: {
             force: string;
@@ -35142,6 +35737,8 @@ export interface components {
         };
         ScoringUndoPayRequest: {
             /** Format: uuid */
+            payee_id: string;
+            /** Format: uuid */
             cue_id: string;
         };
         ScoringWork: {
@@ -35175,6 +35772,10 @@ export interface components {
             /** @description Why work can't start yet (a payment milestone), or blank */
             readonly blocked: string;
             readonly files: number;
+            /** @description The stage it goes to next (blank: the last one) */
+            readonly next_name: string;
+            /** @description What that stage always needs at the handoff */
+            readonly next_note: string;
             readonly can_work: boolean;
             readonly can_accept: boolean;
             /** Format: date-time */
@@ -39046,6 +39647,126 @@ export interface operations {
             };
         };
     };
+    music_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicMusicPage"];
+                };
+            };
+        };
+    };
+    music_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublicMusicApplyRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PublicMusicApplyRequest"];
+                "multipart/form-data": components["schemas"]["PublicMusicApplyRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicMusicApplied"];
+                };
+            };
+        };
+    };
+    music_retrieve_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicMusicStatus"];
+                };
+            };
+        };
+    };
+    music_create_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublicMusicVideoRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PublicMusicVideoRequest"];
+                "multipart/form-data": components["schemas"]["PublicMusicVideoRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicMusicStatus"];
+                };
+            };
+        };
+    };
+    music_samples_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/mpeg": string;
+                };
+            };
+        };
+    };
     paylinks_retrieve: {
         parameters: {
             query?: never;
@@ -42136,6 +42857,32 @@ export interface operations {
             };
         };
     };
+    w_assets_lights_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetLightCount"][];
+                };
+            };
+        };
+    };
     w_assets_locations_list: {
         parameters: {
             query?: {
@@ -42763,7 +43510,7 @@ export interface operations {
     w_attachments_list: {
         parameters: {
             query: {
-                document_type: "asset_job" | "bill" | "expense" | "invoice" | "journal" | "payment" | "payment_voucher" | "register_item" | "score_stage" | "supplier_payment";
+                document_type: "asset_job" | "bill" | "expense" | "invoice" | "journal" | "payment" | "payment_voucher" | "register_item" | "score_application" | "score_stage" | "supplier_payment";
                 object_id: string;
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
@@ -61341,6 +62088,133 @@ export interface operations {
             };
         };
     };
+    w_scoring_applications_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+                /** @description open: every one still being dealt with */
+                status?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringApplication"][];
+                };
+            };
+        };
+    };
+    w_scoring_applications_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringApplication"];
+                };
+            };
+        };
+    };
+    w_scoring_applications_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScoringApplicationActionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ScoringApplicationActionRequest"];
+                "multipart/form-data": components["schemas"]["ScoringApplicationActionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringApplication"];
+                };
+            };
+        };
+    };
+    w_scoring_applications_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_scoring_applications_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedScoringApplicationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedScoringApplicationRequest"];
+                "multipart/form-data": components["schemas"]["PatchedScoringApplicationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringApplication"];
+                };
+            };
+        };
+    };
     w_scoring_board_retrieve: {
         parameters: {
             query?: {
@@ -61587,6 +62461,32 @@ export interface operations {
         };
         responses: {
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringInstrumentGroup"];
+                };
+            };
+        };
+    };
+    w_scoring_library_samples_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["ScoringSampleInRequest"];
+            };
+        };
+        responses: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -62278,6 +63178,49 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ScoringRevision"];
                 };
+            };
+        };
+    };
+    w_scoring_samples_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/mpeg": string;
+                };
+            };
+        };
+    };
+    w_scoring_samples_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

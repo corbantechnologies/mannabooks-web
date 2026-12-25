@@ -7,6 +7,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 
 import { ActionMenu } from "@/components/action-menu";
+import { Light } from "@/components/asset-light";
 import { planDue, planEvery, planLate, ReadingDialog, useHandoverAnswer } from "@/components/asset-care";
 import { AssetForm } from "@/components/asset-form";
 import { ask } from "@/components/confirm";
@@ -106,6 +107,7 @@ export default function AssetPage() {
           {(Number(x?.costs?.labour) > 0 || Number(x?.costs?.parts) > 0) && <p className="text-xs text-stone-500">Contractors {fmt(x?.costs?.contractors ?? 0)}, own time {fmt(x?.costs?.labour ?? 0)}, parts {fmt(x?.costs?.parts ?? 0)}</p>}</Card>}
       </div>
       <Card className="mb-4 grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-4">
+        {a.light && <Meta label="Now"><Light light={a.light} /></Meta>}
         <Meta label="Status"><span className="space-x-1"><Badge tone={ASSET_STATUS[a.status ?? "active"].tone}>{ASSET_STATUS[a.status ?? "active"].label}</Badge>
           {addon && a.availability && a.availability !== "in_use" && !disposed && <Badge tone={AVAILABILITY[a.availability].tone}>{AVAILABILITY[a.availability].label}</Badge>}</span></Meta>
         <Meta label="Bought">{a.purchase_date ? fmtDate(a.purchase_date) : "-"}{a.supplier_name ? `, ${a.supplier_name}` : ""}</Meta>

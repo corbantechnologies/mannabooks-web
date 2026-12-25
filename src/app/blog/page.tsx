@@ -3,8 +3,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { CtaBand, Eyebrow, JsonLd, PublicPage } from "@/components/marketing";
-import { BLOG_DESCRIPTION, BLOG_TITLE, POSTS, postDate, postIso, postUrl } from "@/content/blog";
+import { BLOG_DESCRIPTION, BLOG_TITLE, publishedPosts, postDate, postIso, postUrl } from "@/content/blog";
 import { SITE_URL } from "@/lib/site";
+
+// posts dated ahead appear on their day
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: { absolute: "Blog: what's new in MannaBooks" },
@@ -15,19 +18,20 @@ export const metadata: Metadata = {
 };
 
 export default function BlogPage() {
-  const [latest, ...older] = POSTS;
+  const posts = publishedPosts();
+  const [latest, ...older] = posts;
   return (
     <PublicPage>
       <JsonLd data={{
         "@context": "https://schema.org", "@type": "Blog", name: BLOG_TITLE, description: BLOG_DESCRIPTION, url: `${SITE_URL}/blog`, inLanguage: "en-KE",
         publisher: { "@type": "Organization", name: "MannaBooks", url: SITE_URL },
-        blogPost: POSTS.map((p) => ({ "@type": "BlogPosting", headline: p.title, description: p.description, url: postUrl(p.slug), datePublished: postIso(p.date) })),
+        blogPost: posts.map((p) => ({ "@type": "BlogPosting", headline: p.title, description: p.description, url: postUrl(p.slug), datePublished: postIso(p.date) })),
       }} />
       <section className="bg-gradient-to-b from-brand-50 to-white">
         <div className="mx-auto max-w-6xl px-4 pb-10 pt-14 sm:pt-20">
           <Eyebrow>Blog</Eyebrow>
           <h1 className="mt-3 max-w-3xl text-4xl font-bold tracking-tight text-stone-900 sm:text-5xl">What&apos;s new in MannaBooks</h1>
-          <p className="mt-5 max-w-2xl text-lg text-stone-600">Every Friday: what we added that week, and what&apos;s coming next.</p>
+          <p className="mt-5 max-w-2xl text-lg text-stone-600">What we add each week, and how to use it, step by step.</p>
         </div>
       </section>
 

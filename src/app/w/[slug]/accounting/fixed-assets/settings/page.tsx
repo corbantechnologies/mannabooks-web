@@ -13,7 +13,7 @@ import { useWorkspace } from "@/lib/workspace";
 
 /** How the business runs its assets: automatic depreciation, the repairs account, reminders, and its KRA wear and tear classes. */
 type Form = { auto_depreciate: boolean; auto_depreciate_day: string; capitalise_from: string; repairs_account_id: string; technician_hourly_cost: string; maintenance_remind_days: string;
-  warranty_remind_days: string; staff_reports: string; handover_confirm: boolean; collect_remind_days: string; replace_at_percent: string; tax_classes: TaxClass[] };
+  warranty_remind_days: string; staff_reports: string; handover_confirm: boolean; collect_remind_days: string; replace_at_percent: string; lights_blink: boolean; tax_classes: TaxClass[] };
 
 export default function AssetSettingsPage() {
   const { slug } = useWorkspace();
@@ -24,7 +24,7 @@ export default function AssetSettingsPage() {
   return <SettingsForm initial={{ auto_depreciate: s.auto_depreciate ?? true, auto_depreciate_day: String(s.auto_depreciate_day ?? 1), capitalise_from: String(s.capitalise_from ?? "0"),
     repairs_account_id: s.repairs_account_id ?? "", technician_hourly_cost: String(s.technician_hourly_cost ?? "0"), maintenance_remind_days: String(s.maintenance_remind_days ?? 7), warranty_remind_days: String(s.warranty_remind_days ?? 30),
     staff_reports: s.staff_reports ?? "any", handover_confirm: s.handover_confirm ?? true, collect_remind_days: String(s.collect_remind_days ?? 7), replace_at_percent: String(s.replace_at_percent ?? 50),
-    tax_classes: (s.tax_classes ?? []) as unknown as TaxClass[] }} />;
+    lights_blink: s.lights_blink ?? true, tax_classes: (s.tax_classes ?? []) as unknown as TaxClass[] }} />;
 }
 
 function SettingsForm({ initial }: { initial: Form }) {
@@ -38,7 +38,7 @@ function SettingsForm({ initial }: { initial: Form }) {
       ...f, auto_depreciate_day: Number(f.auto_depreciate_day), maintenance_remind_days: Number(f.maintenance_remind_days), warranty_remind_days: Number(f.warranty_remind_days), collect_remind_days: Number(f.collect_remind_days), replace_at_percent: Number(f.replace_at_percent),
       repairs_account_id: f.repairs_account_id || null, technician_hourly_cost: f.technician_hourly_cost || "0",
     } as never })),
-    onSuccess: () => { toast.success("Saved"); void qc.invalidateQueries({ queryKey: ["asset-settings", slug] }); },
+    onSuccess: () => { toast.success("Saved"); for (const k of ["asset-settings", "asset-lights", "asset-locations", "fixed-assets", "fixed-asset"]) void qc.invalidateQueries({ queryKey: [k, slug] }); },
   });
   const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF((p) => ({ ...p, [k]: e.target.value }));
   const setClass = (i: number, k: keyof TaxClass, v: string) => setF((p) => ({ ...p, tax_classes: p.tax_classes.map((c, j) => (j === i ? { ...c, [k]: v } : c)) }));
@@ -78,6 +78,9 @@ function SettingsForm({ initial }: { initial: Form }) {
           {addon && <Card className="space-y-3 p-4">
             <h2 className="text-sm font-semibold">Repair or replace</h2>
             <Field label="Suggest replacing when a year's upkeep reaches (% of its cost)" hint="Used in the Repair or replace report."><Input type="number" min="1" value={f.replace_at_percent} onChange={set("replace_at_percent")} /></Field>
+            <h2 className="pt-2 text-sm font-semibold">Lights</h2>
+            <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={f.lights_blink} onChange={(e) => setF((p) => ({ ...p, lights_blink: e.target.checked }))} />
+              <span>Blink the lights that need attention <span className="block text-xs text-stone-500">Faults, missing items, overdue services and work under way. Off: the colours stay, without moving.</span></span></label>
           </Card>}
           <Card className="space-y-3 p-4 lg:col-span-2">
             <h2 className="text-sm font-semibold">KRA wear and tear classes</h2>

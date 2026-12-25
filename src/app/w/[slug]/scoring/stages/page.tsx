@@ -7,13 +7,14 @@ import toast from "react-hot-toast";
 
 import { ActionMenu } from "@/components/action-menu";
 import { PeopleOptions } from "@/components/scoring";
+import { READY_CHECKS } from "@/components/scoring-ready-checks";
 import { AsPage, Badge, Button, Card, ErrorState, Field, FormError, Input, PageHeader, Select, Spinner, Textarea } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import type { ScoringStage } from "@/lib/api/types";
 import { useFormParam } from "@/lib/page-form";
 import { useWorkspace } from "@/lib/workspace";
 
-type Item = { key?: string; songs?: boolean; label: string; kind: "check" | "document" | "approval" };
+type Item = { key?: string; songs?: boolean; label: string; kind: "check" | "document" | "approval" | "rights" };
 
 export default function ScoringStagesPage() {
   const { slug, can } = useWorkspace();
@@ -77,7 +78,7 @@ function StageForm({ stage, scope, columns, onDone, onCancel }: { stage?: Scorin
     name: stage?.name ?? "", objective: stage?.objective ?? "", owner_label: stage?.owner_label ?? "", owner_id: stage?.owner_id ?? "", acceptor_id: stage?.acceptor_id ?? "",
     needs_acceptance: stage?.needs_acceptance ?? true, needs_milestone: stage?.needs_milestone ? String(stage.needs_milestone) : "",
     covers_from: stage?.covers_from != null ? String(stage.covers_from) : "", covers_to: stage?.covers_to != null ? String(stage.covers_to) : "",
-    wait_days: String(stage?.wait_days ?? 7), column: stage?.column ?? "", is_active: stage?.is_active ?? true, skip_songs: stage?.skip_songs ?? false,
+    wait_days: String(stage?.wait_days ?? 7), column: stage?.column ?? "", is_active: stage?.is_active ?? true, handoff_note: stage?.handoff_note ?? "", skip_songs: stage?.skip_songs ?? false,
   });
   const [items, setItems] = useState<Item[]>(((stage?.checklist ?? []) as Item[]).map((i) => ({ ...i })));
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF((p) => ({ ...p, [k]: e.target.value }));
@@ -130,6 +131,7 @@ function StageForm({ stage, scope, columns, onDone, onCancel }: { stage?: Scorin
           )}
         </div>
         <Field label="What happens in this stage"><Textarea rows={3} value={f.objective} onChange={set("objective")} /></Field>
+        <Field label="Always needed at this handoff" hint="Such as a plugin the mix can't start without. Whoever hands work into this stage sees it, and whoever gets it is told"><Textarea rows={2} value={f.handoff_note} onChange={set("handoff_note")} /></Field>
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-0.5" checked={f.needs_acceptance} onChange={(e) => setF({ ...f, needs_acceptance: e.target.checked })} /> Someone accepts the handoff before it moves on (off: handing off moves it on at once)</label>
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-0.5" checked={f.is_active} onChange={(e) => setF({ ...f, is_active: e.target.checked })} /> In use</label>
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-0.5" checked={f.skip_songs} onChange={(e) => setF({ ...f, skip_songs: e.target.checked })} /> Songs skip this stage (it&apos;s about the picture, like spotting)</label>
@@ -141,13 +143,23 @@ function StageForm({ stage, scope, columns, onDone, onCancel }: { stage?: Scorin
           <div key={n} className="grid grid-cols-[1fr_auto] gap-2 sm:grid-cols-[1fr_10rem_9rem_auto]">
             <Input value={i.label} onChange={(e) => setItems(items.map((x, j) => (j === n ? { ...x, label: e.target.value } : x)))} placeholder="e.g. IN and OUT timecodes locked" />
             <Select className="col-span-1 max-sm:order-3 max-sm:col-span-2" value={i.kind} onChange={(e) => setItems(items.map((x, j) => (j === n ? { ...x, kind: e.target.value as Item["kind"] } : x)))}>
-              <option value="check">To tick</option><option value="document">A document</option><option value="approval">An approval</option>
+              <option value="check">To tick</option><option value="document">A document</option><option value="approval">An approval</option><option value="rights">Writers and shares</option>
             </Select>
             <label className="flex items-center gap-2 text-xs text-stone-600 max-sm:order-4 max-sm:col-span-2"><input type="checkbox" checked={i.songs !== false} onChange={(e) => setItems(items.map((x, j) => (j === n ? { ...x, songs: e.target.checked } : x)))} /> For songs too</label>
             <Button type="button" variant="ghost" aria-label="Remove" onClick={() => setItems(items.filter((_, j) => j !== n))}><Trash2 size={14} /></Button>
           </div>
         ))}
         <Button type="button" variant="secondary" onClick={() => setItems([...items, { key: `k${Date.now().toString(36)}`, label: "", kind: "check" }])}><Plus size={14} /> Add an item</Button>
+        <div className="border-t border-stone-100 pt-3">
+          <p className="text-sm font-medium">Ready-made checks</p>
+          <p className="mb-2 text-xs text-stone-500">Add a set, then change the wording or take off what you don&apos;t need.</p>
+          <div className="flex flex-wrap gap-2">
+            {READY_CHECKS.map((x) => {
+              const left = x.items.filter((i) => !items.some((y) => y.label === i.label));
+              return <Button key={x.name} type="button" variant="secondary" disabled={left.length === 0} onClick={() => setItems([...items, ...left.map((i, n) => ({ key: `r${Date.now().toString(36)}${n}`, kind: "check" as Item["kind"], ...i }))])}><Plus size={14} /> {x.name} ({x.items.length})</Button>;
+            })}
+          </div>
+        </div>
       </Card>
       <FormError error={save.error} />
       <div className="flex flex-wrap justify-between gap-2">

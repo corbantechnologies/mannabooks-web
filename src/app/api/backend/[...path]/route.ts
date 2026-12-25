@@ -14,6 +14,8 @@ async function forward(req: NextRequest): Promise<Response> {
   const contentType = req.headers.get("content-type");
   if (contentType) headers["Content-Type"] = contentType;
   if (token?.access) headers.Authorization = `Bearer ${token.access}`;
+  const range = req.headers.get("range"); // sound is played in parts: iPhones and iPads insist on it
+  if (range) headers.Range = range;
   const forwardedFor = req.headers.get("x-forwarded-for");
   if (forwardedFor) headers["X-Forwarded-For"] = forwardedFor;
 
@@ -31,6 +33,7 @@ async function forward(req: NextRequest): Promise<Response> {
     if (resType) out.set("Content-Type", resType);
     const disposition = res.headers.get("content-disposition"); // keeps a PDF's file name
     if (disposition) out.set("Content-Disposition", disposition);
+    if (res.headers.get("accept-ranges")) for (const h of ["Accept-Ranges", "Content-Range", "Content-Length", "Cache-Control"]) { const v = res.headers.get(h); if (v) out.set(h, v); }
     return new Response(res.status === 204 ? null : res.body, { status: res.status, headers: out });
   } catch {
     return Response.json(
