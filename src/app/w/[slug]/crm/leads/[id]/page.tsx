@@ -7,6 +7,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 
 import { ActionMenu } from "@/components/action-menu";
+import { OffersFields, offersBody, offersFrom, offersText } from "@/components/offers-fields";
 import { ActivityPanel } from "@/components/activity-panel";
 import { AsPage, Badge, Button, Card, ErrorState, Field, FormError, Input, Modal, PageHeader, Select, Spinner, Textarea } from "@/components/ui";
 import { api, fieldError, unwrap } from "@/lib/api/client";
@@ -58,7 +59,7 @@ export default function LeadPage() {
         <Card className="space-y-2 p-5 text-sm">
           <p><Badge tone={tone}>{statusLabel}</Badge> {l.lost_reason && <span className="text-stone-500">{l.lost_reason}</span>}</p>
           {[["Phone", l.phone], ["Email", l.email], ["How they found you", LEAD_SOURCES.find(([k]) => k === l.source)?.[1]], ["Wants", l.interest],
-            ["Likely value", Number(l.estimated_value) ? fmt(l.estimated_value) : ""], ["Follows up", l.assigned_to_name], ["Added", fmtDate(l.created_at)]]
+            ["Likely value", Number(l.estimated_value) ? fmt(l.estimated_value) : ""], ["Follows up", l.assigned_to_name], ["Added", fmtDate(l.created_at)], ["Offers and news", offersText(l)]]
             .filter(([, v]) => v).map(([k, v]) => <p key={k}><span className="text-stone-500">{k}: </span>{v}</p>)}
           {l.phone && <p className="flex gap-3 pt-1"><a className="text-brand-700 underline" href={`tel:${l.phone}`}>Call</a><a className="text-brand-700 underline" href={`https://wa.me/${l.phone.replace(/\D/g, "").replace(/^0/, "254")}`} target="_blank" rel="noreferrer">WhatsApp</a></p>}
           {l.notes && <p className="whitespace-pre-line border-t border-stone-100 pt-2 text-stone-700">{l.notes}</p>}
@@ -79,10 +80,11 @@ function EditLead({ lead, onClose }: { lead: Lead; onClose: () => void }) {
     name: lead.name, company: lead.company ?? "", phone: lead.phone ?? "", email: lead.email ?? "", source: lead.source ?? "other", status: lead.status ?? "new",
     interest: lead.interest ?? "", estimated_value: String(Number(lead.estimated_value ?? 0)), assigned_to_id: lead.assigned_to_id ?? "", notes: lead.notes ?? "",
   });
+  const [offers, setOffers] = useState(offersFrom(lead));
   const save = useMutation({
     mutationFn: async () => unwrap(await api.PATCH("/api/v1/w/{workspace}/leads/{id}/", {
       params: { path: { workspace: slug, id: lead.id } },
-      body: { ...form, source: form.source as never, status: form.status as never, assigned_to_id: form.assigned_to_id || null },
+      body: { ...form, source: form.source as never, status: form.status as never, assigned_to_id: form.assigned_to_id || null, ...offersBody(offers) },
     })),
     onSuccess: () => { toast.success("Lead saved"); onClose(); },
   });
@@ -104,6 +106,7 @@ function EditLead({ lead, onClose }: { lead: Lead; onClose: () => void }) {
         </div>
         <Field label="What they want"><Input value={form.interest} onChange={set("interest")} /></Field>
         <Field label="Notes"><Textarea rows={3} value={form.notes} onChange={set("notes")} /></Field>
+        <OffersFields value={offers} onChange={setOffers} error={(k) => fieldError(save.error, k)} />
         <FormError error={save.error} />
         <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={onClose}>Cancel</Button><Button type="submit" loading={save.isPending}>Save</Button></div>
       </form>

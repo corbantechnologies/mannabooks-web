@@ -11,14 +11,14 @@ MannaBooks has a free plan and three paid plans. Every new business starts with 
 
 See today's prices on **Organisation > Plan and billing** or the public pricing page. Payroll is charged per employee on the payroll. **Accountants and self-service staff never use up a seat.**
 
-## Add-ons
+## Extra modules
 
-Add-ons (People, Documents, Client portfolios, Group companies, Customer loyalty, Online shop and Asset management) are switched on in **Organisation > Add-ons**. Every add-on is free for everyone until 31 January 2027. After that, the first switch-on gives 14 days free. **Kampuni includes every add-on**, and Duka includes Customer loyalty and the Online shop: on those plans you still switch on the ones you want, at no extra charge.
+Most modules come with your plan. The extra ones (Attendance, Performance, Documents, Client portfolios, Group companies, Customer loyalty, Online shop, Asset management, Assistant and Scoring) aren't part of the plan's price. Switch them on in **Organisation > Modules**, where each card shows its price, or **No charge**. Most are free for everyone until 31 January 2027. Otherwise the first switch-on gives 14 days free. **Kampuni includes them all**, and Duka includes Customer loyalty and the Online shop: on those plans you still switch on the ones you want, at no extra charge.
 
-- **With your plan:** each plan payment also covers your switched-on add-ons for the same months. The payment screen lists each one, so the plan and its add-ons renew together. A yearly payment never charges more than the add-on's yearly price.
-- **Part-way through a paid period:** **Pay for** on the add-on's card charges by the day up to the end of the time your plan is paid for, so both renew on the same day.
-- **On the Free plan:** pay for an add-on by the month.
-- **If an add-on isn't paid:** it keeps working for 14 days (**Payment due**). After that its records can be opened and exported but not changed until it is paid. Nothing is deleted.
+- **With your plan:** each plan payment also covers the extra modules you have on, for the same months. The payment screen lists each one, so they renew together. A yearly payment never charges more than a module's yearly price.
+- **Part-way through a paid period:** **Pay for** on the module's card charges by the day up to the end of the time your plan is paid for, so both renew on the same day.
+- **On the Free plan:** pay for an extra module by the month.
+- **If one isn't paid:** it keeps working for 14 days (**Payment due**). After that its records can be opened and exported but not changed until it is paid. Nothing is deleted.
 
 ## Paying
 

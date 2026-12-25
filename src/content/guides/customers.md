@@ -20,6 +20,17 @@ A customer with documents can't be deleted. Mark them **inactive** instead to hi
 
 **Add many** on the Customers page gives a grid: one customer per row (name, phone, email, KRA PIN, days to pay), typed or pasted from Excel. They are saved together. A name or KRA PIN already on your list, or used twice in the grid, is stopped and shown on its row, so nobody is added twice. **Import** brings in a spreadsheet instead.
 
+## Happy to receive offers
+
+Tick **Happy to receive offers and news** on a customer only when they have said yes, and choose **how they agreed**. The day is kept: today, unless you enter another. Buying from you isn't a yes, so nobody is ticked for you.
+
+- If they ask you to stop, untick it. The day they stopped is kept.
+- The **Customers** list can show only those who agreed, or those who haven't.
+- **Import** takes the columns offers_ok (yes or no), offers_how (person, phone, form, message, online or other) and offers_since. **Export** includes them.
+- A lead who agreed keeps it when you convert them to a customer.
+
+MannaBooks sends nothing because of this tick: it is your record of who agreed. Invoices, statements and payment reminders go out as before.
+
 ## Their own terms and conditions
 
 If you agreed different terms with a customer (for example 60 days with no late fee), write them in **Their own terms and conditions** on their record. Their invoices, quotations, cash sales and delivery notes then carry those instead of your standard terms.

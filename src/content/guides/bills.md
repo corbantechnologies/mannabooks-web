@@ -12,7 +12,7 @@ Enter the supplier's **eTIMS CU invoice number** from their invoice: KRA only al
 
 **Save draft** to check it, then **Post bill**. MannaBooks refuses the same supplier invoice number twice.
 
-With the **Assistant** add-on, **Read a bill** fills the form in from a photo or PDF. See [Assistant](/guide/assistant). A bill that looks like a duplicate, or a price far above the last one, is pointed out before you save. See [Unusual entries](/guide/unusual-entries).
+With the **Assistant** module, **Read a bill** fills the form in from a photo or PDF. See [Assistant](/guide/assistant). A bill that looks like a duplicate, or a price far above the last one, is pointed out before you save. See [Unusual entries](/guide/unusual-entries).
 
 ## What posting does
 

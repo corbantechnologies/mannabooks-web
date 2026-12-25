@@ -31,7 +31,7 @@ export function SubscriptionBanner() {
   const addons = ((context.addon_catalog ?? []) as unknown as { label: string; state: string; until?: string | null }[]);
   const unpaid = addons.filter((a) => a.state === "unpaid");
   const due = addons.filter((a) => a.state === "grace");
-  const addonLink = manage ? <Link href={`/w/${slug}/add-ons`} className="font-medium underline">Add-ons</Link> : "Ask the owner to pay.";
+  const addonLink = manage ? <Link href={`/w/${slug}/modules`} className="font-medium underline">Modules</Link> : "Ask the owner to pay.";
   if (unpaid.length) {
     return <div className="mb-4 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">{unpaid.map((a) => a.label).join(", ")}: not paid, so {unpaid.length === 1 ? "its" : "their"} records can be seen but not changed. {addonLink}</div>;
   }

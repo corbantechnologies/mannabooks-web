@@ -31,6 +31,7 @@ const NAV: { section: string | null; items: NavItem[] }[] = [
     { href: "/assistant", label: "Assistant", icon: Sparkles, perm: ["assistant.use"] },
     { href: "/my-department", label: "My department", icon: Network, perm: null },
     { href: "/all-departments", label: "All departments", icon: Network, perm: ["reports.view"] },
+    { href: "/company-group", label: "Company group", icon: Building2, perm: null },
     { href: "/my-team", label: "My team", icon: UsersRound, perm: null },
     { href: "/stand-ins", label: "Stand-ins", icon: UsersRound, perm: null },
     { href: "/approvals", label: "Approvals", icon: CheckCheck, perm: null },
@@ -161,6 +162,7 @@ const NAV: { section: string | null; items: NavItem[] }[] = [
     section: "Work",
     items: [
       { href: "/tasks", label: "Tasks", icon: ListChecks, perm: null },
+      { href: "/my-stages", label: "My stages", icon: FolderKanban, perm: null },
       { href: "/goals", label: "Goals", icon: Target, perm: null },
       { href: "/work-reports", label: "Work reports", icon: FileBarChart, perm: null },
       { href: "/meetings", label: "Meetings", icon: CalendarClock, perm: null },
@@ -189,7 +191,7 @@ const NAV: { section: string | null; items: NavItem[] }[] = [
       { href: "/departments", label: "Departments", icon: Network, perm: ["departments.view"] },
       { href: "/branches", label: "Branches", icon: Building, perm: ["branches.view"] },
       { href: "/registers", label: "Registers", icon: ClipboardList, perm: null },
-      { href: "/add-ons", label: "Add-ons", icon: Puzzle, perm: null },
+      { href: "/modules", label: "Modules", icon: Puzzle, perm: null },
       { href: "/team", label: "Team and access", icon: UserCog, perm: ["members.view"] },
       { href: "/roles", label: "Roles", icon: ShieldCheck, perm: ["roles.view"] },
       { href: "/approvals/rules", label: "Approval rules", icon: ListChecks, perm: ["approvals.view"] },
@@ -211,11 +213,11 @@ const NAV: { section: string | null; items: NavItem[] }[] = [
 /** Pages about the whole business, hidden from someone limited to one department (the API refuses them too). */
 // Someone who sees only their own records (Self-service, or a role like it): these pages, and nothing about the business.
 // Pages with a permission are already hidden by their role; this hides the open ones (Coming up, Analytics, Reports, Registers...).
-const OWN_PAGES = ["", "/my-team", "/approvals", "/tasks", "/goals", "/work-reports", "/meetings", "/calendar", "/messages", "/attendance",
+const OWN_PAGES = ["", "/my-team", "/approvals", "/tasks", "/my-stages", "/goals", "/work-reports", "/meetings", "/calendar", "/messages", "/attendance",
   "/expense-claims", "/registers", "/guide", "/help", "/leave", "/assets/report", "/payslips", "/advances", "/me", "/my-details", "/accounting/budgets"];
 // a department head also has their department's pages
 const HEAD_PAGES = ["/my-department", "/stand-ins"];
-const WHOLE_BUSINESS = ["/accounting/chart", "/accounting/journals", "/accounting/trial-balance", "/accounting/opening-balances", "/accounting/years", "/accounting/months"];
+const WHOLE_BUSINESS = ["/company-group", "/accounting/chart", "/accounting/journals", "/accounting/trial-balance", "/accounting/opening-balances", "/accounting/years", "/accounting/months"];
 
 /** The module a menu item belongs to; switched-off modules leave the menu (their data stays). Null: always shown. */
 /** Pages that belong to an add-on (People and Documents are handled on their own: admins see them to switch them on). */
@@ -237,7 +239,7 @@ function moduleOf(href: string): string | null {
   if (href.startsWith("/banking")) return "banking";
   if (href.startsWith("/projects")) return "projects";
   if (href.startsWith("/crm")) return "crm";
-  if (["/accounting/budgets", "/accounting/cost-centres", "/accounting/revenue-streams", "/accounting/fixed-assets", "/approvals"].some((p) => href.startsWith(p))) return "control";
+  if (["/accounting/budgets", "/accounting/cost-centres", "/accounting/revenue-streams", "/approvals"].some((p) => href.startsWith(p))) return "control";
   if (["/me", "/leave", "/advances", "/payroll", "/work-reports"].some((p) => href === p || href.startsWith(`${p}/`))) return "people";
   return null;
 }
@@ -312,6 +314,10 @@ export default function WorkspaceLayout({ children }: { children: React.ReactNod
     (!ADDON_PAGES[item.href] || addonsOn.includes(ADDON_PAGES[item.href])) &&  // other add-ons: shown once the business has them
     (item.href !== "/my-department" || (context.headed_departments ?? []).length > 0) && // only for department heads
     (item.href !== "/all-departments" || !context.limited_department) && // the whole business: not for someone limited to one department
+    // a company group: its reports for those who see reports; to start one, admins with another business or the module on
+    (item.href !== "/company-group" || (context.workspace.group_id ? grants(context.permissions, "reports.view")
+      : grants(context.permissions, "workspace.manage") && ((context.my_businesses ?? 1) > 1 || addonsOn.includes("groups")))) &&
+    (item.href !== "/my-stages" || (context.my_stages ?? 0) > 0) && // only while a contract stage waits on them
     (item.href !== "/my-team" || (context.team_size ?? 0) > 0) && // only for people others report to
     !(context.limited_department && WHOLE_BUSINESS.includes(item.href)) &&
     (!context.own_only || OWN_PAGES.includes(item.href) || ((context.headed_departments ?? []).length > 0 && HEAD_PAGES.includes(item.href))) && // Self-service: their own pages only // hidden until KRA approves MannaBooks and signing is switched on
@@ -336,7 +342,7 @@ export default function WorkspaceLayout({ children }: { children: React.ReactNod
 
   // counts shown beside a page, and on its section heading while the section is folded
   const countOf = (href: string) => (href === "/sales/online-orders" ? context.online_orders_new : href === "/inbox" ? context.inbox_new
-    : href === "/approvals" ? context.tasks_to_check : href === "/messages" ? context.messages_unread : 0) || 0;
+    : href === "/approvals" ? context.tasks_to_check : href === "/my-stages" ? context.my_stages : href === "/messages" ? context.messages_unread : 0) || 0;
 
   const navLink = ({ href, label, icon: Icon }: NavItem, key: string, order?: { first: boolean; last: boolean }) => {
     const active = isActive(href);
@@ -405,11 +411,6 @@ export default function WorkspaceLayout({ children }: { children: React.ReactNod
           </div>
         );
       })}
-      {context.workspace.group_id && grants(context.permissions, "reports.view") && (
-        <Link href={`/groups/${context.workspace.group_id}`} className="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm text-stone-600 hover:bg-stone-100 hover:text-stone-900">
-          <Network className="h-4 w-4" aria-hidden /> Group: {context.workspace.group_name}
-        </Link>
-      )}
     </nav>
   );
 

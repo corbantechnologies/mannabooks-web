@@ -2,7 +2,7 @@
 
 The **asset register** (**Accounting > Asset register**) holds what the business owns and uses for more than a year: a lorry, laptops, shop fittings, a generator, a building. An asset **in the books** has its cost spread over its useful life as **depreciation**, a monthly expense.
 
-With the **Asset management** add-on, the register also tracks:
+With the **Asset management** module, the register also tracks:
 
 - items kept **outside the books** (a fridge, an AC, a kettle);
 - where every item is and who has it;
@@ -10,7 +10,7 @@ With the **Asset management** add-on, the register also tracks:
 - planned maintenance and repairs;
 - faults reported by your staff, printed QR labels, and physical counts.
 
-Switch the add-on on in **Organisation > Add-ons**. Kampuni includes it.
+Switch it on in **Organisation > Modules**. Kampuni includes it.
 
 ## Adding an asset
 

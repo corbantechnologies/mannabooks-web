@@ -145,7 +145,7 @@ export function SetupGuide() {
           <p className="mt-1 text-sm text-stone-600">{steps.length - left.length} of {steps.length} done. This list disappears once everything is set up, or hide it now.</p>
         </div>
         <div className="flex flex-wrap gap-1">
-          <Link href={`/w/${slug}/settings`}><Button variant="ghost">Change goal or modules</Button></Link>
+          <Link href={`/w/${slug}/modules`}><Button variant="ghost">Change goal or modules</Button></Link>
           <Button variant="ghost" loading={hide.isPending} onClick={() => hide.mutate()}>Hide this list</Button>
         </div>
       </div>

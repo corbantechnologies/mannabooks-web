@@ -7,6 +7,8 @@ import { useParams, useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 
 import { Meta } from "@/components/document-view";
+import { DocumentsCard } from "@/components/documents-card";
+import { ProjectStages, StagesEditor } from "@/components/project-stages";
 import { ProjectForm } from "@/components/project-form";
 import { ActionMenu } from "@/components/action-menu";
 import { ProjectDocuments } from "@/components/project-documents";
@@ -34,6 +36,7 @@ export default function ProjectPage() {
   const router = useRouter();
   const path = { params: { path: { workspace: slug, id } } };
   const [editing, setEditing] = useFormFlag("edit");
+  const [staging, setStaging] = useFormFlag("stages");
   const project = useQuery({ queryKey: ["project", slug, id], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/projects/{id}/", path)) });
   const summary = useQuery({ queryKey: ["project-summary", slug, id], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/projects/{id}/summary/", path)), enabled: can("projects.view") });
   const remove = useMutation({
@@ -48,6 +51,9 @@ export default function ProjectPage() {
   if (editing) {
     return <AsPage guide="projects"><Modal size="lg" open title={`Change ${p.code} ${p.name}`} onClose={() => setEditing(false)}><ProjectForm existing={p} onDone={() => setEditing(false)} /></Modal></AsPage>;
   }
+  if (staging && can("projects.manage")) {
+    return <AsPage guide="projects"><Modal size="lg" open title={`Contract stages: ${p.code} ${p.name}`} onClose={() => setStaging(false)}><StagesEditor projectId={id} contract={p.contract_value ?? "0"} onDone={() => setStaging(false)} /></Modal></AsPage>;
+  }
   const used = s?.budget_used_percent ? Number(s.budget_used_percent) : null;
   return (
     <div className="w-full">
@@ -55,6 +61,7 @@ export default function ProjectPage() {
       <PageHeader title={`${p.code} ${p.name}`} description={p.description || undefined} guide="projects"
         actions={can("projects.manage") && <ActionMenu label="Actions" primary actions={[
           { label: "Add existing documents", href: `/w/${slug}/projects/${id}/add-documents` },
+          { label: "Contract stages", onClick: () => setStaging(true) },
           { label: "Edit", onClick: () => setEditing(true) },
           { label: "Delete", danger: true, onClick: () => void ask("Delete this project?").then((ok) => ok && remove.mutate()) },
         ]} />} />
@@ -67,6 +74,7 @@ export default function ProjectPage() {
         <Meta label="Dates">{p.start_date ? fmtDate(p.start_date) : "-"}{p.end_date ? ` to ${fmtDate(p.end_date)}` : ""}</Meta>
         <Meta label="Contract value">{fmt(p.contract_value)}</Meta>
       </Card>
+      <ProjectStages projectId={id} onEdit={() => setStaging(true)} />
       {summary.isLoading ? <Spinner /> : summary.error ? <ErrorState error={summary.error} /> : s && (
         <>
           <div className="mb-4 grid gap-3 sm:grid-cols-4">
@@ -109,6 +117,7 @@ export default function ProjectPage() {
           </div>
         </>
       )}
+      <div className="my-4"><DocumentsCard projectId={id} title="Agreements and letters" /></div>
       {can("projects.view") && <ProjectDocuments projectId={id} />}
     </div>
   );

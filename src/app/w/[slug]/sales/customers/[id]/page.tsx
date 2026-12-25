@@ -12,6 +12,7 @@ import { CustomerForm } from "@/components/customer-form";
 import { ShareLinkModal } from "@/components/share-link";
 import { Meta } from "@/components/document-view";
 import { SendInvoicesToInbox } from "@/components/send-invoices-to-inbox";
+import { offersText } from "@/components/offers-fields";
 import { BothSides } from "@/components/both-sides";
 import { Card, EmptyState, ErrorState, Field, Input, Modal, PageHeader, Spinner, Table, Td } from "@/components/ui";
 import { ActionMenu } from "@/components/action-menu";
@@ -80,6 +81,7 @@ export default function CustomerPage() {
         <Meta label="Phone">{c.phone || "-"}</Meta>
         <Meta label="KRA PIN">{c.kra_pin || "-"}</Meta>
         <Meta label="Pays within">{c.payment_terms_days ? `${c.payment_terms_days} days` : "On receipt"}</Meta>
+        <Meta label="Offers and news">{offersText(c)}</Meta>
         {c.price_list_name && <Meta label="Price list">{c.price_list_name}</Meta>}
         {member && <Meta label="Loyalty"><Link className="hover:underline" href={`/w/${slug}/sales/loyalty/${member.id}`}>{member.points_balance} points{member.tier_name ? ` · ${member.tier_name}` : ""}</Link></Meta>}
       </Card>

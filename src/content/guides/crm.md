@@ -12,6 +12,8 @@ A **lead** is someone who asked about your products but hasn't bought yet: a wal
 4. When they are ready to buy, choose **Convert to customer**. MannaBooks makes them a customer (or links an existing one) and can open a deal in the pipeline. The lead's follow-ups move to the customer.
 5. If it goes nowhere, **Mark lost** with the reason. Lost leads can be reopened.
 
+**Happy to receive offers and news** records that a lead said yes to offers, how and when. It goes with them when they become a customer (see [Customers](/guide/customers)).
+
 The lead page has **Call** and **WhatsApp** links for their number.
 
 ## Deals and the pipeline
@@ -45,4 +47,4 @@ Calls, meetings, emails and tasks are **follow-ups**; a **note** is just a recor
 
 ## Who can do what
 
-The **Sales** role can do everything in the CRM. **Accountants** can see it. Other roles need the *CRM* permission added in **Roles**. Switch the CRM on or off in **Settings > Modules**.
+The **Sales** role can do everything in the CRM. **Accountants** can see it. Other roles need the *CRM* permission added in **Roles**. Switch the CRM on or off in **Organisation > Modules**.

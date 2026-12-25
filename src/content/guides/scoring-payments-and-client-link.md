@@ -59,6 +59,6 @@ On the project page (Scoring: manage):
 
 - **Make a new link**: a new address; the one you sent stops working at once. Use it if the link went to the wrong person.
 - **Switch off**: the link stops working until you make one again.
-- A **cancelled** project's link stops working by itself, and so does every link while the Scoring add-on is off.
+- A **cancelled** project's link stops working by itself, and so does every link while the Scoring module is off.
 
 The address is long and random, so it can't be guessed, and search engines are told not to list it. Anyone who has the link can open it, so send it only to the people at the client who should see it.

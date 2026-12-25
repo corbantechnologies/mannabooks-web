@@ -65,7 +65,7 @@ export default function PricingPage() {
         )}
         {(addons.data ?? []).length > 0 && (
           <section className="mt-16">
-            <h2 className="text-center text-2xl font-bold tracking-tight text-stone-900">Add-ons</h2>
+            <h2 className="text-center text-2xl font-bold tracking-tight text-stone-900">Extra modules</h2>
             <p className="mx-auto mt-2 max-w-2xl text-center text-stone-600">Switch on what your business needs, on any plan. Each starts with a free trial, then is paid together with your plan.</p>
             <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
               {(addons.data ?? []).map((a) => {

@@ -21,7 +21,7 @@ export function yearlyLabel(plans: PublicPlan[]): string {
 export const MODULE_LABEL: Record<string, string> = {
   sales: "Quotations, invoices, cash sales, M-Pesa", pos: "Till with shifts and loyalty", store: "Online shop", purchasing: "LPOs, bills and suppliers",
   inventory: "Stock and warehouses", manufacturing: "Recipes and production", banking: "Bank, M-Pesa and expenses", people: "Payroll, leave and attendance",
-  projects: "Projects and job costing", crm: "CRM: leads and deals", control: "Budgets, approvals, fixed assets",
+  projects: "Projects and job costing", crm: "CRM: leads and deals", control: "Budgets and approval chains",
 };
 
 const ALL = ["sales", "pos", "store", "purchasing", "inventory", "manufacturing", "banking", "people", "projects", "crm", "control"];

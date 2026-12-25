@@ -8,6 +8,7 @@ import { usePriceLists } from "@/lib/api/sales";
 import type { Customer } from "@/lib/api/types";
 import { useWorkspace, wsPath } from "@/lib/workspace";
 
+import { OffersFields, offersBody, offersFrom } from "./offers-fields";
 import { Button, Field, FormError, Input, Select, Textarea } from "./ui";
 
 export function CustomerForm({ customer, onSaved, onCancel }: { customer?: Customer; onSaved: (c: Customer) => void; onCancel: () => void }) {
@@ -18,10 +19,11 @@ export function CustomerForm({ customer, onSaved, onCancel }: { customer?: Custo
     payment_terms_days: customer?.payment_terms_days ?? 0, price_list_id: customer?.price_list_id ?? "", credit_limit: customer?.credit_limit ?? "0", notes: customer?.notes ?? "", terms: customer?.terms ?? "",
     is_active: customer?.is_active ?? true,
   });
+  const [offers, setOffers] = useState(offersFrom(customer));
   const priceLists = usePriceLists(slug);
   const save = useMutation({
     mutationFn: async () => {
-      const body = { ...form, price_list_id: form.price_list_id || null };
+      const body = { ...form, price_list_id: form.price_list_id || null, ...offersBody(offers) };
       return customer
         ? unwrap(await api.PATCH("/api/v1/w/{workspace}/customers/{id}/", { params: { path: { workspace: slug, id: customer.id } }, body }))
         : unwrap(await api.POST("/api/v1/w/{workspace}/customers/", { ...wsPath(slug), body }));
@@ -55,6 +57,7 @@ export function CustomerForm({ customer, onSaved, onCancel }: { customer?: Custo
       <Field label="Their own terms and conditions (optional)" hint="Only if you agreed different terms with them, e.g. 60 days with no late fee. They replace your standard terms on their documents.">
         <Textarea rows={3} value={form.terms} onChange={set("terms")} />
       </Field>
+      <OffersFields value={offers} onChange={setOffers} error={(k) => fieldError(save.error, k)} />
       {customer && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.is_active} onChange={(e) => setForm((prev) => ({ ...prev, is_active: e.target.checked }))} /> Active</label>}
       <FormError error={save.error} />
       <div className="flex justify-end gap-2">

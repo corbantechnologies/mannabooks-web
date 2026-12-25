@@ -12,7 +12,7 @@ import { fmtDate } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
 import { ask } from "@/components/confirm";
 
-export type AttachDoc = "invoice" | "payment" | "bill" | "payment_voucher" | "supplier_payment" | "expense" | "journal" | "register_item" | "score_stage" | "score_application" | "asset_job";
+export type AttachDoc = "invoice" | "payment" | "bill" | "payment_voucher" | "supplier_payment" | "expense" | "journal" | "register_item" | "score_stage" | "score_application" | "asset_job" | "document" | "project_stage";
 
 const KINDS = {
   sales: [["etims", "eTIMS invoice"], ["lpo", "LPO / purchase order"], ["delivery", "Proof of delivery"], ["contract", "Contract"],
@@ -20,6 +20,7 @@ const KINDS = {
   purchase: [["etims", "eTIMS invoice"], ["supplier_invoice", "Supplier invoice"], ["receipt", "Receipt"], ["payment_proof", "Payment proof"], ["other", "Other"]],
   register: [["contract", "Contract or policy"], ["supplier_invoice", "Supplier invoice"], ["receipt", "Receipt"], ["other", "Other"]],
   asset: [["photo", "Photo"], ["report", "Service report"], ["supplier_invoice", "Contractor's invoice"], ["receipt", "Receipt"], ["contract", "Quote or contract"], ["other", "Other"]],
+  signed: [["contract", "Signed copy or contract"], ["photo", "Photo"], ["other", "Other"]],
   scoring: [["other", "Work file"], ["contract", "Contract or sign-off"], ["payment_proof", "Payment proof"]],
 } as const;
 const EMAILED: AttachDoc[] = ["invoice", "payment", "supplier_payment"];
@@ -32,9 +33,9 @@ const size = (n: number) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} 
  * withholding certificate. Always optional. On documents that are emailed, a file can be marked to go with the email.
  * `missingEtims` shows a gentle reminder while the document has neither an eTIMS number nor an eTIMS file.
  */
-export function Attachments({ docType, id, side, canAdd, missingEtims, onChange }: { docType: AttachDoc; id: string; side: "sales" | "purchase" | "register" | "scoring" | "asset"; canAdd: boolean; missingEtims?: boolean; onChange?: () => void }) {
+export function Attachments({ docType, id, side, canAdd, missingEtims, onChange }: { docType: AttachDoc; id: string; side: "sales" | "purchase" | "register" | "scoring" | "asset" | "signed"; canAdd: boolean; missingEtims?: boolean; onChange?: () => void }) {
   const { slug } = useWorkspace();
-  const [kind, setKind] = useState<string>(side === "register" ? "contract" : side === "scoring" ? "other" : side === "asset" ? "photo" : "etims");
+  const [kind, setKind] = useState<string>(side === "register" || side === "signed" ? "contract" : side === "scoring" ? "other" : side === "asset" ? "photo" : "etims");
   const input = useRef<HTMLInputElement>(null);
   const q = useQuery({
     queryKey: ["attachments", slug, docType, id],
@@ -117,7 +118,7 @@ export function Attachments({ docType, id, side, canAdd, missingEtims, onChange 
           ))}
         </ul>
       )}
-      {!files.length && canAdd && <p className="mt-2 text-xs text-stone-500">{side === "asset" ? "Photos before and after the work, the service report, or the contractor's invoice. On a phone you can take a photo." : "Optional: the eTIMS invoice, a receipt, the M-Pesa message or bank slip. On a phone you can take a photo."}</p>}
+      {!files.length && canAdd && <p className="mt-2 text-xs text-stone-500">{side === "asset" ? "Photos before and after the work, the service report, or the contractor's invoice. On a phone you can take a photo." : side === "signed" ? "The copy signed on paper, or photos of the work. On a phone you can take a photo." : "Optional: the eTIMS invoice, a receipt, the M-Pesa message or bank slip. On a phone you can take a photo."}</p>}
     </Card>
   );
 }

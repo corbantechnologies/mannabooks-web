@@ -10,6 +10,7 @@ import toast from "react-hot-toast";
 import { Meta } from "@/components/document-view";
 import { SupplierForm } from "@/components/supplier-form";
 import { BothSides } from "@/components/both-sides";
+import { DocumentsCard } from "@/components/documents-card";
 import { Button, Card, EmptyState, ErrorState, Modal, PageHeader, Spinner, Table, Td } from "@/components/ui";
 import { PayTo } from "@/components/pay-to";
 import { ActionMenu } from "@/components/action-menu";
@@ -58,6 +59,7 @@ export default function SupplierPage() {
         <Meta label="Withholding tax">{s.withholding_tax_rate_name ?? "None"}</Meta>
       </Card>
       <BothSides side="supplier" id={s.id} />
+      <div className="mb-6"><DocumentsCard supplierId={s.id} title="Documents: contracts and agreements" /></div>
       <h2 className="mb-2 text-sm font-semibold">Statement</h2>
       <Card>
         <Table head={["Date", "Document", "Their ref.", "Billed", "Paid", "Balance"]}>

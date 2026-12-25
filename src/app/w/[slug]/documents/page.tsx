@@ -90,12 +90,12 @@ function SwitchOn() {
   });
   return (
     <div className="w-full">
-      <PageHeader title="Documents" guide="documents" description="An add-on, free until 31 January 2027." />
+      <PageHeader title="Documents" guide="documents" description="An extra module, free until 31 January 2027." />
       <Card className="space-y-3 p-6">
         <p className="text-sm text-stone-700">Your own document templates (minutes, ledgers, contracts, letters) filled in as numbered documents, signed by your signatories and downloaded as PDF or Word, plus a document library with folders for the company, departments, projects and employees.</p>
         {can("workspace.manage") ? (
           <Button loading={on.isPending} onClick={() => on.mutate()}>Switch on Documents</Button>
-        ) : <p className="text-sm text-stone-500">Ask an admin to switch it on in Settings &gt; Add-ons.</p>}
+        ) : <p className="text-sm text-stone-500">Ask an admin to switch it on in Organisation &gt; Modules.</p>}
       </Card>
     </div>
   );

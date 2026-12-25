@@ -29,7 +29,7 @@ export default function AssistantSettingsPage() {
       <Link href={`/w/${slug}/settings`} className="text-sm text-stone-500 hover:underline">&larr; Settings</Link>
       <PageHeader title="Assistant" guide="assistant" description="Answers questions about your business and reads receipts into forms. It can look, never change anything." />
       {!has ? (
-        <Card className="p-5 text-sm"><p>The Assistant is an add-on. Switch it on in Add-ons first, then come back to choose what it may do.</p><Link href={`/w/${slug}/add-ons`} className="mt-3 inline-block"><Button>Open Add-ons</Button></Link></Card>
+        <Card className="p-5 text-sm"><p>The Assistant is an extra module. Switch it on in Modules first, then come back to choose what it may do.</p><Link href={`/w/${slug}/modules`} className="mt-3 inline-block"><Button>Open Modules</Button></Link></Card>
       ) : q.isLoading || status.isLoading ? <Spinner /> : q.error || status.error ? <ErrorState error={q.error ?? status.error} /> : <Fields key={String(q.data!.enabled)} initial={q.data!} status={status.data!} />}
     </div>
   );
@@ -80,7 +80,7 @@ function Fields({ initial, status }: { initial: Settings; status: AssistantStatu
           <h2 className="font-semibold">What it may do</h2>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <div className="sm:col-span-2 xl:col-span-4"><Field label="Questions it answers"><Select value={f.scope} onChange={(e) => setF({ ...f, scope: e.target.value as typeof f.scope })}><option value="business">About my business, and how to use MannaBooks</option><option value="help">Only how to use MannaBooks (no records are sent)</option></Select></Field></div>
-            <Field label="Questions a month" hint={`Blank: all the add-on gives${status.questions ? ` (${status.questions.used} used)` : ""}`}><Input type="number" min={0} value={f.questions_month} onChange={(e) => setF({ ...f, questions_month: e.target.value })} /></Field>
+            <Field label="Questions a month" hint={`Blank: all the module gives${status.questions ? ` (${status.questions.used} used)` : ""}`}><Input type="number" min={0} value={f.questions_month} onChange={(e) => setF({ ...f, questions_month: e.target.value })} /></Field>
             <Field label="Questions a day for one person"><Input type="number" required min={1} max={500} value={f.questions_day} onChange={(e) => setF({ ...f, questions_day: e.target.value })} /></Field>
             <Field label="Keep conversations (days)"><Input type="number" required min={1} max={365} value={f.keep_days} onChange={(e) => setF({ ...f, keep_days: e.target.value })} /></Field>
           </div>

@@ -11,15 +11,16 @@ import { DOC_STATUS, type Doc, type DocTemplate } from "@/lib/api/documents";
 import { fmtDate } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
 
-/** On a customer's or an employee's page: their documents (contracts, letters) and a quick way to start one. Only with the Documents add-on. */
-export function DocumentsCard({ customerId, employeeId, title = "Documents" }: { customerId?: string; employeeId?: string; title?: string }) {
+/** On a customer's, supplier's, employee's or project's page: their documents (contracts, letters) and a quick way to start one. Only with the Documents add-on. */
+export function DocumentsCard({ customerId, supplierId, employeeId, projectId, title = "Documents" }: { customerId?: string; supplierId?: string; employeeId?: string; projectId?: string; title?: string }) {
   const { slug, context } = useWorkspace();
   const router = useRouter();
   const on = ((context.addons_on ?? []) as string[]).includes("documents");
-  const filter = customerId ? { customer: customerId } : { employee: employeeId };
+  const [kind, id, categories] = customerId ? ["customer", customerId, ["client", "other"]] : supplierId ? ["supplier", supplierId, ["hr", "client", "operations", "other"]]
+    : projectId ? ["project", projectId, null] : ["employee", employeeId, ["hr", "other"]];
   const docs = useQuery({
-    queryKey: ["documents", slug, "for", customerId ?? employeeId], enabled: on,
-    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/documents/", { params: { path: { workspace: slug }, query: { ...filter, page_size: 20 } as never } })),
+    queryKey: ["documents", slug, "for", kind, id], enabled: on,
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/documents/", { params: { path: { workspace: slug }, query: { [kind as string]: id, page_size: 20 } as never } })),
   });
   const templates = useQuery({
     queryKey: ["doc-templates", slug, "usable"], enabled: on,
@@ -27,12 +28,12 @@ export function DocumentsCard({ customerId, employeeId, title = "Documents" }: {
   });
   const start = useMutation({
     mutationFn: async (t: DocTemplate) => unwrap(await api.POST("/api/v1/w/{workspace}/documents/", { params: { path: { workspace: slug } }, body: {
-      template_id: t.id, title: t.name, values: {}, ...(customerId ? { customer_id: customerId } : { employee_id: employeeId }) } as never })) as unknown as Doc,
+      template_id: t.id, title: t.name, values: {}, [`${kind}_id`]: id } as never })) as unknown as Doc,
     onSuccess: (d) => router.push(`/w/${slug}/documents/${d.id}`), onError: (e) => toast.error(e.message),
   });
   if (!on) return null;
   const rows = ((docs.data as unknown as { results?: Doc[] })?.results ?? []) as Doc[];
-  const usable = (templates.data ?? []).filter((t) => (customerId ? ["client", "other"] : ["hr", "other"]).includes(t.category));
+  const usable = (templates.data ?? []).filter((t) => !categories || categories.includes(t.category));
   return (
     <Card className="p-4">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">

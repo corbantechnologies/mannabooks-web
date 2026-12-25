@@ -1,6 +1,6 @@
 # Assistant
 
-The Assistant answers questions about your business and fills in forms from a photo of a receipt. It is an add-on: switch it on in **Add-ons**, then in **Settings > Assistant**.
+The Assistant answers questions about your business and fills in forms from a photo of a receipt. It is an extra module: switch it on in **Organisation > Modules**, then in **Settings > Assistant**.
 
 ## Switching it on
 
@@ -44,4 +44,4 @@ A supplier that isn't on your list isn't added for you. On a bill, choose or add
 
 ## How many you can use
 
-The add-on includes 300 questions and 100 receipts a month, and 50 questions and 20 receipts during the trial. A question that fails isn't counted.
+The module includes 300 questions and 100 receipts a month, and 50 questions and 20 receipts during the trial. A question that fails isn't counted.

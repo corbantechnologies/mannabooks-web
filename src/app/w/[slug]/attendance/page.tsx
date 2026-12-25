@@ -36,8 +36,8 @@ export default function AttendancePage() {
   const peopleOn = ((context.addons_on ?? []) as string[]).includes("people");
   if (!peopleOn) return (
     <div className="w-full">
-      <PageHeader title="Attendance" guide="attendance" description="Part of the People add-on, free until 31 January 2027." />
-      <Card><EmptyState title="The People add-on is off">{can("workspace.manage") ? <Link className="text-brand-700 hover:underline" href={`/w/${slug}/add-ons`}>Switch it on in Add-ons</Link> : "Ask an admin to switch it on in Add-ons."}</EmptyState></Card>
+      <PageHeader title="Attendance" guide="attendance" description="An extra module, free until 31 January 2027." />
+      <Card><EmptyState title="Attendance is off">{can("workspace.manage") ? <Link className="text-brand-700 hover:underline" href={`/w/${slug}/modules`}>Switch it on in Modules</Link> : "Ask an admin to switch it on in Modules."}</EmptyState></Card>
     </div>
   );
   if (shiftForm) return <AttendanceShifts />;  // a shift, as a page

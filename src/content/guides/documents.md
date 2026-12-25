@@ -1,17 +1,18 @@
 # Documents
 
-**An add-on, free until 31 January 2027:** an admin switches it on in **Settings > Add-ons**.
+**An extra module, free until 31 January 2027:** an admin switches it on in **Organisation > Modules**.
 
 Your own document templates, filled in as numbered documents: meeting minutes, weekly ledgers, cue sheets, contracts, offer letters, whatever your business writes. Signatories sign with their uploaded signature, and each document downloads as a PDF or a Word file.
 
 ## Templates
 
-**Documents > Actions > Templates > New template.** Upload the Word document you already use (see below), or build it on screen: start blank, or from a starting point (minutes, a weekly ledger, a cue sheet, a service contract, an offer letter) and change it to fit how your business writes it.
+**Documents > Actions > Templates > New template.** Upload the Word document you already use (see below), or build it on screen: start blank, or from a starting point (minutes, a weekly ledger, a cue sheet, a service contract, an offer letter, a work-for-hire agreement) and change it to fit how your business writes it.
 
 - **Name, kind and number prefix:** MIN gives MIN-2026-0001.
 - **Fields,** in order: short or long text, number, amount, date, time, yes or no, a choice from your list, a colleague, a customer, a supplier, a project, a section heading, or a **table** whose columns you name (rows are added as people fill it in).
 - **Fixed text** printed above the fields, with merge fields such as {{business.name}}, {{today}}, {{customer.name}}, {{employee.full_name}}, {{document.number}} or any field's name, e.g. {{start_date}}.
 - **Who signs it,** in order. None: a document is final as soon as it is finished.
+- **Others who sign on paper,** such as the client or a freelancer: each gets a line for their signature, name and date. For templates built on screen; in a Word file, draw the lines yourself.
 - **Who may use it:** departments ticked, or everyone.
 
 Admins, owners, finance, HR (Documents: manage) and heads of department build templates.
@@ -43,6 +44,17 @@ Your contract, letter or form stays exactly as you designed it: MannaBooks only 
 
 **Actions > New document:** pick the template, give it a title, and fill it in over as many sittings as you need (**Save draft**). **Finish** checks the needed fields, then sends it to its first signatory, or makes it final.
 
+## Work-for-hire agreements
+
+For freelancers and anyone else you pay to make something: a film, a song, a logo, software. The agreement says what they make, what you pay, and that the work belongs to your business.
+
+1. **Once:** go to **Actions > Templates > New template**, choose **Work-for-hire agreement** and read the wording. Change what doesn't fit, then **Save template**.
+2. **For each person:** open their page (a supplier or an employee) or the project's, and choose the template under **Start a document**. Their name, or the project's, is filled in. **Actions > Link to a person or project** adds the other, so it shows on both pages.
+3. Fill in the work, the fee, how it is paid and the dates, then **Finish**.
+4. **Download PDF**, have them sign it, and add the signed copy under **Attachments** on the document.
+
+**Have a lawyer read the wording before you use it.** It is a starting point, not legal advice. Who owns work made for pay depends on the law and on what was agreed in writing.
+
 ## Signing
 
 Signatories are set under **Documents > Actions > Signatories**, each with their title as printed. Each person uploads their own signature (a PNG or JPG on white). A document waiting for you shows under **To sign**: **Sign** adds your name, title, the time and your signature; **Send back** returns it to a draft with your note.
@@ -68,9 +80,9 @@ Dates print in words, such as *24 December 2026*.
 - **Search** by name, tag or note. **Deleted** files are kept 30 days.
 - **Storage:** the page shows what you use of your plan's storage.
 
-## On customers and employees
+## On customers, suppliers, employees and projects
 
-A customer's page has **Documents: contracts and letters**, and an employee's page **Documents: letters and contracts**: the documents linked to them, and **Start a document** with a client or HR template, already linked.
+A customer's page has **Documents: contracts and letters**, and an employee's page **Documents: letters and contracts**. A supplier's page and a project's page have the same: the documents linked to them, and **Start a document** with a template that fits, already linked.
 
 ## Documents to sign on Approvals
 

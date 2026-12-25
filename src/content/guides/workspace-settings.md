@@ -44,33 +44,36 @@ Under **Logo**, choose **Upload logo** and pick a PNG, JPG or WebP picture under
 
 ## Modules
 
-**Modules** decides which parts of MannaBooks appear in the menu: Sales and invoicing, Point of sale, Purchasing, Stock and warehouses, Manufacturing, Cash and banking, Leave and payroll, Projects, and Budgets, approvals and assets.
+**Organisation > Modules** lists every part of MannaBooks on one page, each with one switch. They are in groups: Sell, Buy and stock, Money, People, Projects and clients, and Extras.
 
-- **What the business mainly does** ticks the modules that goal needs. You can then tick more, or untick any.
-- Switching a module off only hides it from the menu. Its records stay, and switching it back on brings them back.
-- Accounting, reports, customers, products, suppliers, employees and settings are always on.
+Each card says what the module costs you:
 
-Workspaces created before modules existed have everything switched on.
+- **In your plan:** it comes with your plan, at no extra charge.
+- **Extra, with a price:** it is paid on top of the plan. Its card shows how long it is free: most are free for everyone until **31 January 2027**, and otherwise the first **14 days** after you switch it on are free. Then it is paid together with your plan (see [Plan and billing](/guide/plan-and-billing)). One marked **No charge** has no price at the moment.
+- **Not in your plan:** its records can be seen but not changed until you move to a plan that has it.
 
-## Add-ons
+**Switching one off** only hides it. Its records stay, and switching it back on brings them back. Accounting, reports, customers, products, suppliers, employees, the basic asset register and settings are always on.
 
-**Organisation > Add-ons** lists the extra parts of MannaBooks you switch on when you need them. Every add-on is free for everyone until **31 January 2027**.
+**What the business mainly does** sets the plan modules in one go. Choose a goal, then **Set modules for this**. If that would hide something you use, it says so first. It never switches on anything that costs extra.
 
-- **People:** attendance (clocking in and out, who's in, the day register, shifts and rotas, corrections, alerts, timesheets and pay from attendance).
-- **Documents:** your own templates, signatories, PDF and Word downloads, and the document library.
+The extra modules:
+
+- **Online shop:** your own shop page with M-Pesa checkout. **Duka** includes it.
+- **Customer loyalty:** loyalty points, tiers and rewards, and gift vouchers. **Duka** includes it.
+- **Group companies:** several businesses in one group, with intercompany transactions and group reports. See [Company groups](/guide/company-groups).
+- **Attendance:** clocking in and out, who's in, the day register, shifts and rotas, corrections, alerts, timesheets and pay from attendance.
+- **Performance:** goals for the company, departments and each person, goal reviews, and My day. See [Goals](/guide/goals) and [My day](/guide/my-day).
 - **Client portfolios:** services, renewals, contracts, account leads and margins for each client.
-- **Group companies:** several businesses in one group, with intercompany transactions and group reports.
-- **Customer loyalty:** loyalty points, tiers and rewards, and gift vouchers. It comes with **Duka**.
-- **Online shop:** your own shop page with M-Pesa checkout. It comes with **Duka**.
+- **Documents:** your own templates, signatories, PDF and Word downloads, and the document library.
 - **Asset management:** locations, items tracked outside the books, moves, maintenance plans and repairs. See [Fixed assets](/guide/fixed-assets).
-- **Performance:** goals for the company, departments and each person, goal reviews, and My day (everyone's daily checklist and the tasks they take for the day). See [Goals](/guide/goals) and [My day](/guide/my-day).
+- **Assistant:** ask your books a question, and read receipts and bills into forms. See [Assistant](/guide/assistant).
 - **Scoring:** film and media scores from contract to final payment. See [Scoring](/guide/scoring).
 
-**Kampuni includes every add-on**, new ones too. On any plan, you switch on only the add-ons you want; one your plan includes costs nothing. Businesses already using one of these have it switched on.
+**Kampuni includes every extra module**, new ones too. You still switch on only the ones you want.
 
-**Switch on** adds it to the menu for everyone. The first time you switch an add-on on, it is free for **14 days**. After that it is paid together with your plan (see [Plan and billing](/guide/plan-and-billing)). **Switch off** hides it, and its records stay.
+An extra module you have on also shows where you stand: **Free trial until**, **Paid until**, **Payment due** or **Not paid**. When one isn't paid, its records can still be opened and exported but not changed. Paying, with **Pay for** on its card, brings it back at once.
 
-Each card shows where you stand: **Included in your plan**, **Free trial until**, **Paid until**, **Payment due** or **Not paid**. When an add-on isn't paid, its records can still be opened and exported but not changed, just like an unpaid plan. Paying brings it back at once.
+Only someone who can manage the workspace's settings can switch modules. Everyone else sees which are on.
 
 ## Numbering
 

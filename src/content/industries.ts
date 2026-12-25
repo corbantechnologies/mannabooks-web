@@ -260,7 +260,7 @@ export const INDUSTRIES: Industry[] = [
       figures: [["Bookings (18 nights × 6,500)", "KES 117,000.00"], ["Platform fee (3%)", "KES 3,510.00"], ["Cleaning (18 × 1,000)", "KES 18,000.00"], ["Utilities and Wi-Fi", "KES 9,500.00"], ["Rent for the flat", "KES 45,000.00"], ["Profit for the month", "KES 40,990.00"]],
       note: "Rental income has its own tax rules in Kenya, and short stays may have others. Ask your accountant which apply to you before you set up your tax accounts.",
     },
-    plan: "biashara", planNote: "Sales, recurring rent, M-Pesa, banking, projects and payroll are all in Biashara. After setting up, switch on Projects in Settings > Modules so each unit can have one. Choose Kampuni for fixed assets (furniture and fit-out), budgets per unit and approvals.",
+    plan: "biashara", planNote: "Sales, recurring rent, M-Pesa, banking, projects and payroll are all in Biashara. After setting up, switch on Projects in Organisation > Modules so each unit can have one. Choose Kampuni for fixed assets (furniture and fit-out), budgets per unit and approvals.",
     goal: "Send invoices and get paid",
     useCases: ["job-costing", "recurring-billing", "collect-payments", "get-paid-by-mpesa", "run-payroll", "vat-and-kra"],
     guides: ["projects", "cash-sales", "expenses", "recurring-invoices", "customer-portal", "payment-links", "bank-reconciliation", "tasks"],

@@ -1,12 +1,12 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
 import { ProjectForm } from "@/components/project-form";
-import { AsPage, Badge, Button, Card, EmptyState, ErrorState, Input, Modal, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
+import { ActionMenu } from "@/components/action-menu";
+import { AsPage, Badge, Card, EmptyState, ErrorState, Input, Modal, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { PROJECT_STATUS } from "@/lib/api/control";
 import { fmt, fmtDate } from "@/lib/format";
@@ -40,7 +40,10 @@ export default function ProjectsPage() {
     <div className="w-full">
       <PageHeader title="Projects" guide="projects"
         description="Jobs and contracts whose income and costs you track together. Tag invoices, bills and expenses with the project to see its profit."
-        actions={can("projects.manage") && <Button onClick={() => setCreating(true)}><Plus className="h-4 w-4" /> New project</Button>} />
+        actions={can("projects.manage") && <ActionMenu label="Actions" primary actions={[
+          { label: "New project", onClick: () => setCreating(true) },
+          { label: "Project settings", href: `/w/${slug}/projects/settings` },
+        ]} />} />
       <div className="mb-4 flex flex-wrap gap-3">
         <div className="w-full max-w-xs"><Input placeholder="Search code, name or customer" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
         <div className="w-44"><Select value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All</option>{Object.entries(PROJECT_STATUS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</Select></div>

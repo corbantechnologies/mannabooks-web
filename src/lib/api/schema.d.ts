@@ -244,10 +244,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Your company groups. Anyone signed in can start one; they become its owner. */
+        /** @description Your company groups. Anyone signed in can start one, usually from its main company; they become its owner. */
         get: operations["groups_list"];
         put?: never;
-        /** @description Your company groups. Anyone signed in can start one; they become its owner. */
+        /** @description Your company groups. Anyone signed in can start one, usually from its main company; they become its owner. */
         post: operations["groups_create"];
         delete?: never;
         options?: never;
@@ -378,6 +378,23 @@ export interface paths {
             cookie?: never;
         };
         get: operations["groups_reports_profit_and_loss_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/groups/candidates/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Your businesses that could join a group: for a group being started (its currency) or one you have. */
+        get: operations["groups_candidates_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -10800,6 +10817,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/project-stages/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The stages this person does or signs off, by project, for people who don't open projects themselves. */
+        get: operations["w_project_stages_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/project-stages/{stage_pk}/action/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description The stages this person does or signs off, by project, for people who don't open projects themselves. */
+        post: operations["w_project_stages_action_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/projects/": {
         parameters: {
             query?: never;
@@ -10861,6 +10912,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/projects/{id}/stages/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The contract's stages with what each is worth and what this person can do. PUT replaces the list; the shares add up to 100%. */
+        get: operations["w_projects_stages_retrieve"];
+        /** @description The contract's stages with what each is worth and what this person can do. PUT replaces the list; the shares add up to 100%. */
+        put: operations["w_projects_stages_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/projects/{id}/stages/{stage_pk}/action/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Send a stage for sign-off, sign it off, send it back (or open a signed-off one again), or make its draft invoice. */
+        post: operations["w_projects_stages_action_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/projects/{id}/summary/": {
         parameters: {
             query?: never;
@@ -10876,6 +10962,36 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/projects/settings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        get: operations["w_projects_settings_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        patch: operations["w_projects_settings_partial_update"];
         trace?: never;
     };
     "/api/v1/w/{workspace}/purchase-orders/": {
@@ -15657,6 +15773,11 @@ export interface components {
         AddCompanyRequest: {
             /** @description The workspace's slug */
             workspace: string;
+            /**
+             * @description Switch on its Group companies module if it is off
+             * @default false
+             */
+            switch_on: boolean;
         };
         /** @description An add-on's terms, for MannaBooks staff. */
         AddOn: {
@@ -17097,9 +17218,11 @@ export interface components {
          *     * `asset_job` - asset_job
          *     * `score_stage` - score_stage
          *     * `score_application` - score_application
+         *     * `document` - document
+         *     * `project_stage` - project_stage
          * @enum {string}
          */
-        AttachmentUploadDocumentTypeEnum: "invoice" | "payment" | "bill" | "payment_voucher" | "supplier_payment" | "expense" | "journal" | "register_item" | "asset_job" | "score_stage" | "score_application";
+        AttachmentUploadDocumentTypeEnum: "invoice" | "payment" | "bill" | "payment_voucher" | "supplier_payment" | "expense" | "journal" | "register_item" | "asset_job" | "score_stage" | "score_application" | "document" | "project_stage";
         AttachmentUploadRequest: {
             document_type: components["schemas"]["AttachmentUploadDocumentTypeEnum"];
             /** Format: uuid */
@@ -19441,6 +19564,7 @@ export interface components {
             readonly owner_name: string;
             readonly is_owner: boolean;
             readonly companies: components["schemas"]["GroupCompany"][];
+            readonly main_slug: string | null;
             /** Format: date-time */
             readonly created_at: string;
         };
@@ -19449,6 +19573,15 @@ export interface components {
             /** @description Every company in the group keeps its books in this currency */
             currency?: string;
             notes?: string;
+            /** @description The main company's slug. When starting a group, it joins the group and sets its currency */
+            main?: string;
+            /** @description Starting a group from `main`: the other businesses to add with it */
+            add?: string[];
+            /**
+             * @description Switch on the Group companies module where it is off
+             * @default false
+             */
+            switch_on: boolean;
         };
         CompanyRef: {
             slug: string;
@@ -19950,6 +20083,29 @@ export interface components {
             readonly balance: string;
             /** Format: date-time */
             readonly created_at: string;
+            /** @description They agreed to receive offers and news */
+            offers_ok?: boolean;
+            /**
+             * Format: date
+             * @description The day they agreed
+             */
+            offers_since?: string | null;
+            /**
+             * @description How they agreed
+             *
+             *     * `person` - In person
+             *     * `phone` - By phone
+             *     * `form` - On a form they signed
+             *     * `message` - By message or email
+             *     * `online` - On our website
+             *     * `other` - Another way
+             */
+            offers_how?: components["schemas"]["OffersHowEnum"] | components["schemas"]["BlankEnum"];
+            /**
+             * Format: date
+             * @description The day they asked to stop
+             */
+            readonly offers_stopped_on: string | null;
         };
         CustomerBulkRequest: {
             /** @description Up to 100 new customers; saved together or not at all */
@@ -19978,6 +20134,24 @@ export interface components {
             /** @description Their own agreed terms and conditions; used on their documents instead of the standard ones */
             terms?: string;
             is_active?: boolean;
+            /** @description They agreed to receive offers and news */
+            offers_ok?: boolean;
+            /**
+             * Format: date
+             * @description The day they agreed
+             */
+            offers_since?: string | null;
+            /**
+             * @description How they agreed
+             *
+             *     * `person` - In person
+             *     * `phone` - By phone
+             *     * `form` - On a form they signed
+             *     * `message` - By message or email
+             *     * `online` - On our website
+             *     * `other` - Another way
+             */
+            offers_how?: components["schemas"]["OffersHowEnum"] | components["schemas"]["BlankEnum"];
         };
         /**
          * @description * `monthly` - Monthly
@@ -20541,6 +20715,7 @@ export interface components {
             readonly signatures: {
                 [key: string]: unknown;
             }[];
+            readonly paper_signers: string[];
             readonly can_sign: boolean;
             readonly is_word: boolean;
             /** @description Links the Word file wants before it can be finished: customer, employee. */
@@ -22349,11 +22524,30 @@ export interface components {
         GoogleLoginRequest: {
             id_token: string;
         };
+        /** @description One of your businesses, and whether it can join a group. */
+        GroupCandidate: {
+            slug: string;
+            name: string;
+            currency: string;
+            /**
+             * @description Its Group companies module
+             *
+             *     * `on` - on
+             *     * `off` - off
+             *     * `unpaid` - unpaid
+             */
+            module: components["schemas"]["ModuleEnum"];
+            /** @description It can be the main company of a new group */
+            can_lead: boolean;
+            /** @description Why it can't join; blank when it can */
+            reason: string;
+        };
         GroupCompany: {
             slug: string;
             name: string;
             kra_pin: string;
             currency: string;
+            is_main: boolean;
         };
         GroupCounts: {
             total: number;
@@ -23256,6 +23450,29 @@ export interface components {
             readonly open_tasks: number;
             /** Format: date-time */
             readonly created_at: string;
+            /** @description They agreed to receive offers and news */
+            offers_ok?: boolean;
+            /**
+             * Format: date
+             * @description The day they agreed
+             */
+            offers_since?: string | null;
+            /**
+             * @description How they agreed
+             *
+             *     * `person` - In person
+             *     * `phone` - By phone
+             *     * `form` - On a form they signed
+             *     * `message` - By message or email
+             *     * `online` - On our website
+             *     * `other` - Another way
+             */
+            offers_how?: components["schemas"]["OffersHowEnum"] | components["schemas"]["BlankEnum"];
+            /**
+             * Format: date
+             * @description The day they asked to stop
+             */
+            readonly offers_stopped_on: string | null;
         };
         /**
          * @description * `convert` - convert
@@ -23292,6 +23509,24 @@ export interface components {
             /** Format: uuid */
             assigned_to_id?: string | null;
             notes?: string;
+            /** @description They agreed to receive offers and news */
+            offers_ok?: boolean;
+            /**
+             * Format: date
+             * @description The day they agreed
+             */
+            offers_since?: string | null;
+            /**
+             * @description How they agreed
+             *
+             *     * `person` - In person
+             *     * `phone` - By phone
+             *     * `form` - On a form they signed
+             *     * `message` - By message or email
+             *     * `online` - On our website
+             *     * `other` - Another way
+             */
+            offers_how?: components["schemas"]["OffersHowEnum"] | components["schemas"]["BlankEnum"];
         };
         /**
          * @description * `walk_in` - Walk-in
@@ -24132,6 +24367,13 @@ export interface components {
          * @enum {string}
          */
         MinutesRuleEnum: "block" | "warn" | "off";
+        /**
+         * @description * `on` - on
+         *     * `off` - off
+         *     * `unpaid` - unpaid
+         * @enum {string}
+         */
+        ModuleEnum: "on" | "off" | "unpaid";
         MoneyInRequest: {
             rows: components["schemas"]["MoneyInRowRequest"][];
         };
@@ -24519,6 +24761,13 @@ export interface components {
             returned_on: string | null;
             outcome: string;
         };
+        MyStageProject: {
+            /** Format: uuid */
+            project_id: string;
+            code: string;
+            name: string;
+            stages: components["schemas"]["ProjectStage"][];
+        };
         MyTimezone: {
             /** @description Blank: back to your department's or the business's */
             timezone: string;
@@ -24621,6 +24870,16 @@ export interface components {
         };
         /** @enum {unknown} */
         NullEnum: null;
+        /**
+         * @description * `person` - In person
+         *     * `phone` - By phone
+         *     * `form` - On a form they signed
+         *     * `message` - By message or email
+         *     * `online` - On our website
+         *     * `other` - Another way
+         * @enum {string}
+         */
+        OffersHowEnum: "person" | "phone" | "form" | "message" | "online" | "other";
         /**
          * @description * `off` - Not allowed
          *     * `approve` - Allowed, once the supervisor approves
@@ -27546,6 +27805,15 @@ export interface components {
             /** @description Every company in the group keeps its books in this currency */
             currency?: string;
             notes?: string;
+            /** @description The main company's slug. When starting a group, it joins the group and sets its currency */
+            main?: string;
+            /** @description Starting a group from `main`: the other businesses to add with it */
+            add?: string[];
+            /**
+             * @description Switch on the Group companies module where it is off
+             * @default false
+             */
+            switch_on: boolean;
         };
         /** @description For a ModelSerializer with a `code` field: a blank code gets the next one from the `code_key` sequence. */
         PatchedCostCenterRequest: {
@@ -27605,6 +27873,24 @@ export interface components {
             /** @description Their own agreed terms and conditions; used on their documents instead of the standard ones */
             terms?: string;
             is_active?: boolean;
+            /** @description They agreed to receive offers and news */
+            offers_ok?: boolean;
+            /**
+             * Format: date
+             * @description The day they agreed
+             */
+            offers_since?: string | null;
+            /**
+             * @description How they agreed
+             *
+             *     * `person` - In person
+             *     * `phone` - By phone
+             *     * `form` - On a form they signed
+             *     * `message` - By message or email
+             *     * `online` - On our website
+             *     * `other` - Another way
+             */
+            offers_how?: components["schemas"]["OffersHowEnum"] | components["schemas"]["BlankEnum"];
         };
         PatchedDealRequest: {
             title?: string;
@@ -28044,6 +28330,24 @@ export interface components {
             /** Format: uuid */
             assigned_to_id?: string | null;
             notes?: string;
+            /** @description They agreed to receive offers and news */
+            offers_ok?: boolean;
+            /**
+             * Format: date
+             * @description The day they agreed
+             */
+            offers_since?: string | null;
+            /**
+             * @description How they agreed
+             *
+             *     * `person` - In person
+             *     * `phone` - By phone
+             *     * `form` - On a form they signed
+             *     * `message` - By message or email
+             *     * `online` - On our website
+             *     * `other` - Another way
+             */
+            offers_how?: components["schemas"]["OffersHowEnum"] | components["schemas"]["BlankEnum"];
         };
         PatchedLeaveSettingsRequest: {
             /** @description Days of notice by leave type (annual, sick, ...); 0: none */
@@ -28537,6 +28841,16 @@ export interface components {
              */
             cost_budget?: string;
             description?: string;
+        };
+        PatchedProjectSettingsRequest: {
+            /** @description A stage can't be sent for sign-off until the ones before it are signed off */
+            stages_in_order?: boolean;
+            /** @description New stages: invoice only once signed off */
+            bill_after_sign_off?: boolean;
+            /** @description New stages: record who signed for the client, and when */
+            client_signs?: boolean;
+            /** @description Whoever sent a stage for sign-off may sign it off themselves */
+            own_sign_off?: boolean;
         };
         PatchedPromoCodeRequest: {
             /** @description Capitals and spaces don't matter to the customer */
@@ -29299,6 +29613,8 @@ export interface components {
             body?: string;
             department_ids?: string[];
             signatory_ids?: string[];
+            /** @description Others who sign on paper, such as the client: each gets a line for their name, signature and date */
+            paper_signers?: unknown;
             is_active?: boolean;
         };
         PatchedTicketUpdateRequest: {
@@ -31732,6 +32048,133 @@ export interface components {
             cost_budget?: string;
             description?: string;
         };
+        ProjectSettings: {
+            /** @description A stage can't be sent for sign-off until the ones before it are signed off */
+            stages_in_order?: boolean;
+            /** @description New stages: invoice only once signed off */
+            bill_after_sign_off?: boolean;
+            /** @description New stages: record who signed for the client, and when */
+            client_signs?: boolean;
+            /** @description Whoever sent a stage for sign-off may sign it off themselves */
+            own_sign_off?: boolean;
+        };
+        ProjectStage: {
+            /** Format: uuid */
+            id?: string | null;
+            readonly order: number;
+            name: string;
+            /** @description What must be done for it to be signed off */
+            description?: string;
+            /** Format: decimal */
+            percent: string;
+            /** @description Before VAT, in the business's currency; null for someone who doesn't see projects */
+            readonly amount: string | null;
+            /** Format: date */
+            due_on?: string | null;
+            /** Format: uuid */
+            assignee_id?: string | null;
+            /** @default  */
+            readonly assignee_name: string;
+            /** Format: uuid */
+            approver_id?: string | null;
+            /** @default  */
+            readonly approver_name: string;
+            /** @description Needs the name and date of whoever signed for the client */
+            client_signs?: boolean;
+            /** @description Invoice only once signed off; off for a deposit paid up front */
+            bill_after?: boolean;
+            readonly status: components["schemas"]["ProjectStageStatusEnum"];
+            readonly status_label: string;
+            /** @description Why it can't be sent for sign-off yet */
+            readonly waiting_for: string;
+            /** Format: date-time */
+            readonly submitted_at: string | null;
+            /** @default  */
+            readonly submitted_by_name: string;
+            /** Format: date-time */
+            readonly approved_at: string | null;
+            /** @default  */
+            readonly approved_by_name: string;
+            readonly client_name: string;
+            /** Format: date */
+            readonly client_signed_on: string | null;
+            readonly invoice_id: string | null;
+            readonly invoice_number: string;
+            readonly invoice_status: string;
+            readonly no_invoice_because: string;
+            /** @description Its name and share can't change, and it can't be removed */
+            readonly locked: boolean;
+            readonly can_send: boolean;
+            readonly can_sign: boolean;
+            readonly can_reopen: boolean;
+            readonly can_invoice: boolean;
+            readonly history: components["schemas"]["ProjectStageEvent"][];
+        };
+        /**
+         * @description * `send` - send
+         *     * `sign_off` - sign_off
+         *     * `send_back` - send_back
+         *     * `invoice` - invoice
+         * @enum {string}
+         */
+        ProjectStageActionActionEnum: "send" | "sign_off" | "send_back" | "invoice";
+        ProjectStageActionRequest: {
+            action: components["schemas"]["ProjectStageActionActionEnum"];
+            /** @default  */
+            note: string;
+            /** @default  */
+            client_name: string;
+            /** Format: date */
+            client_signed_on?: string | null;
+        };
+        ProjectStageEvent: {
+            text: string;
+            note: string;
+            /** @default  */
+            by: string;
+            /** Format: date-time */
+            at: string;
+        };
+        ProjectStageEventRequest: {
+            text: string;
+            note: string;
+            /** @default  */
+            by: string;
+            /** Format: date-time */
+            at: string;
+        };
+        ProjectStageList: {
+            stages: components["schemas"]["ProjectStage"][];
+        };
+        ProjectStageListRequest: {
+            stages: components["schemas"]["ProjectStageRequest"][];
+        };
+        ProjectStageRequest: {
+            /** Format: uuid */
+            id?: string | null;
+            name: string;
+            /** @description What must be done for it to be signed off */
+            description?: string;
+            /** Format: decimal */
+            percent: string;
+            /** Format: date */
+            due_on?: string | null;
+            /** Format: uuid */
+            assignee_id?: string | null;
+            /** Format: uuid */
+            approver_id?: string | null;
+            /** @description Needs the name and date of whoever signed for the client */
+            client_signs?: boolean;
+            /** @description Invoice only once signed off; off for a deposit paid up front */
+            bill_after?: boolean;
+        };
+        /**
+         * @description * `open` - Not signed off
+         *     * `submitted` - Waiting for sign-off
+         *     * `approved` - Signed off
+         * @enum {string}
+         */
+        ProjectStageStatusEnum: "open" | "submitted" | "approved";
         /**
          * @description * `active` - Active
          *     * `on_hold` - On hold
@@ -37895,6 +38338,8 @@ export interface components {
             department_ids?: string[];
             signatory_ids?: string[];
             readonly signatory_names: string[];
+            /** @description Others who sign on paper, such as the client: each gets a line for their name, signature and date */
+            paper_signers?: unknown;
             is_active?: boolean;
             readonly used: number;
             readonly is_word: boolean;
@@ -37925,6 +38370,8 @@ export interface components {
             body?: string;
             department_ids?: string[];
             signatory_ids?: string[];
+            /** @description Others who sign on paper, such as the client: each gets a line for their name, signature and date */
+            paper_signers?: unknown;
             is_active?: boolean;
         };
         TemplateStep: {
@@ -38513,6 +38960,20 @@ export interface components {
              * @default 0
              */
             messages_unread: number;
+            /** @description The Modules page: groups, each with label, modules (keys of module_catalog) and addons (keys of addon_catalog) */
+            module_page: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * @description How many businesses this person belongs to
+             * @default 1
+             */
+            my_businesses: number;
+            /**
+             * @description Contract stages this person does or signs off, not signed off yet
+             * @default 0
+             */
+            my_stages: number;
             /**
              * @description Tasks this person gave that are done, waiting for their check
              * @default 0
@@ -39478,6 +39939,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConsolidatedPL"];
+                };
+            };
+        };
+    };
+    groups_candidates_list: {
+        parameters: {
+            query?: {
+                currency?: string;
+                group?: string;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupCandidate"][];
                 };
             };
         };
@@ -43510,7 +43997,7 @@ export interface operations {
     w_attachments_list: {
         parameters: {
             query: {
-                document_type: "asset_job" | "bill" | "expense" | "invoice" | "journal" | "payment" | "payment_voucher" | "register_item" | "score_application" | "score_stage" | "supplier_payment";
+                document_type: "asset_job" | "bill" | "document" | "expense" | "invoice" | "journal" | "payment" | "payment_voucher" | "project_stage" | "register_item" | "score_application" | "score_stage" | "supplier_payment";
                 object_id: string;
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
@@ -47228,6 +47715,7 @@ export interface operations {
                  *     * `company` - Company
                  */
                 kind?: "company" | "individual";
+                offers_ok?: boolean;
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
@@ -53387,6 +53875,7 @@ export interface operations {
         parameters: {
             query?: {
                 assigned_to?: string;
+                offers_ok?: boolean;
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
@@ -58923,6 +59412,65 @@ export interface operations {
             };
         };
     };
+    w_project_stages_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyStageProject"][];
+                };
+            };
+        };
+    };
+    w_project_stages_action_create: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                stage_pk: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectStageActionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ProjectStageActionRequest"];
+                "multipart/form-data": components["schemas"]["ProjectStageActionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyStageProject"][];
+                };
+            };
+        };
+    };
     w_projects_list: {
         parameters: {
             query?: {
@@ -59114,6 +59662,85 @@ export interface operations {
             };
         };
     };
+    w_projects_stages_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectStageList"];
+                };
+            };
+        };
+    };
+    w_projects_stages_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectStageListRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ProjectStageListRequest"];
+                "multipart/form-data": components["schemas"]["ProjectStageListRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectStageList"];
+                };
+            };
+        };
+    };
+    w_projects_stages_action_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                stage_pk: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectStageActionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ProjectStageActionRequest"];
+                "multipart/form-data": components["schemas"]["ProjectStageActionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectStageList"];
+                };
+            };
+        };
+    };
     w_projects_summary_retrieve: {
         parameters: {
             query?: never;
@@ -59132,6 +59759,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProjectSummary"];
+                };
+            };
+        };
+    };
+    w_projects_settings_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectSettings"];
+                };
+            };
+        };
+    };
+    w_projects_settings_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedProjectSettingsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedProjectSettingsRequest"];
+                "multipart/form-data": components["schemas"]["PatchedProjectSettingsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectSettings"];
                 };
             };
         };

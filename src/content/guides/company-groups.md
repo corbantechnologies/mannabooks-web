@@ -1,16 +1,29 @@
 # Company groups
 
-**An add-on:** each company in a group needs **Group companies**, which comes with Kampuni or can be switched on in **Organisation > Add-ons**.
+**An extra module:** each company in a group needs **Group companies**. Starting the group switches it on for you. Kampuni includes it.
 
 If you own several businesses, for example a hardware shop, a transport company and a farm, each has its own workspace and its own books. A **company group** puts them together so you can see how the whole group is doing, without counting the money they pass between themselves.
 
-## Setting up a group
+## Starting a group
 
-1. On **Your workspaces**, choose **Company groups** (it appears once you have two workspaces), then **New group**.
-2. Give it a name and the currency it reports in. Every company in the group must keep its books in that currency.
-3. On the group's **Companies** tab, add each workspace. You need to manage a workspace's settings to add it, and a workspace can be in only one group.
+Start it from inside the business that leads the others, the **main company**:
 
-Inside a company that belongs to a group, the menu shows a **Group** link.
+1. Open that business and choose **Company group** in the menu. It appears once you belong to two businesses. You can also use **Start a group** on the Group companies card in **Organisation > Modules**.
+2. Check the **main company**. It is the business you are in, and you can pick another. The group reports in its currency.
+3. Give the group a name, and tick the other businesses that belong to it. One that can't join is greyed out with the reason.
+4. Choose **Start the group**. The Group companies module is switched on for the main company and each one you ticked.
+
+A business can join if you manage its settings, it keeps its books in the main company's currency, and it isn't in another group.
+
+## Changing a group
+
+**Company group** in the menu now opens the group from inside any of its companies, for people who can see that company's reports. The **Companies** tab is where the person who started the group can:
+
+- **Add** another of their businesses;
+- **Make main** a different company. The main company is listed first in the reports;
+- **Remove** a company. The main company can't be removed while others are in the group: make another one the main company first.
+
+Groups started before main companies were added have none marked until you choose **Make main**.
 
 ## Transactions between the companies
 

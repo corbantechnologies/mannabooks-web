@@ -28,7 +28,7 @@ The first time an Owner or Admin opens the **Overview**, MannaBooks asks what th
 | Run payroll | Leave and payroll, Cash and banking |
 | Everything | Every module |
 
-The menu then shows only those modules, so it stays short. Accounting, reports, customers, products, suppliers, employees and settings are always there. You can switch any module on or off later in **Settings > Modules**; switching one off only hides it, and nothing is deleted.
+The menu then shows only those modules, so it stays short. Accounting, reports, customers, products, suppliers, employees and settings are always there. You can switch any module on or off later in **Organisation > Modules**; switching one off only hides it, and nothing is deleted.
 
 ## 3. Follow the checklist
 

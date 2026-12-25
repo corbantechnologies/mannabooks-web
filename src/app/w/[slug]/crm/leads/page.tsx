@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
+import { OffersFields, offersBody, offersFrom } from "@/components/offers-fields";
 import { ListFilters } from "@/components/doc-list";
 import { AsPage, Badge, Button, Card, EmptyState, ErrorState, Field, FormError, Input, Modal, PageHeader, Select, Spinner, Table, Td, Textarea } from "@/components/ui";
 import { api, fieldError, unwrap } from "@/lib/api/client";
@@ -25,6 +26,7 @@ export default function LeadsPage() {
   const [status, setStatus] = useState("");
   const [adding, setAdding] = useFormFlag("new");
   const [form, setForm] = useState(BLANK);
+  const [offers, setOffers] = useState(offersFrom());
   const assignees = useAssignees(slug);
   const [listPage, setListPage] = usePage(["leads", slug, search, status]);
   const list = useQuery({
@@ -35,9 +37,9 @@ export default function LeadsPage() {
   });
   const save = useMutation({
     mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/leads/", {
-      ...wsPath(slug), body: { ...form, source: form.source as never, estimated_value: form.estimated_value || "0", assigned_to_id: form.assigned_to_id || null },
+      ...wsPath(slug), body: { ...form, source: form.source as never, estimated_value: form.estimated_value || "0", assigned_to_id: form.assigned_to_id || null, ...offersBody(offers) },
     })),
-    onSuccess: (l) => { toast.success(`Lead ${l.number} added`); setAdding(false); setForm(BLANK); router.push(`/w/${slug}/crm/leads/${l.id}`); },
+    onSuccess: (l) => { toast.success(`Lead ${l.number} added`); setAdding(false); setForm(BLANK); setOffers(offersFrom()); router.push(`/w/${slug}/crm/leads/${l.id}`); },
   });
   const set = (k: keyof typeof BLANK) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setForm((p) => ({ ...p, [k]: e.target.value }));
   const rows = list.data?.results ?? [];
@@ -59,6 +61,7 @@ export default function LeadsPage() {
             <Field label="Who follows up"><Select value={form.assigned_to_id} onChange={set("assigned_to_id")}><option value="">Nobody yet</option>{assignees.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}</Select></Field>
           )}
           <Field label="Notes"><Textarea rows={2} value={form.notes} onChange={set("notes")} /></Field>
+          <OffersFields value={offers} onChange={setOffers} error={(k) => fieldError(save.error, k)} />
           <FormError error={save.error} />
           <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={() => setAdding(false)}>Cancel</Button><Button type="submit" loading={save.isPending}>Add lead</Button></div>
         </form>
@@ -69,7 +72,7 @@ export default function LeadsPage() {
   return (
     <div className="w-full">
       <PageHeader title="Leads" description="People who might buy: walk-ins, calls, referrals. Follow them up, then convert the good ones into customers." guide="crm"
-        actions={can("crm.manage") && <Button onClick={() => { save.reset(); setForm(BLANK); setAdding(true); }}><Plus className="h-4 w-4" /> New lead</Button>} />
+        actions={can("crm.manage") && <Button onClick={() => { save.reset(); setForm(BLANK); setOffers(offersFrom()); setAdding(true); }}><Plus className="h-4 w-4" /> New lead</Button>} />
       <ListFilters search={search} setSearch={setSearch} status={status} setStatus={setStatus} placeholder="Search name, company or phone"
         statuses={Object.entries(LEAD_STATUS).map(([k, [l]]) => [k, l])} />
       <Card>

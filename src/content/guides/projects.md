@@ -36,6 +36,43 @@ The project page shows:
 
 When the job is done, set its status to **Completed**. Cancelled projects are no longer offered on documents.
 
+## Contract stages
+
+Split a contract into stages, such as a deposit, a first delivery and completion. Each is done, **signed off**, then invoiced, so nobody bills for work that hasn't been agreed.
+
+**Setting them up.** Open the project and choose **Actions > Contract stages**. It starts with three you can change: Deposit 30%, First delivery 40%, Completion 30%. For each one set:
+
+- its **share of the contract**: the shares must add up to 100%;
+- when it is due, **who does it**, and **who signs it off** (the project manager if you name nobody);
+- **what must be done** for it to be signed off;
+- whether it **can be invoiced before it is signed off**, such as a deposit;
+- whether **the client signs too**: signing off then asks for their name and the date.
+
+**Working through them**
+
+1. Whoever does the stage chooses **Send for sign-off**. The person who signs it off is told, and it waits on their **Approvals** page.
+2. They choose **Sign off**, or **Send back** with the reason. The next person is told they can start.
+3. **Make the invoice** makes a draft for that stage's share, before VAT, already tagged with the project. Check it and issue it as usual.
+
+Someone who does or signs off a stage but doesn't see projects works from **My stages** in the menu. It shows only their own stages, without the amounts, and is there while a stage still needs signing off.
+
+**Files and history** on each stage keeps the signed copy, photos, and who did what and when.
+
+*Example: a 500,000 contract split 30, 40 and 30 gives invoices of 150,000, 200,000 and 150,000, plus VAT.*
+
+**Good to know**
+
+- If the contract value changes, stages already invoiced keep their amount and the last one takes the difference.
+- A stage that is sent, signed off or invoiced keeps its name and share, and can't be removed. **Open it again**, with a reason, if it was signed off by mistake.
+- Void a stage's invoice, or delete its draft, and the stage can be invoiced again.
+- Client signatures are recorded by you: the client doesn't sign online.
+
+**Projects > Actions > Project settings** sets the rules for the whole business: whether stages go in order, whether new stages are invoiced only after sign-off, whether the client signs, and whether people may sign off their own work.
+
+## Agreements and letters
+
+With the **Documents** module on, a project's page lists the agreements and letters linked to it, and **Start a document** makes one already linked.
+
 ## Adding documents that already exist
 
 To organise past work, open the project and choose **Actions > Add existing documents**. Pick the kind (invoices, quotations, credit notes, cash sales, bills, purchase orders, service orders, expenses or other income), find them by number, customer, supplier or dates, tick and add.

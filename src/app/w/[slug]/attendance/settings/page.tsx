@@ -50,7 +50,7 @@ export default function AttendanceSettingsPage() {
       <Card className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
         <div>
           <p className="font-medium">{q.data.enabled ? "Attendance is on" : "Attendance is off"}</p>
-          <p className="text-sm text-stone-600">{q.data.enabled ? "Staff whose time is tracked can clock in from their phone or computer." : "Set the rules, then switch it on. Attendance is part of the People add-on."}</p>
+          <p className="text-sm text-stone-600">{q.data.enabled ? "Staff whose time is tracked can clock in from their phone or computer." : "Set the rules, then switch it on."}</p>
         </div>
         {manage && <Button variant={q.data.enabled ? "secondary" : "primary"} loading={save.isPending} onClick={() => save.mutate({ enabled: !q.data.enabled })}>{q.data.enabled ? "Switch off" : "Switch on"}</Button>}
       </Card>

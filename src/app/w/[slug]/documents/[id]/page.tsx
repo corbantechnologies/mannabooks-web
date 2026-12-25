@@ -9,6 +9,8 @@ import toast from "react-hot-toast";
 import { ActionMenu } from "@/components/action-menu";
 import { ask } from "@/components/confirm";
 import { Badge, Button, Card, ErrorState, Field, FormError, Input, PageHeader, Select, Spinner, Textarea } from "@/components/ui";
+import { Attachments } from "@/components/attachments";
+import { DocumentLinks } from "@/components/document-links";
 import { ChooseLinks } from "@/components/word-template";
 import { api, unwrap } from "@/lib/api/client";
 import { useProjects } from "@/lib/api/control";
@@ -31,6 +33,7 @@ export default function DocumentPage() {
   // changes here belong to the version they were made on: once the document is saved again, the saved one shows
   const [edit, setEdit] = useState<{ at: string; values: Values | null; title: string | null }>({ at: "", values: null, title: null });
   const [note, setNote] = useState("");
+  const [linking, setLinking] = useState(false);
   const d = q.data;
   const fresh = edit.at === (d?.updated_at ?? "");
   const values = fresh ? edit.values : null;
@@ -65,10 +68,11 @@ export default function DocumentPage() {
     <div className="w-full space-y-4">
       <Link href={`/w/${slug}/documents`} className="text-sm text-stone-500 hover:underline">&larr; Documents</Link>
       <PageHeader title={d.title} guide="documents"
-        description={<>{d.template_name} · {d.number || "not numbered yet"}{d.version > 1 ? ` · version ${d.version}` : ""} · by {d.created_by_name} <Badge tone={DOC_STATUS[d.status][1]}>{d.status_label}</Badge></>}
+        description={<>{d.template_name} · {d.number || "not numbered yet"}{d.version > 1 ? ` · version ${d.version}` : ""} · by {d.created_by_name}{d.linked_to ? ` · for ${d.linked_to}` : ""} <Badge tone={DOC_STATUS[d.status][1]}>{d.status_label}</Badge></>}
         actions={<ActionMenu primary label="Actions" actions={[
           { label: "Download PDF", onClick: () => file("pdf") },
           { label: "Download Word", onClick: () => file("word") },
+          { label: "Link to a person or project", onClick: () => setLinking(true), hidden: !draft },
           { label: "New version (change a final document)", onClick: () => act.mutate({ action: "new_version" }), hidden: d.status !== "final" },
           { label: "Cancel the document", danger: true, hidden: d.status === "cancelled" || draft,
             onClick: () => void ask("Cancel this document? It is kept, marked cancelled.").then((ok) => ok && act.mutate({ action: "cancel" })) },
@@ -98,6 +102,9 @@ export default function DocumentPage() {
           </ul>
         </Card>
       )}
+      {d.status === "final" && (d.paper_signers.length > 0 || d.is_word) && <p className="text-sm text-stone-600">{d.paper_signers.length > 0 ? `Print it for ${d.paper_signers.join(", ")} to sign, then` : "Signed on paper?"} {d.paper_signers.length > 0 ? "add" : "Add"} the signed copy here.</p>}
+      {d.status !== "cancelled" && !draft && <Attachments docType="document" id={d.id} side="signed" canAdd />}
+      {linking && <DocumentLinks d={d} unsaved={{ values: v, title: title ?? d.title }} onDone={() => void q.refetch()} onClose={() => setLinking(false)} />}
       {draft && (
         <div className="flex flex-wrap justify-end gap-2">
           <FormError error={save.error ?? act.error} />

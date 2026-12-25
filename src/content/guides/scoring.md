@@ -2,7 +2,7 @@
 
 **Projects > Scoring** runs music for a film, series, documentary or advert from the signed contract to the final payment. It keeps every cue moving, shows who has each piece of work, stops work that isn't paid for yet, and gives the client a page that shows where their score stands.
 
-Scoring is an **add-on**: switch it on under **Organisation > Add-ons** (see [Workspace settings](/guide/workspace-settings)).
+Scoring is an **extra module**: switch it on under **Organisation > Modules** (see [Workspace settings](/guide/workspace-settings)).
 
 This guide is the overview. The details are in seven more guides:
 
@@ -74,7 +74,7 @@ A typical setup: the lead composer and studio manager have **manage**; the music
 
 ## Setting up, step by step
 
-1. **Switch on the add-on** under **Add-ons**.
+1. **Switch on Scoring** under **Organisation > Modules**.
 2. **Make a role** for your music team with **Scoring: work**, and give it to them under **Team and access**. Studio leads get **Scoring: manage**.
 3. Open **Scoring > Actions > Stages and gates** and check the default pipeline. For each stage, pick who **gets it by default** (for example the music editor for pre-flight QC, the mix engineer for re-recording). Change any wording or checklist items that don't match how you work.
 4. If the client is already under **Sales > Customers**, you'll pick them from the list; otherwise type their name on the project form in the next step.
@@ -113,4 +113,4 @@ They're told when a stage is given to them, when a handoff waits for them, when 
 
 **Does the client see money or notes?** No. The client link shows the stages, who's in charge, and (if you allow it) each cue's stage and version. Never amounts, milestones, notes or files.
 
-**What happens if the add-on is switched off?** Projects and cues are kept. Nobody can open them until it is switched on again, and the client link stops working meanwhile.
+**What happens if Scoring is switched off?** Projects and cues are kept. Nobody can open them until it is switched on again, and the client link stops working meanwhile.

@@ -1,6 +1,6 @@
 # Attendance
 
-Attendance records when people start and finish work, from their own phone or computer, a shared kiosk at the door, or by their supervisor, and works out each day against their hours. Open it from **People > Attendance**. Attendance is part of the **People** add-on: an admin switches it on in **Organisation > Add-ons**. It is free for everyone until 31 January 2027.
+Attendance records when people start and finish work, from their own phone or computer, a shared kiosk at the door, or by their supervisor, and works out each day against their hours. Open it from **People > Attendance**. Attendance is an **extra module**: an admin switches it on in **Organisation > Modules**. It is free for everyone until 31 January 2027.
 
 ## Clocking in and out
 

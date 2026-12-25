@@ -16,8 +16,8 @@ import { openFile } from "@/lib/download";
 import { useWorkspace } from "@/lib/workspace";
 
 type Draft = { name: string; category: string; description: string; prefix: string; body: string; fields: (Omit<FieldSpec, "key"> & { key?: string; opts?: string })[];
-  department_ids: string[]; signatory_ids: string[]; is_active: boolean };
-const EMPTY: Draft = { name: "", category: "other", description: "", prefix: "DOC", body: "", fields: [], department_ids: [], signatory_ids: [], is_active: true };
+  department_ids: string[]; signatory_ids: string[]; paper_signers: string[]; is_active: boolean };
+const EMPTY: Draft = { name: "", category: "other", description: "", prefix: "DOC", body: "", fields: [], department_ids: [], signatory_ids: [], paper_signers: [], is_active: true };
 
 /** Build or change a template: its fields (tables too), fixed text with merge fields, who may use it and who signs it. */
 export default function TemplateEditorPage() {
@@ -40,8 +40,9 @@ export default function TemplateEditorPage() {
   });
   const [edited, setEdited] = useState<Draft | null>(null);  // the form as changed here; until then, the saved template (or blank)
   const fromSaved = (d?: DocTemplate): Draft => (d ? { name: d.name, category: d.category, description: d.description, prefix: d.prefix, body: d.body, is_active: d.is_active || justRead,
-    department_ids: d.department_ids, signatory_ids: d.signatory_ids,
+    department_ids: d.department_ids, signatory_ids: d.signatory_ids, paper_signers: d.paper_signers,
     fields: d.fields.map((x) => ({ ...x, opts: (x.type === "table" ? x.columns : x.options)?.join(", ") ?? "" })) } : EMPTY);
+  const [paper, setPaper] = useState<string | null>(null);  // as typed, so a comma can be typed
   const f = edited ?? fromSaved(t.data);
   const setF = (next: Draft | ((p: Draft) => Draft)) => setEdited((cur) => (typeof next === "function" ? next(cur ?? fromSaved(t.data)) : next));
   const setField = (i: number, patch: Partial<Draft["fields"][number]>) => setF((p) => ({ ...p, fields: p.fields.map((x, j) => (j === i ? { ...x, ...patch } : x)) }));
@@ -83,7 +84,7 @@ export default function TemplateEditorPage() {
         <Card className="p-4">
           <p className="mb-2 text-sm font-medium">Or build it here, starting from</p>
           <div className="flex flex-wrap gap-2">
-            {STARTERS.map((s) => <Button key={s.name} type="button" variant="secondary" onClick={() => setF({ ...EMPTY, name: s.name, category: s.category, prefix: s.prefix, body: s.body,
+            {STARTERS.map((s) => <Button key={s.name} type="button" variant="secondary" onClick={() => setF({ ...EMPTY, name: s.name, category: s.category, prefix: s.prefix, body: s.body, paper_signers: s.paper_signers ?? [],
               fields: s.fields.map((x) => ({ ...x, opts: (x.columns ?? x.options ?? []).join(", ") })) })}>{s.name}</Button>)}
           </div>
           <p className="mt-2 text-xs text-stone-500">Each is only a starting point: change every field to fit how your business writes it.</p>
@@ -130,6 +131,8 @@ export default function TemplateEditorPage() {
                 </label>
               ))}
             <p className="text-xs text-stone-500">None ticked: a document is final as soon as it is finished.</p>
+            {!word && <Field label="Others who sign on paper" hint="Separate with commas, e.g. The client, A witness. Each gets a line for their signature, name and date."><Input value={paper ?? f.paper_signers.join(", ")}
+              onChange={(e) => { setPaper(e.target.value); setF({ ...f, paper_signers: e.target.value.split(",").map((x) => x.trim()).filter(Boolean) }); }} onBlur={() => setPaper(null)} /></Field>}
           </Card>
           <Card className="space-y-2 p-4">
             <p className="text-sm font-medium">Who may use it</p>

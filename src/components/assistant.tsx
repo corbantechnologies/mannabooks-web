@@ -86,7 +86,7 @@ export function AssistantChat({ slug, conversationId, onConversation, onOpenLink
   if (!s.can_ask) {
     return (
       <div className="p-4 text-sm text-stone-600">
-        {!s.set_up ? "The assistant isn't set up on MannaBooks yet. Try again later." : !s.addon ? "The Assistant add-on isn't paid for at the moment. An admin can pay for it in Add-ons."
+        {!s.set_up ? "The assistant isn't set up on MannaBooks yet. Try again later." : !s.addon ? "The Assistant module isn't paid for at the moment. An admin can pay for it in Modules."
           : s.is_owner ? <>The assistant is off. Read what it sends and switch it on in <Link className="font-medium text-brand-700 underline" href={`/w/${slug}/settings/assistant`} onClick={onOpenLink}>Settings &gt; Assistant</Link>.</>
           : "The assistant is off. The owner can switch it on in Settings > Assistant."}
       </div>

@@ -7,7 +7,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 
 import { CustomerForm } from "@/components/customer-form";
-import { Badge, Button, Card, EmptyState, ErrorState, Input, Modal, PageHeader, Spinner, Table, Td } from "@/components/ui";
+import { Badge, Button, Card, EmptyState, ErrorState, Input, Modal, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { fmt } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
@@ -17,10 +17,11 @@ export default function CustomersPage() {
   const { slug, can, context } = useWorkspace();
   const [search, setSearch] = useState("");
   const [creating, setCreating] = useState(false);
-  const [listPage, setListPage] = usePage(["customers", slug, "all", search]);
+  const [offers, setOffers] = useState("");
+  const [listPage, setListPage] = usePage(["customers", slug, "all", search, offers]);
   const list = useQuery({
-    queryKey: ["customers", slug, "all", search, listPage],
-    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/customers/", { params: { path: { workspace: slug }, query: { page: listPage, search: search || undefined, page_size: 200 } } })),
+    queryKey: ["customers", slug, "all", search, offers, listPage],
+    queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/customers/", { params: { path: { workspace: slug }, query: { page: listPage, search: search || undefined, offers_ok: offers ? offers === "yes" : undefined, page_size: 200 } } })),
   });
   const rows = list.data?.results ?? [];
 
@@ -32,13 +33,16 @@ export default function CustomersPage() {
         guide="customers"
         actions={can("customers.manage") && <div className="flex flex-wrap gap-2"><Link href={`/w/${slug}/data?kind=customers`}><Button variant="secondary"><Upload className="h-4 w-4" /> Import</Button></Link><Link href={`/w/${slug}/sales/customers/bulk`}><Button variant="secondary"><Rows3 className="h-4 w-4" /> Add many</Button></Link><Button onClick={() => setCreating(true)}><Plus className="h-4 w-4" /> New customer</Button></div>}
       />
-      <div className="relative mb-4 max-w-sm">
+      <div className="mb-4 flex flex-wrap gap-3">
+      <div className="relative w-full max-w-sm">
         <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-stone-400" />
         <Input className="pl-9" placeholder="Search name, number, phone, PIN" value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
+      <Select aria-label="Offers" className="w-56" value={offers} onChange={(e) => setOffers(e.target.value)}><option value="">Everyone</option><option value="yes">Happy to receive offers</option><option value="no">Hasn&apos;t agreed to offers</option></Select>
+      </div>
       <Card>
         {list.isLoading ? <div className="px-4"><Spinner /></div> : list.error ? <div className="p-4"><ErrorState error={list.error} /></div> : rows.length === 0 ? (
-          <EmptyState title={search ? "No customers match" : "No customers yet"} />
+          <EmptyState title={search || offers ? "No customers match" : "No customers yet"} />
         ) : (
           <><Table head={["Number", "Name", "Phone", "KRA PIN", "Balance"]}>
             {rows.map((c) => (

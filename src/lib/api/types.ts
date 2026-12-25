@@ -100,6 +100,8 @@ export type Catalogue = S["Catalogue"];
 export type CatalogueItem = S["CatalogueItem"];
 // Scoring
 export type ScoringStage = S["ScoringStage"];
+export type ProjectStage = S["ProjectStage"];
+export type ProjectSettings = S["ProjectSettings"];
 export type ScoreProject = S["ScoreProject"];
 export type ScoreProjectDetail = S["ScoreProjectDetail"];
 export type ScorePayee = S["ScorePayee"];
