@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 const WAYS = [
   { icon: CalendarCheck, title: "See it with your own business", text: "Book a demo and we'll walk you through sales, M-Pesa, stock and payroll using your kind of business.", href: "/contact?topic=demo", cta: "Book a demo" },
-  { icon: LifeBuoy, title: "Already using MannaBooks?", text: "Use Help and feedback inside MannaBooks. It reaches support with your business details, so we can help faster.", href: "/guide/help-and-feedback", cta: "How to get help" },
+  { icon: LifeBuoy, title: "Already using MannaBooks?", text: "Use Help and requests inside MannaBooks. It reaches support with your business details, so we can help faster.", href: "/guide/help-and-feedback", cta: "How to get help" },
   { icon: Users, title: "Accountants and partners", text: "Run your clients' books from one sign-in, with free seats in their businesses. Let's talk about working together.", href: "/contact?topic=partner", cta: "Partner with us" },
 ];
 

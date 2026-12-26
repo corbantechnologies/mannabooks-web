@@ -530,7 +530,7 @@ export const INDUSTRIES: Industry[] = [
     useCases: ["collect-payments", "control-spending", "run-departments", "run-payroll", "vat-and-kra"],
     guides: ["budgets", "approvals", "cost-centres", "fixed-assets", "payment-vouchers"],
     faqs: [
-      { q: "How do I get the NGO discount?", a: "Tell us through the contact page or Help and feedback, with your registration details, and we'll apply it to your business." },
+      { q: "How do I get the NGO discount?", a: "Tell us through the contact page or Help and requests, with your registration details, and we'll apply it to your business." },
     ],
   },
   {

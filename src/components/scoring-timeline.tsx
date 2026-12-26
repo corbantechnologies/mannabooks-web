@@ -43,6 +43,21 @@ function cut(parts: Part[], from: number, to: number, rate: string) {
   return out;
 }
 
+/** Seconds as HH:MM:SS:FF at a frame rate. */
+function codeOf(t: number, rate: string) {
+  const fps = Math.round(FPS[rate] ?? 24);
+  let whole = Math.floor(t + 0.0001), frames = Math.round((t - whole) * (FPS[rate] ?? 24));
+  if (frames >= fps) { whole += 1; frames = 0; }
+  return [Math.floor(whole / 3600), Math.floor(whole / 60) % 60, whole % 60, Math.max(frames, 0)].map((n) => String(n).padStart(2, "0")).join(":");
+}
+
+/** Stretches of a cue that none of its written parts cover, from its IN to its OUT. A cue without parts plays its palette throughout. */
+export function holes(cue: { smpte_in?: string | null; smpte_out?: string | null }, parts: Part[], rate = "24") {
+  const from = timeOf(cue.smpte_in, rate), to = timeOf(cue.smpte_out, rate);
+  if (from === null || to === null || to <= from || parts.length === 0) return [];
+  return cut(parts, from, to, rate).filter((p) => p.rest && p.to - p.from > 1.01 / (FPS[rate] ?? 24)).map((p) => ({ at: codeOf(p.from, rate), until: codeOf(p.to, rate), length: lengthOf(p.to - p.from) }));
+}
+
 /** Bars that overlap go on lines of their own. */
 function lanes(bars: Bar[]) {
   const rows: Bar[][] = [];
@@ -96,8 +111,8 @@ export function CueTimeline({ cue, layers, parts, spots, rate = "24" }: { cue: {
             <span className={clsx(label, "pt-1.5 font-sans font-medium text-stone-500")}>Parts</span>
             <div className={clsx(track, "h-9 border-y border-stone-200")}>
               {pieces.map((p, i) => (
-                <div key={i} title={`${p.title || "The cue's palette"}: ${lengthOf(p.to - p.from)}`} className={clsx("absolute inset-y-0 overflow-hidden border-l border-stone-300 px-1.5 text-xs leading-tight first:border-l-0", p.layers ? "bg-amber-50" : p.rest ? "bg-white text-stone-400" : "bg-stone-50")} style={{ left: pct(p.from), width: `${((p.to - p.from) / span) * 100}%` }}>
-                  <span className={clsx("block truncate pt-0.5", !p.rest && "font-medium")}>{p.title || (p.rest ? "Cue's palette" : `Part ${i + 1}`)}</span>
+                <div key={i} title={`${p.title || "The cue's palette"}: ${lengthOf(p.to - p.from)}`} className={clsx("absolute inset-y-0 overflow-hidden border-l border-stone-300 px-1.5 text-xs leading-tight first:border-l-0", p.layers ? "bg-amber-50" : p.rest ? (parts.length ? "bg-red-50 text-red-800" : "bg-white text-stone-500") : "bg-stone-50")} style={{ left: pct(p.from), width: `${((p.to - p.from) / span) * 100}%` }}>
+                  <span className={clsx("block truncate pt-0.5", !p.rest && "font-medium")}>{p.title || (p.rest ? (parts.length ? "Nothing written" : "Cue's palette") : `Part ${i + 1}`)}</span>
                   <span className="block truncate text-[11px] text-stone-500">{lengthOf(p.to - p.from)}</span>
                 </div>
               ))}

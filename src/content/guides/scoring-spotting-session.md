@@ -62,7 +62,7 @@ For example, a seven-second cue runs from 01:02:03:00 to 01:02:10:00, with picco
 2. Choose **Its own palette**.
 3. Click layer 6 and remove the piccolo. Click layer 5, remove the clarinets and add soft violas.
 
-The timeline above the parts redraws as you go. The piccolo and clarinets stop at two seconds and come back at four, the violas play in between, and the timpani carries on through all of it. Time with no part written uses the cue's palette.
+The timeline above the parts redraws as you go. The piccolo and clarinets stop at two seconds and come back at four, the violas play in between, and the timpani carries on through all of it. Once a cue has parts, they should run from its IN to its OUT: time with nothing written shows in red, and **Add a part there** fills it. The cue can't be handed off from its sketch until there are no gaps.
 
 On the **Spotting log** page, choose **Scene briefs** to read them all together, scene by scene, or print them.
 

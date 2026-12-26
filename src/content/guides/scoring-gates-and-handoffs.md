@@ -4,16 +4,41 @@ Work moves from stage to stage only when its **gate** is complete and someone **
 
 ## The gate
 
-Every stage has a checklist, its gate. Each item is one of four kinds:
+Every stage has a checklist, its gate. Each item is one of these kinds:
 
 | Kind | Who ticks it | What it needs |
 |---|---|---|
 | **To tick** | The person with the stage | Just the tick. *IN and OUT timecodes locked.* |
 | **A document** | The person with the stage | The tick **and a file attached to the stage**. *Pre-flight handoff checklist*, *Stereo reference bounce*. |
 | **Writers and shares** | The person with the stage | The tick, once the cue has its writers and the shares add up. *Writers, publishers and shares filled in.* **Add or check them** beside it opens the form. |
-| **An approval** | Whoever accepts the stage (or a studio manager) | The tick, by them. *Approved by the lead composer*, *Client approved the cue*. |
+| **An approval** | Whoever accepts the stage, the project's lead, or a studio manager | The tick, by them. *Approved by the lead composer*, *The sketch works on its own, before any instruments are added*. |
+| **Stems unmuted** | The person with the stage | A tick for **every instrument** in the palette, and a **screenshot** of the session. See below. |
+| **No gaps** | Nobody: it checks itself | Something written for every bar of a song, or every second of a cue. |
 
-The work card shows each item, its kind, and who ticked it. A ticked document with no file yet shows as *(attach the file)* until one is added.
+The card shows who ticked each item, and when.
+
+### Every instrument unmuted
+
+You plan the horns, the track is finished, and the export goes out with the horns still muted. The stems check stops that. It lists every instrument in the palette under the stem it's exported in:
+
+1. Tick each instrument once you see it's unmuted, or **Tick all** for a stem.
+2. Attach a screenshot of the session under **Files**.
+3. Hand off. MannaBooks won't let it through while an instrument isn't ticked: *Horns not ticked*.
+
+Leaving an instrument out on purpose? On the cue's or song's page, under **Export stems > Change**, untick it. It then shows as *Not exported*, so nobody wonders. You can rename a stem there too. The usual stem for a group is set in the instrument library.
+
+### Verifying the file
+
+When a stage with a stems check, or a document marked **File verified before accepting**, is handed off to you, the picture shows on the card. Look at it, then choose **I've looked at the file: it's right**. You can't accept until you have. If you send the work back, the file is verified again next time.
+
+### Nothing left to guess
+
+A ten-second cue needs ten seconds of plan. **No gaps** looks for what's missing and names it: *nothing from 0:04 to 0:06*, or *nothing for bars 5 to 6*. **Fill it in** opens the form. You can save a cue with gaps while you work; you can't hand it off.
+
+- A cue with a palette and no parts is covered: the palette plays throughout. Once you divide it into parts, they must run from IN to OUT.
+- A song's section needs instruments, notes, or both.
+
+A ticked document with no file yet shows as *(attach the file)* until one is added.
 
 **Attaching files:** stages with a document item show a **Files** box. Pick the file kind (work file, contract or sign-off, payment proof) and upload. Files stay on that stage of that cue, so the sketch, the MIDI and the bounces are kept where they were made.
 
@@ -43,7 +68,7 @@ Some handoffs must carry the same thing every time. A mix for picture, for examp
 The acceptor sees the handoff in **My scoring work**, in the bell, and on the cue. They:
 
 1. Check the work, and the files.
-2. Tick any **approval** items.
+2. Verify the files that ask for it, and tick any **approval** items.
 3. Choose **Accept**, or **Send back** with what needs doing.
 
 **Accept** moves the work on: the cue goes to its next cue stage (or is *Done* after the last), and the next stage's owner is told. The person who handed off is thanked. Accepting a film stage of its own moves the film on.
@@ -76,6 +101,10 @@ A studio manager can hand it to someone else with **Give it to…** on the work 
 
 A stage can wait for a **payment milestone** (for example client review waits for the mockup payment). Until it clears, the stage shows *Waiting for the ... milestone to clear*, and nothing can be ticked or handed off. When it clears, whoever has the stage is told they can start. See [Scoring payments and the client link](/guide/scoring-payments-and-client-link).
 
+## Who, what and when
+
+On the project page, click any stage in the row at the top. Its page shows everyone who had it, what they ticked, the files, who handed it off and accepted it, each with the date and time, and the history. A stage that spans cue stages shows every cue's.
+
 ## My scoring work
 
 **Projects > My scoring work** (also under **Scoring > Actions**) lists:
@@ -99,11 +128,11 @@ It reminds again after the same number of days. Stages waiting for a payment, pr
 With the default pipeline, a cue moves like this:
 
 1. **Spotting and time lock**: the music editor locks IN and OUT, notes tempo and hit points, builds the session shell, and hands off. The lead composer (next owner) accepts.
-2. **Piano sketch**: the composer writes the sketch with orchestration notes and attaches the sketch and MIDI (a document item). The orchestrator accepts.
+2. **Piano sketch**: the composer writes the sketch with orchestration notes and attaches the sketch and MIDI (a document item). The cue must have no gaps, and the lead confirms the sketch works by itself: an orchestra won't rescue one that doesn't. The orchestrator accepts.
 3. **Orchestration**: the orchestrator expands it, melody untouched, and hands off.
 4. **Reference mockup**: the mockup is balanced around dialogue and the stereo bounce attached.
 5. **Pre-flight QC**: the pre-flight checklist is attached and sync and naming are audited; the lead composer ticks *Approved by the lead composer* and accepts.
-6. **Client review**: opens only once the 50% milestone has cleared. The watermarked preview goes out; when the client approves, the acceptor ticks *Client approved the cue*, the stems are printed, and it's accepted. Revisions asked for along the way are logged on the cue.
+6. **Client review**: opens only once the 50% milestone has cleared. The watermarked preview goes out; when the client approves, the acceptor ticks *Client approved the cue*, every instrument is ticked as unmuted with a screenshot of the session, and it's accepted. Revisions asked for along the way are logged on the cue.
 7. **Theatrical re-recording**: the mix engineer prints the masters and stems; the music editor signs off loudness, phase and sync QC.
 8. **PRO registration**: ISRC assigned, cue sheet logged, registration done. On acceptance the cue is **Done**.
 

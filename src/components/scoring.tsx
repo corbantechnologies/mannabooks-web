@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, CircleDashed, FileText, Lock, ShieldCheck, Users } from "lucide-react";
+import { AudioLines, Check, CircleAlert, CircleDashed, Eye, FileText, Lock, ScanSearch, ShieldCheck, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -90,7 +90,44 @@ export const pieces = (kind?: string) => (kind === "song"
   ? { song: true, one: "song", many: "songs", One: "Song", Many: "Songs", whole: "the project", Whole: "The project" }
   : { song: false, one: "cue", many: "cues", One: "Cue", Many: "Cues", whole: "the film", Whole: "The film" });
 
-const KIND_ICON = { check: CircleDashed, document: FileText, approval: ShieldCheck, rights: Users } as const;
+type GateItem = { key: string; label: string; verify?: boolean; kind: "check" | "document" | "approval" | "rights" | "stems" | "built" | "sketched" };
+type Tick = { done?: boolean; by?: string; at?: string; items?: Record<string, { by?: string; at?: string }>; verified?: { by?: string; at?: string } };
+
+const KIND_ICON = { check: CircleDashed, document: FileText, approval: ShieldCheck, rights: Users, stems: AudioLines, built: ScanSearch, sketched: ScanSearch } as const;
+/** "Name, 24 Dec, 14:05" */
+export const stamp = (by?: string | null, at?: string | null) => [by, at ? new Date(at).toLocaleString("en-KE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : ""].filter(Boolean).join(", ");
+
+/** The instruments in the music under the stem each is exported in, to tick once it's unmuted. */
+function StemTicks({ rows, ticks, disabled, onTick }: { rows: ScoringWork["stem_sheet"]; ticks: Record<string, { by?: string; at?: string }>; disabled: boolean; onTick: (ids: string[], done: boolean) => void }) {
+  const out = rows.filter((r) => r.export !== false);
+  const left = out.filter((r) => !ticks[r.instrument]);
+  const kept = rows.filter((r) => r.export === false);
+  return (
+    <div className="mt-2 space-y-2 rounded-md border border-stone-200 p-3">
+      <p className={clsx("text-xs font-medium", left.length ? "text-amber-800" : "text-green-700")}>{left.length ? `${out.length - left.length} of ${out.length} unmuted` : `All ${out.length} unmuted`}</p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {[...new Set(out.map((r) => r.stem ?? ""))].map((stem) => {
+          const here = out.filter((r) => r.stem === stem);
+          const all = here.every((r) => ticks[r.instrument]);
+          return (
+            <fieldset key={stem} className="min-w-0">
+              <legend className="flex w-full items-baseline justify-between gap-2 text-sm font-semibold">{stem}
+                {!disabled && here.length > 1 && <button type="button" className="text-xs font-medium text-brand-700 hover:underline" onClick={() => onTick(here.map((r) => r.instrument), !all)}>{all ? "Untick all" : "Tick all"}</button>}
+              </legend>
+              {here.map((r) => (
+                <label key={r.instrument} className="flex items-start gap-2 py-0.5 text-sm">
+                  <input type="checkbox" className="mt-0.5" checked={Boolean(ticks[r.instrument])} disabled={disabled} onChange={(e) => onTick([r.instrument], e.target.checked)} />
+                  <span className="min-w-0">{r.name}{ticks[r.instrument] && <span className="ml-2 text-xs text-stone-500">{stamp(ticks[r.instrument].by, ticks[r.instrument].at)}</span>}</span>
+                </label>
+              ))}
+            </fieldset>
+          );
+        })}
+      </div>
+      {kept.length > 0 && <p className="text-xs text-stone-500">Not exported: {kept.map((r) => r.name).join(", ")}</p>}
+    </div>
+  );
+}
 
 /**
  * One stage's work on a film or a cue: who has it, the gate checklist, and the handoff. The person working ticks the items
@@ -102,10 +139,10 @@ export function WorkCard({ work, onChanged, compact }: { work: ScoringWork; onCh
   const [dialog, setDialog] = useState<"" | "hand_off" | "send_back">("");
   const [note, setNote] = useState("");
   const act = useMutation({
-    mutationFn: async (body: { action: string; key?: string; done?: boolean; note?: string; assignee_id?: string | null }) =>
+    mutationFn: async (body: { action: string; key?: string; done?: boolean; note?: string; assignee_id?: string | null; instruments?: string[] }) =>
       unwrap(await api.POST("/api/v1/w/{workspace}/scoring/work/{id}/", { params: { path: { workspace: slug, id: work.id } }, body: body as never })),
     onSuccess: (_r, body) => {
-      if (body.action !== "tick") toast.success({ hand_off: "Handed off", accept: "Accepted: it has moved on", send_back: "Sent back", recall: "Taken back", assign: "Given to them" }[body.action] ?? "Done");
+      if (body.action !== "tick" && body.action !== "verify") toast.success({ hand_off: "Handed off", accept: "Accepted: it has moved on", send_back: "Sent back", recall: "Taken back", assign: "Given to them" }[body.action] ?? "Done");
       setDialog(""); setNote("");
       void qc.invalidateQueries({ queryKey: ["scoring-my-work", slug] });
       onChanged();
@@ -113,17 +150,18 @@ export function WorkCard({ work, onChanged, compact }: { work: ScoringWork; onCh
     onError: (e) => toast.error(e.message),
   });
   const st = WORK_STATUS[work.status] ?? WORK_STATUS.open;
-  const checks = (work.checks ?? {}) as Record<string, { done?: boolean; by?: string }>;
-  const items = (work.stage.checklist ?? []) as { key: string; label: string; kind: "check" | "document" | "approval" | "rights" }[];
+  const checks = (work.checks ?? {}) as Record<string, Tick>;
+  const items = (work.stage.checklist ?? []) as GateItem[];
   const locked = Boolean(work.blocked);
   const done = work.status === "accepted";
-  const canTick = (kind: string) => !done && !locked && (kind === "approval" ? work.can_accept : work.can_work && work.status !== "handed_off");
-  const hasDocs = items.some((i) => i.kind === "document");
+  const canTick = (kind: string) => !done && !locked && (kind === "approval" ? work.can_approve : work.can_work && work.status !== "handed_off");
+  const hasDocs = items.some((i) => i.kind === "document" || i.kind === "stems");
+  const verifying = work.status === "handed_off" && work.can_accept;
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="font-semibold">{work.stage.number}. {work.stage.name}</p>
+          <p className="font-semibold">{work.stage.position > 0 && `${work.stage.position}. `}{work.stage.name}</p>
           <p className="text-xs text-stone-500">{work.stage.owner_label}{work.assignee_name ? ` · with ${work.assignee_name}` : " · not given to anyone yet"}</p>
         </div>
         <Badge tone={st.tone}>{st.label}</Badge>
@@ -141,6 +179,30 @@ export function WorkCard({ work, onChanged, compact }: { work: ScoringWork; onCh
           {items.map((i) => {
             const c = checks[i.key];
             const Icon = c?.done ? Check : KIND_ICON[i.kind] ?? CircleDashed;
+            const seen = i.verify && (c?.verified || verifying) && (
+              <div className="ml-6 mt-1 text-sm">
+                {c?.verified ? <span className="inline-flex flex-wrap items-center gap-1.5 text-xs text-green-700"><Eye size={12} /> File verified by {stamp(c.verified.by, c.verified.at)}{verifying && <button type="button" className="underline" onClick={() => act.mutate({ action: "verify", key: i.key, done: false })}>Undo</button>}</span>
+                  : <Button type="button" variant="secondary" className="px-2 py-1 text-xs" disabled={act.isPending} onClick={() => act.mutate({ action: "verify", key: i.key, done: true })}><Eye size={12} /> I&apos;ve looked at the file: it&apos;s right</Button>}
+              </div>
+            );
+            if (i.kind === "built" || i.kind === "sketched") {
+              const gap = work.missing.find((x) => x.startsWith(`${i.label}: `))?.slice(i.label.length + 2);
+              return (
+                <li key={i.key} className="flex items-start gap-2 text-sm">
+                  {gap ? <CircleAlert size={14} className="mt-0.5 shrink-0 text-amber-600" /> : <Check size={14} className="mt-0.5 shrink-0 text-green-700" />}
+                  <span className="min-w-0">{i.label}{gap ? <span className="block text-xs text-amber-800">{gap[0].toUpperCase() + gap.slice(1)}. {work.can_work && work.cue && <Link className="underline" href={`/w/${slug}/scoring/${work.project}/cues/${work.cue}?form=edit`}>Fill it in</Link>}</span> : <span className="ml-2 text-xs text-stone-500">checked for you</span>}</span>
+                </li>
+              );
+            }
+            if (i.kind === "stems" && work.stem_sheet.length > 0) {
+              return (
+                <li key={i.key} className="text-sm">
+                  <span className="flex items-start gap-2"><AudioLines size={14} className="mt-0.5 shrink-0 text-stone-500" /><span className="min-w-0">{i.label}<span className="ml-2 inline-flex items-center gap-1 text-xs text-stone-500"><FileText size={12} />screenshot needed</span></span></span>
+                  <StemTicks rows={work.stem_sheet} ticks={c?.items ?? {}} disabled={!canTick(i.kind) || act.isPending} onTick={(instruments, done) => act.mutate({ action: "tick", key: i.key, done, instruments })} />
+                  {seen}
+                </li>
+              );
+            }
             return (
               <li key={i.key}>
                 <label className={clsx("flex items-start gap-2 text-sm", canTick(i.kind) ? "cursor-pointer" : "cursor-default")}>
@@ -149,10 +211,11 @@ export function WorkCard({ work, onChanged, compact }: { work: ScoringWork; onCh
                   <span className="min-w-0 flex-1">
                     <span className={clsx(c?.done && "text-stone-500 line-through")}>{i.label}</span>
                     {i.kind === "rights" && !done && <Link className="ml-2 text-xs text-brand-700 underline" href={`/w/${slug}/scoring/${work.project}/cue-sheet?form=${work.cue ?? "rights"}`}>Add or check them</Link>}
-                    {i.kind !== "check" && i.kind !== "rights" && <span className="ml-2 inline-flex items-center gap-1 text-xs text-stone-500"><Icon size={12} />{i.kind === "document" ? "file needed" : "approval"}</span>}
-                    {c?.done && c.by && <span className="ml-2 text-xs text-stone-400">{c.by}</span>}
+                    {i.kind !== "check" && i.kind !== "rights" && <span className="ml-2 inline-flex items-center gap-1 text-xs text-stone-500"><Icon size={12} />{i.kind === "document" ? "file needed" : i.kind === "stems" ? "screenshot needed" : "approval"}</span>}
+                    {c?.done && c.by && <span className="ml-2 text-xs text-stone-500">{stamp(c.by, c.at)}</span>}
                   </span>
                 </label>
+                {seen}
               </li>
             );
           })}
@@ -161,7 +224,7 @@ export function WorkCard({ work, onChanged, compact }: { work: ScoringWork; onCh
       {!done && work.missing.length > 0 && work.status !== "open" && work.status !== "sent_back" && (
         <p className="text-xs text-amber-700">Still to do: {work.missing.join("; ")}</p>
       )}
-      {(hasDocs || work.files > 0) && !compact && (
+      {(work.files > 0 || (hasDocs && !compact)) && (
         <Attachments docType="score_stage" id={work.id} side="scoring" canAdd={!done && (work.can_work || work.can_accept)} onChange={onChanged} />
       )}
       <div className="flex flex-wrap gap-2">
@@ -185,7 +248,7 @@ export function WorkCard({ work, onChanged, compact }: { work: ScoringWork; onCh
           </Select>
         )}
       </div>
-      {done && <p className="text-xs text-stone-500">Accepted{work.accepted_by_name ? ` by ${work.accepted_by_name}` : ""}{work.accepted_at ? ` on ${new Date(work.accepted_at).toLocaleDateString("en-KE", { dateStyle: "medium" })}` : ""}.</p>}
+      {(work.handed_off_at || done) && <p className="text-xs text-stone-500">{[work.handed_off_at && work.status !== "open" && `Handed off by ${stamp(work.handed_off_by_name, work.handed_off_at)}`, done && `Accepted by ${stamp(work.accepted_by_name, work.accepted_at)}`].filter(Boolean).join(" · ")}</p>}
       <Modal open={dialog !== ""} title={dialog === "hand_off" ? `Hand off: ${work.stage.name}` : `Send back: ${work.stage.name}`} onClose={() => setDialog("")}>
         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); act.mutate({ action: dialog, note }); }}>
           {dialog === "hand_off" && work.missing.length > 0 && (
@@ -205,20 +268,22 @@ export function WorkCard({ work, onChanged, compact }: { work: ScoringWork; onCh
   );
 }
 
-/** The film's stages in a row: done, current, to come, with who's in charge of each. */
-export function FilmStages({ film }: { film: { number: number; name: string; owner_label: string; state: string; covers_from?: number | null; covers_to?: number | null }[] }) {
+/** The project's stages in a row: done, current, to come, with who's in charge of each. Click one for who did what in it, and when. */
+export function FilmStages({ film, base, one, here }: { film: { number: number; position: number; spans: number[]; name: string; owner_label: string; state: string }[]; base: string; one: string; here?: number }) {
   return (
-    <ol className="grid gap-2 sm:grid-cols-3 xl:grid-cols-9">
+    <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
       {film.map((s) => (
-        <li key={s.number} className={clsx("rounded-lg border p-3 text-sm",
+        <li key={s.number} className="flex min-w-0">
+          <Link href={`${base}/stages/${s.number}`} aria-current={here === s.number ? "page" : undefined} className={clsx("block aria-[current=page]:outline aria-[current=page]:outline-2 aria-[current=page]:outline-stone-900 w-full rounded-lg border p-3 text-sm hover:border-stone-500",
           s.state === "done" ? "border-green-200 bg-green-50" : s.state === "current" ? "border-blue-400 bg-blue-50 ring-1 ring-blue-300" : "border-stone-200 bg-white")}>
           <div className="flex items-center gap-1.5 text-xs font-semibold text-stone-500">
-            {s.state === "done" ? <Check size={12} className="text-green-700" /> : <span>{s.number}</span>}
+            <span>{s.position}</span>{s.state === "done" && <Check size={12} className="text-green-700" aria-label="Done" />}
             {s.state === "current" && <span className="text-blue-700">Now</span>}
           </div>
           <p className="mt-1 font-medium leading-snug">{s.name}</p>
           <p className="mt-1 text-xs text-stone-500">{s.owner_label}</p>
-          {s.covers_from != null && <p className="mt-1 text-[11px] text-stone-400">Cue stage{s.covers_to && s.covers_to !== s.covers_from ? `s ${s.covers_from}–${s.covers_to}` : ` ${s.covers_from}`}</p>}
+          {s.spans.length > 0 && !(s.spans.length === 1 && s.spans[0] === s.position) && <p className="mt-1 text-[11px] text-stone-500">{one} stage{s.spans.length > 1 ? `s ${s.spans[0]}–${s.spans.at(-1)}` : ` ${s.spans[0]}`}</p>}
+          </Link>
         </li>
       ))}
     </ol>

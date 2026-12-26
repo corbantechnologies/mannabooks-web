@@ -39,7 +39,9 @@ export default function ScoringPage() {
     { label: "My scoring work", href: `/w/${slug}/scoring/my-work` },
     ...(can("scoring.manage") ? [{ label: "Stages and gates", href: `/w/${slug}/scoring/stages` }] : []),
     { label: "Instrument library", href: `/w/${slug}/scoring/library` },
+    { label: "Templates", href: `/w/${slug}/scoring/templates` },
     ...(can("scoring.manage") ? [{ label: "Applications from clients", href: `/w/${slug}/scoring/applications` }, { label: "Scoring settings", href: `/w/${slug}/scoring/settings` }] : []),
+    { label: "Ask for a change", href: `/w/${slug}/help?new=idea` },
   ];
   return (
     <div className="w-full space-y-4">

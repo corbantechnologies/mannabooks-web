@@ -51,6 +51,11 @@ export default function ScoreProjectPage() {
     onSuccess: (x) => { toast.success(`Now: ${PROJECT_STATUS[x.status ?? ""] ?? x.status}`); void qc.invalidateQueries({ queryKey: ["scoring-projects", slug] }); refresh(); },
     onError: (e) => toast.error(e.message),
   });
+  const songStages = useMutation({
+    mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/scoring/projects/{id}/song-stages/", path)),
+    onSuccess: () => { toast.success("Now on the song stages"); void qc.invalidateQueries({ queryKey: ["scoring-board", slug] }); refresh(); },
+    onError: (e) => toast.error(e.message),
+  });
   const [allowing, setAllowing] = useState(false);
   const [reason, setReason] = useState("");
   const allow = useMutation({
@@ -87,7 +92,8 @@ export default function ScoreProjectPage() {
     ...(canAddCue ? [{ label: `Add a ${w.one}`, onClick: () => setForm("cue") }] : []),
     ...(manage ? [{ label: "Change details", onClick: () => setForm("edit") }] : []),
     ...(manage ? [{ label: "Writers and publishers", href: `/w/${slug}/scoring/${id}/cue-sheet?form=rights` }] : []),
-    ...(manage ? [{ label: "Stages and gates", href: `/w/${slug}/scoring/stages` }] : []),
+    ...(manage ? [{ label: "Stages and gates", href: `/w/${slug}/scoring/stages${d.pipeline === "song" ? "?pipeline=song" : ""}` }] : []),
+    ...(manage && w.song && d.pipeline === "film" && d.status === "active" ? [{ label: "Use the song stages", onClick: () => void ask(`Move ${d.code} to the song stages? It started on the film's ones. What's been accepted stays in its history, and each song goes on at the matching stage, whose checks start unticked.`, { confirmLabel: "Move it" }).then((ok) => ok && songStages.mutate()) }] : []),
     ...(manage && d.status === "active" ? [{ label: "Put on hold", onClick: () => setStatus.mutate("on_hold") }] : []),
     ...(manage && d.status !== "active" ? [{ label: "Put back in progress", onClick: () => setStatus.mutate("active") }] : []),
     ...(manage && d.status !== "cancelled" ? [{ label: "Cancel project", danger: true, onClick: () => void ask(`Cancel ${d.code}? Its history stays, and the client link stops working. You can put it back in progress later.`, { confirmLabel: "Cancel the project" }).then((ok) => ok && setStatus.mutate("cancelled")) }] : []),
@@ -116,23 +122,75 @@ export default function ScoreProjectPage() {
         <ProgressBar percent={b.progress.percent} label={`${d.code} progress`} />
         {b.progress.needed_seconds > 0 && <p className="text-xs text-stone-500">{seconds(b.progress.finished_seconds)} of {seconds(b.progress.needed_seconds)} of music has passed every {w.one} stage.{d.minutes.short && d.minutes_rule === "block" && !d.minutes_waived ? ` The rest, ${seconds(d.minutes.missing)}, isn't ${w.song ? "written" : "spotted"} yet, so finished ${w.many} move the line but ${w.whole} waits.` : ""}</p>}
       </Card>
-      <FilmStages film={b.film} />
+      <FilmStages film={b.film} base={`/w/${slug}/scoring/${id}`} one={w.One} />
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Card className="p-4"><p className="text-xs text-stone-500">{w.Whole} is at</p><p className="break-words text-lg font-semibold">{current ? `${current.number}. ${current.name}` : "Delivered"}</p>
-          {current && <p className="text-xs text-stone-500">{current.owner_label}</p>}</Card>
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-3">
         <Card className="p-4"><p className="text-xs text-stone-500">{w.Many} done</p><p className="break-words text-xl tabular-nums sm:text-2xl">{b.done} of {b.cues}</p></Card>
         <Card className="p-4"><p className="text-xs text-stone-500">{w.song ? "Music written" : "Music spotted"}</p><p className="break-words text-xl tabular-nums sm:text-2xl">{seconds(b.total_seconds)}</p>
           {contracted != null && <p className={clsx("text-xs", b.total_seconds > contracted ? "text-amber-700" : "text-stone-500")}>of {seconds(contracted)} contracted</p>}</Card>
-        <Card className="p-4"><p className="text-xs text-stone-500">Contract</p><p className="break-words text-xl tabular-nums sm:text-2xl">{d.currency} {fmt(d.contract_value)}</p>
+        <Card className="p-4 max-xl:col-span-2"><p className="text-xs text-stone-500">Contract</p><p className="break-words text-xl tabular-nums sm:text-2xl">{d.currency} {fmt(d.contract_value)}</p>
           {!w.song && <p className="text-xs text-stone-500">{d.frame_rate} fps · 2-pop {d.two_pop} · FFOA {d.first_frame}</p>}</Card>
       </div>
 
-      <div className="grid gap-4 *:min-w-0 xl:grid-cols-2">
-        {d.film_work && (
-          <Card className="p-5"><p className="mb-3 text-xs font-semibold uppercase text-stone-500">{w.Whole}&apos;s stage</p><WorkCard work={d.film_work} onChanged={refresh} /></Card>
+      {d.film_work && (
+        <Card className="p-5"><p className="mb-3 text-xs font-semibold uppercase text-stone-500">{w.Whole}&apos;s stage</p><WorkCard work={d.film_work} onChanged={refresh} /></Card>
+      )}
+
+      <Card>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 px-4 py-3">
+          <p className="text-sm font-semibold">{w.Many}</p>
+          <div className="flex gap-1">
+            <Button variant={view === "ledger" ? "secondary" : "ghost"} className="px-3 py-1" onClick={() => setView("ledger")}>Ledger</Button>
+            <Button variant={view === "board" ? "secondary" : "ghost"} className="px-3 py-1" onClick={() => setView("board")}>Board</Button>
+          </div>
+        </div>
+        {cues.isLoading ? <div className="p-4"><Spinner /></div> : rows.length === 0 ? (
+          <div className="p-4"><EmptyState title={`No ${w.many} yet`}>{w.song ? "Add each song and build it section by section. When it's ready, hand it off." : "Add each cue from the spotting session. The film's spotting stage finishes once every cue's time lock is accepted."}</EmptyState></div>
+        ) : view === "ledger" ? (
+          <Table head={[w.One, "Title", w.song ? "Sections" : "IN", w.song ? "Bars" : "OUT", "Length", "Stage", "With", "Version", "ISRC"]}>
+            {rows.map((c) => (
+              <tr key={c.id} className={clsx("cursor-pointer hover:bg-stone-50", c.status === "omitted" && "opacity-50")} onClick={() => router.push(`/w/${slug}/scoring/${id}/cues/${c.id}`)}>
+                <Td className="whitespace-nowrap font-medium">{c.code}</Td>
+                <Td>{c.title || "—"}</Td>
+                <Td className={w.song ? "min-w-40 text-xs" : "whitespace-nowrap font-mono text-xs"}>{w.song ? (c.sections ?? []).map((x) => x.title).join(", ") || "—" : <Point time={c.smpte_in} bar={c.bar_in} />}</Td>
+                <Td className="whitespace-nowrap font-mono text-xs">{w.song ? c.bars || "—" : <Point time={c.smpte_out} bar={c.bar_out} />}</Td>
+                <Td className="text-right tabular-nums">{c.duration}</Td>
+                <Td>{c.status === "done" ? <Badge tone="green">Done</Badge> : c.status === "omitted" ? <Badge>Dropped</Badge> : (
+                  <span className="whitespace-nowrap"><span className="text-xs text-stone-500">{c.stage_position}.</span> {c.stage_name}{c.work_status && c.work_status !== "open" && <span className="ml-1"><Badge tone={WORK_STATUS[c.work_status]?.tone ?? "stone"}>{WORK_STATUS[c.work_status]?.label}</Badge></span>}</span>
+                )}</Td>
+                <Td>{c.assignee_name ?? "—"}</Td>
+                <Td className="tabular-nums">v{String(c.revision).padStart(2, "0")}</Td>
+                <Td className="font-mono text-xs">{c.isrc || "—"}</Td>
+              </tr>
+            ))}
+          </Table>
+        ) : (
+          <div className="flex gap-3 overflow-x-auto p-4">
+            {b.cue_stages.map((s) => (
+              <div key={s.number} className="w-60 shrink-0 rounded-lg bg-stone-50 p-2">
+                <p className="px-1 pb-2 text-xs font-semibold text-stone-600">{s.position}. {s.name} <span className="font-normal text-stone-400">({s.cues})</span></p>
+                <div className="space-y-2">
+                  {rows.filter((c) => c.status === "active" && c.stage === s.number).map((c) => (
+                    <Link key={c.id} href={`/w/${slug}/scoring/${id}/cues/${c.id}`} className="block rounded-md border border-stone-200 bg-white p-2 text-sm hover:border-stone-400">
+                      <p className="font-medium">{c.code} <span className="font-normal text-stone-500">{c.title}</span></p>
+                      <p className="text-xs text-stone-500">{c.duration} · {c.assignee_name ?? "nobody yet"}</p>
+                      {c.work_status && c.work_status !== "open" && <div className="mt-1"><Badge tone={WORK_STATUS[c.work_status]?.tone ?? "stone"}>{WORK_STATUS[c.work_status]?.label}</Badge></div>}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            ))}
+            <div className="w-48 shrink-0 rounded-lg bg-green-50 p-2">
+              <p className="px-1 pb-2 text-xs font-semibold text-green-800">Done ({b.done})</p>
+              {rows.filter((c) => c.status === "done").map((c) => (
+                <Link key={c.id} href={`/w/${slug}/scoring/${id}/cues/${c.id}`} className="mb-2 block rounded-md border border-green-200 bg-white p-2 text-sm">{c.code} <span className="text-stone-500">{c.title}</span></Link>
+              ))}
+            </div>
+          </div>
         )}
-        <Card className={clsx("p-5", !d.film_work && "xl:col-span-2")}>
+      </Card>
+
+        <Card className="p-5">
           <p className="mb-3 text-xs font-semibold uppercase text-stone-500">Payment milestones</p>
           <ul className="divide-y divide-stone-100">
             {(d.milestones_list ?? []).map((m) => (
@@ -155,70 +213,15 @@ export default function ScoreProjectPage() {
           </ul>
           <p className="mt-2 text-xs text-stone-500">A paid linked invoice clears its milestone by itself. Stages that wait for a milestone open once it clears.</p>
         </Card>
-      </div>
 
       {manage && <ClientLink projectId={id} token={d.share_token} cues={d.share_cues} onChanged={refresh} />}
-
-      <Card>
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 px-4 py-3">
-          <p className="text-sm font-semibold">{w.Many}</p>
-          <div className="flex gap-1">
-            <Button variant={view === "ledger" ? "secondary" : "ghost"} className="px-3 py-1" onClick={() => setView("ledger")}>Ledger</Button>
-            <Button variant={view === "board" ? "secondary" : "ghost"} className="px-3 py-1" onClick={() => setView("board")}>Board</Button>
-          </div>
-        </div>
-        {cues.isLoading ? <div className="p-4"><Spinner /></div> : rows.length === 0 ? (
-          <div className="p-4"><EmptyState title={`No ${w.many} yet`}>{w.song ? "Add each song and build it section by section. When it's ready, hand it off." : "Add each cue from the spotting session. The film's spotting stage finishes once every cue's time lock is accepted."}</EmptyState></div>
-        ) : view === "ledger" ? (
-          <Table head={[w.One, "Title", w.song ? "Sections" : "IN", w.song ? "Bars" : "OUT", "Length", "Stage", "With", "Version", "ISRC"]}>
-            {rows.map((c) => (
-              <tr key={c.id} className={clsx("cursor-pointer hover:bg-stone-50", c.status === "omitted" && "opacity-50")} onClick={() => router.push(`/w/${slug}/scoring/${id}/cues/${c.id}`)}>
-                <Td className="whitespace-nowrap font-medium">{c.code}</Td>
-                <Td>{c.title || "—"}</Td>
-                <Td className={w.song ? "min-w-40 text-xs" : "whitespace-nowrap font-mono text-xs"}>{w.song ? (c.sections ?? []).map((x) => x.title).join(", ") || "—" : <Point time={c.smpte_in} bar={c.bar_in} />}</Td>
-                <Td className="whitespace-nowrap font-mono text-xs">{w.song ? c.bars || "—" : <Point time={c.smpte_out} bar={c.bar_out} />}</Td>
-                <Td className="text-right tabular-nums">{c.duration}</Td>
-                <Td>{c.status === "done" ? <Badge tone="green">Done</Badge> : c.status === "omitted" ? <Badge>Dropped</Badge> : (
-                  <span className="whitespace-nowrap"><span className="text-xs text-stone-500">{c.stage}.</span> {c.stage_name}{c.work_status && c.work_status !== "open" && <span className="ml-1"><Badge tone={WORK_STATUS[c.work_status]?.tone ?? "stone"}>{WORK_STATUS[c.work_status]?.label}</Badge></span>}</span>
-                )}</Td>
-                <Td>{c.assignee_name ?? "—"}</Td>
-                <Td className="tabular-nums">v{String(c.revision).padStart(2, "0")}</Td>
-                <Td className="font-mono text-xs">{c.isrc || "—"}</Td>
-              </tr>
-            ))}
-          </Table>
-        ) : (
-          <div className="flex gap-3 overflow-x-auto p-4">
-            {b.cue_stages.map((s) => (
-              <div key={s.number} className="w-60 shrink-0 rounded-lg bg-stone-50 p-2">
-                <p className="px-1 pb-2 text-xs font-semibold text-stone-600">{s.number}. {s.name} <span className="font-normal text-stone-400">({s.cues})</span></p>
-                <div className="space-y-2">
-                  {rows.filter((c) => c.status === "active" && c.stage === s.number).map((c) => (
-                    <Link key={c.id} href={`/w/${slug}/scoring/${id}/cues/${c.id}`} className="block rounded-md border border-stone-200 bg-white p-2 text-sm hover:border-stone-400">
-                      <p className="font-medium">{c.code} <span className="font-normal text-stone-500">{c.title}</span></p>
-                      <p className="text-xs text-stone-500">{c.duration} · {c.assignee_name ?? "nobody yet"}</p>
-                      {c.work_status && c.work_status !== "open" && <div className="mt-1"><Badge tone={WORK_STATUS[c.work_status]?.tone ?? "stone"}>{WORK_STATUS[c.work_status]?.label}</Badge></div>}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            ))}
-            <div className="w-48 shrink-0 rounded-lg bg-green-50 p-2">
-              <p className="px-1 pb-2 text-xs font-semibold text-green-800">Done ({b.done})</p>
-              {rows.filter((c) => c.status === "done").map((c) => (
-                <Link key={c.id} href={`/w/${slug}/scoring/${id}/cues/${c.id}`} className="mb-2 block rounded-md border border-green-200 bg-white p-2 text-sm">{c.code} <span className="text-stone-500">{c.title}</span></Link>
-              ))}
-            </div>
-          </div>
-        )}
-      </Card>
 
       <div className="grid gap-4 *:min-w-0 xl:grid-cols-2">
         <Card>
           <p className="border-b border-stone-200 px-4 py-3 text-sm font-semibold">Minutes through each {w.one} stage</p>
           <Table head={[`${w.One} stage`, `${w.Many} there now`, `${w.Many} past it`, "Minutes past it"]}>
             {b.cue_stages.map((s) => (
-              <tr key={s.number}><Td>{s.number}. {s.name}</Td><Td className="text-right tabular-nums">{s.cues}</Td><Td className="text-right tabular-nums">{s.past}</Td><Td className="text-right tabular-nums">{seconds(s.past_seconds)}</Td></tr>
+              <tr key={s.number}><Td>{s.position}. {s.name}</Td><Td className="text-right tabular-nums">{s.cues}</Td><Td className="text-right tabular-nums">{s.past}</Td><Td className="text-right tabular-nums">{seconds(s.past_seconds)}</Td></tr>
             ))}
           </Table>
           <p className="px-4 py-2 text-xs text-stone-500">Use the minutes past a stage to pay contractors by approved minutes.</p>
@@ -292,7 +295,7 @@ function ClientLink({ projectId, token, cues, onChanged }: { projectId: string; 
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase text-stone-500">Client link</p>
-          <p className="text-sm text-stone-600">A read-only page for the client: the film&apos;s stages and who&apos;s in charge of each. No sign-in, no money, no internal notes.</p>
+          <p className="text-sm text-stone-600">A read-only page for the client: the stages and who&apos;s in charge of each. No sign-in, no money, no internal notes.</p>
         </div>
         {!token && <Button loading={share.isPending} onClick={() => share.mutate({ action: "on" })}>Make a client link</Button>}
       </div>

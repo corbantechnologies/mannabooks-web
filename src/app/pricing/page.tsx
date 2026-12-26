@@ -90,7 +90,7 @@ export default function PricingPage() {
           <p><strong className="text-stone-900">Your data is always yours.</strong> If a payment is missed, the business stays readable and exportable; nothing is deleted.</p>
           <p><strong className="text-stone-900">Discounts.</strong> 25% for registered NGOs and churches. Accountants who bring clients get free seats in their clients&apos; workspaces.</p>
           <p><strong className="text-stone-900">KRA ready.</strong> VAT, withholding tax, statutory payroll and eTIMS signing (once KRA approves MannaBooks) on every plan that needs them.</p>
-          <p><strong className="text-stone-900">Questions?</strong> <Link className="underline" href="/contact?topic=sales">Talk to us</Link>, use Help and feedback inside MannaBooks, or <Link className="underline" href="/guide">read the guides</Link>.</p>
+          <p><strong className="text-stone-900">Questions?</strong> <Link className="underline" href="/contact?topic=sales">Talk to us</Link>, use Help and requests inside MannaBooks, or <Link className="underline" href="/guide">read the guides</Link>.</p>
         </div>
       </main>
       <SiteFooter />

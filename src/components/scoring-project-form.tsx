@@ -194,7 +194,7 @@ export function ScoreProjectForm({ project, onDone, onCancel }: { project?: Scor
       <Card className="space-y-3 p-5">
         <h2 className="font-semibold">Instalments you pay, and rights</h2>
         <p className="text-xs text-stone-500">Everyone you pay as cues are finished: an assistant composer, a music editor, a Dolby Atmos engineer, or a director under a co-production deal. Each has their own rate and stage.</p>
-        <PayeesEditor value={payees} onChange={setPayees} currency={f.currency} stages={(cueStages.data ?? []).filter((x) => x.scope === "cue")} one={song ? "song" : "cue"} />
+        <PayeesEditor value={payees} onChange={setPayees} currency={f.currency} stages={(cueStages.data ?? []).filter((x) => x.scope === "cue" && x.pipeline === (project?.pipeline ?? (song ? "song" : "film")))} one={song ? "song" : "cue"} />
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <Field label="ISRC prefix" hint="Suggests the next code, e.g. XX-ABC-26-"><Input value={f.isrc_prefix} onChange={set("isrc_prefix")} maxLength={20} className="uppercase" /></Field>
           <Field label="Where cues are registered" hint="Separate with commas"><Input value={f.registries} onChange={set("registries")} /></Field>

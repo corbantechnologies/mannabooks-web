@@ -206,7 +206,7 @@ const NAV: { section: string | null; items: NavItem[] }[] = [
   },
   { section: "Help", items: [
     { href: "/guide", label: "User guides", icon: BookOpen, perm: null },
-    { href: "/help", label: "Help and feedback", icon: LifeBuoy, perm: null },
+    { href: "/help", label: "Help and requests", icon: LifeBuoy, perm: null },
   ] },
 ];
 

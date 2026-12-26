@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
+import { useFormParam } from "@/lib/page-form";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
@@ -10,21 +11,25 @@ import { api, unwrap } from "@/lib/api/client";
 import { fmtDate } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
 
-const CATEGORIES: [string, string][] = [["question", "Question"], ["problem", "Something isn't working"], ["billing", "Billing and payments"], ["complaint", "Complaint"], ["idea", "Idea or request"]];
+const CATEGORIES: [string, string][] = [["question", "Question"], ["problem", "Something isn't working"], ["billing", "Billing and payments"], ["complaint", "Complaint"], ["idea", "Request a feature or a change"]];
+const ASK: [string, string, string][] = [["idea", "Ask for a feature or a change", "Something you'd like MannaBooks to do, or do differently"], ["problem", "Report something to fix", "Something that's wrong, slow or confusing"], ["question", "Ask a question", "How to do something, or about your account"]];
 const STATUS: Record<string, [string, "blue" | "amber" | "green" | "stone"]> = { open: ["Open", "blue"], waiting: ["MannaBooks replied", "amber"], resolved: ["Resolved", "green"], closed: ["Closed", "stone"] };
 
 export default function HelpPage() {
   const { slug } = useWorkspace();
-  const [opening, setOpening] = useState(false);
+  const [opening, setOpening] = useFormParam("new");  // ?new=idea opens a message of that kind, so other pages can link to it
   const [openId, setOpenId] = useState<string | null>(null);
   const list = useQuery({ queryKey: ["support", slug], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/support/", { params: { path: { workspace: slug } } })) });
   const rows = list.data?.results ?? [];
   const ticket = rows.find((t) => t.id === openId);
   return (
     <div className="w-full">
-      <PageHeader title="Help and feedback" guide="help-and-feedback"
-        description="Ask MannaBooks a question, report a problem, or tell us what would make it better. We reply here and by email."
-        actions={<Button onClick={() => setOpening(true)}><Plus className="h-4 w-4" /> New message</Button>} />
+      <PageHeader title="Help and requests" guide="help-and-feedback"
+        description="Ask for a feature or a change, report something to fix, or ask a question. We reply here and by email."
+        actions={<Button onClick={() => setOpening("question")}><Plus className="h-4 w-4" /> New message</Button>} />
+      <div className="mb-4 grid gap-3 sm:grid-cols-3">
+        {ASK.map(([k, title, text]) => <button key={k} type="button" onClick={() => setOpening(k)} className="rounded-lg border border-stone-200 bg-white p-4 text-left hover:border-stone-500"><span className="block font-semibold text-stone-900">{title}</span><span className="mt-0.5 block text-sm text-stone-600">{text}</span></button>)}
+      </div>
       <div className="grid gap-4 lg:grid-cols-[22rem_1fr]">
         <Card>
           {list.isLoading ? <div className="px-4"><Spinner /></div> : rows.length === 0 ? <EmptyState title="Nothing yet">Your messages to MannaBooks appear here.</EmptyState> : (
@@ -42,7 +47,7 @@ export default function HelpPage() {
         </Card>
         {ticket ? <Conversation id={ticket.id} /> : <Card className="p-6 text-sm text-stone-500">Choose a message, or start a new one. The user guides answer most questions too.</Card>}
       </div>
-      <NewTicket open={opening} onClose={() => setOpening(false)} onOpened={(id) => setOpenId(id)} />
+      {opening && <NewTicket key={opening} kind={CATEGORIES.some(([k]) => k === opening) ? opening : "question"} onClose={() => setOpening(null)} onOpened={(id) => setOpenId(id)} />}
     </div>
   );
 }
@@ -87,21 +92,21 @@ function Conversation({ id }: { id: string }) {
   );
 }
 
-function NewTicket({ open, onClose, onOpened }: { open: boolean; onClose: () => void; onOpened: (id: string) => void }) {
+function NewTicket({ kind, onClose, onOpened }: { kind: string; onClose: () => void; onOpened: (id: string) => void }) {
   const { slug } = useWorkspace();
-  const [form, setForm] = useState({ category: "question", subject: "", body: "" });
+  const [form, setForm] = useState({ category: kind, subject: "", body: "" });
   const send = useMutation({
     mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/support/", {
       params: { path: { workspace: slug } }, body: { ...form, category: form.category as never, page: typeof document !== "undefined" ? document.referrer : "" },
     })),
-    onSuccess: (t) => { toast.success(`Sent as ${t.number}. We'll reply here and by email.`); setForm({ category: "question", subject: "", body: "" }); onOpened(t.id); onClose(); },
+    onSuccess: (t) => { toast.success(`Sent as ${t.number}. We'll reply here and by email.`); onOpened(t.id); onClose(); },
   });
   return (
-    <Modal open={open} title="Message MannaBooks" onClose={onClose}>
+    <Modal open title="Message MannaBooks" onClose={onClose}>
       <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); send.mutate(); }}>
         <Field label="About"><Select value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}>{CATEGORIES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select></Field>
-        <Field label="Subject"><Input required value={form.subject} onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))} placeholder="The invoice print is blank" /></Field>
-        <Field label="Tell us more" hint="What you did, what happened, and what you expected. Screens or numbers help."><Textarea required rows={5} value={form.body} onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))} /></Field>
+        <Field label="Subject"><Input required value={form.subject} onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))} placeholder={form.category === "idea" ? "Let us print two copies at once" : "The invoice print is blank"} /></Field>
+        <Field label="Tell us more" hint={form.category === "idea" ? "What you'd like it to do, who would use it, and how you do it today" : "What you did, what happened, and what you expected. Screens or numbers help."}><Textarea required rows={5} value={form.body} onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))} /></Field>
         <FormError error={send.error} />
         <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={onClose}>Cancel</Button><Button type="submit" loading={send.isPending}>Send</Button></div>
       </form>

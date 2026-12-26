@@ -28,6 +28,9 @@ body {
 .asset-light { animation: asset-light 1.6s ease-out infinite, asset-light-dim 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce), print { .asset-light { animation: none; } }
 
+/* A document's number (INV-2026-0004) stays on one line in lists: the table scrolls sideways instead. */
+td a.font-mono { white-space: nowrap; }
+
 .prose-guide h1 { font-size: 1.6rem; font-weight: 700; margin: 0 0 0.75rem; }
 .prose-guide h2 { font-size: 1.15rem; font-weight: 600; margin: 1.75rem 0 0.5rem; }
 .prose-guide h3 { font-size: 1rem; font-weight: 600; margin: 1.25rem 0 0.4rem; }

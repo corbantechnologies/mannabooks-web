@@ -50,7 +50,7 @@ export function PayeesEditor({ value, onChange, currency, stages, one }: { value
                   <Field label="Paid"><Select value={r.basis} onChange={(e) => put(n, { basis: e.target.value as PayeeRow["basis"] })}><option value="minute">For each finished minute</option><option value="cue">For each finished {one}</option></Select></Field>
                   <Field label={`Rate a ${r.basis === "cue" ? one : "minute"} (${currency || "currency"})`}><Input inputMode="decimal" value={r.rate} onChange={(e) => put(n, { rate: e.target.value })} /></Field>
                   <Field label="Most paid in all" hint="Blank: no cap"><Input inputMode="decimal" value={r.cap} onChange={(e) => put(n, { cap: e.target.value })} /></Field>
-                  <Field label={`Due once the ${one} is past`}><Select value={r.after} onChange={(e) => put(n, { after: e.target.value })}><option value="">Every stage</option>{stages.map((x) => <option key={x.id} value={x.number}>{x.number}. {x.name}</option>)}</Select></Field>
+                  <Field label={`Due once the ${one} is past`}><Select value={r.after} onChange={(e) => put(n, { after: e.target.value })}><option value="">Every stage</option>{stages.map((x) => <option key={x.id} value={x.number}>{x.position || x.number}. {x.name}</option>)}</Select></Field>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-0.5" checked={r.needs_isrc} onChange={(e) => put(n, { needs_isrc: e.target.checked })} /> Waits for the {one}&apos;s ISRC</label>

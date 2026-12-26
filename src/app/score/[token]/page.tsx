@@ -56,12 +56,12 @@ export default function ScoreLinkPage() {
 
       <section className="space-y-2">
         <h2 className="font-semibold">Stages</h2>
-        <ol className="grid gap-2 sm:grid-cols-3 xl:grid-cols-9">
+        <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
           {d.film.map((s) => (
             <li key={s.number} className={clsx("rounded-lg border p-3 text-sm",
               s.state === "done" ? "border-green-200 bg-green-50" : s.state === "current" ? "border-blue-400 bg-blue-50 ring-1 ring-blue-300" : "border-stone-200 bg-white")}>
               <div className="flex items-center gap-1.5 text-xs font-semibold text-stone-500">
-                {s.state === "done" ? <Check size={12} className="text-green-700" /> : <span>{s.number}</span>}
+                <span>{s.position}</span>{s.state === "done" && <Check size={12} className="text-green-700" aria-label="Done" />}
                 {s.state === "current" && <span className="text-blue-700">Now</span>}
               </div>
               <p className="mt-1 font-medium leading-snug">{s.name}</p>

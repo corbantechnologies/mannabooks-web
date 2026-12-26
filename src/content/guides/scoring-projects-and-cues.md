@@ -8,7 +8,7 @@ A **project** is one film (or episode, documentary or advert). Its **cues** are 
 
 **The project**
 
-- **A film, series or advert**, or **Songs**. Songs skip spotting and are built in bars: see [Scoring songs and palettes](/guide/scoring-songs-and-palettes).
+- **A film, series or advert**, or **Songs**. Songs have stages of their own and are built in bars: see [Scoring songs and palettes](/guide/scoring-songs-and-palettes).
 - **Code**: your internal code, unique in your business (for example `SC-2027-04`). It appears on every message and on the client link.
 - **Title** and **Director**.
 - **Client**: pick one of your customers, or choose **Type a new client** and write the name. If you can add customers, **Add them to Customers too** is ticked, so you can invoice them later. Untick it to keep only the name on the project.
@@ -97,6 +97,8 @@ On the project page, **Actions > Add a cue**. Studio managers, the project lead,
 | **Notes** | Anything else from spotting. |
 
 The **length** is worked out from IN and OUT at the project's frame rate, to the second. If OUT is not after IN, or a timecode has too many frames for the frame rate (for example frame 25 at 24 fps), the cue isn't saved and the field says why.
+
+**Start from a template** at the top fills in a palette you've kept from another cue.
 
 Use timecodes, bars, or both. With **bars only**, the length comes from the bars, the time signature and the tempo, so write one steady tempo such as *92 BPM*. A cue with a tempo map has no length until you add timecodes. With **both**, the timecodes decide.
 

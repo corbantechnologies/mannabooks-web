@@ -136,7 +136,7 @@ export default function SettingsPage() {
           <Table head={["Numbers", "Prefix", "Next number", "Next looks like"]}>
             {(sequences.data?.results ?? []).map((s) => (
               <tr key={s.id}>
-                <Td className="capitalize">{s.key}</Td>
+                <Td className="first-letter:uppercase">{s.key.replace(/_/g, " ")}</Td>
                 <Td>
                   <Input className="max-w-28 py-1" defaultValue={s.prefix} disabled={!can("sequences.manage")} onBlur={(e) => e.target.value !== s.prefix && updateSeq.mutate({ id: s.id, body: { prefix: e.target.value } })} />
                 </Td>

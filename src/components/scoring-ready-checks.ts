@@ -1,5 +1,10 @@
-/** Sets of gate checks a studio can add to a stage and then reword. `songs: false`: about the picture, so songs aren't asked. */
-export const READY_CHECKS: { name: string; items: { label: string; songs?: boolean; kind?: "check" | "document" | "approval" | "rights" }[] }[] = [
+/** Sets of gate checks a studio can add to a cue's or song's stage and then reword. `songs: false`: about the picture, so songs aren't asked. */
+export const READY_CHECKS: { name: string; items: { label: string; songs?: boolean; verify?: boolean; kind?: "check" | "document" | "approval" | "rights" | "stems" | "built" | "sketched" }[] }[] = [
+  { name: "Is it all there?", items: [
+    { label: "The sketch works on its own, before any instruments are added", kind: "approval" },
+    { label: "Built from start to end, with no gaps", kind: "built" },
+    { label: "Every instrument unmuted and in its stem", kind: "stems" },
+  ] },
   { name: "Timecode, sync and tempo", items: [
     { label: "Session frame rate matches the locked picture", songs: false },
     { label: "First frame of action and 2-pop aligned", songs: false },
@@ -20,7 +25,7 @@ export const READY_CHECKS: { name: string; items: { label: string; songs?: boole
     { label: "Reverb cut at every hard cut to silence", songs: false },
   ] },
   { name: "Reference bounce and files", items: [
-    { label: "Full stereo reference bounce exported", kind: "document" },
+    { label: "Full stereo reference bounce exported", kind: "document", verify: true },
     { label: "Session saved as a folder, with the agreed name" },
     { label: "Older versions moved to the archive" },
     { label: "Everything synced to the vault, no local copies left" },

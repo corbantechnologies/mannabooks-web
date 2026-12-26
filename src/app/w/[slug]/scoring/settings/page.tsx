@@ -23,7 +23,7 @@ function SettingsForm({ initial: s }: { initial: ScoringSettings }) {
   const { slug, can } = useWorkspace();
   const qc = useQueryClient();
   const departments = useQuery({ queryKey: ["departments", slug], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/departments/", { params: { path: { workspace: slug } } })) });
-  const [f, setF] = useState({ department_id: s.department_id ?? "", department_for_work: s.department_for_work ?? false, top_layer: String(s.top_layer ?? 8), functions: (s.functions ?? []).join(", "),
+  const [f, setF] = useState({ department_id: s.department_id ?? "", department_for_work: s.department_for_work ?? false, top_layer: String(s.top_layer ?? 8), functions: (s.functions ?? []).join(", "), one_role: s.one_role ?? true, note_lines: (s.note_lines ?? []).join(", "),
     film_sample_rates: (s.film_sample_rates ?? []).join(", "), song_sample_rates: (s.song_sample_rates ?? []).join(", ") });
   const listOf = (x: string) => x.split(",").map((y) => y.trim()).filter(Boolean);
   const [a, setA] = useState({ applications_open: s.applications_open ?? false, application_intro: s.application_intro ?? "", score_terms: s.score_terms ?? "", song_terms: s.song_terms ?? "", show_extra_costs: s.show_extra_costs ?? true,
@@ -32,7 +32,7 @@ function SettingsForm({ initial: s }: { initial: ScoringSettings }) {
   const flag = (k: "applications_open" | "show_extra_costs" | "atmos_offered" | "video_needs_nda") => ({ type: "checkbox", className: "mt-0.5", checked: a[k], onChange: (e: React.ChangeEvent<HTMLInputElement>) => setA({ ...a, [k]: e.target.checked }) });
   const save = useMutation({
     mutationFn: async () => unwrap(await api.PATCH("/api/v1/w/{workspace}/scoring/settings/", { params: { path: { workspace: slug } }, body: {
-      department_id: f.department_id || null, department_for_work: f.department_for_work, top_layer: Number(f.top_layer), functions: listOf(f.functions), film_sample_rates: listOf(f.film_sample_rates), song_sample_rates: listOf(f.song_sample_rates),
+      department_id: f.department_id || null, department_for_work: f.department_for_work, top_layer: Number(f.top_layer), functions: listOf(f.functions), one_role: f.one_role, note_lines: listOf(f.note_lines), film_sample_rates: listOf(f.film_sample_rates), song_sample_rates: listOf(f.song_sample_rates),
       ...a, score_rate: a.score_rate || null, song_rate: a.song_rate || null, atmos_percent: a.atmos_percent || "0", application_asks: Object.fromEntries(Object.entries(asks).filter(([, v]) => v)) as never } })),
     onSuccess: () => { toast.success("Saved"); for (const k of ["scoring-settings", "scoring-people"]) void qc.invalidateQueries({ queryKey: [k, slug] }); },
   });
@@ -60,6 +60,9 @@ function SettingsForm({ initial: s }: { initial: ScoringSettings }) {
             <h2 className="font-semibold">Palettes</h2>
             <Field label="Top layer" hint="Layers go from 0 at the bottom up to this one"><Input type="number" min={1} max={12} required value={f.top_layer} onChange={(e) => setF({ ...f, top_layer: e.target.value })} /></Field>
             <Field label="What an instrument can do" hint="Separate with commas"><Input value={f.functions} onChange={(e) => setF({ ...f, functions: e.target.value })} /></Field>
+            <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-0.5" checked={f.one_role} onChange={(e) => setF({ ...f, one_role: e.target.checked })} />
+              <span>One instrument, one role<span className="block text-xs text-stone-500">In a palette, only instruments marked as solo in the library do more than one thing.</span></span></label>
+            <Field label="Lines for notes under a song's bars" hint="Separate with commas. Blank: no lines"><Input value={f.note_lines} onChange={(e) => setF({ ...f, note_lines: e.target.value })} /></Field>
             <p className="text-sm"><Link className="text-brand-700 underline" href={`/w/${slug}/scoring/library`}>Instrument library</Link></p>
           </Card>
           <Card className="space-y-3 p-5 lg:col-span-2">

@@ -2,10 +2,10 @@
 
 The default pipeline is a common film-scoring workflow, but every studio works differently. **Scoring > Actions > Stages and gates** (Scoring: manage) is where you make it yours. For the overview and the default stages see [Scoring](/guide/scoring).
 
-The page has two lists:
+**Films** and **Songs** at the top switch between two sets of stages, since a song isn't made the way a film score is. Each has two lists:
 
-- **The whole film**: the film stages.
-- **Each cue**: the stages every cue goes through, in order.
+- **The whole film** (or **the whole project**): the stages of the job.
+- **Each cue** (or **each song**): the stages every one goes through, in order.
 
 Each stage shows who acts, the default person, who accepts, how many gate items it has, the milestone it waits for, and (for film stages) which cue stages it spans. Click one to change it.
 
@@ -22,7 +22,7 @@ The default pipeline is set up the first time anyone opens Scoring, so there's a
 | **Waits for payment milestone** | The milestone, by its order in the project (1, 2, 3…), that must clear before work can start here. |
 | **Remind after (days)** | Send a reminder when work waits here longer than this. 0: never. |
 | **Column on the live board** | Cue stages only. Stages with the same column name share one column on the **Scoring board**. Blank: the stage gets a column of its own. |
-| **Spans cue stages from … to** | Film stages only. A film stage that spans cue stages finishes by itself when every cue is past the last of them. Leave blank for a film stage with its own checklist, like contracting or final settlement. |
+| **Spans cue stages from … to** | Film stages only. A film stage that spans cue stages finishes by itself when every cue is past the last of them. Choose **None** for a film stage with its own checklist, like contracting or final settlement. |
 | **What happens in this stage** | A short description, shown on the work card so everyone knows what's expected. |
 | **Always needed at this handoff** | What must come with the work every time, such as a plugin the mix can't start without. Shown to whoever hands work into this stage and whoever gets it. |
 | **Someone accepts the handoff** | Off: handing off moves the work on at once, with no acceptance step. |
@@ -34,11 +34,15 @@ The gate is the checklist done before handing off. **Add an item**, write it as 
 
 - **To tick**: a fact the person working confirms. *Low end and low-mids cleaned up.*
 - **A document**: something that must be attached as a file. *Sketch and MIDI exported for the assistant.* MannaBooks won't accept the stage until a file is attached.
-- **An approval**: a sign-off only the acceptor (or a studio manager) can tick. *Approved by the lead composer.*
+- **An approval**: a sign-off only the acceptor, the project's lead or a studio manager can tick. *Approved by the lead composer.*
 
 - **Writers and shares**: can be ticked only once the cue has its writers, and the shares add up.
+- **Stems unmuted**: lists every instrument to tick, and needs a screenshot of the session.
+- **No gaps**: checks itself. Every bar or second must have something written. For songs, **Sketch: no gaps** looks at the piano sketch instead.
 
-**Ready-made checks** adds a whole set at once: timecode and sync, MIDI clean-up, routing and headroom, reference bounce and files, rights, and handoff to the mix. Reword them, or take off what you don't need. Studios that started before January 2027 can add **Rights** to their registration stage, and **Handoff to the mix** to their mixing stage, this way.
+**File verified before accepting**, on a document, makes whoever accepts say they've looked at the file. The stems check always asks for it.
+
+**Ready-made checks** adds a whole set at once: timecode and sync, MIDI clean-up, routing and headroom, *Is it all there?* (the sketch works, no gaps, stems unmuted), reference bounce and files, rights, and handoff to the mix. Reword them, or take off what you don't need. Studios that started before January 2027 can add **Rights** to their registration stage, and **Handoff to the mix** to their mixing stage, this way.
 
 Tips:
 
@@ -50,11 +54,11 @@ Changing a checklist applies from then on. Items already ticked on work in progr
 
 ## Adding, removing and reordering
 
-- **Add a stage > Film stage** or **Cue stage** adds one at the end of its list. It gets the next number by itself.
+- **Add a stage > Film stage** or **Cue stage** (**Project stage** or **Song stage** for songs) adds one at the end of its list. Stages are always counted 1, 2, 3 in the order shown, whatever is switched off.
 - **Remove** works only for a stage no work has used yet. Otherwise switch it off (**In use** unticked): it's skipped from then on and its history stays.
 - To insert a step in the middle, add a stage at the end and rename the stages so the order reads right, or fold the step into an existing stage's gate.
 
-If you add or remove cue stages, check that the film stages' **Spans cue stages** numbers still match.
+If you add or remove cue stages, check that the film stages' **Spans cue stages** still name the right ones.
 
 ## Examples
 
@@ -76,4 +80,6 @@ Also under **Scoring settings**. **Films** and **Songs** each have a list of the
 
 ## Songs
 
-A stage can be for films only: tick **Songs skip this stage**. On the gate, untick **For songs too** for checks about the picture. See [Scoring songs and palettes](/guide/scoring-songs-and-palettes).
+Songs have stages of their own, under **Songs**. Change them without touching the films'. See [Scoring songs and palettes](/guide/scoring-songs-and-palettes) for the eight they start with.
+
+A song project started before songs had their own stages stays on the film's until you move it. For those, a film stage can say **Song projects started on the film stages skip this one**.

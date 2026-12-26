@@ -78,8 +78,8 @@ function OpeningBalanceForm({ initial, accounts }: { initial: OpeningBalance; ac
             <p className="px-4 pt-3 text-sm font-semibold">{t.label}</p>
             <div className="divide-y divide-stone-100">
               {group.map((a) => (
-                <div key={a.id} className="grid grid-cols-[1fr_9rem_9rem] items-center gap-3 px-4 py-2 text-sm">
-                  <span><span className="font-mono text-xs text-stone-500">{a.code}</span> {a.name}</span>
+                <div key={a.id} className="grid grid-cols-2 items-center gap-x-3 gap-y-1.5 px-4 py-2 text-sm sm:grid-cols-[1fr_9rem_9rem]">
+                  <span className="max-sm:col-span-2"><span className="font-mono text-xs text-stone-500">{a.code}</span> {a.name}</span>
                   <Input aria-label={`${a.name} debit`} placeholder="Debit" inputMode="decimal" className="text-right" disabled={posted || !manage}
                     value={amounts[a.id]?.debit ?? ""} onChange={(e) => setAmounts((prev) => ({ ...prev, [a.id]: { debit: e.target.value, credit: "" } }))} />
                   <Input aria-label={`${a.name} credit`} placeholder="Credit" inputMode="decimal" className="text-right" disabled={posted || !manage}

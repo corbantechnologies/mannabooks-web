@@ -56,6 +56,8 @@ Every stage, film or cue, has:
 - someone who **accepts** the handoff;
 - optionally a **payment milestone** that must clear before work can start.
 
+**Songs** have eight stages of their own, from the harmonic concept to distribution: see [Scoring songs and palettes](/guide/scoring-songs-and-palettes).
+
 These are only the defaults. Your studio can rename, add, remove and reorder its stages and gates: see [Scoring stages setup](/guide/scoring-stages-setup).
 
 ## Who can do what

@@ -7,6 +7,7 @@ import { useState } from "react";
 
 import { ActionMenu } from "@/components/action-menu";
 import { APPROACH, pieces, Point, ProjectTabs, seconds, useScoreProject } from "@/components/scoring";
+import { NotesSheet } from "@/components/scoring-notes";
 import { PaletteGrid, sectionColumns, toLayers, toParts } from "@/components/scoring-palette";
 import { CueTimeline, hasTimes } from "@/components/scoring-timeline";
 import { ApproachTags, SpotLine, StepList } from "@/components/scoring-session";
@@ -70,7 +71,7 @@ export default function SpottingPage() {
                   <div key={k} className="text-sm"><p className="text-xs text-stone-500">{k}</p><p className="whitespace-pre-line">{v}</p></div>
                 ) : null)}
               </div>
-              {w.song ? <PaletteGrid columns={sectionColumns(c.sections)} /> : hasTimes(c, d.frame_rate) && ((c.layers ?? []).length > 0 || (c.steps ?? []).some((x) => x.layers)) ? <div className="border-b border-stone-200"><CueTimeline cue={c} layers={toLayers(c.layers)} parts={toParts(c.steps)} spots={c.spots} rate={d.frame_rate} /></div> : (c.layers ?? []).length > 0 ? <div className="border-b border-stone-200"><PaletteGrid columns={[{ title: "", layers: toLayers(c.layers) }]} /></div> : null}
+              {w.song ? <>{(c.sketch ?? []).length > 0 && <div className="border-b border-stone-200"><p className="px-4 pt-3 text-xs font-semibold uppercase text-stone-500">Piano sketch</p><NotesSheet sections={c.sketch} notes /></div>}<PaletteGrid columns={sectionColumns(c.sections)} /><NotesSheet sections={c.sections} /></> : hasTimes(c, d.frame_rate) && ((c.layers ?? []).length > 0 || (c.steps ?? []).some((x) => x.layers)) ? <div className="border-b border-stone-200"><CueTimeline cue={c} layers={toLayers(c.layers)} parts={toParts(c.steps)} spots={c.spots} rate={d.frame_rate} /></div> : (c.layers ?? []).length > 0 ? <div className="border-b border-stone-200"><PaletteGrid columns={[{ title: "", layers: toLayers(c.layers) }]} /></div> : null}
               {w.song ? null : (c.steps ?? []).length > 0 ? <StepList steps={c.steps ?? []} base={toLayers(c.layers)} /> : <p className="px-4 py-3 text-sm text-stone-400">No steps written yet. <Link className="underline print:hidden" href={`${href(c.id)}?form=edit`}>Write the brief</Link></p>}
             </Card>
           ))}

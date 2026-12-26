@@ -13066,6 +13066,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/scoring/projects/{id}/song-stages/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Move a song project that was started on the film's stages to the song ones (Scoring: manage). */
+        post: operations["w_scoring_projects_song_stages_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/scoring/projects/{id}/soundtrack/": {
         parameters: {
             query?: never;
@@ -13079,6 +13096,23 @@ export interface paths {
         put: operations["w_scoring_projects_soundtrack_update"];
         /** @description Add a track: which cues it's made from and how they're joined. */
         post: operations["w_scoring_projects_soundtrack_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/scoring/projects/{id}/stages/{number}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description One of the project's stages: who had it, what was ticked, handed off and accepted, when, and its history. */
+        get: operations["w_scoring_projects_stages_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -13182,7 +13216,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description The film's stages and each cue's stages, in order (the default pipeline until the business changes it). */
+        /** @description The stages of films and of songs: the whole project's (scope film) and each cue's or song's (scope cue), in order. */
         get: operations["w_scoring_stages_list"];
         put?: never;
         /** @description Add a stage at the end of its list (Scoring: manage). */
@@ -13214,6 +13248,41 @@ export interface paths {
         patch: operations["w_scoring_stages_partial_update"];
         trace?: never;
     };
+    "/api/v1/w/{workspace}/scoring/templates/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Templates to start a song from (`kind=song`), or a cue (`kind=film`): the business's own, then the ready-made ones. */
+        get: operations["w_scoring_templates_list"];
+        put?: never;
+        /** @description Keep how a song or cue is built as a template (whoever can change it). */
+        post: operations["w_scoring_templates_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/scoring/templates/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Remove a template. Songs and cues started from it stay as they are (Scoring: manage). */
+        delete: operations["w_scoring_templates_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/scoring/tracks/{id}/": {
         parameters: {
             query?: never;
@@ -13241,7 +13310,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description One stage's work: tick a gate item, hand off, accept, send back (with a note), take it back, or give it to someone (Scoring: manage). */
+        /** @description One stage's work: tick a gate item, verify a file, hand off, accept, send back (with a note), take it back, or give it to someone (Scoring: manage). */
         post: operations["w_scoring_work_create"];
         delete?: never;
         options?: never;
@@ -29178,6 +29247,9 @@ export interface components {
             palette?: string;
             layers?: components["schemas"]["ScoringLayerRequest"][];
             sections?: components["schemas"]["ScoringSectionRequest"][];
+            sketch?: components["schemas"]["ScoringSketchSectionRequest"][];
+            /** @description Only what differs from each instrument's usual stem */
+            stems?: components["schemas"]["ScoringStemChoiceRequest"][];
             transition?: components["schemas"]["TransitionEnum"] | components["schemas"]["BlankEnum"];
             /** @description Order to work on them; 0 first */
             priority?: number;
@@ -29209,6 +29281,8 @@ export interface components {
         PatchedScoringInstrumentGroupRequest: {
             name?: string;
             order?: number;
+            /** @description The stem its instruments are exported in (blank: one named after the group) */
+            stem?: string;
             instruments?: components["schemas"]["ScoringInstrumentRequest"][];
         };
         PatchedScoringRevisionNoteRequest: {
@@ -29248,6 +29322,10 @@ export interface components {
             /** @description A palette's layers go from 0 at the bottom up to this one */
             top_layer?: number;
             functions?: string[];
+            /** @description An instrument does one thing in a palette, unless the library says it's a solo instrument */
+            one_role?: boolean;
+            /** @description The lines under a song's bars where notes are typed; empty: none */
+            note_lines?: string[];
             /** @description Sample rates a film can use, the usual one first; empty: any */
             film_sample_rates?: string[];
             /** @description Sample rates songs can use, the usual one first; empty: any */
@@ -29301,6 +29379,13 @@ export interface components {
             text?: string;
         };
         PatchedScoringStageRequest: {
+            /**
+             * @description Films and songs each have their own stages
+             *
+             *     * `film` - Films
+             *     * `song` - Songs
+             */
+            pipeline?: components["schemas"]["PipelineEnum"];
             scope?: components["schemas"]["ScoringStageScopeEnum"];
             name?: string;
             /** @description What happens in this stage */
@@ -29326,7 +29411,7 @@ export interface components {
             column?: string;
             /** @description Remind whoever has it after this many days in the stage (0: never) */
             wait_days?: number;
-            /** @description Songs go past this stage, such as spotting */
+            /** @description Film stages: song projects from before songs had their own stages go past this one, such as spotting */
             skip_songs?: boolean;
             is_active?: boolean;
         };
@@ -30434,6 +30519,12 @@ export interface components {
              */
             win_rate: string | null;
         };
+        /**
+         * @description * `film` - Films
+         *     * `song` - Songs
+         * @enum {string}
+         */
+        PipelineEnum: "film" | "song";
         PlaceLineRequest: {
             /** Format: uuid */
             product_id: string;
@@ -34655,6 +34746,13 @@ export interface components {
              *     * `song` - Songs, built in bars
              */
             kind?: components["schemas"]["Kind8b7Enum"];
+            /**
+             * @description The stages it goes through. Songs started before they had their own stay on the film ones until moved
+             *
+             *     * `film` - Films
+             *     * `song` - Songs
+             */
+            readonly pipeline: components["schemas"]["PipelineEnum"];
             /** @description Internal project code */
             code: string;
             title: string;
@@ -34740,6 +34838,13 @@ export interface components {
              *     * `song` - Songs, built in bars
              */
             kind?: components["schemas"]["Kind8b7Enum"];
+            /**
+             * @description The stages it goes through. Songs started before they had their own stay on the film ones until moved
+             *
+             *     * `film` - Films
+             *     * `song` - Songs
+             */
+            readonly pipeline: components["schemas"]["PipelineEnum"];
             /** @description Internal project code */
             code: string;
             title: string;
@@ -35092,8 +35197,24 @@ export interface components {
         ScoringChecklistItem: {
             key?: string;
             label: string;
-            /** @default check */
+            /**
+             * @description stems: every instrument ticked, and a file; built and sketched tick themselves once the music has no gaps
+             *
+             *     * `check` - check
+             *     * `document` - document
+             *     * `approval` - approval
+             *     * `rights` - rights
+             *     * `stems` - stems
+             *     * `built` - built
+             *     * `sketched` - sketched
+             * @default check
+             */
             kind: components["schemas"]["ScoringChecklistItemKindEnum"];
+            /**
+             * @description A document: whoever accepts looks at the file and marks it verified
+             * @default false
+             */
+            verify: boolean;
             /**
              * @description Off: asked of films only, not songs
              * @default true
@@ -35105,14 +35226,33 @@ export interface components {
          *     * `document` - document
          *     * `approval` - approval
          *     * `rights` - rights
+         *     * `stems` - stems
+         *     * `built` - built
+         *     * `sketched` - sketched
          * @enum {string}
          */
-        ScoringChecklistItemKindEnum: "check" | "document" | "approval" | "rights";
+        ScoringChecklistItemKindEnum: "check" | "document" | "approval" | "rights" | "stems" | "built" | "sketched";
         ScoringChecklistItemRequest: {
             key?: string;
             label: string;
-            /** @default check */
+            /**
+             * @description stems: every instrument ticked, and a file; built and sketched tick themselves once the music has no gaps
+             *
+             *     * `check` - check
+             *     * `document` - document
+             *     * `approval` - approval
+             *     * `rights` - rights
+             *     * `stems` - stems
+             *     * `built` - built
+             *     * `sketched` - sketched
+             * @default check
+             */
             kind: components["schemas"]["ScoringChecklistItemKindEnum"];
+            /**
+             * @description A document: whoever accepts looks at the file and marks it verified
+             * @default false
+             */
+            verify: boolean;
             /**
              * @description Off: asked of films only, not songs
              * @default true
@@ -35169,11 +35309,16 @@ export interface components {
             palette?: string;
             layers?: components["schemas"]["ScoringLayer"][];
             sections?: components["schemas"]["ScoringSection"][];
+            sketch?: components["schemas"]["ScoringSketchSection"][];
+            /** @description Only what differs from each instrument's usual stem */
+            stems?: components["schemas"]["ScoringStemChoice"][];
             transition?: components["schemas"]["TransitionEnum"] | components["schemas"]["BlankEnum"];
             /** @description Order to work on them; 0 first */
             priority?: number;
             /** @description The cue stage it is in */
             readonly stage: number;
+            /** @description Its stage's place in this project: 1, 2, 3 */
+            readonly stage_position: number;
             readonly stage_name: string;
             /** Format: date-time */
             readonly stage_entered_at: string | null;
@@ -35240,11 +35385,16 @@ export interface components {
             palette?: string;
             layers?: components["schemas"]["ScoringLayer"][];
             sections?: components["schemas"]["ScoringSection"][];
+            sketch?: components["schemas"]["ScoringSketchSection"][];
+            /** @description Only what differs from each instrument's usual stem */
+            stems?: components["schemas"]["ScoringStemChoice"][];
             transition?: components["schemas"]["TransitionEnum"] | components["schemas"]["BlankEnum"];
             /** @description Order to work on them; 0 first */
             priority?: number;
             /** @description The cue stage it is in */
             readonly stage: number;
+            /** @description Its stage's place in this project: 1, 2, 3 */
+            readonly stage_position: number;
             readonly stage_name: string;
             /** Format: date-time */
             readonly stage_entered_at: string | null;
@@ -35280,6 +35430,10 @@ export interface components {
             readonly assignee_name: string | null;
             readonly work: components["schemas"]["ScoringWork"][];
             readonly revisions: components["schemas"]["ScoringRevision"][];
+            /** @description Stretches with nothing written */
+            readonly gaps: string[];
+            /** @description Every instrument in the music, the stem it's exported in, and whether it is */
+            readonly stem_sheet: components["schemas"]["ScoringStemRow"][];
         };
         ScoringCueRequest: {
             /** @description e.g. 1M01: reel 1, music cue 1 */
@@ -35304,6 +35458,9 @@ export interface components {
             palette?: string;
             layers?: components["schemas"]["ScoringLayerRequest"][];
             sections?: components["schemas"]["ScoringSectionRequest"][];
+            sketch?: components["schemas"]["ScoringSketchSectionRequest"][];
+            /** @description Only what differs from each instrument's usual stem */
+            stems?: components["schemas"]["ScoringStemChoiceRequest"][];
             transition?: components["schemas"]["TransitionEnum"] | components["schemas"]["BlankEnum"];
             /** @description Order to work on them; 0 first */
             priority?: number;
@@ -35369,6 +35526,8 @@ export interface components {
         };
         ScoringCueStageCount: {
             number: number;
+            /** @description Its place in this project: 1, 2, 3 */
+            position: number;
             name: string;
             /** @description Cues in this stage now */
             cues: number;
@@ -35386,6 +35545,10 @@ export interface components {
         };
         ScoringFilmStage: {
             number: number;
+            /** @description Its place in this project: 1, 2, 3 */
+            position: number;
+            /** @description The places of the cue stages it spans */
+            spans: number[];
             name: string;
             owner_label: string;
             covers_from: number | null;
@@ -35422,6 +35585,8 @@ export interface components {
             name: string;
             /** @description Off: palettes that use it keep it, but it can't be chosen again */
             is_active?: boolean;
+            /** @description A solo instrument: it can do more than one thing in a palette */
+            solo?: boolean;
             articulations?: string[];
             /** @description Palettes can't put it below this layer (blank: no limit) */
             lowest_layer?: number | null;
@@ -35440,6 +35605,8 @@ export interface components {
             readonly id: string;
             name: string;
             order?: number;
+            /** @description The stem its instruments are exported in (blank: one named after the group) */
+            stem?: string;
             instruments?: components["schemas"]["ScoringInstrument"][];
             /** @description Recordings of the section, and of its instruments */
             readonly samples: components["schemas"]["ScoringSample"][];
@@ -35447,6 +35614,8 @@ export interface components {
         ScoringInstrumentGroupRequest: {
             name: string;
             order?: number;
+            /** @description The stem its instruments are exported in (blank: one named after the group) */
+            stem?: string;
             instruments?: components["schemas"]["ScoringInstrumentRequest"][];
         };
         ScoringInstrumentRequest: {
@@ -35455,6 +35624,8 @@ export interface components {
             name: string;
             /** @description Off: palettes that use it keep it, but it can't be chosen again */
             is_active?: boolean;
+            /** @description A solo instrument: it can do more than one thing in a palette */
+            solo?: boolean;
             articulations?: string[];
             /** @description Palettes can't put it below this layer (blank: no limit) */
             lowest_layer?: number | null;
@@ -35644,6 +35815,18 @@ export interface components {
             /** @default  */
             purpose: string;
         };
+        ScoringNoteLine: {
+            /** @default  */
+            name: string;
+            /** @description What's played in each bar, the section's first bar first */
+            bars: string[];
+        };
+        ScoringNoteLineRequest: {
+            /** @default  */
+            name: string;
+            /** @description What's played in each bar, the section's first bar first */
+            bars: string[];
+        };
         /**
          * @description * `bank` - bank
          *     * `mpesa` - mpesa
@@ -35827,6 +36010,8 @@ export interface components {
             /** @default  */
             note: string;
             layers?: components["schemas"]["ScoringLayer"][];
+            /** @description The notes, bar by bar */
+            lines?: components["schemas"]["ScoringNoteLine"][];
         };
         ScoringSectionRequest: {
             /** @default  */
@@ -35837,6 +36022,8 @@ export interface components {
             /** @default  */
             note: string;
             layers?: components["schemas"]["ScoringLayerRequest"][];
+            /** @description The notes, bar by bar */
+            lines?: components["schemas"]["ScoringNoteLineRequest"][];
         };
         ScoringSettings: {
             /** Format: uuid */
@@ -35847,6 +36034,10 @@ export interface components {
             /** @description A palette's layers go from 0 at the bottom up to this one */
             top_layer?: number;
             functions?: string[];
+            /** @description An instrument does one thing in a palette, unless the library says it's a solo instrument */
+            one_role?: boolean;
+            /** @description The lines under a song's bars where notes are typed; empty: none */
+            note_lines?: string[];
             /** @description Sample rates a film can use, the usual one first; empty: any */
             film_sample_rates?: string[];
             /** @description Sample rates songs can use, the usual one first; empty: any */
@@ -35945,6 +36136,10 @@ export interface components {
         };
         ScoringSharedStage: {
             number: number;
+            /** @description Its place in this project: 1, 2, 3 */
+            position: number;
+            /** @description The places of the cue stages it spans */
+            spans: number[];
             name: string;
             owner_label: string;
             covers_from: number | null;
@@ -35953,6 +36148,28 @@ export interface components {
             state: string;
             /** @description Who's in charge (the person working on it, for the current stage) */
             person: string;
+        };
+        ScoringSketchSection: {
+            /** @default  */
+            title: string;
+            from_bar: number;
+            /** @description Its last bar: 1 to 8 is 8 bars */
+            to_bar: number;
+            /** @default  */
+            note: string;
+            /** @description The notes, bar by bar */
+            lines?: components["schemas"]["ScoringNoteLine"][];
+        };
+        ScoringSketchSectionRequest: {
+            /** @default  */
+            title: string;
+            from_bar: number;
+            /** @description Its last bar: 1 to 8 is 8 bars */
+            to_bar: number;
+            /** @default  */
+            note: string;
+            /** @description The notes, bar by bar */
+            lines?: components["schemas"]["ScoringNoteLineRequest"][];
         };
         ScoringSoundtrack: {
             /** @description False: suggested details for an album not started yet */
@@ -36039,9 +36256,18 @@ export interface components {
         ScoringStage: {
             /** Format: uuid */
             readonly id: string;
+            /**
+             * @description Films and songs each have their own stages
+             *
+             *     * `film` - Films
+             *     * `song` - Songs
+             */
+            pipeline?: components["schemas"]["PipelineEnum"];
             scope: components["schemas"]["ScoringStageScopeEnum"];
             /** @description Its place in the order, from 1 */
             readonly number: number;
+            /** @description Its place among the stages in use: 1, 2, 3; 0 when it's switched off */
+            readonly position: number;
             name: string;
             /** @description What happens in this stage */
             objective?: string;
@@ -36068,11 +36294,18 @@ export interface components {
             column?: string;
             /** @description Remind whoever has it after this many days in the stage (0: never) */
             wait_days?: number;
-            /** @description Songs go past this stage, such as spotting */
+            /** @description Film stages: song projects from before songs had their own stages go past this one, such as spotting */
             skip_songs?: boolean;
             is_active?: boolean;
         };
         ScoringStageRequest: {
+            /**
+             * @description Films and songs each have their own stages
+             *
+             *     * `film` - Films
+             *     * `song` - Songs
+             */
+            pipeline?: components["schemas"]["PipelineEnum"];
             scope: components["schemas"]["ScoringStageScopeEnum"];
             name: string;
             /** @description What happens in this stage */
@@ -36098,7 +36331,7 @@ export interface components {
             column?: string;
             /** @description Remind whoever has it after this many days in the stage (0: never) */
             wait_days?: number;
-            /** @description Songs go past this stage, such as spotting */
+            /** @description Film stages: song projects from before songs had their own stages go past this one, such as spotting */
             skip_songs?: boolean;
             is_active?: boolean;
         };
@@ -36108,6 +36341,55 @@ export interface components {
          * @enum {string}
          */
         ScoringStageScopeEnum: "film" | "cue";
+        /** @description One of the project's stages as it happened. */
+        ScoringStageStory: {
+            number: number;
+            position: number;
+            name: string;
+            objective: string;
+            owner_label: string;
+            /** @description done, current or next */
+            state: string;
+            /** @description The cue stages it spans, by name */
+            spans: string[];
+            work: components["schemas"]["ScoringWork"][];
+            activity: components["schemas"]["ScoringActivity"][];
+        };
+        ScoringStemChoice: {
+            /** Format: uuid */
+            instrument: string;
+            /**
+             * @description Blank: its group's stem
+             * @default
+             */
+            stem: string;
+            /** @default true */
+            export: boolean;
+        };
+        ScoringStemChoiceRequest: {
+            /** Format: uuid */
+            instrument: string;
+            /**
+             * @description Blank: its group's stem
+             * @default
+             */
+            stem: string;
+            /** @default true */
+            export: boolean;
+        };
+        ScoringStemRow: {
+            /** Format: uuid */
+            instrument: string;
+            /**
+             * @description Blank: its group's stem
+             * @default
+             */
+            stem: string;
+            /** @default true */
+            export: boolean;
+            name: string;
+            group: string;
+        };
         ScoringStep: {
             /** @default  */
             at: string;
@@ -36131,6 +36413,39 @@ export interface components {
             text: string;
             /** @description Its own instruments; null: the cue's palette */
             layers?: components["schemas"]["ScoringLayerRequest"][] | null;
+        };
+        /** @description How a song or cue is built, to start others from. */
+        ScoringTemplate: {
+            /**
+             * Format: uuid
+             * @description Null: a ready-made one
+             */
+            id: string | null;
+            name: string;
+            ready_made: boolean;
+            /** @default  */
+            tempo: string;
+            /** @default 4/4 */
+            time_signature: string;
+            /** @default  */
+            key_signature: string;
+            sections?: components["schemas"]["ScoringSection"][];
+            sketch?: components["schemas"]["ScoringSketchSection"][];
+            layers?: components["schemas"]["ScoringLayer"][];
+            stems?: components["schemas"]["ScoringStemChoice"][];
+        };
+        ScoringTemplateInRequest: {
+            /**
+             * Format: uuid
+             * @description The song or cue to keep
+             */
+            cue_id: string;
+            name: string;
+            /**
+             * @description Over the template that already has this name
+             * @default false
+             */
+            replace: boolean;
         };
         ScoringTonalRow: {
             force: string;
@@ -36200,7 +36515,7 @@ export interface components {
             /** Format: uuid */
             readonly assignee_id: string;
             readonly assignee_name: string | null;
-            /** @description {item key: {"done", "by", "at", "note"}} */
+            /** @description {item key: {"done", "by", "at", "note", "items": {instrument: {"by", "at"}}, "verified": {"by", "at"}}} */
             readonly checks: unknown;
             readonly status: components["schemas"]["ScoringWorkStatusEnum"];
             /** Format: date-time */
@@ -36215,17 +36530,22 @@ export interface components {
             /** @description Why work can't start yet (a payment milestone), or blank */
             readonly blocked: string;
             readonly files: number;
+            /** @description For a stage with a stems check: each instrument in the music and its stem */
+            readonly stem_sheet: components["schemas"]["ScoringStemRow"][];
             /** @description The stage it goes to next (blank: the last one) */
             readonly next_name: string;
             /** @description What that stage always needs at the handoff */
             readonly next_note: string;
             readonly can_work: boolean;
             readonly can_accept: boolean;
+            /** @description Whether this person ticks its approvals: whoever accepts, or the project's lead */
+            readonly can_approve: boolean;
             /** Format: date-time */
             readonly created_at: string;
         };
         /**
          * @description * `tick` - tick
+         *     * `verify` - verify
          *     * `hand_off` - hand_off
          *     * `accept` - accept
          *     * `send_back` - send_back
@@ -36233,9 +36553,11 @@ export interface components {
          *     * `assign` - assign
          * @enum {string}
          */
-        ScoringWorkActionActionEnum: "tick" | "hand_off" | "accept" | "send_back" | "recall" | "assign";
+        ScoringWorkActionActionEnum: "tick" | "verify" | "hand_off" | "accept" | "send_back" | "recall" | "assign";
         ScoringWorkActionRequest: {
             action: components["schemas"]["ScoringWorkActionActionEnum"];
+            /** @description tick, on a stems check: only these instruments (left out: all of them) */
+            instruments?: string[];
             key?: string;
             /** @default true */
             done: boolean;
@@ -63673,6 +63995,28 @@ export interface operations {
             };
         };
     };
+    w_scoring_projects_song_stages_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoreProjectDetail"];
+                };
+            };
+        };
+    };
     w_scoring_projects_soundtrack_retrieve: {
         parameters: {
             query?: never;
@@ -63747,6 +64091,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScoringTrack"];
+                };
+            };
+        };
+    };
+    w_scoring_projects_stages_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                number: number;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringStageStory"];
                 };
             };
         };
@@ -64001,6 +64368,7 @@ export interface operations {
             query?: {
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
+                pipeline?: "film" | "song";
                 scope?: "cue" | "film";
                 /** @description A search term. */
                 search?: string;
@@ -64096,6 +64464,86 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ScoringStage"];
                 };
+            };
+        };
+    };
+    w_scoring_templates_list: {
+        parameters: {
+            query?: {
+                kind?: "film" | "song";
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringTemplate"][];
+                };
+            };
+        };
+    };
+    w_scoring_templates_create: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScoringTemplateInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ScoringTemplateInRequest"];
+                "multipart/form-data": components["schemas"]["ScoringTemplateInRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoringTemplate"][];
+                };
+            };
+        };
+    };
+    w_scoring_templates_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

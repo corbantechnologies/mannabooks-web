@@ -59,24 +59,41 @@ export default function AuditLogPage() {
   );
 }
 
-const show = (v: unknown): string => (v === null || v === undefined || v === "" ? "-" : typeof v === "object" ? JSON.stringify(v) : String(v));
+const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const LONG = 160, FEW = 6;
+
+/** A value in words. Lists and groups are written out by what's in them, not as code. */
+const show = (v: unknown): string => {
+  if (v === null || v === undefined || v === "") return "-";
+  if (typeof v === "boolean") return v ? "yes" : "no";
+  if (Array.isArray(v)) return v.length ? v.map(show).join(", ") : "-";
+  if (typeof v === "object") return Object.entries(v).filter(([, x]) => !blank(x) && !(typeof x === "string" && ID.test(x))).map(([k, x]) => `${k.replace(/_/g, " ")} ${show(x)}`).join("; ") || "-";
+  return String(v);
+};
+const blank = (v: unknown): boolean => v === null || v === undefined || v === "" || (typeof v === "object" && Object.keys(v).length === 0);
+const isPair = (v: unknown): v is { from?: unknown; to?: unknown } => Boolean(v) && typeof v === "object" && !Array.isArray(v) && ("from" in (v as object) || "to" in (v as object));
 
 /**
  * What changed. An edit records {field: {from, to}}; other entries record whatever explains them (a status, what was sent,
  * a list of amounts), so anything that isn't a from/to pair is shown as it is, never assumed.
  */
 function Details({ changes }: { changes: unknown }) {
+  const [all, setAll] = useState(false);
   if (!changes || typeof changes !== "object") return changes ? <span>{show(changes)}</span> : null;
+  // Short at first: what was filled in, without blanks and record ids. "Show everything" has the entry in full.
+  const every = Object.entries(changes as Record<string, unknown>);
+  const main = every.filter(([, v]) => isPair(v) || (!blank(v) && !(typeof v === "string" && ID.test(v))));
+  const cut = (s: string) => (all || s.length <= LONG ? s : `${s.slice(0, LONG)}…`);
+  const rows = all ? every : main.slice(0, FEW);
+  const hidden = every.length > rows.length || rows.some(([, v]) => (isPair(v) ? [v.from, v.to] : [v]).some((x) => show(x).length > LONG));
   return (
     <>
-      {Object.entries(changes as Record<string, unknown>).map(([field, change]) => {
-        const pair = change && typeof change === "object" && !Array.isArray(change) && ("from" in change || "to" in change) ? (change as { from?: unknown; to?: unknown }) : null;
-        return (
-          <div key={field} className="break-words">
-            <strong>{field.replace(/_/g, " ")}</strong>: {pair ? <>{show(pair.from)} &rarr; {show(pair.to)}</> : Array.isArray(change) ? change.map(show).join(", ") : show(change)}
-          </div>
-        );
-      })}
+      {rows.map(([field, change]) => (
+        <div key={field} className="break-words">
+          <strong>{field.replace(/_/g, " ")}</strong>: {isPair(change) ? <>{cut(show(change.from))} &rarr; {cut(show(change.to))}</> : cut(show(change))}
+        </div>
+      ))}
+      {(all || hidden) && <button type="button" className="mt-1 text-brand-700 underline" onClick={() => setAll(!all)}>{all ? "Show less" : "Show everything"}</button>}
     </>
   );
 }

@@ -13,15 +13,16 @@ import type { ScoringInstrumentGroup } from "@/lib/api/types";
 import { fmt } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
 
-type Row = { id: string | null; name: string; is_active: boolean; articulations: string; offered: boolean; extra_cost: string; lowest_layer: string; highest_layer: string };
-const blank = (name = ""): Row => ({ id: null, name, is_active: true, articulations: "", offered: true, extra_cost: "", lowest_layer: "", highest_layer: "" });
+type Row = { id: string | null; name: string; is_active: boolean; solo: boolean; articulations: string; offered: boolean; extra_cost: string; lowest_layer: string; highest_layer: string };
+const blank = (name = ""): Row => ({ id: null, name, is_active: true, solo: /\bsolo\b/i.test(name), articulations: "", offered: true, extra_cost: "", lowest_layer: "", highest_layer: "" });
 
 /** A section of the library: its instruments, how each can be played, and what clients see of them. */
 export function InstrumentGroupForm({ group, onDone, onCancel, onChanged }: { group?: ScoringInstrumentGroup; onDone: () => void; onCancel: () => void; onChanged: () => void }) {
   const { slug } = useWorkspace();
   const [name, setName] = useState(group?.name ?? "");
   const [order, setOrder] = useState(group ? String(group.order ?? 1) : "");
-  const [rows, setRows] = useState<Row[]>(group ? (group.instruments ?? []).map((i) => ({ id: i.id ?? null, name: i.name, is_active: i.is_active ?? true, articulations: (i.articulations ?? []).join(", "),
+  const [stem, setStem] = useState(group?.stem ?? "");
+  const [rows, setRows] = useState<Row[]>(group ? (group.instruments ?? []).map((i) => ({ id: i.id ?? null, name: i.name, is_active: i.is_active ?? true, solo: i.solo ?? false, articulations: (i.articulations ?? []).join(", "),
     offered: i.offered ?? true, extra_cost: Number(i.extra_cost ?? 0) ? String(Number(i.extra_cost)) : "", lowest_layer: i.lowest_layer == null ? "" : String(i.lowest_layer), highest_layer: i.highest_layer == null ? "" : String(i.highest_layer) })) : [blank()]);
   const [open, setOpen] = useState<number | null>(null);
   const [many, setMany] = useState("");
@@ -30,7 +31,7 @@ export function InstrumentGroupForm({ group, onDone, onCancel, onChanged }: { gr
     mutationFn: async () => {
       const listed = many.split(/[\n,]/).map((x) => x.trim()).filter(Boolean).map((x) => blank(x));
       const instruments = [...rows.filter((r) => r.name.trim()), ...listed].map((r) => ({ ...r, articulations: r.articulations.split(",").map((x) => x.trim()).filter(Boolean), extra_cost: r.extra_cost || "0", lowest_layer: r.lowest_layer === "" ? null : Number(r.lowest_layer), highest_layer: r.highest_layer === "" ? null : Number(r.highest_layer) }));
-      const body = { name, ...(order ? { order: Number(order) } : {}), instruments } as never;
+      const body = { name, stem, ...(order ? { order: Number(order) } : {}), instruments } as never;
       return group ? unwrap(await api.PATCH("/api/v1/w/{workspace}/scoring/library/{id}/", { params: { path: { workspace: slug, id: group.id } }, body }))
         : unwrap(await api.POST("/api/v1/w/{workspace}/scoring/library/", { params: { path: { workspace: slug } }, body }));
     },
@@ -46,21 +47,22 @@ export function InstrumentGroupForm({ group, onDone, onCancel, onChanged }: { gr
       <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         <h1 className="text-xl font-semibold">{group ? `Change ${group.name}` : "New group"}</h1>
         <Card className="space-y-4 p-5">
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-3">
             <Field label="Group"><Input required autoFocus={!group} value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Strings" /></Field>
             <Field label="Place in the list" hint="1 is first. Blank: at the end"><Input type="number" min={1} max={999} value={order} onChange={(e) => setOrder(e.target.value)} /></Field>
+            <Field label="Exported in the stem" hint={`Blank: ${name.trim() || "the group's name"}`}><Input value={stem} maxLength={60} onChange={(e) => setStem(e.target.value)} placeholder="STEM_01_STRINGS" /></Field>
           </div>
           <div className="space-y-2">
             <p className="text-sm font-medium">Instruments</p>
             {rows.map((r, n) => (
               <div key={r.id ?? `new-${n}`} className="rounded-md border border-stone-200">
                 <div className="grid grid-cols-[1fr_auto_auto] items-center gap-2 p-2">
-                  <Input aria-label="Instrument" value={r.name} maxLength={80} placeholder="Violins" onChange={(e) => put(n, { name: e.target.value })} />
+                  <Input aria-label="Instrument" value={r.name} maxLength={80} placeholder="Violins" onChange={(e) => put(n, { name: e.target.value, ...(!r.id && /\bsolo\b/i.test(e.target.value) ? { solo: true } : {}) })} />
                   <Button type="button" variant="ghost" aria-expanded={open === n} onClick={() => setOpen(open === n ? null : n)}>{open === n ? <ChevronDown size={14} /> : <ChevronRight size={14} />} Details</Button>
                   <Button type="button" variant="ghost" aria-label={`Remove ${r.name || "this line"}`} onClick={() => { setRows(rows.filter((_, j) => j !== n)); setOpen(null); }}><Trash2 size={14} /></Button>
                 </div>
-                {open !== n && (r.articulations || !r.is_active || !r.offered || Number(r.extra_cost) > 0 || r.lowest_layer || r.highest_layer) && (
-                  <p className="px-3 pb-2 text-xs text-stone-500">{[r.articulations, r.lowest_layer || r.highest_layer ? `layers ${r.lowest_layer || 0} to ${r.highest_layer || "the top"}` : "", !r.is_active && "not in use", !r.offered && "not offered to clients", Number(r.extra_cost) > 0 && `adds ${fmt(r.extra_cost)}`].filter(Boolean).join(" · ")}</p>
+                {open !== n && (r.articulations || r.solo || !r.is_active || !r.offered || Number(r.extra_cost) > 0 || r.lowest_layer || r.highest_layer) && (
+                  <p className="px-3 pb-2 text-xs text-stone-500">{[r.articulations, r.lowest_layer || r.highest_layer ? `layers ${r.lowest_layer || 0} to ${r.highest_layer || "the top"}` : "", r.solo && "solo", !r.is_active && "not in use", !r.offered && "not offered to clients", Number(r.extra_cost) > 0 && `adds ${fmt(r.extra_cost)}`].filter(Boolean).join(" · ")}</p>
                 )}
                 {open === n && (
                   <div className="space-y-3 border-t border-stone-100 p-3">
@@ -73,6 +75,7 @@ export function InstrumentGroupForm({ group, onDone, onCancel, onChanged }: { gr
                       <Field label="Adds to a client's price" hint="In your own currency. Blank: included"><Input inputMode="decimal" value={r.extra_cost} onChange={(e) => put(n, { extra_cost: e.target.value })} /></Field>
                       <div className="space-y-2 self-center text-sm">
                         <label className="flex items-start gap-2"><input type="checkbox" className="mt-0.5" checked={r.is_active} onChange={(e) => put(n, { is_active: e.target.checked })} /> In use: palettes can choose it</label>
+                        <label className="flex items-start gap-2"><input type="checkbox" className="mt-0.5" checked={r.solo} onChange={(e) => put(n, { solo: e.target.checked })} /> A solo instrument: it can do more than one thing in a palette</label>
                         <label className="flex items-start gap-2"><input type="checkbox" className="mt-0.5" checked={r.offered} onChange={(e) => put(n, { offered: e.target.checked })} /> Clients can ask for it on your application page</label>
                       </div>
                     </div>

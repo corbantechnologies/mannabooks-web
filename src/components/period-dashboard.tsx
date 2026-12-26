@@ -20,7 +20,7 @@ function Tile({ label, value, note, href, tone }: { label: string; value: string
   const body = (
     <Card className="h-full p-4 transition-colors hover:border-brand-300">
       <p className="text-xs uppercase tracking-wide text-stone-500">{label}</p>
-      <p className={clsx("mt-1 font-mono text-xl font-semibold", tone === "bad" ? "text-red-700" : "text-stone-900")}>{fmt(value)}</p>
+      <p className={clsx("mt-1 break-words font-mono text-base font-semibold sm:text-xl", tone === "bad" ? "text-red-700" : "text-stone-900")}>{fmt(value)}</p>
       {note && <p className="mt-0.5 text-xs text-stone-500">{note}</p>}
     </Card>
   );
@@ -57,7 +57,7 @@ export function PeriodDashboard() {
       </div>
       {summary.isLoading ? <Spinner label="Adding up the numbers" /> : summary.error ? <ErrorState error={summary.error} /> : d && (
         <>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
             <Tile label="Income" value={d.income} note={`Gross profit ${fmt(d.gross_profit)}`} href="/accounting/reports/profit-and-loss" />
             <Tile label="Net profit" value={d.net_profit} tone={Number(d.net_profit) < 0 ? "bad" : "good"} note={`Costs ${fmt(Number(d.cost_of_sales) + Number(d.expenses))}`} href="/accounting/reports/profit-and-loss" />
             <Tile label="Cash in, less cash out" value={Number(d.cash_in) - Number(d.cash_out)} note={`In ${fmt(d.cash_in)} · out ${fmt(d.cash_out)}`} href="/banking" />

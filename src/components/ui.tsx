@@ -56,7 +56,7 @@ export function Field({
     <label className="block min-w-0 space-y-1.5">
       <span className="flex items-baseline justify-between gap-2 text-sm font-medium text-stone-700">
         <span>{label}</span>
-        {max > 0 && <span className={clsx("text-xs font-normal tabular-nums", used >= max ? "text-red-600" : used >= max * 0.8 ? "text-amber-700" : "text-stone-400")}>
+        {max > 5 && <span className={clsx("text-xs font-normal tabular-nums", used >= max ? "text-red-600" : used >= max * 0.8 ? "text-amber-700" : "text-stone-400")}>
           {used >= max * 0.8 ? `${used}/${max}` : `Up to ${max} characters`}</span>}
       </span>
       {children}
@@ -177,7 +177,8 @@ function headerButtons(node: React.ReactNode): React.ReactElement[] | null {
       if (!React.isValidElement(child)) { ok = false; return; }
       const el = child as React.ReactElement<{ children?: React.ReactNode; className?: string; variant?: string }>;
       if (el.type === React.Fragment || el.type === "div") { walk(el.props.children); return; }
-      const inner = el.type === Link ? (React.Children.only(el.props.children) as React.ReactElement<{ variant?: string }>) : el;
+      // a link styled by itself holds an icon and words, not one Button: the header stays as it is
+      const inner = el.type === Link ? (React.Children.count(el.props.children) === 1 ? (el.props.children as React.ReactElement<{ variant?: string }>) : null) : el;
       if (inner && React.isValidElement(inner) && inner.type === Button) out.push(el);
       else ok = false;  // a select, a menu or anything else: leave the header as it is
     });

@@ -52,7 +52,7 @@ export default function LibraryPage() {
                 {manage && <Button variant="ghost" className="px-2 py-1" onClick={() => setForm(g.id)}>Change</Button>}
               </div>
               <ul className="mt-2 flex flex-wrap gap-1.5">
-                {(g.instruments ?? []).map((i) => <li key={i.id} className={i.is_active === false ? "rounded-md border border-dashed border-stone-300 px-2 py-1 text-sm text-stone-400" : "rounded-md border border-stone-200 bg-stone-50 px-2 py-1 text-sm"}>{i.name}{i.is_active === false && " (off)"}{(i.articulations ?? []).length > 0 && <span className="block text-xs text-stone-500">{(i.articulations ?? []).join(", ")}</span>}</li>)}
+                {(g.instruments ?? []).map((i) => <li key={i.id} className={i.is_active === false ? "rounded-md border border-dashed border-stone-300 px-2 py-1 text-sm text-stone-400" : "rounded-md border border-stone-200 bg-stone-50 px-2 py-1 text-sm"}>{i.name}{i.solo && <span className="ml-1 text-xs text-stone-500">solo</span>}{i.is_active === false && " (off)"}{(i.articulations ?? []).length > 0 && <span className="block text-xs text-stone-500">{(i.articulations ?? []).join(", ")}</span>}</li>)}
                 {(g.instruments ?? []).length === 0 && <li className="text-sm text-stone-400">No instruments yet</li>}
               </ul>
               {g.samples.length > 0 && <p className="mt-2 flex items-center gap-1.5 text-xs text-stone-500"><Volume2 size={14} /> {g.samples.length} recording{g.samples.length === 1 ? "" : "s"}</p>}

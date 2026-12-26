@@ -1,13 +1,13 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
-import { Plus, Trash2 } from "lucide-react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { CircleAlert, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
 import { APPROACH, TRANSITIONS } from "@/components/scoring";
-import { type Layer, PaletteEditor, SectionsEditor, toLayers, toParts, toSections } from "@/components/scoring-palette";
-import { changes, CueTimeline, hasTimes, type Part } from "@/components/scoring-timeline";
+import { cleanSections, type Layer, PaletteEditor, SectionsEditor, toLayers, toParts, toSections } from "@/components/scoring-palette";
+import { changes, CueTimeline, hasTimes, holes, type Part } from "@/components/scoring-timeline";
 import { TimecodeInput } from "@/components/timecode-input";
 import { Button, Card, Field, FormError, Input, Select, Textarea } from "@/components/ui";
 import { api, fieldError, unwrap } from "@/lib/api/client";
@@ -29,13 +29,28 @@ export function CueForm({ projectId, cue, song, rate, onDone, onCancel }: { proj
   const [steps, setSteps] = useState<Part[]>(toParts(cue?.steps));
   const [openPart, setOpenPart] = useState<number | null>(null);
   const [layers, setLayers] = useState(() => toLayers(cue?.layers));
-  const [sections, setSections] = useState(() => (cue ? toSections(cue.sections) : [{ title: "Intro", from_bar: "1", to_bar: "8", note: "", layers: [] }]));
+  const [sections, setSections] = useState(() => toSections(cue?.sections));
+  const [sketch, setSketch] = useState(() => toSections(cue?.sketch));
+  const [stems, setStems] = useState(cue?.stems ?? []);
+  const [from, setFrom] = useState("");
+  const kind = song ? "song" as const : "film" as const;
+  const templates = useQuery({ queryKey: ["scoring-templates", slug, kind], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/scoring/templates/", { params: { path: { workspace: slug }, query: { kind } } })) });
+  const started = sections.length + sketch.length + layers.length > 0;
+  const start = (name: string) => {
+    const t = (templates.data ?? []).find((x) => x.name === name);
+    if (!t) { setFrom(""); return; }
+    if (started && !window.confirm(`Start from ${t.name}? It replaces what's built on this page.`)) return;
+    setFrom(name);
+    setSections(toSections(t.sections)); setSketch(toSections(t.sketch)); setLayers(toLayers(t.layers)); setStems(t.stems ?? []);
+    setF((p) => ({ ...p, tempo: p.tempo || t.tempo || "", key_signature: p.key_signature || t.key_signature || "", time_signature: t.time_signature || p.time_signature }));
+  };
+  const gaps = song ? [] : holes(f, steps, rate);
   const step = (i: number, k: "at" | "until" | "title" | "text", v: string) => setSteps(steps.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
   const own = (i: number, rows: Layer[] | null) => setSteps(steps.map((x, j) => (j === i ? { ...x, layers: rows } : x)));
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF((p) => ({ ...p, [k]: e.target.value }));
   const save = useMutation({
     mutationFn: async () => {
-      const body = { ...f, priority: Number(f.priority) || 0, ...(approach.length > 1 ? {} : { approach }), ...(song ? { sections: sections.map((x) => ({ ...x, from_bar: Number(x.from_bar), to_bar: Number(x.to_bar) })) } : { steps, layers }) };
+      const body = { ...f, priority: Number(f.priority) || 0, ...(approach.length > 1 ? {} : { approach }), stems, ...(song ? { sections: cleanSections(sections), sketch: cleanSections(sketch).map(({ title, from_bar, to_bar, note, lines }) => ({ title, from_bar, to_bar, note, lines })) } : { steps, layers }) };
       return cue
         ? unwrap(await api.PATCH("/api/v1/w/{workspace}/scoring/cues/{id}/", { params: { path: { workspace: slug, id: cue.id } }, body: body as never }))
         : unwrap(await api.POST("/api/v1/w/{workspace}/scoring/projects/{id}/cues/", { params: { path: { workspace: slug, id: projectId } }, body: body as never }));
@@ -47,6 +62,11 @@ export function CueForm({ projectId, cue, song, rate, onDone, onCancel }: { proj
     <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
       <Card className="space-y-3 p-5">
         <h2 className="font-semibold">{song ? "The song" : "The cue"}</h2>
+        {(templates.data ?? []).length > 0 && (
+          <Field label="Start from a template" hint={song ? "Its sections, palettes and notes, to change as you like" : "Its palette and stems, to change as you like"}>
+            <Select className="sm:max-w-sm" value={from} onChange={(e) => start(e.target.value)}><option value="">{cue ? "Keep it as it is" : "Start empty"}</option>{(templates.data ?? []).map((t) => <option key={t.id ?? t.name} value={t.name}>{t.name}{t.ready_made ? " (ready-made)" : ""}</option>)}</Select>
+          </Field>
+        )}
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <Field label={song ? "Song number" : "Cue number"} hint={song ? "e.g. S01" : "e.g. 1M01: reel 1, music cue 1"} error={fieldError(save.error, "code")}><Input required value={f.code} onChange={set("code")} className="uppercase" maxLength={20} /></Field>
           <Field label="Title"><Input value={f.title} onChange={set("title")} /></Field>
@@ -74,10 +94,16 @@ export function CueForm({ projectId, cue, song, rate, onDone, onCancel }: { proj
         <p className="text-xs text-stone-500">{song ? "The length comes from the sections' bars and the tempo, so write one steady tempo such as 92 BPM." : "Give the in and out as timecodes, as bars, or both. With both timecodes, the length comes from them. With bars only, it comes from the bars and the tempo."}</p>
       </Card>
       {song ? (
+        <>
         <section className="space-y-3">
-          <div><h2 className="font-semibold">Sections</h2><p className="text-sm text-stone-500">From the first bar to the last. Give each its bars and its palette: click a layer and choose the instruments in it.</p></div>
-          <SectionsEditor value={sections} onChange={setSections} />
+          <div><h2 className="font-semibold">Piano sketch</h2><p className="text-sm text-stone-500">The song on piano, before any instruments: its parts, their bars and the notes. It has bars of its own, so it needn&apos;t match the acts below.</p></div>
+          <SectionsEditor key={`k-${from}`} sketch value={sketch} onChange={setSketch} />
         </section>
+        <section className="space-y-3">
+          <div><h2 className="font-semibold">Acts</h2><p className="text-sm text-stone-500">The full song from its first bar to its last. Call them acts, or intro, verse and chorus. Give each its bars, its palette and its notes: click a layer and choose the instruments in it.</p></div>
+          <SectionsEditor key={`s-${from}`} value={sections} onChange={setSections} />
+        </section>
+        </>
       ) : (
       <Card className="space-y-3 p-5">
         <h2 className="font-semibold">Palette</h2>
@@ -112,6 +138,10 @@ export function CueForm({ projectId, cue, song, rate, onDone, onCancel }: { proj
           </div>
           );
         })}
+        {gaps.map((g) => (
+          <p key={g.at} className="flex flex-wrap items-center gap-2 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900"><CircleAlert size={14} /> Nothing is written from <span className="font-mono text-xs">{g.at}</span> to <span className="font-mono text-xs">{g.until}</span> ({g.length}).
+            <button type="button" className="font-medium underline" onClick={() => setSteps([...steps, { at: g.at, until: g.until, title: "", text: "", layers: null }])}>Add a part there</button></p>
+        ))}
         <Button type="button" variant="secondary" onClick={() => setSteps([...steps, { at: steps.at(-1)?.until || (steps.length ? "" : f.smpte_in), until: "", title: "", text: "", layers: null }])}><Plus size={14} /> Add a part</Button>
       </Card>
       )}

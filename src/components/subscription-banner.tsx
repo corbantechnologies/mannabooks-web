@@ -17,7 +17,7 @@ export function SubscriptionBanner() {
     return (
       <div className="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
         MannaBooks has blocked this business: {context.blocked_reason || "contact MannaBooks"}. You can still reach us through{" "}
-        <Link href={`/w/${slug}/help`} className="font-medium underline">Help and feedback</Link>.
+        <Link href={`/w/${slug}/help`} className="font-medium underline">Help and requests</Link>.
       </div>
     );
   }

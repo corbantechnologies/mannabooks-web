@@ -88,9 +88,9 @@ export function Attachments({ docType, id, side, canAdd, missingEtims, onChange 
       {showReminder && (
         <p className="mt-2 flex items-center gap-1.5 text-xs text-amber-800"><CircleAlert className="h-3.5 w-3.5" /> No eTIMS invoice yet: add its number or upload it. Optional, but some {side === "sales" ? "customers won't pay" : "VAT claims need it"} without it.</p>
       )}
-      {side === "asset" && files.some((f) => f.kind === "photo" && isPicture(f.name)) && (
+      {(side === "asset" || side === "scoring") && files.some((f) => (side === "scoring" || f.kind === "photo") && isPicture(f.name)) && (
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
-          {files.filter((f) => f.kind === "photo" && isPicture(f.name)).map((f) => (
+          {files.filter((f) => (side === "scoring" || f.kind === "photo") && isPicture(f.name)).map((f) => (
             <a key={f.id} href={`/api/backend/api/v1/w/${slug}/attachments/${f.id}/`} target="_blank" rel="noreferrer" title={f.name}>
               {/* eslint-disable-next-line @next/next/no-img-element -- a private file, served only to people allowed to see it */}
               <img src={`/api/backend/api/v1/w/${slug}/attachments/${f.id}/`} alt={f.name} loading="lazy" className="aspect-square w-full rounded-md border border-stone-200 object-cover" />
@@ -118,7 +118,7 @@ export function Attachments({ docType, id, side, canAdd, missingEtims, onChange 
           ))}
         </ul>
       )}
-      {!files.length && canAdd && <p className="mt-2 text-xs text-stone-500">{side === "asset" ? "Photos before and after the work, the service report, or the contractor's invoice. On a phone you can take a photo." : side === "signed" ? "The copy signed on paper, or photos of the work. On a phone you can take a photo." : "Optional: the eTIMS invoice, a receipt, the M-Pesa message or bank slip. On a phone you can take a photo."}</p>}
+      {!files.length && canAdd && <p className="mt-2 text-xs text-stone-500">{side === "scoring" ? "The sketch, the bounce or a screenshot of the session. Pictures show here, for whoever accepts to look at." : side === "asset" ? "Photos before and after the work, the service report, or the contractor's invoice. On a phone you can take a photo." : side === "signed" ? "The copy signed on paper, or photos of the work. On a phone you can take a photo." : "Optional: the eTIMS invoice, a receipt, the M-Pesa message or bank slip. On a phone you can take a photo."}</p>}
     </Card>
   );
 }
