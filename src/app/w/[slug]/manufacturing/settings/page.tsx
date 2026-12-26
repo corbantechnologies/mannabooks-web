@@ -24,7 +24,7 @@ function SettingsForm({ initial: s }: { initial: ManufacturingSettings }) {
   const { slug, can } = useWorkspace();
   const qc = useQueryClient();
   const accounts = useAccounts(slug);
-  const [f, setF] = useState({ add_costs_to_stock: s.add_costs_to_stock ?? false, labour_account_id: s.labour_account_id ?? "", overhead_account_id: s.overhead_account_id ?? "",
+  const [f, setF] = useState({ multi_day: s.multi_day ?? false, add_costs_to_stock: s.add_costs_to_stock ?? false, labour_account_id: s.labour_account_id ?? "", overhead_account_id: s.overhead_account_id ?? "",
     labour_rate: String(Number(s.labour_rate ?? 0)), target_margin: String(Number(s.target_margin ?? 0)), low_margin: String(Number(s.low_margin ?? 20)),
     prices_include_vat: s.prices_include_vat == null ? "" : s.prices_include_vat ? "yes" : "no" });
   const save = useMutation({
@@ -49,6 +49,8 @@ function SettingsForm({ initial: s }: { initial: ManufacturingSettings }) {
             <h2 className="text-sm font-semibold">Labour and overheads in your books</h2>
             <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={f.add_costs_to_stock} onChange={(e) => setF((p) => ({ ...p, add_costs_to_stock: e.target.checked }))} />
               <span>Add them to the value of what is produced <span className="block text-xs text-stone-500">Wages and gas you already paid as expenses then sit in stock until the goods are sold. The same amount comes off your expenses when an order is completed, so nothing is counted twice. Ask your accountant before switching this on. Off: they only show in recipe costs and margins. Products made when sold always cost their ingredients only.</span></span></label>
+            <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={f.multi_day} onChange={(e) => setF((p) => ({ ...p, multi_day: e.target.checked }))} />
+              <span>Orders can run over several days <span className="block text-xs text-stone-500">Starting an order takes its ingredients out of stock, and their cost waits in Work in progress until you finish it. Off: an order is completed in one step.</span></span></label>
             {account("Labour comes off", "labour_account_id")}
             {account("Overheads come off", "overhead_account_id")}
           </Card>

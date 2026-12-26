@@ -1339,6 +1339,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sign/{token}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description A person signing by their private link, with no account. */
+        get: operations["sign_retrieve"];
+        put?: never;
+        /** @description A person signing by their private link, with no account. */
+        post: operations["sign_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sign/{token}/file/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description The document as a PDF: only with the session the code gave. */
+        post: operations["sign_file_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/store/{slug}/": {
         parameters: {
             query?: never;
@@ -3670,6 +3705,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/bills-of-materials/{id}/versions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The recipe as it was each time it changed, newest first. */
+        get: operations["w_bills_of_materials_versions_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/bills-of-materials/settings/": {
         parameters: {
             query?: never;
@@ -5536,6 +5588,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/documents/{id}/signing/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Who was asked to sign this document online, and sending it out (POST). */
+        get: operations["w_documents_signing_retrieve"];
+        put?: never;
+        /** @description Who was asked to sign this document online, and sending it out (POST). */
+        post: operations["w_documents_signing_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/documents/{id}/signing/action/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Who was asked to sign this document online, and sending it out (POST). */
+        post: operations["w_documents_signing_action_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/documents/{id}/signing/file/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The copy everyone signed, with its signature page. */
+        get: operations["w_documents_signing_file_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/documents/library/files/": {
         parameters: {
             query?: never;
@@ -5762,6 +5866,36 @@ export interface paths {
          *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
          */
         patch: operations["w_documents_signatories_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/documents/signing-settings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        get: operations["w_documents_signing_settings_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        patch: operations["w_documents_signing_settings_partial_update"];
         trace?: never;
     };
     "/api/v1/w/{workspace}/documents/templates/": {
@@ -13819,8 +13953,28 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description match (to a transaction), unmatch, exclude (ignore), include, or record (as an expense or other income). */
+        /**
+         * @description match (to a transaction), unmatch, exclude (ignore), include, record (as an expense or other income), owner, or party
+         *     (a customer's payment for invoices, or a payment of a supplier's bills).
+         */
         post: operations["w_statement_lines_action_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/statement-lines/{id}/parties/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Who this money could be from or to; with `?party=`, their unpaid invoices or bills and a suggested split. */
+        get: operations["w_statement_lines_parties_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -13859,6 +14013,195 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/statutory-files/{kind}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description What the month's file will hold, and who is missing a number. */
+        get: operations["w_statutory_files_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/statutory-files/{kind}/download/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        get: operations["w_statutory_files_download_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/statutory-files/p9/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Everyone's P9 card for a year. */
+        get: operations["w_statutory_files_p9_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/statutory-files/p9/mine/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The signed-in person's own cards: this year so far and the four before it, the ones with pay in them. */
+        get: operations["w_statutory_files_p9_mine_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/statutory-files/p9/mine/pdf/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The signed-in person's own cards: this year so far and the four before it, the ones with pay in them. */
+        get: operations["w_statutory_files_p9_mine_pdf_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/statutory-files/p9/pdf/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description All the year's cards in one PDF, a page each; `?employee=` for one person's. */
+        get: operations["w_statutory_files_p9_pdf_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/statutory-files/p9/send/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        post: operations["w_statutory_files_p9_send_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/statutory-files/past-pay/{employee}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Someone's months paid before MannaBooks, for their P9. PUT replaces the year's rows. */
+        get: operations["w_statutory_files_past_pay_retrieve"];
+        /** @description Someone's months paid before MannaBooks, for their P9. PUT replaces the year's rows. */
+        put: operations["w_statutory_files_past_pay_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/statutory-files/settings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description How each file is laid out, and what a column can hold. */
+        get: operations["w_statutory_files_settings_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/statutory-files/settings/{kind}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        patch: operations["w_statutory_files_settings_partial_update"];
         trace?: never;
     };
     "/api/v1/w/{workspace}/statutory-rates/": {
@@ -14137,6 +14480,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/w/{workspace}/stock/batches/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Batches and what is left of each, the earliest expiry first. `?left=true`: only with stock; `?within=30`: expiring in that many days, or expired. */
+        get: operations["w_stock_batches_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/stock/batches/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description One batch: where it is now, and everything that happened to it. */
+        get: operations["w_stock_batches_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Correct its number, dates or notes. */
+        patch: operations["w_stock_batches_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/stock/bins/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        get: operations["w_stock_bins_list"];
+        put?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        post: operations["w_stock_bins_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/stock/bins/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        get: operations["w_stock_bins_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        delete: operations["w_stock_bins_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Mixin for generic views on a `WorkspaceModel`.
+         *
+         *     Set `module` (e.g. "branches"): reads need `<module>.view`, writes `<module>.manage`.
+         *     Override `permission_map = {"POST": "branches.manage", ...}` for anything finer.
+         *     Set `addon` (a key of core.catalog.ADDONS) when the view belongs to an add-on but checks its own permissions.
+         */
+        patch: operations["w_stock_bins_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/stock/bins/many/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Add many bins at once. Codes the warehouse already has are skipped. */
+        post: operations["w_stock_bins_many_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/w/{workspace}/stock/levels/": {
         parameters: {
             query?: never;
@@ -14148,6 +14610,24 @@ export interface paths {
         get: operations["w_stock_levels_list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/stock/lots/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Where stock is, by batch and bin: for a ?product=, a ?warehouse= or a ?bin=. POST puts some in a bin, moves it, or gives it a batch. */
+        get: operations["w_stock_lots_list"];
+        put?: never;
+        /** @description Where stock is, by batch and bin: for a ?product=, a ?warehouse= or a ?bin=. POST puts some in a bin, moves it, or gives it a batch. */
+        post: operations["w_stock_lots_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -14169,6 +14649,24 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/w/{workspace}/stock/settings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Whether the business keeps batches and bins, and what happens to expired stock. */
+        get: operations["w_stock_settings_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Whether the business keeps batches and bins, and what happens to expired stock. */
+        patch: operations["w_stock_settings_partial_update"];
         trace?: never;
     };
     "/api/v1/w/{workspace}/supplier-payments/": {
@@ -15923,6 +16421,7 @@ export interface components {
             points: number;
             reason: string;
         };
+        /** @description The batch and bin of a row of stock, on deliveries, transfers and adjustments. Each may be left out. */
         AdjustmentLine: {
             /** Format: uuid */
             readonly id: string;
@@ -15940,7 +16439,16 @@ export interface components {
             /** Format: decimal */
             readonly value: string;
         };
+        /** @description The batch and bin of a row of stock, on deliveries, transfers and adjustments. Each may be left out. */
         AdjustmentLineRequest: {
+            batch_number?: string;
+            /**
+             * Format: date
+             * @description Of a new batch
+             */
+            expires_on?: string | null;
+            /** Format: uuid */
+            bin_id?: string | null;
             /** Format: uuid */
             product_id: string;
             /** Format: decimal */
@@ -18204,6 +18712,33 @@ export interface components {
          * @enum {string}
          */
         BasisFc6Enum: "minute" | "cue";
+        BatchDetail: {
+            batch: components["schemas"]["StockBatch"];
+            lots: components["schemas"]["StockLot"][];
+            trace: components["schemas"]["BatchTrace"][];
+        };
+        BatchTrace: {
+            /** Format: date */
+            date: string;
+            what: string;
+            source_type: string;
+            /** Format: uuid */
+            source_id: string;
+            source_number: string;
+            /** @description The customer or supplier, or what was made with it */
+            party: string;
+            warehouse_name: string;
+            /** Format: decimal */
+            quantity: string;
+        };
+        /**
+         * @description * `car` - car
+         *     * `meals` - meals
+         *     * `housing` - housing
+         *     * `other` - other
+         * @enum {string}
+         */
+        BenefitEnum: "car" | "meals" | "housing" | "other";
         Bill: {
             /** Format: uuid */
             readonly id: string;
@@ -18363,6 +18898,8 @@ export interface components {
             readonly checked_cost: string | null;
             /** Format: date */
             readonly checked_on: string | null;
+            /** @description Goes up each time what goes in it changes */
+            readonly version: number;
             /** Format: date-time */
             readonly created_at: string;
         };
@@ -18382,6 +18919,8 @@ export interface components {
             lines: components["schemas"]["ComponentRequest"][];
             /** @description Labour and overheads of a batch */
             costs?: components["schemas"]["RecipeCostRequest"][];
+            /** @description What changed and why, kept with the new version */
+            version_note?: string;
         };
         BillRequest: {
             /** Format: uuid */
@@ -20843,6 +21382,12 @@ export interface components {
             /** Format: uuid */
             project_id?: string | null;
         };
+        DocumentSigning: {
+            /** @description The latest time it was sent out */
+            pack: components["schemas"]["SigningPack"] | null;
+            suggested: components["schemas"]["SuggestedSigner"][];
+            can_send: boolean;
+        };
         /**
          * @description * `draft` - Draft
          *     * `signing` - Waiting for signatures
@@ -21006,7 +21551,7 @@ export interface components {
              * @description A day or an hour, for a wage
              */
             pay_rate?: string;
-            /** @description Allowances and deductions every month: [{"name", "kind": "earning"|"deduction", "amount", "taxable", "percent"?}]. With "percent", the amount is that share of the basic salary each month (a bonus or commission) */
+            /** @description Allowances, deductions and non-cash benefits every month: [{"name", "kind": "earning"|"deduction"|"benefit", "amount", "taxable", "percent"?}]. With "percent", the amount is that share of the basic salary each month (a bonus or commission) */
             recurring_items?: unknown;
             pay_method?: components["schemas"]["PayMethodEnum"];
             bank_name?: string;
@@ -21029,6 +21574,35 @@ export interface components {
             deduct_shif?: boolean;
             /** @description Deduct the Housing Levy (employee and employer) */
             deduct_housing_levy?: boolean;
+            /**
+             * Format: decimal
+             * @description A month, to a registered pension other than NSSF
+             */
+            pension_contribution?: string;
+            /**
+             * Format: decimal
+             * @description Interest a month on the loan for the home they live in
+             */
+            mortgage_interest?: string;
+            /**
+             * Format: decimal
+             * @description A month, to a post-retirement medical fund
+             */
+            medical_fund?: string;
+            /**
+             * Format: decimal
+             * @description A month, for life, health or education insurance: gives insurance relief
+             */
+            insurance_premium?: string;
+            /** @description Resident for tax: only residents get personal relief */
+            resident?: boolean;
+            /** @description Holds a KRA disability exemption certificate */
+            disability_exempt?: boolean;
+            /**
+             * Format: date
+             * @description After this date the exemption stops
+             */
+            disability_certificate_expires?: string | null;
         };
         EmployeeBulkRequest: {
             /** @description Up to 100 new employees; saved together or not at all */
@@ -21130,7 +21704,7 @@ export interface components {
              * @description A day or an hour, for a wage
              */
             pay_rate?: string;
-            /** @description Allowances and deductions every month: [{"name", "kind": "earning"|"deduction", "amount", "taxable", "percent"?}]. With "percent", the amount is that share of the basic salary each month (a bonus or commission) */
+            /** @description Allowances, deductions and non-cash benefits every month: [{"name", "kind": "earning"|"deduction"|"benefit", "amount", "taxable", "percent"?}]. With "percent", the amount is that share of the basic salary each month (a bonus or commission) */
             recurring_items?: unknown;
             pay_method?: components["schemas"]["PayMethodEnum"];
             bank_name?: string;
@@ -21153,6 +21727,35 @@ export interface components {
             deduct_shif?: boolean;
             /** @description Deduct the Housing Levy (employee and employer) */
             deduct_housing_levy?: boolean;
+            /**
+             * Format: decimal
+             * @description A month, to a registered pension other than NSSF
+             */
+            pension_contribution?: string;
+            /**
+             * Format: decimal
+             * @description Interest a month on the loan for the home they live in
+             */
+            mortgage_interest?: string;
+            /**
+             * Format: decimal
+             * @description A month, to a post-retirement medical fund
+             */
+            medical_fund?: string;
+            /**
+             * Format: decimal
+             * @description A month, for life, health or education insurance: gives insurance relief
+             */
+            insurance_premium?: string;
+            /** @description Resident for tax: only residents get personal relief */
+            resident?: boolean;
+            /** @description Holds a KRA disability exemption certificate */
+            disability_exempt?: boolean;
+            /**
+             * Format: date
+             * @description After this date the exemption stops
+             */
+            disability_certificate_expires?: string | null;
         };
         /**
          * @description * `active` - Active
@@ -21486,6 +22089,48 @@ export interface components {
             /** @default  */
             feedback: string;
         };
+        FieldChoice: {
+            value: string;
+            label: string;
+        };
+        /**
+         * @description * `staff_number` - Staff number
+         *     * `full_name` - Full name
+         *     * `first_name` - First name
+         *     * `last_name` - Surname
+         *     * `other_names` - First and other names
+         *     * `id_type` - Identity type (National ID)
+         *     * `national_id` - ID number
+         *     * `kra_pin` - KRA PIN
+         *     * `nssf_number` - NSSF number
+         *     * `shif_number` - SHIF number
+         *     * `phone` - Phone
+         *     * `resident` - Resident or Non-Resident
+         *     * `disability` - Exempt for disability (Yes or No)
+         *     * `blank` - Left blank
+         *     * `basic` - Basic pay
+         *     * `gross_pay` - Gross cash pay
+         *     * `car_benefit` - Car benefit
+         *     * `meal_benefit` - Meals
+         *     * `other_benefit` - Other non-cash benefits
+         *     * `housing_benefit` - Housing
+         *     * `zero` - Zero
+         *     * `shif` - SHIF
+         *     * `nssf_employee` - NSSF, employee
+         *     * `nssf_employer` - NSSF, employer
+         *     * `nssf_total` - NSSF, both
+         *     * `pension_total` - NSSF and other pension
+         *     * `medical_fund` - Post-retirement medical fund
+         *     * `mortgage` - Mortgage interest
+         *     * `housing_levy` - Housing Levy, employee
+         *     * `housing_levy_employer` - Housing Levy, employer
+         *     * `taxable_pay` - Taxable pay
+         *     * `personal_relief` - Personal relief
+         *     * `insurance_relief` - Insurance relief
+         *     * `paye` - PAYE
+         * @enum {string}
+         */
+        FieldEnum: "staff_number" | "full_name" | "first_name" | "last_name" | "other_names" | "id_type" | "national_id" | "kra_pin" | "nssf_number" | "shif_number" | "phone" | "resident" | "disability" | "blank" | "basic" | "gross_pay" | "car_benefit" | "meal_benefit" | "other_benefit" | "housing_benefit" | "zero" | "shif" | "nssf_employee" | "nssf_employer" | "nssf_total" | "pension_total" | "medical_fund" | "mortgage" | "housing_levy" | "housing_levy_employer" | "taxable_pay" | "personal_relief" | "insurance_relief" | "paye";
         File: {
             /** Format: uuid */
             readonly id: string;
@@ -21511,12 +22156,36 @@ export interface components {
             /** Format: date-time */
             readonly updated_at: string;
         };
+        FileColumn: {
+            header: string;
+            field: components["schemas"]["FieldEnum"];
+        };
+        FileColumnRequest: {
+            header: string;
+            field: components["schemas"]["FieldEnum"];
+        };
         /**
          * @description * `pdf` - pdf
          *     * `xlsx` - xlsx
          * @enum {string}
          */
         FileFormatEnum: "pdf" | "xlsx";
+        FilePreview: {
+            kind: string;
+            year: number;
+            month: number;
+            total_people: number;
+            left_out: number;
+            /** Format: decimal */
+            total: string;
+            missing: components["schemas"]["Missing"][];
+        };
+        /**
+         * @description * `csv` - CSV
+         *     * `xlsx` - Excel
+         * @enum {string}
+         */
+        FileTypeEnum: "csv" | "xlsx";
         /**
          * @description * `return` - Filed return
          *     * `acknowledgement` - KRA acknowledgement
@@ -22539,6 +23208,7 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        /** @description The batch and bin of a row of stock, on deliveries, transfers and adjustments. Each may be left out. */
         GoodsReceiptLine: {
             /** Format: uuid */
             readonly id: string;
@@ -22557,7 +23227,16 @@ export interface components {
             /** Format: decimal */
             readonly billed_quantity: string;
         };
+        /** @description The batch and bin of a row of stock, on deliveries, transfers and adjustments. Each may be left out. */
         GoodsReceiptLineRequest: {
+            batch_number?: string;
+            /**
+             * Format: date
+             * @description Of a new batch
+             */
+            expires_on?: string | null;
+            /** Format: uuid */
+            bin_id?: string | null;
             /** Format: uuid */
             order_line_id?: string | null;
             /** Format: uuid */
@@ -23784,6 +24463,12 @@ export interface components {
          * @enum {string}
          */
         LevelEnum: "company" | "department" | "person";
+        LikelyParty: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            why: string;
+        };
         Limit: {
             /** Format: uuid */
             id: string;
@@ -23796,11 +24481,19 @@ export interface components {
          *     * `include` - include
          *     * `record` - record
          *     * `owner` - owner
+         *     * `party` - party
          * @enum {string}
          */
-        LineActionActionEnum: "match" | "unmatch" | "exclude" | "include" | "record" | "owner";
+        LineActionActionEnum: "match" | "unmatch" | "exclude" | "include" | "record" | "owner" | "party";
         LineActionRequest: {
             action: components["schemas"]["LineActionActionEnum"];
+            /**
+             * Format: uuid
+             * @description action party: the customer the money is from, or the supplier it went to
+             */
+            party_id?: string;
+            /** @description action party: the invoices or bills it pays, and how much of each */
+            allocations?: components["schemas"]["LineAllocationRequest"][];
             /** Format: uuid */
             journal_line_id?: string;
             /** Format: uuid */
@@ -23822,6 +24515,12 @@ export interface components {
             share_premium: string;
             /** @default false */
             allow_over: boolean;
+        };
+        LineAllocationRequest: {
+            /** Format: uuid */
+            id: string;
+            /** Format: decimal */
+            amount: string;
         };
         Link: {
             id: string;
@@ -24136,6 +24835,8 @@ export interface components {
             is_active?: boolean;
         };
         ManufacturingSettings: {
+            /** @description An order can be started one day and finished on another: its materials wait in Work in progress */
+            multi_day?: boolean;
             /** @description Labour and overheads join the value of what is produced, and come off the period's expenses */
             add_costs_to_stock?: boolean;
             /** Format: uuid */
@@ -24159,6 +24860,11 @@ export interface components {
             low_margin?: string;
             /** @description Whether selling prices include VAT; blank: yes for a business with a till, as the till sells that way */
             prices_include_vat?: boolean | null;
+        };
+        ManyBinsRequest: {
+            /** Format: uuid */
+            warehouse_id: string;
+            codes: string[];
         };
         /**
          * @description * `mark` - mark
@@ -24436,6 +25142,12 @@ export interface components {
          * @enum {string}
          */
         MinutesRuleEnum: "block" | "warn" | "off";
+        Missing: {
+            /** Format: uuid */
+            employee: string;
+            name: string;
+            missing: string[];
+        };
         /**
          * @description * `on` - on
          *     * `off` - off
@@ -24889,6 +25601,8 @@ export interface components {
             show_presence?: components["schemas"]["ShowPresenceEnum"];
             /** @description When a payroll is paid, email each person their payslip (personal email first), unless already sent */
             email_payslips?: boolean;
+            /** @description The business's own names for menu pages and sections: {"/purchasing/service-orders": "Work for hire", "#CRM": "Leads"} */
+            menu_names?: unknown;
             /**
              * @description What a stand-in takes over: the absent person's role and everything they own, or only their team and approvals
              *
@@ -25636,6 +26350,105 @@ export interface components {
              * @default false
              */
             allow_over: boolean;
+        };
+        P9Card: {
+            /** Format: uuid */
+            employee: string;
+            name: string;
+            staff_number: string;
+            kra_pin: string;
+            year: number;
+            months: number;
+            exempt: boolean;
+            rows: components["schemas"]["P9Row"][];
+            totals: components["schemas"]["P9Totals"];
+        };
+        P9List: {
+            year: number;
+            sent_at: string | null;
+            cards: components["schemas"]["P9Card"][];
+        };
+        P9Row: {
+            month: number;
+            name: string;
+            /** Format: decimal */
+            basic: string;
+            /** Format: decimal */
+            benefits: string;
+            /** Format: decimal */
+            quarters: string;
+            /** Format: decimal */
+            gross: string;
+            /** Format: decimal */
+            retirement_percent: string;
+            /** Format: decimal */
+            retirement: string;
+            /** Format: decimal */
+            retirement_limit: string;
+            /** Format: decimal */
+            housing_levy: string;
+            /** Format: decimal */
+            shif: string;
+            /** Format: decimal */
+            medical_fund: string;
+            /** Format: decimal */
+            mortgage: string;
+            /** Format: decimal */
+            deductions: string;
+            /** Format: decimal */
+            chargeable: string;
+            /** Format: decimal */
+            tax: string;
+            /** Format: decimal */
+            personal_relief: string;
+            /** Format: decimal */
+            insurance_relief: string;
+            /** Format: decimal */
+            paye: string;
+        };
+        P9SendRequest: {
+            year: number;
+            employees?: string[];
+        };
+        P9Sent: {
+            sent: number;
+            no_email: string[];
+        };
+        P9Totals: {
+            /** Format: decimal */
+            basic: string;
+            /** Format: decimal */
+            benefits: string;
+            /** Format: decimal */
+            quarters: string;
+            /** Format: decimal */
+            gross: string;
+            /** Format: decimal */
+            retirement_percent: string;
+            /** Format: decimal */
+            retirement: string;
+            /** Format: decimal */
+            retirement_limit: string;
+            /** Format: decimal */
+            housing_levy: string;
+            /** Format: decimal */
+            shif: string;
+            /** Format: decimal */
+            medical_fund: string;
+            /** Format: decimal */
+            mortgage: string;
+            /** Format: decimal */
+            deductions: string;
+            /** Format: decimal */
+            chargeable: string;
+            /** Format: decimal */
+            tax: string;
+            /** Format: decimal */
+            personal_relief: string;
+            /** Format: decimal */
+            insurance_relief: string;
+            /** Format: decimal */
+            paye: string;
         };
         PaginatedActivityList: {
             /** @example 123 */
@@ -27062,6 +27875,36 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["StockAdjustment"][];
         };
+        PaginatedStockBatchList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["StockBatch"][];
+        };
+        PaginatedStockBinList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["StockBin"][];
+        };
         PaginatedStockLevelList: {
             /** @example 123 */
             count: number;
@@ -27263,6 +28106,28 @@ export interface components {
          * @enum {string}
          */
         PartEnum: "self" | "manager";
+        Parties: {
+            line: components["schemas"]["BankStatementLine"];
+            likely: components["schemas"]["LikelyParty"][];
+            /** @description With ?party=: their unpaid invoices or bills */
+            documents: components["schemas"]["PartyDocument"][];
+        };
+        PartyDocument: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** Format: date */
+            date: string;
+            /** Format: date */
+            due_date: string;
+            /** Format: decimal */
+            balance_due: string;
+            /**
+             * Format: decimal
+             * @description What MannaBooks suggests paying
+             */
+            apply: string;
+        };
         /**
          * @description * `individual` - Individual
          *     * `company` - Company
@@ -27277,6 +28142,100 @@ export interface components {
         PasswordResetRequestRequest: {
             /** Format: email */
             email: string;
+        };
+        PastPay: {
+            /** Format: uuid */
+            employee: string;
+            year: number;
+            rows: components["schemas"]["PastPayRow"][];
+            /** @description Months with an approved payslip here */
+            readonly in_mannabooks: number[];
+        };
+        PastPayRequest: {
+            /** Format: uuid */
+            employee: string;
+            year: number;
+            rows: components["schemas"]["PastPayRowRequest"][];
+        };
+        PastPayRow: {
+            month: number;
+            /** Format: decimal */
+            basic?: string;
+            /** Format: decimal */
+            benefits?: string;
+            /** Format: decimal */
+            quarters?: string;
+            /**
+             * Format: decimal
+             * @description Basic, taxed allowances, benefits and housing
+             */
+            gross?: string;
+            /**
+             * Format: decimal
+             * @description NSSF and other registered pensions
+             */
+            retirement?: string;
+            /** Format: decimal */
+            housing_levy?: string;
+            /** Format: decimal */
+            shif?: string;
+            /** Format: decimal */
+            medical_fund?: string;
+            /** Format: decimal */
+            mortgage?: string;
+            /** Format: decimal */
+            chargeable?: string;
+            /**
+             * Format: decimal
+             * @description Before reliefs
+             */
+            tax?: string;
+            /** Format: decimal */
+            personal_relief?: string;
+            /** Format: decimal */
+            insurance_relief?: string;
+            /** Format: decimal */
+            paye?: string;
+        };
+        PastPayRowRequest: {
+            month: number;
+            /** Format: decimal */
+            basic?: string;
+            /** Format: decimal */
+            benefits?: string;
+            /** Format: decimal */
+            quarters?: string;
+            /**
+             * Format: decimal
+             * @description Basic, taxed allowances, benefits and housing
+             */
+            gross?: string;
+            /**
+             * Format: decimal
+             * @description NSSF and other registered pensions
+             */
+            retirement?: string;
+            /** Format: decimal */
+            housing_levy?: string;
+            /** Format: decimal */
+            shif?: string;
+            /** Format: decimal */
+            medical_fund?: string;
+            /** Format: decimal */
+            mortgage?: string;
+            /** Format: decimal */
+            chargeable?: string;
+            /**
+             * Format: decimal
+             * @description Before reliefs
+             */
+            tax?: string;
+            /** Format: decimal */
+            personal_relief?: string;
+            /** Format: decimal */
+            insurance_relief?: string;
+            /** Format: decimal */
+            paye?: string;
         };
         PatchedActivityRequest: {
             kind?: components["schemas"]["ActivityKindEnum"];
@@ -27731,6 +28690,8 @@ export interface components {
             lines?: components["schemas"]["ComponentRequest"][];
             /** @description Labour and overheads of a batch */
             costs?: components["schemas"]["RecipeCostRequest"][];
+            /** @description What changed and why, kept with the new version */
+            version_note?: string;
         };
         PatchedBillRequest: {
             /** Format: uuid */
@@ -28104,7 +29065,7 @@ export interface components {
              * @description A day or an hour, for a wage
              */
             pay_rate?: string;
-            /** @description Allowances and deductions every month: [{"name", "kind": "earning"|"deduction", "amount", "taxable", "percent"?}]. With "percent", the amount is that share of the basic salary each month (a bonus or commission) */
+            /** @description Allowances, deductions and non-cash benefits every month: [{"name", "kind": "earning"|"deduction"|"benefit", "amount", "taxable", "percent"?}]. With "percent", the amount is that share of the basic salary each month (a bonus or commission) */
             recurring_items?: unknown;
             pay_method?: components["schemas"]["PayMethodEnum"];
             bank_name?: string;
@@ -28127,6 +29088,35 @@ export interface components {
             deduct_shif?: boolean;
             /** @description Deduct the Housing Levy (employee and employer) */
             deduct_housing_levy?: boolean;
+            /**
+             * Format: decimal
+             * @description A month, to a registered pension other than NSSF
+             */
+            pension_contribution?: string;
+            /**
+             * Format: decimal
+             * @description Interest a month on the loan for the home they live in
+             */
+            mortgage_interest?: string;
+            /**
+             * Format: decimal
+             * @description A month, to a post-retirement medical fund
+             */
+            medical_fund?: string;
+            /**
+             * Format: decimal
+             * @description A month, for life, health or education insurance: gives insurance relief
+             */
+            insurance_premium?: string;
+            /** @description Resident for tax: only residents get personal relief */
+            resident?: boolean;
+            /** @description Holds a KRA disability exemption certificate */
+            disability_exempt?: boolean;
+            /**
+             * Format: date
+             * @description After this date the exemption stops
+             */
+            disability_certificate_expires?: string | null;
         };
         PatchedExchangeRateRequest: {
             /** Format: uuid */
@@ -28492,6 +29482,8 @@ export interface components {
             is_active?: boolean;
         };
         PatchedManufacturingSettingsRequest: {
+            /** @description An order can be started one day and finished on another: its materials wait in Work in progress */
+            multi_day?: boolean;
             /** @description Labour and overheads join the value of what is produced, and come off the period's expenses */
             add_costs_to_stock?: boolean;
             /** Format: uuid */
@@ -28658,6 +29650,30 @@ export interface components {
             /** Format: decimal */
             unpaid_leave_days?: string;
             items?: components["schemas"]["PayItemRequest"][];
+            /**
+             * Format: decimal
+             * @description A month, to a registered pension other than NSSF
+             */
+            pension_contribution?: string;
+            /**
+             * Format: decimal
+             * @description Interest a month on the loan for the home they live in
+             */
+            mortgage_interest?: string;
+            /**
+             * Format: decimal
+             * @description A month, to a post-retirement medical fund
+             */
+            medical_fund?: string;
+            /**
+             * Format: decimal
+             * @description A month, for life, health or education insurance: gives insurance relief
+             */
+            insurance_premium?: string;
+            /** @description Resident for tax: only residents get personal relief */
+            resident?: boolean;
+            /** @description Holds a KRA disability exemption certificate */
+            disability_exempt?: boolean;
         };
         PatchedPlannedCashItemRequest: {
             name?: string;
@@ -28856,6 +29872,10 @@ export interface components {
              * @description Warn when stock falls to this
              */
             reorder_level?: string;
+            /** @description Keep each batch and its expiry date apart, once batches are on in Stock settings */
+            track_batches?: boolean;
+            /** @description Days it keeps: fills in the expiry date of a batch made or received */
+            shelf_life_days?: number | null;
             /** @description Other units it is bought or sold in, e.g. a carton of 24 */
             units?: components["schemas"]["ProductUnitRequest"][];
             is_active?: boolean;
@@ -29506,6 +30526,18 @@ export interface components {
             signature?: string | null;
             is_active?: boolean;
         };
+        PatchedSigningSettingsRequest: {
+            /** @description Days a signing link works */
+            days_valid?: number;
+            /** @description They type a code sent to their email before they can read or sign */
+            require_code?: boolean;
+            /** @description They may type their name as their signature */
+            allow_typed?: boolean;
+            /** @description They may draw it */
+            allow_drawn?: boolean;
+            /** @description Remind them every so many days while they haven't signed; 0: never */
+            remind_after?: number;
+        };
         PatchedSourcingSettingsRequest: {
             supplier_applications_open?: boolean;
             approved_suppliers_only?: boolean;
@@ -29584,7 +30616,90 @@ export interface components {
             housing_levy_rate?: string;
             /** @description SHIF and the Housing Levy reduce taxable pay (since Dec 2024) */
             deductions_before_paye?: boolean;
+            /**
+             * Format: decimal
+             * @description Most that NSSF and other registered pensions together take off taxable pay, a month
+             */
+            pension_limit?: string;
+            /**
+             * Format: decimal
+             * @description ...and never more than this share of the basic salary (0: no such limit)
+             */
+            pension_percent?: string;
+            /**
+             * Format: decimal
+             * @description Interest on a home loan, a month
+             */
+            mortgage_limit?: string;
+            /**
+             * Format: decimal
+             * @description Post-retirement medical fund, a month
+             */
+            medical_fund_limit?: string;
+            /**
+             * Format: decimal
+             * @description Percent of the premium
+             */
+            insurance_relief_rate?: string;
+            /** Format: decimal */
+            insurance_relief_limit?: string;
+            /**
+             * Format: decimal
+             * @description Pay free of tax each month with a disability exemption certificate
+             */
+            disability_exemption?: string;
+            /**
+             * Format: decimal
+             * @description Meals from the employer up to this value a month aren't taxed; only the excess is
+             */
+            meal_benefit_free?: string;
+            /**
+             * Format: decimal
+             * @description Other non-cash benefits up to this value a month aren't taxed; above it, all of it is
+             */
+            other_benefit_free?: string;
             notes?: string;
+        };
+        PatchedStatutorySettingRequest: {
+            /** @description The business's own NSSF or SHA number */
+            employer_number?: string;
+            columns?: components["schemas"]["FileColumnRequest"][];
+            file_type?: components["schemas"]["FileTypeEnum"];
+            /** @description Column names on the first row */
+            include_header?: boolean;
+            /** @description NSSF only: the long layout, with the employer's details on top and a row per tier */
+            detailed?: boolean;
+        };
+        PatchedStockBatchRequest: {
+            number?: string;
+            /** Format: date */
+            made_on?: string | null;
+            /**
+             * Format: date
+             * @description The last day it can be used
+             */
+            expires_on?: string | null;
+            notes?: string;
+        };
+        PatchedStockBinRequest: {
+            /** Format: uuid */
+            warehouse_id?: string;
+            /** @description As written on the shelf, e.g. A-01-3 */
+            code?: string;
+            name?: string;
+            is_active?: boolean;
+        };
+        PatchedStockSettingsRequest: {
+            /** @description Batches and expiry dates, for the products marked for them */
+            use_batches?: boolean;
+            /** @description Bins and shelves, in the warehouses marked for them */
+            use_bins?: boolean;
+            /** @description A delivery of a product kept in batches needs its batch number */
+            require_batch?: boolean;
+            /** @description Expired stock can't be sold or used in production */
+            block_expired?: boolean;
+            /** @description Warn this many days before a batch expires; 0: no warnings */
+            warn_days?: number;
         };
         PatchedSupplierDocumentRequest: {
             /** Format: uuid */
@@ -29728,6 +30843,8 @@ export interface components {
             address?: string;
             is_default?: boolean;
             is_active?: boolean;
+            /** @description Stock here is kept in named bins or shelves, once bins are on in Stock settings */
+            use_bins?: boolean;
         };
         PatchedWorkspaceRequest: {
             name?: string;
@@ -29769,6 +30886,8 @@ export interface components {
             show_presence?: components["schemas"]["ShowPresenceEnum"];
             /** @description When a payroll is paid, email each person their payslip (personal email first), unless already sent */
             email_payslips?: boolean;
+            /** @description The business's own names for menu pages and sections: {"/purchasing/service-orders": "Work for hire", "#CRM": "Leads"} */
+            menu_names?: unknown;
             /**
              * @description What a stand-in takes over: the absent person's role and everything they own, or only their team and approvals
              *
@@ -29820,6 +30939,15 @@ export interface components {
             /** @default true */
             taxable: boolean;
             /**
+             * @description For a non-cash benefit: what the employer gives. Its value is taxed, not paid out
+             *
+             *     * `car` - car
+             *     * `meals` - meals
+             *     * `housing` - housing
+             *     * `other` - other
+             */
+            benefit?: components["schemas"]["BenefitEnum"];
+            /**
              * Format: uuid
              * @description A salary advance this line takes back (set by MannaBooks)
              */
@@ -29838,9 +30966,10 @@ export interface components {
         /**
          * @description * `earning` - earning
          *     * `deduction` - deduction
+         *     * `benefit` - benefit
          * @enum {string}
          */
-        PayItemKindEnum: "earning" | "deduction";
+        PayItemKindEnum: "earning" | "deduction" | "benefit";
         PayItemRequest: {
             name: string;
             kind: components["schemas"]["PayItemKindEnum"];
@@ -29856,6 +30985,15 @@ export interface components {
             percent?: string | null;
             /** @default true */
             taxable: boolean;
+            /**
+             * @description For a non-cash benefit: what the employer gives. Its value is taxed, not paid out
+             *
+             *     * `car` - car
+             *     * `meals` - meals
+             *     * `housing` - housing
+             *     * `other` - other
+             */
+            benefit?: components["schemas"]["BenefitEnum"];
             /**
              * Format: uuid
              * @description A salary advance this line takes back (set by MannaBooks)
@@ -30368,9 +31506,50 @@ export interface components {
             /** Format: decimal */
             readonly personal_relief: string;
             /** Format: decimal */
+            readonly insurance_relief: string;
+            /**
+             * Format: decimal
+             * @description Free of tax under a disability exemption certificate
+             */
+            readonly exempt_amount: string;
+            /**
+             * Format: decimal
+             * @description The part that is taxed: car, meals, other
+             */
+            readonly non_cash_benefits: string;
+            /**
+             * Format: decimal
+             * @description Value of a house given by the employer
+             */
+            readonly housing_benefit: string;
+            /** Format: decimal */
             readonly paye: string;
             /** Format: decimal */
             readonly other_deductions: string;
+            /**
+             * Format: decimal
+             * @description A month, to a registered pension other than NSSF
+             */
+            pension_contribution?: string;
+            /**
+             * Format: decimal
+             * @description Interest a month on the loan for the home they live in
+             */
+            mortgage_interest?: string;
+            /**
+             * Format: decimal
+             * @description A month, to a post-retirement medical fund
+             */
+            medical_fund?: string;
+            /**
+             * Format: decimal
+             * @description A month, for life, health or education insurance: gives insurance relief
+             */
+            insurance_premium?: string;
+            /** @description Resident for tax: only residents get personal relief */
+            resident?: boolean;
+            /** @description Holds a KRA disability exemption certificate */
+            disability_exempt?: boolean;
             /** Format: decimal */
             readonly net_pay: string;
             readonly pay_method: string;
@@ -31757,6 +32936,10 @@ export interface components {
              * @description Warn when stock falls to this
              */
             reorder_level?: string;
+            /** @description Keep each batch and its expiry date apart, once batches are on in Stock settings */
+            track_batches?: boolean;
+            /** @description Days it keeps: fills in the expiry date of a batch made or received */
+            shelf_life_days?: number | null;
             /**
              * Format: decimal
              * @description All warehouses; blank if stock isn't tracked
@@ -31869,6 +33052,10 @@ export interface components {
              * @description Warn when stock falls to this
              */
             reorder_level?: string;
+            /** @description Keep each batch and its expiry date apart, once batches are on in Stock settings */
+            track_batches?: boolean;
+            /** @description Days it keeps: fills in the expiry date of a batch made or received */
+            shelf_life_days?: number | null;
             /** @description Other units it is bought or sold in, e.g. a carton of 24 */
             units?: components["schemas"]["ProductUnitRequest"][];
             is_active?: boolean;
@@ -31917,14 +33104,39 @@ export interface components {
             sale_price?: string | null;
         };
         /**
-         * @description * `complete` - complete
+         * @description * `start` - start
+         *     * `use` - use
+         *     * `complete` - complete
          *     * `cancel` - cancel
          *     * `undo` - undo
          * @enum {string}
          */
-        ProductionActionActionEnum: "complete" | "cancel" | "undo";
+        ProductionActionActionEnum: "start" | "use" | "complete" | "cancel" | "undo";
+        /** @description The batch and bin of a row of stock, on deliveries, transfers and adjustments. Each may be left out. */
         ProductionActionRequest: {
+            batch_number?: string;
+            /**
+             * Format: date
+             * @description Of a new batch
+             */
+            expires_on?: string | null;
+            /** Format: uuid */
+            bin_id?: string | null;
+            /**
+             * @description use: change the materials of an order in progress
+             *
+             *     * `start` - start
+             *     * `use` - use
+             *     * `complete` - complete
+             *     * `cancel` - cancel
+             *     * `undo` - undo
+             */
             action: components["schemas"]["ProductionActionActionEnum"];
+            /**
+             * Format: date
+             * @description start, use, and complete when in progress: the day; blank: today
+             */
+            on?: string | null;
             /** @description complete: what was really used, with anything added */
             usage?: components["schemas"]["UsageRequest"][];
             /**
@@ -31962,8 +33174,26 @@ export interface components {
             /** Format: uuid */
             warehouse_id?: string;
             readonly warehouse_name: string;
-            /** Format: date */
+            /**
+             * Format: date
+             * @description The day it is planned for; once finished, the day it was finished
+             */
             production_date?: string;
+            /**
+             * Format: date
+             * @description When its materials left stock, for an order that runs over several days
+             */
+            readonly started_on: string | null;
+            /** @description The version of the recipe it was planned from */
+            readonly recipe_version: number | null;
+            /** Format: uuid */
+            readonly batch_id: string | null;
+            /** @default  */
+            readonly batch_number: string;
+            /** Format: date */
+            readonly expires_on: string;
+            /** @description What is made goes into stock as a batch */
+            readonly in_batches: boolean;
             readonly status: components["schemas"]["ProductionOrderStatusEnum"];
             /** Format: decimal */
             readonly material_cost: string;
@@ -31997,18 +33227,22 @@ export interface components {
             quantity: string;
             /** Format: uuid */
             warehouse_id?: string;
-            /** Format: date */
+            /**
+             * Format: date
+             * @description The day it is planned for; once finished, the day it was finished
+             */
             production_date?: string;
             notes?: string;
         };
         /**
          * @description * `planned` - Planned
+         *     * `started` - In progress
          *     * `completed` - Completed
          *     * `cancelled` - Cancelled
          *     * `undone` - Undone
          * @enum {string}
          */
-        ProductionOrderStatusEnum: "planned" | "completed" | "cancelled" | "undone";
+        ProductionOrderStatusEnum: "planned" | "started" | "completed" | "cancelled" | "undone";
         ProfitAndLoss: {
             /** Format: date */
             from_date: string;
@@ -32646,6 +33880,63 @@ export interface components {
                 [key: string]: unknown;
             } | null;
         };
+        PublicSessionRequest: {
+            session: string;
+        };
+        PublicSigning: {
+            business: string;
+            logo_url: string;
+            title: string;
+            number: string;
+            name: string;
+            role: string;
+            email_hint: string;
+            state: components["schemas"]["PublicSigningStateEnum"];
+            /** Format: date-time */
+            expires_at: string;
+            require_code: boolean;
+            allow_typed: boolean;
+            allow_drawn: boolean;
+            /** @description Everyone has signed */
+            complete: boolean;
+            /** @description Only in the answer to `enter`: send it with what follows */
+            session: string;
+        };
+        /**
+         * @description * `send_code` - send_code
+         *     * `enter` - enter
+         *     * `sign` - sign
+         *     * `decline` - decline
+         * @enum {string}
+         */
+        PublicSigningActionActionEnum: "send_code" | "enter" | "sign" | "decline";
+        PublicSigningActionRequest: {
+            action: components["schemas"]["PublicSigningActionActionEnum"];
+            /** @default  */
+            code: string;
+            /** @default  */
+            session: string;
+            /** @default  */
+            name: string;
+            /**
+             * @description A PNG as a data: address
+             * @default
+             */
+            drawing: string;
+            /** @default false */
+            agree: boolean;
+            /** @default  */
+            note: string;
+        };
+        /**
+         * @description * `waiting` - waiting
+         *     * `signed` - signed
+         *     * `declined` - declined
+         *     * `withdrawn` - withdrawn
+         *     * `expired` - expired
+         * @enum {string}
+         */
+        PublicSigningStateEnum: "waiting" | "signed" | "declined" | "withdrawn" | "expired";
         /** @description One purchase line. Leave out the cost, VAT or account to use the product's. */
         PurchaseLine: {
             /** Format: uuid */
@@ -32988,6 +34279,27 @@ export interface components {
         ReadyMadeRequest: {
             key: string;
         };
+        RearrangeRequest: {
+            /** Format: uuid */
+            product_id: string;
+            /** Format: uuid */
+            warehouse_id: string;
+            /** Format: decimal */
+            quantity: string;
+            /** Format: uuid */
+            from_batch_id?: string | null;
+            /** Format: uuid */
+            from_bin_id?: string | null;
+            /**
+             * @description Blank: its batch stays as it is
+             * @default
+             */
+            to_batch_number: string;
+            /** Format: date */
+            expires_on?: string | null;
+            /** Format: uuid */
+            to_bin_id?: string | null;
+        };
         /**
          * @description * `opening` - Opening stock
          *     * `damaged` - Damaged
@@ -33171,6 +34483,28 @@ export interface components {
              * @description Hours a batch takes, when it is per hour
              */
             hours?: string;
+        };
+        RecipeVersion: {
+            readonly number: number;
+            /** Format: decimal */
+            readonly output_quantity: string;
+            lines: {
+                [key: string]: string;
+            }[];
+            costs: {
+                [key: string]: string;
+            }[];
+            /**
+             * Format: decimal
+             * @description What one cost when this version was saved
+             */
+            readonly unit_cost: string | null;
+            /** @description What changed and why */
+            readonly note: string;
+            /** @default  */
+            readonly changed_by_name: string;
+            /** Format: date-time */
+            readonly created_at: string;
         };
         RecipientChoice: {
             /** Format: uuid */
@@ -33673,13 +35007,14 @@ export interface components {
          *     * `scheduled_reports` - scheduled_reports
          *     * `documents` - documents
          *     * `supplier_documents` - supplier_documents
+         *     * `stock_expiry` - stock_expiry
          *     * `registers` - registers
          *     * `assets` - assets
          *     * `financial_years` - financial_years
          *     * `scoring` - scoring
          * @enum {string}
          */
-        ReminderChangeKindEnum: "tasks" | "work_overdue" | "attendance" | "work_reports" | "goal_reviews" | "payment_reminders" | "recurring_invoices" | "accounting_jobs" | "gift_vouchers" | "loyalty" | "portfolio" | "low_balances" | "cash_forecast" | "card_payouts" | "scheduled_reports" | "documents" | "supplier_documents" | "registers" | "assets" | "financial_years" | "scoring";
+        ReminderChangeKindEnum: "tasks" | "work_overdue" | "attendance" | "work_reports" | "goal_reviews" | "payment_reminders" | "recurring_invoices" | "accounting_jobs" | "gift_vouchers" | "loyalty" | "portfolio" | "low_balances" | "cash_forecast" | "card_payouts" | "scheduled_reports" | "documents" | "supplier_documents" | "stock_expiry" | "registers" | "assets" | "financial_years" | "scoring";
         ReminderKind: {
             kind: string;
             label: string;
@@ -36578,6 +37913,11 @@ export interface components {
             to: string[];
             message: string;
         };
+        SendForSigningRequest: {
+            signers: components["schemas"]["SignerRequest"][];
+            /** @default  */
+            message: string;
+        };
         SendHeld: {
             sent: number;
         };
@@ -36820,6 +38160,10 @@ export interface components {
             obligations?: unknown;
             /** @description Day of the next month each monthly tax is due */
             due_days?: unknown;
+        };
+        SettingsPage: {
+            files: components["schemas"]["StatutorySetting"][];
+            fields_available: components["schemas"]["FieldChoice"][];
         };
         ShareClass: {
             /** Format: uuid */
@@ -37092,6 +38436,77 @@ export interface components {
             /** Format: binary */
             signature?: string | null;
             is_active?: boolean;
+        };
+        SignerRequest: {
+            name: string;
+            /** Format: email */
+            email: string;
+            /** @default  */
+            role: string;
+        };
+        /**
+         * @description * `withdraw` - withdraw
+         *     * `resend` - resend
+         * @enum {string}
+         */
+        SigningActionActionEnum: "withdraw" | "resend";
+        SigningActionRequest: {
+            action: components["schemas"]["SigningActionActionEnum"];
+            /**
+             * Format: uuid
+             * @description resend: whose link
+             */
+            request_id?: string;
+        };
+        SigningPack: {
+            /** Format: uuid */
+            readonly id: string;
+            status?: components["schemas"]["SigningPackStatusEnum"];
+            readonly status_label: string;
+            /** @description A few words in the email */
+            message?: string;
+            readonly requests: components["schemas"]["SigningRequest"][];
+            /** Format: date-time */
+            completed_at?: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `open` - Waiting for signatures
+         *     * `complete` - Signed by everyone
+         *     * `declined` - Declined
+         *     * `cancelled` - Withdrawn
+         * @enum {string}
+         */
+        SigningPackStatusEnum: "open" | "complete" | "declined" | "cancelled";
+        SigningRequest: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            /** Format: email */
+            email: string;
+            /** @description What they sign as, e.g. Client or Director */
+            role?: string;
+            readonly state: string;
+            /** Format: date-time */
+            expires_at: string;
+            /** Format: date-time */
+            opened_at?: string | null;
+            /** Format: date-time */
+            signed_at?: string | null;
+            declined_note?: string;
+        };
+        SigningSettings: {
+            /** @description Days a signing link works */
+            days_valid?: number;
+            /** @description They type a code sent to their email before they can read or sign */
+            require_code?: boolean;
+            /** @description They may type their name as their signature */
+            allow_typed?: boolean;
+            /** @description They may draw it */
+            allow_drawn?: boolean;
+            /** @description Remind them every so many days while they haven't signed; 0: never */
+            remind_after?: number;
         };
         Skipped: {
             id: string;
@@ -37470,6 +38885,48 @@ export interface components {
             housing_levy_rate?: string;
             /** @description SHIF and the Housing Levy reduce taxable pay (since Dec 2024) */
             deductions_before_paye?: boolean;
+            /**
+             * Format: decimal
+             * @description Most that NSSF and other registered pensions together take off taxable pay, a month
+             */
+            pension_limit?: string;
+            /**
+             * Format: decimal
+             * @description ...and never more than this share of the basic salary (0: no such limit)
+             */
+            pension_percent?: string;
+            /**
+             * Format: decimal
+             * @description Interest on a home loan, a month
+             */
+            mortgage_limit?: string;
+            /**
+             * Format: decimal
+             * @description Post-retirement medical fund, a month
+             */
+            medical_fund_limit?: string;
+            /**
+             * Format: decimal
+             * @description Percent of the premium
+             */
+            insurance_relief_rate?: string;
+            /** Format: decimal */
+            insurance_relief_limit?: string;
+            /**
+             * Format: decimal
+             * @description Pay free of tax each month with a disability exemption certificate
+             */
+            disability_exemption?: string;
+            /**
+             * Format: decimal
+             * @description Meals from the employer up to this value a month aren't taxed; only the excess is
+             */
+            meal_benefit_free?: string;
+            /**
+             * Format: decimal
+             * @description Other non-cash benefits up to this value a month aren't taxed; above it, all of it is
+             */
+            other_benefit_free?: string;
             notes?: string;
             /** Format: date-time */
             readonly created_at: string;
@@ -37501,8 +38958,73 @@ export interface components {
             housing_levy_rate?: string;
             /** @description SHIF and the Housing Levy reduce taxable pay (since Dec 2024) */
             deductions_before_paye?: boolean;
+            /**
+             * Format: decimal
+             * @description Most that NSSF and other registered pensions together take off taxable pay, a month
+             */
+            pension_limit?: string;
+            /**
+             * Format: decimal
+             * @description ...and never more than this share of the basic salary (0: no such limit)
+             */
+            pension_percent?: string;
+            /**
+             * Format: decimal
+             * @description Interest on a home loan, a month
+             */
+            mortgage_limit?: string;
+            /**
+             * Format: decimal
+             * @description Post-retirement medical fund, a month
+             */
+            medical_fund_limit?: string;
+            /**
+             * Format: decimal
+             * @description Percent of the premium
+             */
+            insurance_relief_rate?: string;
+            /** Format: decimal */
+            insurance_relief_limit?: string;
+            /**
+             * Format: decimal
+             * @description Pay free of tax each month with a disability exemption certificate
+             */
+            disability_exemption?: string;
+            /**
+             * Format: decimal
+             * @description Meals from the employer up to this value a month aren't taxed; only the excess is
+             */
+            meal_benefit_free?: string;
+            /**
+             * Format: decimal
+             * @description Other non-cash benefits up to this value a month aren't taxed; above it, all of it is
+             */
+            other_benefit_free?: string;
             notes?: string;
         };
+        StatutorySetting: {
+            readonly kind: components["schemas"]["StatutorySettingKindEnum"];
+            readonly label: string;
+            /** @description The business's own NSSF or SHA number */
+            employer_number?: string;
+            columns?: components["schemas"]["FileColumn"][];
+            file_type?: components["schemas"]["FileTypeEnum"];
+            /** @description Column names on the first row */
+            include_header?: boolean;
+            /** @description NSSF only: the long layout, with the employer's details on top and a row per tier */
+            detailed?: boolean;
+            readonly is_default: boolean;
+            /** @description P9 cards: when each year's were emailed, {year: time} */
+            readonly sent: unknown;
+        };
+        /**
+         * @description * `paye` - KRA PAYE return
+         *     * `nssf` - NSSF contributions
+         *     * `shif` - SHIF contributions
+         *     * `p9` - P9 cards
+         * @enum {string}
+         */
+        StatutorySettingKindEnum: "paye" | "nssf" | "shif" | "p9";
         StockAdjustment: {
             /** Format: uuid */
             readonly id: string;
@@ -37534,6 +39056,53 @@ export interface components {
             notes?: string;
             lines: components["schemas"]["AdjustmentLineRequest"][];
         };
+        StockBatch: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly product_id: string;
+            readonly product_name: string;
+            readonly unit: string;
+            number: string;
+            /** Format: date */
+            made_on?: string | null;
+            /**
+             * Format: date
+             * @description The last day it can be used
+             */
+            expires_on?: string | null;
+            notes?: string;
+            /**
+             * Format: decimal
+             * @description Left, in every warehouse
+             * @default 0.000000
+             */
+            readonly quantity: string;
+        };
+        StockBin: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            warehouse_id: string;
+            readonly warehouse_name: string;
+            /** @description As written on the shelf, e.g. A-01-3 */
+            code: string;
+            name?: string;
+            is_active?: boolean;
+            /**
+             * @description Products with stock in it
+             * @default 0
+             */
+            readonly products: number;
+        };
+        StockBinRequest: {
+            /** Format: uuid */
+            warehouse_id: string;
+            /** @description As written on the shelf, e.g. A-01-3 */
+            code: string;
+            name?: string;
+            is_active?: boolean;
+        };
         StockLevel: {
             /** Format: uuid */
             readonly id: string;
@@ -37557,6 +39126,27 @@ export interface components {
             /** Format: decimal */
             readonly reorder_level: string;
             readonly is_low: boolean;
+        };
+        StockLot: {
+            /** Format: uuid */
+            readonly product_id: string;
+            readonly product_name: string;
+            readonly unit: string;
+            /** Format: uuid */
+            readonly warehouse_id: string;
+            readonly warehouse_name: string;
+            /** Format: uuid */
+            readonly batch_id: string | null;
+            /** @default  */
+            readonly batch_number: string;
+            /** Format: date */
+            readonly expires_on: string;
+            /** Format: uuid */
+            readonly bin_id: string | null;
+            /** @default  */
+            readonly bin_code: string;
+            /** Format: decimal */
+            readonly quantity: string;
         };
         StockMovement: {
             /** Format: uuid */
@@ -37584,6 +39174,8 @@ export interface components {
             /** Format: uuid */
             readonly source_id: string;
             readonly source_number: string;
+            /** @description Batches and bins, as words */
+            readonly batches: string;
             /** Format: date-time */
             readonly created_at: string;
         };
@@ -37602,6 +39194,18 @@ export interface components {
          * @enum {string}
          */
         StockMovementKindEnum: "purchase" | "sale" | "sale_return" | "transfer_out" | "transfer_in" | "adjustment" | "stock_take" | "production_in" | "production_out" | "job_part" | "reversal";
+        StockSettings: {
+            /** @description Batches and expiry dates, for the products marked for them */
+            use_batches?: boolean;
+            /** @description Bins and shelves, in the warehouses marked for them */
+            use_bins?: boolean;
+            /** @description A delivery of a product kept in batches needs its batch number */
+            require_batch?: boolean;
+            /** @description Expired stock can't be sold or used in production */
+            block_expired?: boolean;
+            /** @description Warn this many days before a batch expires; 0: no warnings */
+            warn_days?: number;
+        };
         StockTake: {
             /** Format: uuid */
             readonly id: string;
@@ -37831,6 +39435,11 @@ export interface components {
          * @enum {string}
          */
         SubtypeEnum: "cash" | "bank" | "receivable" | "inventory" | "current_asset" | "fixed_asset" | "tax_asset" | "payable" | "tax_liability" | "current_liability" | "long_term_liability" | "equity" | "income" | "other_income" | "cost_of_sales" | "expense" | "other_expense";
+        SuggestedSigner: {
+            name: string;
+            email: string;
+            role: string;
+        };
         Suggestion: {
             /** Format: uuid */
             journal_line_id: string;
@@ -38862,6 +40471,7 @@ export interface components {
             /** @description More than 2,000 transactions: narrow the dates */
             truncated: boolean;
         };
+        /** @description The batch and bin of a row of stock, on deliveries, transfers and adjustments. Each may be left out. */
         TransferLine: {
             /** Format: uuid */
             readonly id: string;
@@ -38874,7 +40484,16 @@ export interface components {
             /** Format: decimal */
             readonly unit_cost: string;
         };
+        /** @description The batch and bin of a row of stock, on deliveries, transfers and adjustments. Each may be left out. */
         TransferLineRequest: {
+            batch_number?: string;
+            /**
+             * Format: date
+             * @description Of a new batch
+             */
+            expires_on?: string | null;
+            /** Format: uuid */
+            bin_id?: string | null;
             /** Format: uuid */
             product_id: string;
             /** Format: decimal */
@@ -38951,6 +40570,11 @@ export interface components {
             readonly unit: string;
             /** Format: decimal */
             readonly planned_quantity: string;
+            /**
+             * Format: decimal
+             * @description Already taken out of stock
+             */
+            readonly issued_quantity: string;
             /** Format: decimal */
             quantity: string;
             /** Format: decimal */
@@ -39114,6 +40738,8 @@ export interface components {
             address?: string;
             is_default?: boolean;
             is_active?: boolean;
+            /** @description Stock here is kept in named bins or shelves, once bins are on in Stock settings */
+            use_bins?: boolean;
             /**
              * Format: decimal
              * @default 0.00
@@ -39131,6 +40757,8 @@ export interface components {
             address?: string;
             is_default?: boolean;
             is_active?: boolean;
+            /** @description Stock here is kept in named bins or shelves, once bins are on in Stock settings */
+            use_bins?: boolean;
         };
         WeeklyForecast: {
             /** Format: date */
@@ -39221,6 +40849,8 @@ export interface components {
             show_presence?: components["schemas"]["ShowPresenceEnum"];
             /** @description When a payroll is paid, email each person their payslip (personal email first), unless already sent */
             email_payslips?: boolean;
+            /** @description The business's own names for menu pages and sections: {"/purchasing/service-orders": "Work for hire", "#CRM": "Leads"} */
+            menu_names?: unknown;
             /**
              * @description What a stand-in takes over: the absent person's role and everything they own, or only their team and approvals
              *
@@ -39372,6 +41002,8 @@ export interface components {
             show_presence?: components["schemas"]["ShowPresenceEnum"];
             /** @description When a payroll is paid, email each person their payslip (personal email first), unless already sent */
             email_payslips?: boolean;
+            /** @description The business's own names for menu pages and sections: {"/purchasing/service-orders": "Work for hire", "#CRM": "Leads"} */
+            menu_names?: unknown;
             /**
              * @description What a stand-in takes over: the absent person's role and everything they own, or only their team and approvals
              *
@@ -41915,6 +43547,80 @@ export interface operations {
                 content: {
                     "application/pdf": string;
                 };
+            };
+        };
+    };
+    sign_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicSigning"];
+                };
+            };
+        };
+    };
+    sign_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublicSigningActionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PublicSigningActionRequest"];
+                "multipart/form-data": components["schemas"]["PublicSigningActionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicSigning"];
+                };
+            };
+        };
+    };
+    sign_file_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublicSessionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PublicSessionRequest"];
+                "multipart/form-data": components["schemas"]["PublicSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -46379,6 +48085,33 @@ export interface operations {
             };
         };
     };
+    w_bills_of_materials_versions_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipeVersion"][];
+                };
+            };
+        };
+    };
     w_bills_of_materials_settings_retrieve: {
         parameters: {
             query?: never;
@@ -49887,6 +51620,105 @@ export interface operations {
             };
         };
     };
+    w_documents_signing_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentSigning"];
+                };
+            };
+        };
+    };
+    w_documents_signing_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendForSigningRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SendForSigningRequest"];
+                "multipart/form-data": components["schemas"]["SendForSigningRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentSigning"];
+                };
+            };
+        };
+    };
+    w_documents_signing_action_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SigningActionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SigningActionRequest"];
+                "multipart/form-data": components["schemas"]["SigningActionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentSigning"];
+                };
+            };
+        };
+    };
+    w_documents_signing_file_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     w_documents_library_files_create: {
         parameters: {
             query?: never;
@@ -50282,6 +52114,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Signatory"];
+                };
+            };
+        };
+    };
+    w_documents_signing_settings_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SigningSettings"];
+                };
+            };
+        };
+    };
+    w_documents_signing_settings_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedSigningSettingsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedSigningSettingsRequest"];
+                "multipart/form-data": components["schemas"]["PatchedSigningSettingsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SigningSettings"];
                 };
             };
         };
@@ -59409,11 +61289,12 @@ export interface operations {
                 search?: string;
                 /**
                  * @description * `planned` - Planned
+                 *     * `started` - In progress
                  *     * `completed` - Completed
                  *     * `cancelled` - Cancelled
                  *     * `undone` - Undone
                  */
-                status?: "cancelled" | "completed" | "planned" | "undone";
+                status?: "cancelled" | "completed" | "planned" | "started" | "undone";
             };
             header?: never;
             path: {
@@ -65577,6 +67458,30 @@ export interface operations {
             };
         };
     };
+    w_statement_lines_parties_retrieve: {
+        parameters: {
+            query?: {
+                party?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Parties"];
+                };
+            };
+        };
+    };
     w_statement_lines_suggestions_list: {
         parameters: {
             query?: {
@@ -65632,6 +67537,280 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BankStatementLine"][];
+                };
+            };
+        };
+    };
+    w_statutory_files_retrieve: {
+        parameters: {
+            query?: {
+                month?: number;
+                year?: number;
+            };
+            header?: never;
+            path: {
+                kind: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FilePreview"];
+                };
+            };
+        };
+    };
+    w_statutory_files_download_retrieve: {
+        parameters: {
+            query?: {
+                month?: number;
+                year?: number;
+            };
+            header?: never;
+            path: {
+                kind: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+        };
+    };
+    w_statutory_files_p9_retrieve: {
+        parameters: {
+            query?: {
+                year?: number;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["P9List"];
+                };
+            };
+        };
+    };
+    w_statutory_files_p9_mine_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["P9Card"][];
+                };
+            };
+        };
+    };
+    w_statutory_files_p9_mine_pdf_retrieve: {
+        parameters: {
+            query?: {
+                year?: number;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    w_statutory_files_p9_pdf_retrieve: {
+        parameters: {
+            query?: {
+                employee?: string;
+                year?: number;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    w_statutory_files_p9_send_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["P9SendRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["P9SendRequest"];
+                "multipart/form-data": components["schemas"]["P9SendRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["P9Sent"];
+                };
+            };
+        };
+    };
+    w_statutory_files_past_pay_retrieve: {
+        parameters: {
+            query?: {
+                year?: number;
+            };
+            header?: never;
+            path: {
+                employee: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PastPay"];
+                };
+            };
+        };
+    };
+    w_statutory_files_past_pay_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employee: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PastPayRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PastPayRequest"];
+                "multipart/form-data": components["schemas"]["PastPayRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PastPay"];
+                };
+            };
+        };
+    };
+    w_statutory_files_settings_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingsPage"];
+                };
+            };
+        };
+    };
+    w_statutory_files_settings_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedStatutorySettingRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedStatutorySettingRequest"];
+                "multipart/form-data": components["schemas"]["PatchedStatutorySettingRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatutorySetting"];
                 };
             };
         };
@@ -66131,6 +68310,249 @@ export interface operations {
             };
         };
     };
+    w_stock_batches_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                product?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedStockBatchList"];
+                };
+            };
+        };
+    };
+    w_stock_batches_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchDetail"];
+                };
+            };
+        };
+    };
+    w_stock_batches_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedStockBatchRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedStockBatchRequest"];
+                "multipart/form-data": components["schemas"]["PatchedStockBatchRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchDetail"];
+                };
+            };
+        };
+    };
+    w_stock_bins_list: {
+        parameters: {
+            query?: {
+                is_active?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+                warehouse?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedStockBinList"];
+                };
+            };
+        };
+    };
+    w_stock_bins_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockBinRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["StockBinRequest"];
+                "multipart/form-data": components["schemas"]["StockBinRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockBin"];
+                };
+            };
+        };
+    };
+    w_stock_bins_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockBin"];
+                };
+            };
+        };
+    };
+    w_stock_bins_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    w_stock_bins_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedStockBinRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedStockBinRequest"];
+                "multipart/form-data": components["schemas"]["PatchedStockBinRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockBin"];
+                };
+            };
+        };
+    };
+    w_stock_bins_many_create: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ManyBinsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ManyBinsRequest"];
+                "multipart/form-data": components["schemas"]["ManyBinsRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockBin"][];
+                };
+            };
+        };
+    };
     w_stock_levels_list: {
         parameters: {
             query?: {
@@ -66160,6 +68582,67 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedStockLevelList"];
+                };
+            };
+        };
+    };
+    w_stock_lots_list: {
+        parameters: {
+            query?: {
+                bin?: string;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                product?: string;
+                /** @description A search term. */
+                search?: string;
+                warehouse?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockLot"][];
+                };
+            };
+        };
+    };
+    w_stock_lots_create: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RearrangeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RearrangeRequest"];
+                "multipart/form-data": components["schemas"]["RearrangeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockLot"][];
                 };
             };
         };
@@ -66209,6 +68692,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedStockMovementList"];
+                };
+            };
+        };
+    };
+    w_stock_settings_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockSettings"];
+                };
+            };
+        };
+    };
+    w_stock_settings_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedStockSettingsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedStockSettingsRequest"];
+                "multipart/form-data": components["schemas"]["PatchedStockSettingsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockSettings"];
                 };
             };
         };

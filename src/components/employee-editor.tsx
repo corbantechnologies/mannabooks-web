@@ -8,7 +8,7 @@ import { cleanPayItems, PayItemsEditor } from "@/components/pay-items";
 import { DayPicker, MON_TO_FRI } from "@/components/working-week";
 import { Button, Card, Field, FormError, Input, PageHeader, Select } from "@/components/ui";
 import { api, fieldError, unwrap } from "@/lib/api/client";
-import { type PayItem, pickedPerson, usePeoplePicker } from "@/lib/api/people";
+import { type PayItem, pickedPerson, RELIEFS, usePeoplePicker } from "@/lib/api/people";
 import type { Employee } from "@/lib/api/types";
 import { useWorkspace, wsPath } from "@/lib/workspace";
 
@@ -19,10 +19,13 @@ const EMPTY = {
   pay_method: "bank" as "bank" | "mpesa" | "cash", bank_name: "", bank_account_number: "", mpesa_phone: "",
   nssf_number: "", shif_number: "", annual_leave_days: "21", recurring_items: [] as PayItem[],
   deduct_paye: true, deduct_nssf: true, deduct_shif: true, deduct_housing_levy: true,
+  pension_contribution: "", mortgage_interest: "", medical_fund: "", insurance_premium: "", resident: true, disability_exempt: false, disability_certificate_expires: "",
   own_week: false, working_days: [] as number[], emergency_contact_name: "", emergency_contact_phone: "",
 };
 const DEDUCTIONS = [["deduct_paye", "PAYE"], ["deduct_nssf", "NSSF"], ["deduct_shif", "SHIF"], ["deduct_housing_levy", "Housing Levy"]] as const;
 type Form = typeof EMPTY;
+
+const shown = (v?: string | null) => (v && Number(v) ? String(Number(v)) : "");
 
 function toForm(e: Employee): Form {
   return {
@@ -32,6 +35,9 @@ function toForm(e: Employee): Form {
     on_payroll: e.on_payroll ?? false, pay_type: e.pay_type ?? "salary", basic_salary: e.basic_salary ? String(Number(e.basic_salary)) : "",
     pay_rate: e.pay_rate && Number(e.pay_rate) ? String(Number(e.pay_rate)) : "", pay_method: e.pay_method ?? "bank",
     deduct_paye: e.deduct_paye ?? true, deduct_nssf: e.deduct_nssf ?? true, deduct_shif: e.deduct_shif ?? true, deduct_housing_levy: e.deduct_housing_levy ?? true,
+    pension_contribution: shown(e.pension_contribution), mortgage_interest: shown(e.mortgage_interest), medical_fund: shown(e.medical_fund),
+    insurance_premium: shown(e.insurance_premium), resident: e.resident ?? true, disability_exempt: e.disability_exempt ?? false,
+    disability_certificate_expires: e.disability_certificate_expires ?? "",
     own_week: Boolean((e.working_days as number[] | null)?.length), working_days: (e.working_days as number[] | null) ?? [],
     emergency_contact_name: e.emergency_contact_name ?? "", emergency_contact_phone: e.emergency_contact_phone ?? "",
     bank_name: e.bank_name ?? "", bank_account_number: e.bank_account_number ?? "", mpesa_phone: e.mpesa_phone ?? "", nssf_number: e.nssf_number ?? "",
@@ -110,12 +116,16 @@ export function EmployeeEditor({ employee, onClose, onSaved }: { employee: Emplo
         hire_date: form.hire_date || null,
         basic_salary: form.basic_salary || "0",
         pay_rate: form.pay_rate || "0",
+        ...Object.fromEntries(RELIEFS.map(([k]) => [k, form[k].replace(/[,\s]/g, "") || "0"])),
+        disability_certificate_expires: form.disability_exempt ? form.disability_certificate_expires || null : null,
         recurring_items: cleanPayItems(form.recurring_items),
         own_week: undefined,
         working_days: form.own_week && form.working_days.length ? form.working_days : null,
         ...(can("payroll.manage") ? {} : {
           on_payroll: undefined, pay_type: undefined, basic_salary: undefined, pay_rate: undefined, recurring_items: undefined, pay_method: undefined,
           annual_leave_days: undefined, deduct_paye: undefined, deduct_nssf: undefined, deduct_shif: undefined, deduct_housing_levy: undefined,
+          pension_contribution: undefined, mortgage_interest: undefined, medical_fund: undefined, insurance_premium: undefined,
+          resident: undefined, disability_exempt: undefined, disability_certificate_expires: undefined,
         }),
       } as never;
       if (editing === "new") {
@@ -279,6 +289,20 @@ export function EmployeeEditor({ employee, onClose, onSaved }: { employee: Emplo
               ))}
             </div>
             <p className="mt-1 text-xs text-stone-500">Untick what this person doesn&apos;t pay, for example a casual with no NSSF, SHIF or Housing Levy. Employer shares follow the same ticks.</p>
+          </div>
+          <div>
+            <p className="text-sm font-medium text-stone-700">Tax reliefs they have declared</p>
+            <p className="text-xs text-stone-500">Each lowers their PAYE, up to KRA&apos;s limits. Keep their proof (certificate, statement, policy) in their files. If it is also taken from their pay, add it as a deduction below.</p>
+            <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {RELIEFS.map(([k, label, hint]) => (
+                <Field key={k} label={label} hint={hint} error={fieldError(save.error, k)}><Input inputMode="decimal" value={form[k]} onChange={set(k)} /></Field>
+              ))}
+            </div>
+            <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+              <label className="flex items-center gap-2"><input type="checkbox" checked={form.resident} onChange={(e) => setForm((p) => ({ ...p, resident: e.target.checked }))} /> Lives in Kenya for tax (gets personal relief)</label>
+              <label className="flex items-center gap-2"><input type="checkbox" checked={form.disability_exempt} onChange={(e) => setForm((p) => ({ ...p, disability_exempt: e.target.checked }))} /> Has a disability exemption certificate</label>
+              {form.disability_exempt && <Field label="Certificate expires"><Input type="date" value={form.disability_certificate_expires} onChange={set("disability_certificate_expires")} /></Field>}
+            </div>
           </div>
           <PayItemsEditor items={form.recurring_items} onChange={(items) => setForm((p) => ({ ...p, recurring_items: items }))} hint="Every month, e.g. house allowance, SACCO." />
           {fieldError(save.error, "recurring_items") && <p className="text-sm text-red-600">{fieldError(save.error, "recurring_items")}</p>}

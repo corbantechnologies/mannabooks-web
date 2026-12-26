@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import {
-  ArrowDownToLine, ArrowDownUp, ArrowLeftRight, ArrowUpFromLine, BadgeCheck, Ban, Banknote, Bell, BookImage, BookOpen, BookOpenCheck, Boxes, Briefcase, Building, Building2, CalendarClock, CalendarDays, CalendarRange, ChartNoAxesCombined, ChartPie, CheckCheck, ChevronDown, ChevronsUpDown, ChevronUp, ClipboardCheck, ClipboardList, Clock, Coins, CreditCard, Factory, FileBarChart, FileInput, FileMinus, FilePlus, FileText, FolderKanban, Gift, Globe, HandCoins, Handshake, History, Inbox, Kanban, Landmark, Layers, LayoutDashboard, LifeBuoy, Link2, ListChecks, ListMusic, ListTodo, ListTree, MailWarning, MapPin, Menu, MonitorSmartphone, Columns3, Music, Network, NotebookPen, Package, PackageCheck, PanelLeftClose, PanelLeftOpen, Percent, Puzzle, Receipt, ReceiptText, Repeat, Scale, ScrollText, Settings, ShieldCheck, SlidersHorizontal, Smartphone, Sparkles, Star, Store, Tag, Tags, Target, Ticket, Timer, TrendingUp, TriangleAlert, Truck, Truck as TruckIcon, UserCog, UserPlus, UserRound, Users, UsersRound, Wallet, Wallet as WalletIcon, Warehouse as WarehouseIcon, Wrench, X,
+  ChevronDown, ChevronsUpDown, ChevronUp, Menu, PanelLeftClose, PanelLeftOpen, Star, X,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -15,200 +15,11 @@ import { PeriodSwitcher } from "@/components/period-switcher";
 import { type JumpItem, QuickJump } from "@/components/quick-jump";
 import { SubscriptionBanner } from "@/components/subscription-banner";
 import { TopBar } from "@/components/top-bar";
-import { ErrorState, Spinner } from "@/components/ui";
+import { ErrorState, PageNameContext, Spinner } from "@/components/ui";
+import { NAV, type MenuNames, type NavItem } from "@/lib/nav";
 import { SERVER_PREFS, movePin, readNavPrefs, seedNavPrefs, subscribeNavPrefs, togglePin } from "@/lib/nav-prefs";
 import { PeriodProvider } from "@/lib/period";
 import { WorkspaceProvider, grants, useWorkspaceContextQuery, useWorkspaceSlug } from "@/lib/workspace";
-
-type NavItem = { href: string; label: string; icon: typeof Users; perm: string[] | null };
-
-const NAV: { section: string | null; items: NavItem[] }[] = [
-  { section: null, items: [
-    { href: "", label: "Overview", icon: LayoutDashboard, perm: null },
-    { href: "/coming-up", label: "Coming up", icon: CalendarClock, perm: null },
-    { href: "/analytics", label: "Analytics", icon: ChartNoAxesCombined, perm: null },
-      { href: "/reports", label: "Reports", icon: FileBarChart, perm: null },
-    { href: "/assistant", label: "Assistant", icon: Sparkles, perm: ["assistant.use"] },
-    { href: "/my-department", label: "My department", icon: Network, perm: null },
-    { href: "/all-departments", label: "All departments", icon: Network, perm: ["reports.view"] },
-    { href: "/company-group", label: "Company group", icon: Building2, perm: null },
-    { href: "/my-team", label: "My team", icon: UsersRound, perm: null },
-    { href: "/stand-ins", label: "Stand-ins", icon: UsersRound, perm: null },
-    { href: "/approvals", label: "Approvals", icon: CheckCheck, perm: null },
-    { href: "/inbox", label: "Business inbox", icon: Inbox, perm: ["inbox.view", "inbox.send"] },
-  ] },
-  {
-    section: "CRM",
-    items: [
-      { href: "/crm", label: "Pipeline", icon: Kanban, perm: ["crm.view"] },
-      { href: "/crm/leads", label: "Leads", icon: UserPlus, perm: ["crm.view"] },
-      { href: "/crm/deals", label: "Deals", icon: Handshake, perm: ["crm.view"] },
-      { href: "/crm/tasks", label: "Follow-ups", icon: ListTodo, perm: ["crm.view"] },
-    ],
-  },
-  {
-    section: "Sales",
-    items: [
-      { href: "/sales/customers", label: "Customers", icon: Store, perm: ["customers.view"] },
-      { href: "/portfolios", label: "Client portfolios", icon: Briefcase, perm: ["portfolios.view", "customers.view"] },
-      { href: "/sales/products", label: "Products", icon: Package, perm: ["products.view"] },
-      { href: "/sales/quotations", label: "Quotations", icon: ScrollText, perm: ["quotations.view"] },
-      { href: "/sales/catalogues", label: "Catalogues", icon: BookImage, perm: ["quotations.view"] },
-      { href: "/sales/invoices", label: "Invoices", icon: FileText, perm: ["invoices.view"] },
-      { href: "/sales/invoice-groups", label: "Invoice groups", icon: FileText, perm: ["invoices.view"] },
-      { href: "/sales/payments", label: "Customer payments", icon: Banknote, perm: ["payments.view"] },
-      { href: "/sales/cash-sales", label: "Cash sales", icon: ReceiptText, perm: ["receipts.view"] },
-      { href: "/sales/credit-notes", label: "Credit notes", icon: FileMinus, perm: ["creditnotes.view"] },
-      { href: "/sales/debit-notes", label: "Debit notes", icon: FilePlus, perm: ["invoices.view"] },
-      { href: "/sales/delivery-notes", label: "Delivery notes", icon: Truck, perm: ["deliverynotes.view"] },
-      { href: "/sales/recurring-invoices", label: "Recurring invoices", icon: CalendarClock, perm: ["recurringinvoices.view"] },
-      { href: "/sales/mpesa", label: "M-Pesa payments", icon: Smartphone, perm: ["payments.view"] },
-      { href: "/sales/reminders", label: "Payment reminders", icon: MailWarning, perm: ["reminders.view"] },
-      { href: "/sales/price-lists", label: "Price lists", icon: Tag, perm: ["products.view"] },
-      { href: "/sales/loyalty", label: "Loyalty", icon: Gift, perm: ["loyalty.view"] },
-      { href: "/sales/gift-vouchers", label: "Gift vouchers", icon: Ticket, perm: ["giftvouchers.view"] },
-      { href: "/sales/payment-links", label: "Payment links", icon: Link2, perm: ["paymentlinks.view"] },
-      { href: "/sales/online-orders", label: "Online orders", icon: Globe, perm: ["onlineorders.view"] },
-    ],
-  },
-  {
-    section: "Point of sale",
-    items: [
-      { href: "/pos", label: "Till", icon: MonitorSmartphone, perm: ["pos.sell"] },
-      { href: "/pos/shifts", label: "Shifts", icon: Timer, perm: ["pos.view"] },
-      { href: "/pos/registers", label: "Tills", icon: CreditCard, perm: ["pos.manage"] },
-    ],
-  },
-  {
-    section: "Purchasing",
-    items: [
-      { href: "/purchasing/suppliers", label: "Suppliers", icon: TruckIcon, perm: ["suppliers.view"] },
-      { href: "/purchasing/approved-suppliers", label: "Approved suppliers", icon: TruckIcon, perm: ["suppliers.view"] },
-      { href: "/purchasing/rfqs", label: "Requests for quotation", icon: ClipboardList, perm: ["suppliers.view"] },
-      { href: "/purchasing/supplier-documents", label: "Supplier documents", icon: ClipboardList, perm: ["suppliers.view"] },
-      { href: "/purchasing/supplier-scorecard", label: "Supplier scorecard", icon: TruckIcon, perm: ["suppliers.view"] },
-      { href: "/purchasing/orders", label: "Purchase orders", icon: ClipboardList, perm: ["purchaseorders.view"] },
-      { href: "/purchasing/service-orders", label: "Service orders", icon: Wrench, perm: ["purchaseorders.view"] },
-      { href: "/purchasing/receipts", label: "Goods received", icon: PackageCheck, perm: ["goodsreceipts.view"] },
-      { href: "/purchasing/bills", label: "Bills", icon: Receipt, perm: ["bills.view"] },
-      { href: "/purchasing/vouchers", label: "Payment vouchers", icon: FileInput, perm: ["paymentvouchers.view"] },
-      { href: "/purchasing/payments", label: "Supplier payments", icon: Wallet, perm: ["supplierpayments.view"] },
-    ],
-  },
-  {
-    section: "Inventory",
-    items: [
-      { href: "/inventory", label: "Stock", icon: Boxes, perm: ["inventory.view"] },
-      { href: "/inventory/transfers", label: "Transfers", icon: ArrowLeftRight, perm: ["inventory.view"] },
-      { href: "/inventory/adjustments", label: "Adjustments", icon: SlidersHorizontal, perm: ["inventory.view"] },
-      { href: "/inventory/stock-takes", label: "Stock takes", icon: ClipboardCheck, perm: ["inventory.view"] },
-      { href: "/inventory/warehouses", label: "Warehouses", icon: WarehouseIcon, perm: ["inventory.view"] },
-      { href: "/manufacturing/recipes", label: "Recipes", icon: Layers, perm: ["manufacturing.view"] },
-      { href: "/manufacturing/production", label: "Production", icon: Factory, perm: ["manufacturing.view"] },
-      { href: "/manufacturing/needs", label: "What to buy", icon: ClipboardList, perm: ["manufacturing.view"] },
-    ],
-  },
-  {
-    section: "Cash and banking",
-    items: [
-      { href: "/banking", label: "Accounts", icon: Landmark, perm: ["banking.view"] },
-      { href: "/banking/money", label: "Money in and out", icon: ArrowLeftRight, perm: ["banking.view"] },
-      { href: "/banking/sales-and-purchases", label: "Sales and purchases", icon: ArrowDownUp, perm: ["invoices.view", "receipts.view", "bills.view", "banking.view"] },
-      { href: "/banking/projection", label: "Cash forecast", icon: TrendingUp, perm: ["reports.view"] },
-      { href: "/banking/expenses", label: "Expenses", icon: ArrowUpFromLine, perm: ["banking.view"] },
-      { href: "/banking/income", label: "Other income", icon: ArrowDownToLine, perm: ["banking.view"] },
-      { href: "/banking/transfers", label: "Transfers", icon: Repeat, perm: ["banking.view"] },
-      { href: "/banking/owners", label: "Owners and directors", icon: Briefcase, perm: ["owners.view"] },
-    ],
-  },
-  {
-    section: "Accounting",
-    items: [
-      { href: "/accounting/chart", label: "Chart of accounts", icon: ListTree, perm: ["ledgeraccounts.view"] },
-      { href: "/accounting/journals", label: "Journal entries", icon: NotebookPen, perm: ["journals.view"] },
-      { href: "/accounting/unusual-entries", label: "Unusual entries", icon: TriangleAlert, perm: ["bills.view", "banking.view"] },
-      { href: "/accounting/voided", label: "Voided documents", icon: Ban, perm: ["invoices.view", "bills.view", "banking.view"] },
-      { href: "/accounting/reports", label: "Reports", icon: ChartPie, perm: ["reports.view"] },
-      { href: "/accounting/trial-balance", label: "Trial balance", icon: Scale, perm: ["reports.view"] },
-      { href: "/accounting/budgets", label: "Budgets", icon: Target, perm: ["budgets.view"] },
-      { href: "/accounting/cost-centres", label: "Cost centres", icon: Tags, perm: ["budgets.view"] },
-      { href: "/accounting/revenue-streams", label: "Revenue streams", icon: Tags, perm: ["budgets.view"] },
-      { href: "/accounting/fixed-assets", label: "Asset register", icon: Building2, perm: ["fixedassets.view"] },
-      { href: "/assets/maintenance", label: "Maintenance and repairs", icon: Wrench, perm: ["assets.view"] },
-      { href: "/assets/locations", label: "Asset locations", icon: MapPin, perm: ["assets.view"] },
-      { href: "/assets/counts", label: "Asset counts", icon: ClipboardCheck, perm: ["assets.view"] },
-      { href: "/assets/handovers", label: "Who has what", icon: Users, perm: ["assets.view"] },
-      { href: "/accounting/opening-balances", label: "Opening balances", icon: BookOpenCheck, perm: ["openingbalances.view"] },
-      { href: "/accounting/months", label: "Months", icon: CalendarRange, perm: ["fiscalyears.view", "periods.view"] },
-      { href: "/accounting/years", label: "Financial years", icon: CalendarRange, perm: ["fiscalyears.view", "periods.view"] },
-      { href: "/accounting/currencies", label: "Currencies", icon: Coins, perm: ["currencies.view"] },
-      { href: "/accounting/tax-rates", label: "Tax rates", icon: Percent, perm: ["taxrates.view"] },
-      { href: "/accounting/tax", label: "Tax", icon: Percent, perm: ["tax.view", "tax.manage"] },
-      { href: "/accounting/tax-certification", label: "Tax certification", icon: BadgeCheck, perm: ["reports.view"] },
-    ],
-  },
-  {
-    section: "Projects",
-    items: [
-      { href: "/projects", label: "Projects", icon: FolderKanban, perm: ["projects.view"] },
-      { href: "/scoring", label: "Scoring", icon: Music, perm: ["scoring.view", "scoring.work", "scoring.manage"] },
-      { href: "/scoring/board", label: "Scoring board", icon: Columns3, perm: ["scoring.view", "scoring.work", "scoring.manage"] },
-      { href: "/scoring/library", label: "Instrument library", icon: ListMusic, perm: ["scoring.view", "scoring.work", "scoring.manage"] },
-      { href: "/scoring/applications", label: "Music applications", icon: Inbox, perm: ["scoring.manage"] },
-      { href: "/scoring/my-work", label: "My scoring work", icon: ListTodo, perm: ["scoring.work", "scoring.manage"] },
-    ],
-  },
-  {
-    section: "Work",
-    items: [
-      { href: "/tasks", label: "Tasks", icon: ListChecks, perm: null },
-      { href: "/my-stages", label: "My stages", icon: FolderKanban, perm: null },
-      { href: "/goals", label: "Goals", icon: Target, perm: null },
-      { href: "/work-reports", label: "Work reports", icon: FileBarChart, perm: null },
-      { href: "/meetings", label: "Meetings", icon: CalendarClock, perm: null },
-      { href: "/documents", label: "Documents", icon: FileText, perm: null },
-      { href: "/calendar", label: "Calendar", icon: CalendarDays, perm: null },
-      { href: "/messages", label: "Messages", icon: Bell, perm: null },
-      { href: "/assets/report", label: "Report a fault", icon: Wrench, perm: null },
-    ],
-  },
-  {
-    section: "People",
-    items: [
-      { href: "/me", label: "My leave and pay", icon: UserRound, perm: ["leave.request"] },
-      { href: "/leave", label: "Leave", icon: CalendarDays, perm: ["leave.view", "leave.approve"] },
-      { href: "/attendance", label: "Attendance", icon: Clock, perm: null },
-      { href: "/advances", label: "Salary advances", icon: HandCoins, perm: ["advances.request"] },
-      { href: "/expense-claims", label: "Expense claims", icon: Receipt, perm: null },
-      { href: "/payroll", label: "Payroll", icon: WalletIcon, perm: ["payroll.view"] },
-    ],
-  },
-  {
-    section: "Organisation",
-    items: [
-      { href: "/employees", label: "Employees", icon: Users, perm: ["employees.view", "employees.view_own"] },
-      { href: "/employees/summary", label: "Employee summary", icon: FileBarChart, perm: null },
-      { href: "/departments", label: "Departments", icon: Network, perm: ["departments.view"] },
-      { href: "/branches", label: "Branches", icon: Building, perm: ["branches.view"] },
-      { href: "/registers", label: "Registers", icon: ClipboardList, perm: null },
-      { href: "/modules", label: "Modules", icon: Puzzle, perm: null },
-      { href: "/team", label: "Team and access", icon: UserCog, perm: ["members.view"] },
-      { href: "/roles", label: "Roles", icon: ShieldCheck, perm: ["roles.view"] },
-      { href: "/approvals/rules", label: "Approval rules", icon: ListChecks, perm: ["approvals.view"] },
-      { href: "/etims", label: "KRA eTIMS", icon: BadgeCheck, perm: ["etims.view"] },
-      { href: "/mpesa", label: "M-Pesa (Daraja)", icon: Smartphone, perm: ["mpesa.view"] },
-      { href: "/card-payments", label: "Card payments", icon: CreditCard, perm: ["cardpayments.view"] },
-      { href: "/audit-log", label: "Audit log", icon: History, perm: ["auditlogs.view"] },
-      { href: "/settings", label: "Settings", icon: Settings, perm: ["workspace.manage"] },
-      { href: "/billing", label: "Plan and billing", icon: CreditCard, perm: ["workspace.manage"] },
-      { href: "/data", label: "Import and export", icon: ArrowLeftRight, perm: ["customers.manage", "products.manage", "openingbalances.manage", "ledgeraccounts.view"] },
-    ],
-  },
-  { section: "Help", items: [
-    { href: "/guide", label: "User guides", icon: BookOpen, perm: null },
-    { href: "/help", label: "Help and requests", icon: LifeBuoy, perm: null },
-  ] },
-];
 
 /** Pages about the whole business, hidden from someone limited to one department (the API refuses them too). */
 // Someone who sees only their own records (Self-service, or a role like it): these pages, and nothing about the business.
@@ -327,18 +138,22 @@ export default function WorkspaceLayout({ children }: { children: React.ReactNod
   const pinnedSections = prefs.pinned.filter((p) => p.startsWith("#")).map((p) => p.slice(1));
   const rank = (name: string | null | undefined) => { const i = name ? pinnedSections.indexOf(name) : -1; return i < 0 ? Number.MAX_SAFE_INTEGER : i; };
   // the first block (Overview...) stays on top; starred sections come next, in the order they were starred
-  const sections = NAV.map((s) => ({ ...s, items: s.items.filter(allowed) })).filter((s) => s.items.length > 0)
+  const names = (context.workspace.menu_names ?? {}) as MenuNames;  // what this business calls its pages and sections
+  const sections = NAV.map((s) => ({ ...s, items: s.items.filter(allowed).map((i) => ({ ...i, label: names[i.href || "/"] || i.label, standard: i.label })) })).filter((s) => s.items.length > 0)
     .map((s, i) => ({ s, i })).sort((a, b) => (a.s.section ? 1 : 0) - (b.s.section ? 1 : 0) || rank(a.s.section) - rank(b.s.section) || a.i - b.i).map(({ s }) => s);
   const matches = (href: string) => {
     const target = base + href;
-    return href === "" || href === "/pos" || href === "/inventory" || href === "/banking" || href === "/crm" ? pathname === target || (href === "/inventory" && pathname.startsWith(`${target}/products`)) || (href === "/banking" && /^\/w\/[^/]+\/banking\/(accounts|reconciliations)/.test(pathname)) : pathname === target || pathname.startsWith(`${target}/`);
+    return href === "" || href === "/pos" || href === "/inventory" || href === "/banking" || href === "/crm" ? pathname === target || (href === "/inventory" && ["products", "batches", "bins", "settings"].some((p) => pathname.startsWith(`${target}/${p}`))) || (href === "/banking" && /^\/w\/[^/]+\/banking\/(accounts|reconciliations)/.test(pathname)) : pathname === target || pathname.startsWith(`${target}/`);
   };
   // Only one item lights up: the most specific match (Employee summary, not Employees as well; Approval rules, not Approvals too).
   const activeHref = sections.flatMap((s) => s.items.map((i) => i.href)).filter(matches).sort((a, b) => b.length - a.length)[0];
   const isActive = (href: string) => href === activeHref;
   const everyItem = sections.flatMap((sec) => sec.items.map((item) => ({ ...item, section: sec.section })));
   const pinned = prefs.pinned.filter((h) => h.startsWith("/")).map((h) => everyItem.find((i) => i.href === h)).filter((i): i is (typeof everyItem)[number] => Boolean(i));
-  const jumpItems: JumpItem[] = everyItem.map((i) => ({ href: base + i.href, label: i.label, section: i.section ?? undefined, icon: i.icon, pinned: prefs.pinned.includes(i.href) }));
+  const jumpItems: JumpItem[] = everyItem.map((i) => ({ href: base + i.href, label: i.label, aka: i.standard === i.label ? undefined : i.standard, section: i.section ? names[`#${i.section}`] || i.section : undefined, icon: i.icon, pinned: prefs.pinned.includes(i.href) }));
+
+  // a page's own heading follows the menu: "Service orders" reads "Work for hire" when that is its name here
+  const pageNames = Object.fromEntries(everyItem.filter((i) => i.standard !== i.label && pathname.startsWith(base + i.href)).map((i) => [i.standard, i.label]));
 
   // counts shown beside a page, and on its section heading while the section is folded
   const countOf = (href: string) => (href === "/sales/online-orders" ? context.online_orders_new : href === "/inbox" ? context.inbox_new
@@ -396,7 +211,7 @@ export default function WorkspaceLayout({ children }: { children: React.ReactNod
               <div className="group/section relative">
                 <button type="button" onClick={() => togglePeek(name)} aria-expanded={!folded}
                   className="flex w-full items-center justify-between rounded py-0.5 pl-3 pr-1 text-xs font-medium uppercase tracking-wide text-stone-400 hover:text-stone-600">
-                  <span className="flex items-center gap-1.5">{name}{folded && waiting > 0 && <span className="rounded-full bg-brand-600 px-1.5 text-[10px] font-medium normal-case tracking-normal text-white">{waiting}</span>}</span>
+                  <span className="flex items-center gap-1.5">{names[`#${name}`] || name}{folded && waiting > 0 && <span className="rounded-full bg-brand-600 px-1.5 text-[10px] font-medium normal-case tracking-normal text-white">{waiting}</span>}</span>
                   <ChevronDown className={clsx("mr-6 h-3.5 w-3.5 transition-transform", folded && "-rotate-90")} />
                 </button>
                 <button type="button" onClick={() => togglePin(slug, `#${name}`)} title={pinnedSections.includes(name) ? "Unpin the section" : "Move the section to the top"}
@@ -451,7 +266,7 @@ export default function WorkspaceLayout({ children }: { children: React.ReactNod
             </aside>
           </div>
         )}
-        <main className="min-w-0 flex-1 px-3 py-5 sm:px-6 sm:py-6 lg:px-8 print:p-0"><SubscriptionBanner /><CameFrom />{children}</main>
+        <main className="min-w-0 flex-1 px-3 py-5 sm:px-6 sm:py-6 lg:px-8 print:p-0"><SubscriptionBanner /><CameFrom /><PageNameContext.Provider value={pageNames}>{children}</PageNameContext.Provider></main>
         <PeriodFixDialog />
       </div>
       </PeriodProvider>

@@ -8,8 +8,6 @@ Use **Spend money** for costs paid there and then: fuel, airtime, rent, repairs,
 4. Enter the **eTIMS CU number** from the receipt: KRA only allows the VAT to be claimed with it.
 5. **Save expense**. It is posted at once.
 
-With the **Assistant** module, **Read a receipt** fills this form in from a photo for you to check. See [Assistant](/guide/assistant).
-
 If the expense looks like one already entered, or is much bigger than normal, you are asked before it is saved. See [Unusual entries](/guide/unusual-entries).
 
 For a supplier's invoice you will pay later, enter a **bill** instead, so it shows in what you owe.

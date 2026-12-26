@@ -132,6 +132,9 @@ export function Card({ id, className, children }: { id?: string; className?: str
   return <div id={id} className={clsx("rounded-lg border border-stone-200 bg-white shadow-sm", className)}>{children}</div>;
 }
 
+/** A business's own names for its pages (Settings > Menu): MannaBooks's name of the page you are on -> theirs. */
+export const PageNameContext = React.createContext<Record<string, string>>({});
+
 export function PageHeader({
   title,
   description,
@@ -144,10 +147,11 @@ export function PageHeader({
   actions?: React.ReactNode;
 }) {
   const workspace = useParams<{ slug?: string }>()?.slug;
+  const names = React.useContext(PageNameContext);
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0">
-        <h1 className="text-xl font-semibold text-stone-900 break-words">{title}</h1>
+        <h1 className="text-xl font-semibold text-stone-900 break-words">{names[title] ?? title}</h1>
         {description && <p className="mt-1 max-w-2xl text-sm text-stone-600">{description}</p>}
       </div>
       {/* buttons wrap onto a new line instead of pushing the page sideways */}

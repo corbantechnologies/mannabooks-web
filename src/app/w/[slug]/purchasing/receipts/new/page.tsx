@@ -7,9 +7,11 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import toast from "react-hot-toast";
 
+import { LotInputs, useLots } from "@/components/lot-inputs";
 import { Button, Card, Field, FormError, Input, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { useSuppliers, useWarehouses } from "@/lib/api/purchasing";
+import { type LotRow, lotBody } from "@/lib/api/stock";
 import { useProducts } from "@/lib/api/sales";
 import type { PurchaseOrder } from "@/lib/api/types";
 import { fmt, todayIso } from "@/lib/format";
@@ -24,12 +26,15 @@ function ReceiveForm({ order }: { order?: PurchaseOrder }) {
   const [head, setHead] = useState({ supplier_id: order?.supplier_id ?? "", warehouse_id: order?.warehouse_id ?? "", receipt_date: todayIso(), delivery_note_number: "", notes: "" });
   const outstanding = (order?.lines ?? []).map((l) => ({ line: l, left: Number(l.quantity) - Number((l as { received_quantity?: string }).received_quantity ?? 0) }));
   const [qty, setQty] = useState<Record<string, string>>(Object.fromEntries(outstanding.map(({ line, left }) => [line.id, String(Math.max(left, 0))])));
-  const [direct, setDirect] = useState([{ product_id: "", quantity: "1", unit_cost: "" }]);
+  const [direct, setDirect] = useState<{ product_id: string; quantity: string; unit_cost: string; lot?: LotRow }[]>([{ product_id: "", quantity: "1", unit_cost: "" }]);
+  const lots = useLots(slug, head.warehouse_id);
+  const [lotOf, setLotOf] = useState<Record<string, LotRow>>({});  // batch, expiry and bin, by order line or row number
+  const setLot = (k: string, patch: LotRow) => setLotOf((p) => ({ ...p, [k]: { ...p[k], ...patch } }));
   const save = useMutation({
     mutationFn: async () => {
       const lines = order
-        ? outstanding.filter(({ line }) => Number(qty[line.id]) > 0).map(({ line }) => ({ order_line_id: line.id, quantity: qty[line.id] }))
-        : direct.filter((d) => d.product_id).map((d) => ({ product_id: d.product_id, quantity: d.quantity, ...(d.unit_cost ? { unit_cost: d.unit_cost } : {}) }));
+        ? outstanding.filter(({ line }) => Number(qty[line.id]) > 0).map(({ line }) => ({ order_line_id: line.id, quantity: qty[line.id], ...lotBody(lotOf[line.id] ?? {}) }))
+        : direct.filter((d) => d.product_id).map((d) => ({ product_id: d.product_id, quantity: d.quantity, ...lotBody(d.lot ?? {}), ...(d.unit_cost ? { unit_cost: d.unit_cost } : {}) }));
       return unwrap(await api.POST("/api/v1/w/{workspace}/goods-receipts/", {
         ...wsPath(slug), body: { ...head, supplier_id: head.supplier_id || undefined, purchase_order_id: order?.id ?? null, warehouse_id: head.warehouse_id || null, lines } as never,
       }));
@@ -59,7 +64,7 @@ function ReceiveForm({ order }: { order?: PurchaseOrder }) {
           <Table head={["Item", "Ordered", "Received before", "Receiving now"]}>
             {outstanding.map(({ line, left }) => (
               <tr key={line.id}>
-                <Td>{line.description}</Td>
+                <Td className="min-w-40">{line.description}{Number(qty[line.id]) > 0 && <LotInputs lots={lots} product={line.product_id ?? ""} row={lotOf[line.id] ?? {}} expiry required onChange={(patch) => setLot(line.id, patch)} />}</Td>
                 <Td className="text-right font-mono">{Number(line.quantity)}</Td>
                 <Td className="text-right font-mono">{Number(line.quantity) - left}</Td>
                 <Td className="w-36"><Input inputMode="decimal" className="text-right" disabled={left <= 0} value={qty[line.id] ?? ""} onChange={(e) => setQty((p) => ({ ...p, [line.id]: e.target.value }))} /></Td>
@@ -71,12 +76,12 @@ function ReceiveForm({ order }: { order?: PurchaseOrder }) {
             <Table head={["Product", "Qty", "Unit cost (before VAT)", ""]}>
               {direct.map((d, i) => (
                 <tr key={i}>
-                  <Td><Select value={d.product_id} onChange={(e) => {
+                  <Td className="min-w-52"><Select value={d.product_id} onChange={(e) => {
                     const p = (products.data?.results ?? []).find((x) => x.id === e.target.value);
                     setDirect((prev) => prev.map((x, n) => (n === i ? { ...x, product_id: e.target.value, unit_cost: String(Number(p?.cost_price ?? 0)) } : x)));
-                  }}><option value="">Choose a product</option>{(products.data?.results ?? []).filter((p) => p.kind === "goods").map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</Select></Td>
-                  <Td className="w-28"><Input inputMode="decimal" className="text-right" value={d.quantity} onChange={(e) => setDirect((prev) => prev.map((x, n) => (n === i ? { ...x, quantity: e.target.value } : x)))} /></Td>
-                  <Td className="w-40"><Input inputMode="decimal" className="text-right" value={d.unit_cost} onChange={(e) => setDirect((prev) => prev.map((x, n) => (n === i ? { ...x, unit_cost: e.target.value } : x)))} /></Td>
+                  }}><option value="">Choose a product</option>{(products.data?.results ?? []).filter((p) => p.kind === "goods").map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</Select><LotInputs lots={lots} product={d.product_id} row={d.lot ?? {}} expiry required onChange={(patch) => setDirect((prev) => prev.map((x, n) => (n === i ? { ...x, lot: { ...x.lot, ...patch } } : x)))} /></Td>
+                  <Td className="w-28 min-w-24"><Input inputMode="decimal" className="text-right" value={d.quantity} onChange={(e) => setDirect((prev) => prev.map((x, n) => (n === i ? { ...x, quantity: e.target.value } : x)))} /></Td>
+                  <Td className="w-40 min-w-28"><Input inputMode="decimal" className="text-right" value={d.unit_cost} onChange={(e) => setDirect((prev) => prev.map((x, n) => (n === i ? { ...x, unit_cost: e.target.value } : x)))} /></Td>
                   <Td className="w-10"><button type="button" aria-label="Remove" className="text-stone-400 hover:text-red-600" onClick={() => setDirect((prev) => prev.filter((_, n) => n !== i))}><Trash2 className="h-4 w-4" /></button></Td>
                 </tr>
               ))}

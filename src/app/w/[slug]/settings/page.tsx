@@ -3,12 +3,14 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import toast from "react-hot-toast";
 
 import { LogoSettings } from "@/components/logo-settings";
+import { MenuNamesSettings } from "@/components/menu-names-settings";
 import { ModuleSettings } from "@/components/module-settings";
 import { PaymentOptions } from "@/components/payment-options";
+import { SigningSettings } from "@/components/signing-settings";
 import { StoreSettings } from "@/components/store-settings";
 import { TermsSettings } from "@/components/terms-settings";
 import { WorkingWeekCard } from "@/components/working-week";
@@ -21,8 +23,14 @@ import { ActionMenu } from "@/components/action-menu";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
+function onHash(listener: () => void) {
+  window.addEventListener("hashchange", listener);
+  return () => window.removeEventListener("hashchange", listener);
+}
+
 export default function SettingsPage() {
   const [paymentOption] = useFormParam("payment-option");
+  const [asked, setTab] = useFormParam("tab");
   const { slug, context, can } = useWorkspace();
   const router = useRouter();
   const p = wsPath(slug);
@@ -55,6 +63,13 @@ export default function SettingsPage() {
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setForm((prev) => ({ ...prev, [key]: key === "fiscal_year_start_month" ? Number(e.target.value) : e.target.value }));
 
+  const performance = ((context.addons_on ?? []) as string[]).includes("performance");
+  const tabs = ([["business", "Business"], ["documents", "Documents"], ["payments", "Payments"], ["people", "People"], ["shop", "Online shop"],
+    ["numbering", "Numbering"], ["menu", "Menu names"]] as const).filter(([k]) => k !== "numbering" || can("sequences.view"));
+  // links from before the tabs (settings#shop) still land in the right place
+  const hash = useSyncExternalStore(onHash, () => window.location.hash.slice(1), () => "");
+  const tab = tabs.find(([k]) => k === asked)?.[0] ?? tabs.find(([k]) => k === hash)?.[0] ?? "business";
+
   if (paymentOption) return <PaymentOptions />;  // its form, as a page
   return (
     <div className="space-y-6">
@@ -62,8 +77,15 @@ export default function SettingsPage() {
         actions={<ActionMenu label="More settings" actions={[
           { label: "Reminders and emails", href: `/w/${slug}/settings/reminders` },
           { label: "Company profile card", href: `/w/${slug}/settings/company-card` },
-          { label: "Assistant", href: `/w/${slug}/settings/assistant` },
+          { label: "Assistant", href: `/w/${slug}/settings/assistant`, hidden: !(context.addon_catalog as { key: string }[]).some((a) => a.key === "assistant") },
         ]} />} />
+      <div role="tablist" aria-label="Settings" className="flex gap-1 overflow-x-auto border-b border-stone-200">
+        {tabs.map(([k, label]) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
+            className={`-mb-px shrink-0 border-b-2 px-3 py-2 text-sm ${tab === k ? "border-brand-700 font-medium text-brand-800" : "border-transparent text-stone-500 hover:text-stone-800"}`}>{label}</button>
+        ))}
+      </div>
+      {tab === "business" && <>
       <Card className="p-5">
         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
           <h2 className="font-semibold">Business details</h2>
@@ -91,14 +113,6 @@ export default function SettingsPage() {
           {form.vat_registered && (
             <Field label="VAT number" error={fieldError(save.error, "vat_number")}><Input value={form.vat_number} onChange={set("vat_number")} /></Field>
           )}
-          <Field label="Who sees who's active" hint="The small dot beside people's names: active now, or with Attendance on, clocked in, on a break or out. Everyone always sees their own.">
-            <Select value={form.show_presence} onChange={set("show_presence")}>
-              <option value="supervisors">Only supervisors see their team (and HR)</option>
-              <option value="everyone">Everyone sees everyone</option>
-              <option value="off">Nobody: each person sees only their own</option>
-            </Select>
-          </Field>
-          <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-0.5" checked={form.email_payslips} onChange={(e) => setForm((prev) => ({ ...prev, email_payslips: e.target.checked }))} /> Email each person their payslip when a payroll is recorded as paid (to their personal email, or their work email when they have none). They also see it in MannaBooks. You can send them earlier from the payroll&apos;s Actions.</label>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!form.setup_hidden} onChange={(e) => setForm((prev) => ({ ...prev, setup_hidden: !e.target.checked }))} /> Show the setup checklist on the overview until it&apos;s done</label>
           <FormError error={save.error} />
           <Button type="submit" loading={save.isPending}>Save settings</Button>
@@ -107,13 +121,31 @@ export default function SettingsPage() {
 
       <LogoSettings />
 
-      <PaymentOptions />
-
       <ModuleSettings />
+      </>}
+
+      {tab === "payments" && <PaymentOptions />}
+
+      {tab === "people" && <>
+      <Card className="p-5">
+        <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+          <h2 className="font-semibold">Staff</h2>
+          <Field label="Who sees who's active" hint="The small dot beside people's names: active now, or with Attendance on, clocked in, on a break or out. Everyone always sees their own.">
+            <Select value={form.show_presence} onChange={set("show_presence")}>
+              <option value="supervisors">Only supervisors see their team (and HR)</option>
+              <option value="everyone">Everyone sees everyone</option>
+              <option value="off">Nobody: each person sees only their own</option>
+            </Select>
+          </Field>
+          <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-0.5" checked={form.email_payslips} onChange={(e) => setForm((prev) => ({ ...prev, email_payslips: e.target.checked }))} /> Email each person their payslip when a payroll is recorded as paid (to their personal email, or their work email when they have none). They also see it in MannaBooks. You can send them earlier from the payroll&apos;s Actions.</label>
+          <FormError error={save.error} />
+          <Button type="submit" loading={save.isPending}>Save</Button>
+        </form>
+      </Card>
 
       <WorkingWeekCard />
 
-      {can("workspace.manage") && ((context.addons_on ?? []) as string[]).includes("performance") && (
+      {can("workspace.manage") && performance && (
         <Card className="flex flex-wrap items-center justify-between gap-3 p-5">
           <div>
             <h2 className="text-sm font-semibold text-stone-900">Daily checklist</h2>
@@ -123,11 +155,15 @@ export default function SettingsPage() {
         </Card>
       )}
 
-      <TermsSettings canEdit={can("workspace.manage")} />
+      </>}
 
-      <div id="shop" className="scroll-mt-20"><StoreSettings /></div>
+      {tab === "documents" && <><TermsSettings canEdit={can("workspace.manage")} /><SigningSettings /></>}
 
-      {can("sequences.view") && (
+      {tab === "shop" && <StoreSettings />}
+
+      {tab === "menu" && <MenuNamesSettings />}
+
+      {tab === "numbering" && (
         <Card>
           <div className="p-5 pb-2">
             <h2 className="font-semibold">Numbering</h2>
@@ -151,7 +187,7 @@ export default function SettingsPage() {
         </Card>
       )}
 
-      {context.is_owner && (
+      {tab === "business" && context.is_owner && (
         <Card className="border-red-200 p-5">
           <h2 className="font-semibold text-red-700">Delete workspace</h2>
           <p className="mt-1 text-sm text-stone-600">Removes {ws.name} for everyone. The records are kept for audit but nobody can open it.</p>

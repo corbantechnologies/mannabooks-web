@@ -10,6 +10,7 @@ import { StockRow, StockRowsEditor } from "@/components/stock-lines";
 import { Button, Card, Field, FormError, Input, PageHeader, Select, Textarea } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { useWarehouses } from "@/lib/api/purchasing";
+import { lotBody } from "@/lib/api/stock";
 import { todayIso } from "@/lib/format";
 import { useWorkspace, wsPath } from "@/lib/workspace";
 
@@ -22,7 +23,7 @@ export default function NewTransferPage() {
   const [rows, setRows] = useState<StockRow[]>([{ product_id: "", quantity: "1" }]);
   const save = useMutation({
     mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/stock-transfers/", {
-      ...wsPath(slug), body: { ...head, lines: rows.filter((r) => r.product_id).map((r) => ({ product_id: r.product_id, quantity: r.quantity })) } as never,
+      ...wsPath(slug), body: { ...head, lines: rows.filter((r) => r.product_id).map((r) => ({ product_id: r.product_id, quantity: r.quantity, ...lotBody(r) })) } as never,
     })),
     onSuccess: (t) => { toast.success(`${t.number}: stock moved`); router.push(`/w/${slug}/inventory/transfers/${t.id}`); },
   });
@@ -37,7 +38,7 @@ export default function NewTransferPage() {
           <Field label="To"><Select required value={head.to_warehouse_id} onChange={set("to_warehouse_id")}><option value="">Choose</option>{active.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</Select></Field>
           <Field label="Date"><Input type="date" required value={head.transfer_date} onChange={set("transfer_date")} /></Field>
         </Card>
-        <StockRowsEditor slug={slug} rows={rows} setRows={setRows} />
+        <StockRowsEditor slug={slug} rows={rows} setRows={setRows} warehouse={head.from_warehouse_id} />
         <Field label="Notes"><Textarea rows={2} value={head.notes} onChange={set("notes")} /></Field>
         <FormError error={save.error} />
         <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={() => router.back()}>Cancel</Button><Button type="submit" loading={save.isPending}>Move stock</Button></div>

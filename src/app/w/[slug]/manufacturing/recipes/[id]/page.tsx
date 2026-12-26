@@ -20,13 +20,14 @@ export default function RecipePage() {
   return (
     <div className="w-full">
       <Link href={`/w/${slug}/manufacturing/recipes`} className="text-sm text-stone-500 hover:underline">&larr; Recipes</Link>
-      <PageHeader title={b.product_name} description={b.name || "Recipe"} guide="manufacturing"
+      <PageHeader title={b.product_name} description={`${b.name || "Recipe"}, version ${b.version}`} guide="manufacturing"
         actions={<ActionMenu primary label="Actions" actions={[
           { label: "Make some", href: `/w/${slug}/manufacturing/production/new?recipe=${id}`, hidden: !can("manufacturing.manage") || b.made_to_order || !b.is_active },
+          { label: "Earlier versions", href: `/w/${slug}/manufacturing/recipes/${id}/versions` },
           { label: "How it went against plan", href: `/w/${slug}/reports/production_against_plan?product=${b.product_id}` },
           { label: "Open the product", href: `/w/${slug}/inventory/products/${b.product_id}` },
         ]} />} />
-      <RecipeForm key={`${b.id}:${b.checked_cost}`} existing={b} />
+      <RecipeForm key={`${b.id}:${b.version}:${b.checked_cost}`} existing={b} />
     </div>
   );
 }

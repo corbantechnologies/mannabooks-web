@@ -54,13 +54,23 @@ export default function PayslipPage() {
           <Row label="Housing Levy" value={s.housing_levy_employee} />
           {items.filter((i) => i.kind === "deduction").map((i, n) => <Row key={n} label={i.name} value={i.amount} />)}
         </section>
+        {items.some((i) => i.kind === "benefit") && (
+          <section className="mt-3">
+            <p className="text-xs uppercase tracking-wide text-stone-500">Benefits, not cash (taxed only)</p>
+            {items.filter((i) => i.kind === "benefit").map((i, n) => <Row key={n} label={i.name} value={i.amount} />)}
+          </section>
+        )}
         <div className="mt-3 flex justify-between rounded-md bg-brand-50 px-3 py-2 text-base font-semibold"><span>Net pay</span><span className="font-mono">{fmt(s.net_pay)}</span></div>
         <p className="mt-2 text-xs text-stone-500">Paid to {s.pay_to || s.pay_method}</p>
         <details className="mt-3 text-xs text-stone-600">
           <summary className="cursor-pointer">How the tax was worked out</summary>
+          {([["Pension", s.pension_contribution], ["Home loan interest", s.mortgage_interest], ["Post-retirement medical fund", s.medical_fund], ["Insurance premium", s.insurance_premium]] as const)
+            .filter(([, v]) => Number(v)).map(([label, v]) => <Row key={label} label={`${label} declared`} value={v} />)}
+          {Number(s.exempt_amount) > 0 && <Row label="Exempt (disability certificate)" value={s.exempt_amount} />}
           <Row label="Taxable pay" value={s.taxable_pay} />
           <Row label="Tax before relief" value={s.paye_before_relief} />
           <Row label="Personal relief" value={s.personal_relief} minus />
+          {Number(s.insurance_relief) > 0 && <Row label="Insurance relief" value={s.insurance_relief} minus />}
           <Row label="Employer NSSF" value={s.nssf_employer} />
           <Row label="Employer Housing Levy" value={s.housing_levy_employer} />
         </details>

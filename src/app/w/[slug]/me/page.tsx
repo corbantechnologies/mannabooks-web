@@ -15,6 +15,7 @@ import { MyDetails } from "@/components/my-details";
 import { useWorkspace, wsPath } from "@/lib/workspace";
 import { ask } from "@/components/confirm";
 import { AskAdvance } from "@/components/ask-advance";
+import { MyP9 } from "@/components/my-p9";
 import { MyItems } from "@/components/asset-care";
 import { MyOwnerAccount } from "@/components/my-owner-account";
 import { ADVANCE_STATUS } from "@/lib/api/people";
@@ -112,6 +113,7 @@ export default function MePage() {
               ))}
             </div>
           </section>
+          <MyP9 />
         </div>
       </div>
       <MyOwnerAccount />

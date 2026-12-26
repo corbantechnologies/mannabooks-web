@@ -19,6 +19,9 @@ async function forward(req: NextRequest): Promise<Response> {
   const forwardedFor = req.headers.get("x-forwarded-for");
   if (forwardedFor) headers["X-Forwarded-For"] = forwardedFor;
 
+  // a signature page shows the device it was signed on
+  if (req.nextUrl.pathname.startsWith("/api/backend/api/v1/sign/")) headers["X-Signer-Device"] = (req.headers.get("user-agent") ?? "").slice(0, 250);
+
   const hasBody = !["GET", "HEAD"].includes(req.method);
   try {
     const res = await fetch(target, {

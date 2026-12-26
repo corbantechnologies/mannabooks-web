@@ -17,3 +17,7 @@ Choose **Receive goods** in **Purchasing > Goods received**, choose the supplier
 ## Then
 
 Choose **Enter their bill** on the delivery when the invoice comes. A delivery entered by mistake can be **voided** before its bill is entered, as long as the stock is still there.
+
+## Batch numbers and bins
+
+For products kept in batches, type the batch number and expiry date as you receive them, and choose a bin if the warehouse has them. See [Batches, expiry dates and bins](/guide/batches-and-bins).

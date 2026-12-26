@@ -72,3 +72,21 @@ For a restaurant, bar or anything made to order, tick **Made when sold, from a r
 - Voiding the sale puts the ingredients back.
 - The sale is refused if an ingredient would go below zero, or if the product has no active recipe.
 - These products aren't made ahead, so they can't have production orders.
+
+## Orders that run over several days
+
+Switch on **Orders can run over several days** in **Production settings**. A planned order then has **Start it, finish later**:
+
+1. **Start** takes the ingredients out of stock on that day. Their cost waits in *Work in progress* in your accounts.
+2. While it runs, change **Used** and choose **Save ingredients only** to take more out, or put some back.
+3. **Finish production** on the day it is done. What came out goes into stock at the cost of everything used.
+
+**Stop this order** puts the ingredients back.
+
+## Recipe versions
+
+Each time the ingredients, quantities, labour or overheads of a recipe change, a new version is kept, with who changed it and the reason you typed. See them under **Actions > Earlier versions**, and choose **Use this again** to go back to one. Each production order shows the version it was planned from, and orders already planned don't change.
+
+## Batches of what you make
+
+When the product is kept in batches, what you make goes into stock as a batch. Leave the number blank to use the order's number. The expiry date comes from the days the product keeps, counted from the day it was made. See [Batches, expiry dates and bins](/guide/batches-and-bins).

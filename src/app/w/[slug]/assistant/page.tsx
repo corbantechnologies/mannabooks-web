@@ -55,5 +55,9 @@ function Assistant() {
 
 /** The assistant's full page: every conversation, and the one open now (?c=<id>). */
 export default function AssistantPage() {
+  const { context } = useWorkspace();
+  if (!((context.addon_catalog ?? []) as { key: string }[]).some((a) => a.key === "assistant")) {
+    return <div className="w-full"><PageHeader title="Assistant" /><Card className="p-5 text-sm">The Assistant isn&apos;t available at the moment.</Card></div>;
+  }
   return <Suspense><Assistant /></Suspense>;
 }

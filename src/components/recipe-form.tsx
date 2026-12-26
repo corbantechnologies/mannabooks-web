@@ -39,16 +39,17 @@ export function RecipeForm({ existing }: { existing?: BillOfMaterials }) {
   const [costs, setCosts] = useState<Cost[]>((existing?.costs ?? []).map((c) => ({ kind: c.kind, name: c.name, basis: c.basis, rate: String(Number(c.rate)), hours: Number(c.hours ?? 0) ? String(Number(c.hours)) : "" })));
   const row = (i: number, patch: Partial<Row>) => setRows((p) => p.map((r, n) => (n === i ? { ...r, ...patch } : r)));
   const cost = (i: number, patch: Partial<Cost>) => setCosts((p) => p.map((r, n) => (n === i ? { ...r, ...patch } : r)));
+  const [why, setWhy] = useState("");
   const save = useMutation({
     mutationFn: async () => {
-      const body = { ...head, target_margin: head.target_margin === "" ? null : head.target_margin,
+      const body = { ...head, version_note: why, target_margin: head.target_margin === "" ? null : head.target_margin,
         lines: rows.filter((r) => r.product_id).map((r) => ({ component_id: r.product_id, quantity: r.quantity, unit: r.unit, waste_percent: r.waste || "0" })),
         costs: costs.filter((c) => c.name.trim()).map((c) => ({ kind: c.kind, name: c.name.trim(), basis: c.basis, rate: c.rate || "0", hours: c.basis === "hour" ? c.hours || "0" : "0" })) };
       return existing
         ? unwrap(await api.PATCH("/api/v1/w/{workspace}/bills-of-materials/{id}/", { params: { path: { workspace: slug, id: existing.id } }, body: body as never }))
         : unwrap(await api.POST("/api/v1/w/{workspace}/bills-of-materials/", { ...wsPath(slug), body: body as never }));
     },
-    onSuccess: (b) => { toast.success("Recipe saved"); void qc.invalidateQueries({ queryKey: ["boms", slug] }); void qc.invalidateQueries({ queryKey: ["bom", slug] }); router.push(`/w/${slug}/manufacturing/recipes/${b.id}`); },
+    onSuccess: (b) => { toast.success("Recipe saved"); void qc.invalidateQueries({ queryKey: ["boms", slug] }); void qc.invalidateQueries({ queryKey: ["bom", slug] }); void qc.invalidateQueries({ queryKey: ["bom-versions", slug] }); router.push(`/w/${slug}/manufacturing/recipes/${b.id}`); },
   });
 
   // the figures as you type; saving works them out again from the stock's average cost
@@ -159,6 +160,7 @@ export function RecipeForm({ existing }: { existing?: BillOfMaterials }) {
         </Card>
 
         <Field label="Method or notes"><Textarea rows={3} value={head.notes} onChange={(e) => setHead((p) => ({ ...p, notes: e.target.value }))} /></Field>
+        {existing && <Field label="What changed, and why" hint="Kept with the new version, made when the ingredients, quantities, labour or overheads change."><Input maxLength={255} value={why} onChange={(e) => setWhy(e.target.value)} /></Field>}
         {existing && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={head.is_active} onChange={(e) => setHead((p) => ({ ...p, is_active: e.target.checked }))} /> Active</label>}
       </fieldset>
       <FormError error={save.error} />

@@ -42,7 +42,7 @@ function ConnectionForm({ conn }: { conn: MpesaConnection }) {
   const action = useMutation({
     mutationFn: async (which: "test" | "register") =>
       unwrap(await api.POST("/api/v1/w/{workspace}/mpesa/connection/{action}/", { params: { path: { workspace: slug, action: which } } })),
-    onSuccess: (_, which) => toast.success(which === "test" ? "Safaricom accepted your keys" : "Safaricom will now send payments made to your number"),
+    onSuccess: (_, which) => toast.success(which === "test" ? (form.environment === "production" ? "Safaricom accepted your keys. Your number is now under How customers pay you in Settings." : "Safaricom accepted your keys") : "Safaricom will now send payments made to your number"),
   });
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm((prev) => ({ ...prev, [key]: e.target.value }));
   const saved = conn.has_credentials ? "Saved. Enter a new one only to replace it." : undefined;

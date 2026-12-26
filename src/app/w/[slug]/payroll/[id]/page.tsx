@@ -85,6 +85,7 @@ export default function PayRunPage() {
                 .then((ok) => ok && act.mutate({ action: "send_payslips" })) },
             { label: "Add someone", onClick: () => { act.reset(); setAddId(""); setAdding(true); }, hidden: !(draft && can("payroll.manage")) },
             { label: "Bank / M-Pesa list", onClick: exportBank },
+            { label: "Files for KRA, NSSF and SHA", href: `/w/${slug}/payroll/files?year=${r.year}&month=${r.month}`, hidden: draft },
             { label: "Statutory schedule", onClick: exportStatutory },
             { label: "Reopen", onClick: () => void ask("Reopen to change payslips?").then((ok) => ok && act.mutate({ action: "reopen" })), hidden: !(r.status === "approved" && can("payroll.approve")) },
             { label: "Delete", danger: true, onClick: () => void ask("Delete this payroll?").then((ok) => ok && remove.mutate()), hidden: !(draft && can("payroll.manage")) },

@@ -10,17 +10,18 @@ import { Button, Field, FormError, Input, Modal, Select, Textarea } from "@/comp
 import { AccountOptions, useAccounts } from "@/lib/api/accounting";
 import { api, fieldError, unwrap } from "@/lib/api/client";
 import { useRevenueStreams } from "@/lib/api/control";
+import { useStockSettings } from "@/lib/api/stock";
 import { useCategories, useUnits, useVatRates } from "@/lib/api/sales";
 import type { Product } from "@/lib/api/types";
 import { useWorkspace, wsPath } from "@/lib/workspace";
 
 type Kind = "goods" | "service";
-const EMPTY = { code: "", name: "", kind: "goods" as Kind, category_id: "", revenue_stream_id: "", track_inventory: true, made_to_order: false, online: false, image_url: "", reorder_level: "0", description: "", unit: "pcs", sale_price: "", cost_price: "0", tax_rate_id: "", income_account_id: "", is_active: true, opening_quantity: "", opening_unit_cost: "",
+const EMPTY = { code: "", name: "", kind: "goods" as Kind, category_id: "", revenue_stream_id: "", track_inventory: true, made_to_order: false, online: false, image_url: "", reorder_level: "0", track_batches: false, shelf_life_days: "", description: "", unit: "pcs", sale_price: "", cost_price: "0", tax_rate_id: "", income_account_id: "", is_active: true, opening_quantity: "", opening_unit_cost: "",
   units: [] as { unit: string; factor: string; sale_price: string }[] };
 
 function formOf(p: Product) {
   return {
-    code: p.code ?? "", name: p.name, kind: (p.kind ?? "goods") as Kind, category_id: p.category_id ?? "", revenue_stream_id: p.revenue_stream_id ?? "", track_inventory: p.track_inventory ?? false, made_to_order: p.made_to_order ?? false, online: p.online ?? false, image_url: p.image_url ?? "", reorder_level: String(Number(p.reorder_level ?? 0)), description: p.description ?? "", unit: p.unit ?? "pcs",
+    code: p.code ?? "", name: p.name, kind: (p.kind ?? "goods") as Kind, category_id: p.category_id ?? "", revenue_stream_id: p.revenue_stream_id ?? "", track_inventory: p.track_inventory ?? false, made_to_order: p.made_to_order ?? false, online: p.online ?? false, image_url: p.image_url ?? "", reorder_level: String(Number(p.reorder_level ?? 0)), track_batches: p.track_batches ?? false, shelf_life_days: p.shelf_life_days ? String(p.shelf_life_days) : "", description: p.description ?? "", unit: p.unit ?? "pcs",
     sale_price: String(Number(p.sale_price ?? 0)), cost_price: String(Number(p.cost_price ?? 0)), tax_rate_id: p.tax_rate_id ?? "",
     income_account_id: p.income_account_id ?? "", is_active: p.is_active ?? true, opening_quantity: "", opening_unit_cost: "",
     units: (p.units ?? []).map((u) => ({ unit: u.unit, factor: String(Number(u.factor)), sale_price: u.sale_price != null ? String(Number(u.sale_price)) : "" })),
@@ -37,12 +38,13 @@ export function ProductForm({ product, onDone }: { product?: Product; onDone: ()
   const [form, setForm] = useState(product ? formOf(product) : { ...EMPTY });
   const rates = useVatRates(slug);
   const accounts = useAccounts(slug);
+  const rules = useStockSettings(slug);
   const categories = useCategories(slug);
   const streams = (useRevenueStreams(slug).data ?? []).filter((s) => s.is_active);
   const units = useUnits(slug);
   const save = useMutation({
     mutationFn: async () => {
-      const body = { ...form, track_inventory: form.kind === "goods" && form.track_inventory && !form.made_to_order, made_to_order: form.kind === "goods" && form.made_to_order, category_id: form.category_id || null, revenue_stream_id: form.revenue_stream_id || null, sale_price: form.sale_price || "0", tax_rate_id: form.tax_rate_id || null, income_account_id: form.income_account_id || null,
+      const body = { ...form, track_inventory: form.kind === "goods" && form.track_inventory && !form.made_to_order, made_to_order: form.kind === "goods" && form.made_to_order, track_batches: form.track_inventory && form.track_batches, shelf_life_days: Number(form.shelf_life_days) || null, category_id: form.category_id || null, revenue_stream_id: form.revenue_stream_id || null, sale_price: form.sale_price || "0", tax_rate_id: form.tax_rate_id || null, income_account_id: form.income_account_id || null,
         opening_quantity: form.track_inventory && form.opening_quantity ? form.opening_quantity : undefined,
         opening_unit_cost: form.track_inventory && form.opening_quantity && form.opening_unit_cost ? form.opening_unit_cost : undefined,
         units: form.kind === "goods" ? form.units.filter((u) => u.unit && u.factor).map((u) => ({ unit: u.unit, factor: u.factor, sale_price: u.sale_price || null })) : [] };
@@ -80,6 +82,8 @@ export function ProductForm({ product, onDone }: { product?: Product; onDone: ()
             </div>
             {form.made_to_order && <p className="pb-2 text-xs text-stone-500">For meals, drinks and the like: no stock of its own. Each sale takes its recipe&apos;s ingredients out of stock. Add the recipe in Manufacturing &gt; Recipes.</p>}
             {form.track_inventory && <Field label="Warn when stock falls to" error={fieldError(save.error, "reorder_level")}><Input inputMode="decimal" value={form.reorder_level} onChange={set("reorder_level")} /></Field>}
+            {form.track_inventory && rules.data?.use_batches && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.track_batches} onChange={(e) => setForm((prev) => ({ ...prev, track_batches: e.target.checked }))} /> Keep in batches with expiry dates</label>}
+            {form.track_inventory && form.track_batches && rules.data?.use_batches && <Field label="Days it keeps" hint="Fills in the expiry date of a new batch. Blank: type it each time."><Input inputMode="numeric" value={form.shelf_life_days} onChange={set("shelf_life_days")} /></Field>}
           </div>
         )}
         {form.kind === "goods" && form.track_inventory && (editing === "new" || Number((editing as Product | null)?.stock_on_hand ?? 0) === 0) && (

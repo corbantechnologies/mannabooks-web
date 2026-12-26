@@ -1,9 +1,9 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, SlidersHorizontal, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import toast from "react-hot-toast";
 
 import { ComingUp } from "@/components/coming-up";
@@ -56,6 +56,9 @@ export default function OverviewPage() {
     onError: (e) => toast.error(e.message),
   });
 
+  const phone = useSyncExternalStore(onWidth, () => window.matchMedia(PHONE).matches, () => false);
+  const titles = Object.fromEntries((layout.data?.available ?? []).map((c) => [c.key, c.label]));
+
   if (formOpen === "my-list") return <MyDayCard />;  // Edit my list, as a page
   return (
     <div className="w-full">
@@ -74,8 +77,10 @@ export default function OverviewPage() {
       )}
 
       {layout.isLoading ? <Spinner /> : (
-        <div className="space-y-8">
-          {cards.map((key) => (
+        <div className="space-y-3 md:space-y-8">
+          {(phone ? [...cards].sort((a, b) => Number(MONEY_CARDS.includes(b)) - Number(MONEY_CARDS.includes(a))) : cards).map((key, i) => phone && i > 0 ? (
+            <Folded key={key} title={titles[key] ?? key}><OverviewCard card={key} /></Folded>
+          ) : (
             <div key={key} className="group relative">
               <button type="button" title="Hide this from my Overview" aria-label="Hide this from my Overview" disabled={hide.isPending}
                 onClick={() => hide.mutate(key)}
@@ -94,6 +99,28 @@ export default function OverviewPage() {
       {customising && layout.data && (
         <Customise current={layout.data.cards.filter(allowed)} available={layout.data.available.filter((c) => allowed(c.key))} onClose={() => setCustomising(false)} />
       )}
+    </div>
+  );
+}
+
+// On a phone the money comes first and is open; every other card is one line until it is tapped, and loads only then
+const PHONE = "(max-width: 767px)";
+const MONEY_CARDS = ["period", "accounts", "money"];
+function onWidth(listener: () => void) {
+  const m = window.matchMedia(PHONE);
+  m.addEventListener("change", listener);
+  return () => m.removeEventListener("change", listener);
+}
+
+function Folded({ title, children }: { title: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div>
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}
+        className="flex w-full items-center justify-between rounded-lg border border-stone-200 bg-white px-4 py-3 text-left text-sm font-medium text-stone-900 shadow-sm">
+        {title}<ChevronDown className={`h-4 w-4 text-stone-500 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
+      </button>
+      {open && <div className="mt-2">{children}</div>}
     </div>
   );
 }

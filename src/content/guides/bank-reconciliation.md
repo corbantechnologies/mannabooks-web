@@ -28,3 +28,7 @@ A USD (or other foreign) account is matched and reconciled in its own currency: 
 ## Keeping a copy
 
 **Download (CSV)** on a reconciliation, or **Download** beside it on the account, saves the balances and every transaction with whether it was ticked.
+
+## Money from a customer or to a supplier
+
+For a line that isn't in your books yet, open the line and use **From a customer?** (money in) or **Paid to a supplier?** (money out). MannaBooks suggests who it is from the bank's description and the amount, and lists their unpaid invoices or bills with a suggested split. Check it, change it if you need to, and save. That records the payment, pays those invoices or bills and matches the line, all at once. Anything left over stays on their account as credit.

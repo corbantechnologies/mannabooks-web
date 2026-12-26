@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { GUIDES } from "@/content/guides";
 
-export type JumpItem = { href: string; label: string; section?: string; icon: React.ComponentType<{ className?: string }>; pinned?: boolean };
+export type JumpItem = { href: string; label: string; aka?: string; section?: string; icon: React.ComponentType<{ className?: string }>; pinned?: boolean };
 
 /** Everyday words people type for a page, by its address after /w/<business>. Lets "fx", "leave cover" or "tender" find it. */
 const WORDS: Record<string, string> = {
@@ -95,7 +95,7 @@ const NEW: { href: string; label: string }[] = [
   { href: "/registers", label: "Registers and equipment" },
 ];
 
-type Row = { href: string; label: string; section?: string; icon: React.ComponentType<{ className?: string }>; pinned?: boolean; words?: string; tag?: string };
+type Row = { href: string; label: string; aka?: string; section?: string; icon: React.ComponentType<{ className?: string }>; pinned?: boolean; words?: string; tag?: string };
 
 /** Ctrl+K (Cmd+K on a Mac), or the search button: type what you're after (a page, something to do, or a how-to) and press Enter. */
 export function QuickJump({ items }: { items: JumpItem[] }) {
@@ -125,7 +125,7 @@ export function QuickJump({ items }: { items: JumpItem[] }) {
 
 function score(row: Row, words: string[]) {
   const label = row.label.toLowerCase();
-  const all = `${label} ${(row.section ?? "").toLowerCase()} ${(row.words ?? "").toLowerCase()}`;
+  const all = `${label} ${(row.section ?? "").toLowerCase()} ${(row.words ?? "").toLowerCase()} ${(row.aka ?? "").toLowerCase()}`;
   if (!words.every((w) => all.includes(w))) return -1;
   let s = 0;
   if (label.startsWith(words[0])) s += 10;

@@ -28,6 +28,12 @@ export default function RatesPage() {
   );
 }
 
+const LIMITS = [
+  ["pension_limit", "Pension limit (with NSSF)"], ["pension_percent", "Pension: most % of basic"], ["mortgage_limit", "Home loan interest limit"],
+  ["medical_fund_limit", "Medical fund limit"], ["insurance_relief_rate", "Insurance relief %"], ["insurance_relief_limit", "Insurance relief limit"],
+  ["disability_exemption", "Disability exemption"], ["meal_benefit_free", "Meals free of tax up to"], ["other_benefit_free", "Other benefits free up to"],
+] as const;
+
 function RateForm({ existing, base, onDone }: { existing?: StatutoryRate; base?: StatutoryRate; onDone?: () => void }) {
   const { slug, can } = useWorkspace();
   const src = existing ?? base!;
@@ -35,6 +41,7 @@ function RateForm({ existing, base, onDone }: { existing?: StatutoryRate; base?:
     effective_from: existing?.effective_from ?? "", personal_relief: String(Number(src.personal_relief)), shif_rate: String(Number(src.shif_rate)),
     shif_minimum: String(Number(src.shif_minimum)), nssf_rate: String(Number(src.nssf_rate)), nssf_lower_limit: String(Number(src.nssf_lower_limit)),
     nssf_upper_limit: String(Number(src.nssf_upper_limit)), housing_levy_rate: String(Number(src.housing_levy_rate)),
+    ...Object.fromEntries(LIMITS.map(([k]) => [k, String(Number(src[k] ?? 0))])) as Record<(typeof LIMITS)[number][0], string>,
     deductions_before_paye: src.deductions_before_paye ?? true, notes: existing?.notes ?? "",
     bands: ((src.paye_bands ?? []) as { upto: number | null; rate: number }[]).map((b) => ({ upto: b.upto == null ? "" : String(b.upto), rate: String(b.rate) })),
   });
@@ -77,6 +84,12 @@ function RateForm({ existing, base, onDone }: { existing?: StatutoryRate; base?:
             <Field label="NSSF % (each)"><Input inputMode="decimal" value={form.nssf_rate} onChange={set("nssf_rate")} /></Field>
             <Field label="NSSF lower limit"><Input inputMode="decimal" value={form.nssf_lower_limit} onChange={set("nssf_lower_limit")} /></Field>
             <Field label="NSSF upper limit"><Input inputMode="decimal" value={form.nssf_upper_limit} onChange={set("nssf_upper_limit")} /></Field>
+          </div>
+          <div>
+            <p className="mb-1 text-sm font-medium">Reliefs and benefits (a month)</p>
+            <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              {LIMITS.map(([k, label]) => <Field key={k} label={label} error={fieldError(save.error, k)}><Input inputMode="decimal" value={form[k]} onChange={set(k)} /></Field>)}
+            </div>
           </div>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.deductions_before_paye} onChange={(e) => setForm((p) => ({ ...p, deductions_before_paye: e.target.checked }))} /> SHIF and Housing Levy reduce taxable pay</label>
         </fieldset>

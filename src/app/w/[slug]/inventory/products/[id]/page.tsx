@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
+import { WhereStockIs } from "@/components/stock-places";
 import { Card, EmptyState, ErrorState, PageHeader, Spinner, Table, Td } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { fmt, fmtDate } from "@/lib/format";
@@ -31,13 +32,14 @@ export default function StockCardPage() {
     <div className="w-full">
       <Link href={`/w/${slug}/inventory`} className="text-sm text-stone-500 hover:underline">&larr; Stock</Link>
       <PageHeader title={p.name} description={`Stock card · ${p.stock_on_hand != null ? `${Number(p.stock_on_hand)} ${p.unit} on hand` : "stock not tracked"}`} guide="inventory" />
+      <WhereStockIs product={id} />
       <Card>
         {(moves.data?.results ?? []).length === 0 ? <EmptyState title="No movements yet" /> : (
           <Table head={["Date", "What", "Document", "Warehouse", "In / out", "Unit cost", "Value", "Balance"]}>
             {moves.data!.results.map((m) => (
               <tr key={m.id}>
                 <Td className="whitespace-nowrap">{fmtDate(m.movement_date)}</Td>
-                <Td>{m.kind_label}</Td>
+                <Td>{m.kind_label}{m.batches && <span className="block text-xs text-stone-500">{m.batches}</span>}</Td>
                 <Td>{LINKS[m.source_type] ? <Link className="font-mono text-xs text-brand-700 hover:underline" href={`/w/${slug}${LINKS[m.source_type]}/${m.source_id}`}>{m.source_number}</Link> : m.source_number}</Td>
                 <Td>{m.warehouse_name}</Td>
                 <Td className={`text-right font-mono ${Number(m.quantity) < 0 ? "text-red-600" : "text-green-700"}`}>{Number(m.quantity) > 0 ? "+" : ""}{Number(m.quantity)}</Td>

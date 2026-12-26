@@ -46,3 +46,7 @@ In an employee's monthly allowances, press **%** next to the amount to make it a
 ## Payslips by email
 
 When salaries are **recorded as paid**, each person is emailed that their payslip is ready, with their gross pay, deductions and net pay, and a link to see the full payslip in MannaBooks. It goes to their **personal email**, or their work email when they have none, so a work address that passes to someone else doesn't carry old payslips. People with a login also get a notice in MannaBooks. A payroll can be approved days before payday, so nothing is sent at approval. To send them earlier, choose **Actions > Send payslips now** on the payroll; it says when they were last sent, and you can send them again. Switch the automatic emails off under **Settings** if you'd rather send them yourself.
+
+## P9 cards and monthly files
+
+P9 cards for the year, and the monthly files for KRA, NSSF and SHIF, are made from your approved payrolls. See [P9 cards and files for KRA, NSSF and SHIF](/guide/p9-and-statutory-files).

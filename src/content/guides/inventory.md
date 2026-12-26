@@ -22,3 +22,7 @@ Each sale records its **cost of goods sold** at the average cost, so your profit
 - Click a product for its **stock card**: every movement with its document.
 - **Transfers**: move stock between warehouses.
 - **Adjustments**: damaged, expired, lost or found stock. The value goes to *Stock adjustments and losses*.
+
+## Batches, expiry dates and bins
+
+Keep batches apart, be warned before they expire, trace who got them, and say which shelf stock is on. See [Batches, expiry dates and bins](/guide/batches-and-bins).

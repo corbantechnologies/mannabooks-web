@@ -402,6 +402,13 @@ function MatchModal({ line, onClose }: { line: BankStatementLine; onClose: () =>
                 </div>
               )}
             </div>
+            {can(out ? "supplierpayments.create" : "payments.create") && (
+              <div className="border-t border-stone-200 pt-4">
+                <h3 className="text-sm font-semibold">{out ? "Paid to a supplier?" : "From a customer?"}</h3>
+                <p className="mb-2 mt-0.5 text-sm text-stone-500">Choose the {out ? "bills" : "invoices"} it paid. The payment is recorded and matched in one go.</p>
+                <Link className="inline-flex rounded-md bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800" href={`/w/${slug}/banking/lines/${line.id}`}>{out ? "Pay their bills" : "Pay their invoices"}</Link>
+              </div>
+            )}
             <form className="space-y-3 border-t border-stone-200 pt-4" onSubmit={(e) => { e.preventDefault(); act.mutate({ action: "record", account_id: record.account_id, tax_rate_id: record.tax_rate_id || null, description: record.description }); }}>
               <h3 className="text-sm font-semibold">Not in the books: record it as {out ? "an expense" : "other income"}</h3>
               <div className="grid gap-3 sm:grid-cols-2">

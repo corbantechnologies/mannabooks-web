@@ -13,7 +13,10 @@ export interface Guide {
   audience?: "everyone" | "internal";
 }
 
-export const GUIDES: Guide[] = [
+/** The Assistant module is off for everyone: its guide and mentions stay out until NEXT_PUBLIC_ASSISTANT is "on" (and ASSISTANT_ON on the API). */
+export const ASSISTANT_ON = process.env.NEXT_PUBLIC_ASSISTANT === "on";
+
+export const GUIDES: Guide[] = ([
   { slug: "getting-started", title: "Getting started", summary: "Create your workspace, choose what you want to do first, and follow the checklist.", section: "Start here" },
   { slug: "workspace-settings", title: "Workspace settings", summary: "Business details, KRA PIN, VAT, modules, financial year and numbering.", section: "Organisation", app: "/settings" },
   { slug: "branches", title: "Branches", summary: "The shops, offices and sites you operate from.", section: "Organisation", app: "/branches" },
@@ -42,6 +45,7 @@ export const GUIDES: Guide[] = [
   { slug: "expense-claims", title: "Expense claims", summary: "Claim back what you spent on the business, with a receipt on each line; finance approves and pays back.", section: "People", app: "/expense-claims" },
   { slug: "calendar", title: "Calendar", summary: "One timeline: events, deadlines, leave, paydays, tax dates and holidays.", section: "People", app: "/calendar" },
   { slug: "work-reports", title: "Work reports", summary: "Ask your team for regular reports and repeating tasks, and do your own.", section: "People", app: "/work-reports" },
+  { slug: "p9-and-statutory-files", title: "P9 cards and files for KRA, NSSF and SHIF", summary: "P9 cards for the year, and the monthly files to upload.", section: "People", app: "/payroll/p9" },
   { slug: "payroll", title: "Payroll", summary: "PAYE, SHIF, NSSF and Housing Levy, payslips and paying staff.", section: "People", app: "/payroll" },
   { slug: "employees", title: "Employees and self-service", summary: "Staff records, reporting lines and giving staff a login.", section: "People", app: "/employees" },
   { slug: "team-and-roles", title: "Team, roles and access", summary: "Invite people, choose their role, and control what they can do.", section: "People", app: "/team" },
@@ -79,6 +83,7 @@ export const GUIDES: Guide[] = [
   { slug: "supplier-payments", title: "Supplier payments", summary: "Payments to suppliers and withholding tax.", section: "Purchasing", app: "/purchasing/payments" },
   { slug: "inventory", title: "Inventory", summary: "Stock levels, average cost, warehouses, transfers and adjustments.", section: "Inventory", app: "/inventory" },
   { slug: "stock-takes", title: "Stock takes", summary: "Count your stock and post the differences.", section: "Inventory", app: "/inventory/stock-takes" },
+  { slug: "batches-and-bins", title: "Batches, expiry dates and bins", summary: "Batch numbers, warnings before stock expires, who got which batch, and shelves in a warehouse.", section: "Inventory", app: "/inventory/settings" },
   { slug: "manufacturing", title: "Manufacturing", summary: "Recipes with labour and waste, their cost and margin, production, what to buy, and products made when sold.", section: "Inventory", app: "/manufacturing/production" },
   { slug: "banking", title: "Cash and banking", summary: "Bank, M-Pesa and cash accounts, and moving money between them.", section: "Cash and banking", app: "/banking" },
   { slug: "cash-forecast", title: "Cash forecast", summary: "The weeks when money may run short, and why.", section: "Cash and banking", app: "/banking/projection" },
@@ -114,7 +119,7 @@ export const GUIDES: Guide[] = [
   { slug: "scoring-cue-sheet", title: "Scoring cue sheet", summary: "Cues, lengths, usage, writers and publishers in one sheet for collecting societies, in Excel, CSV or PDF.", section: "Projects", app: "/scoring" },
   { slug: "scoring-stages-setup", title: "Scoring stages setup", summary: "Make the pipeline yours: stages, owners, acceptors, gates, payments and reminders.", section: "Projects", app: "/scoring/stages" },
   { slug: "financial-reports", title: "Financial reports", summary: "Profit and loss, balance sheet, ageing, sales by category and the VAT summary.", section: "Accounting", app: "/accounting/reports" },
-];
+] as Guide[]).filter((g) => ASSISTANT_ON || g.slug !== "assistant");
 
 export const PUBLIC_GUIDES = GUIDES.filter((g) => g.audience !== "internal");
 

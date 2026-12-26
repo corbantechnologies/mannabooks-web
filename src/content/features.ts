@@ -3,6 +3,7 @@
  * its guide in src/content/guides. `module` is the plan module (src/lib/plans.ts) for "Included in"; leave it out for
  * what every plan has. Mark recent work `isNew` for the first months after it ships.
  */
+import { ASSISTANT_ON } from "@/content/guides";
 import {
   BarChart3, Boxes, Building2, CheckCheck, Landmark, type LucideIcon, ReceiptText, ShieldCheck, Smartphone, Store, Users, Wallet,
 } from "lucide-react";
@@ -73,6 +74,8 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       { name: "Approved suppliers and bids", text: "Several approved suppliers per product, a public page for suppliers to apply, and requests for quotation they bid on from a link. The winning bid becomes the order.", guide: "sourcing", isNew: true },
       { name: "Supplier documents and scorecard", text: "Each supplier's certificates and permits with expiry reminders, and a score from deliveries on time and in full, bids answered and papers in date.", guide: "sourcing", isNew: true },
       { name: "Recipes and production", text: "Dishes, drinks and manufactured goods costed from ingredients, waste, labour and overheads, with the price for the margin you want. Shortages become a purchase order.", guide: "manufacturing", isNew: true },
+      { name: "Batches, expiry dates and bins", text: "The earliest expiry is sold first, expired stock is held back, and you can see who got each batch and which shelf the rest is on.", guide: "batches-and-bins", isNew: true },
+      { name: "Recipe versions and longer production", text: "Every change to a recipe is kept and can be brought back. Orders can run over several days, with their cost held as work in progress.", guide: "manufacturing", isNew: true },
       { name: "Add many products at once", text: "A full page to type or paste a long list of products, instead of one at a time.", guide: "products", isNew: true },
     ],
   },
@@ -84,6 +87,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       { name: "Catch up in bulk", text: "Record months of past money in and out in one sitting. Each sale becomes a paid invoice and each purchase a paid bill, new customers and suppliers are added as you go, and the details can be added later.", guide: "bulk-money", isNew: true },
       { name: "Each account's transactions", text: "Newest first, filtered by dates, money in or out and type. Open any one to see where the money went, record money in, out or a transfer, and export or print the statement.", guide: "banking", isNew: true },
       { name: "Statement import and reconciliation", text: "Bring in any bank's or M-Pesa's statement, or fill our template. The obvious lines match the books by themselves; match the rest and close the month. Matched transactions are protected.", guide: "bank-reconciliation" },
+      { name: "Bank lines that pay invoices and bills", text: "Say a line on the statement is from a customer or to a supplier, and it pays what they owe or are owed and matches the line in one go.", guide: "bank-reconciliation", isNew: true },
       { name: "Weekly cash forecast", text: "The weeks when money may run short, from unpaid invoices, bills, payroll and how late each customer usually pays.", guide: "cash-forecast", isNew: true },
       { name: "Expenses and other income", text: "Rent, fuel and small costs with their VAT, one at a time or a week of them in bulk, and income that isn't a sale.", guide: "expenses" },
       { name: "Owners and directors", text: "Capital and shares kept apart, director loans either way, and drawings, with a running account for each person. Record a month of their money in bulk.", guide: "owners", isNew: true },
@@ -95,6 +99,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
     summary: "Kenyan payroll that is right every month, attendance and shifts, and goals for everyone, for permanent staff and casual workers alike.",
     items: [
       { name: "PAYE, SHIF, NSSF and Housing Levy", text: "Worked out for you, with the remittance schedules and payslips staff open on their phones.", guide: "payroll" },
+      { name: "P9 cards and monthly files", text: "P9 cards for everyone, and the monthly files to upload to KRA, NSSF and SHA, with missing numbers pointed out first.", guide: "p9-and-statutory-files", isNew: true },
       { name: "Casual and waged workers", text: "Pay by the month, the day or the hour, in casual pay runs whenever you need one. Monthly casuals too.", guide: "payroll", isNew: true },
       { name: "Statutory deductions per person", text: "Choose for each person which of PAYE, NSSF, SHIF and the Housing Levy apply.", guide: "payroll", isNew: true },
       { name: "Salary advances", text: "Staff ask from their phone, supervisors recommend, finance approves and pays, and it comes off the next payslips by itself. Casuals draw only pay already earned.", guide: "salary-advances", isNew: true },
@@ -104,6 +109,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       { name: "Work reports", text: "Ask for weekly or monthly reports, and set repeating tasks, with reminders, review and an overdue list. Admins can set them up for someone else.", guide: "work-reports" },
       { name: "Meetings", text: "Call a meeting for the week and offer a few times. People tick the ones they can make and add their own agenda points, and you pick the time that suits most.", guide: "meetings", isNew: true },
       { name: "Documents (extra module)", text: "Your own templates for minutes, ledgers, contracts and letters, built on screen or uploaded from the Word files you already use, with a ready work-for-hire agreement to start from, signed by your signatories and downloaded as PDF or Word, plus a document library with versions and expiry reminders. Free until 31 January 2027.", guide: "documents", isNew: true },
+      { name: "Signing online", text: "Clients read and sign a document from a private link, checked by a code sent to their email, and everyone gets the signed copy.", guide: "documents", isNew: true },
       { name: "Employee summary", text: "Everyone you look after side by side for a month: clock-ins and attendance, leave, work reports, tasks and goals.", guide: "employees", isNew: true },
       { name: "Kiosks, PINs and cards", text: "A shared tablet at the door for shops, sites and staff without a phone: they type a staff number and PIN, or tap a card.", guide: "attendance-kiosk", isNew: true },
       { name: "Attendance", text: "Staff clock in and out from their own phone, even with no connection, checked against your workplaces if you want, with breaks, each on their own time zone, so teams in different countries work to their own hours. See who's in now, keep the day register, and approve corrections. Grace, alerts and extra hours are your own rules. Free on every paid plan until the end of 2026.", guide: "attendance", isNew: true },
@@ -138,7 +144,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
     summary: "Accounts that are always up to date, because every document posts to the books as it happens.",
     items: [
       { name: "Business analytics", text: "One page for today: sales against last month, money in, what is overdue or due soon, and quotes waiting.", guide: "analytics", isNew: true },
-      { name: "Ask your books", text: "Type \"Who owes me the most?\" and get an answer with links to the figures. An extra module that also reads receipts into your forms.", guide: "assistant", isNew: true },
+      ...(ASSISTANT_ON ? [{ name: "Ask your books", text: "Type \"Who owes me the most?\" and get an answer with links to the figures. An extra module that also reads receipts into your forms.", guide: "assistant", isNew: true }] : []),
       { name: "Financial statements", text: "Profit and loss, balance sheet and trial balance, by month, branch, department or project.", guide: "financial-reports" },
       { name: "Who owes you, and what you owe", text: "Aged receivables and payables, with statements to send.", guide: "financial-reports" },
       { name: "VAT summary", text: "Output and input VAT for the month, ready for your return.", guide: "tax-rates" },

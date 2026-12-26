@@ -87,3 +87,16 @@ A customer's page has **Documents: contracts and letters**, and an employee's pa
 ## Documents to sign on Approvals
 
 A document waiting for your signature also shows on **Approvals > Waiting for me**, under **Also waiting for you**, and you are told in the bell.
+
+## Signing online
+
+A client can sign a finished document from a link, without an account.
+
+1. Finish the document first, so your own side has signed.
+2. Open it and choose **Actions > Send to be signed online**. Add each person's name, email and what they sign as.
+3. Each gets an email with their own private link. They read the document, enter a code sent to that email, and type or draw their signature. They can also decline and say why.
+4. You are told as each person signs. When all have, a **signature page** is added behind the document with who signed, when and from where, and everyone gets the signed copy.
+
+The file they sign is fixed when you send it. To change something, withdraw it, make a new version and send that. In **Settings > Documents** you choose how long links last, whether a code is asked for, typed or drawn signatures, and reminders.
+
+This is an electronic signature. Some documents, such as those about land or wills, may need signing on paper, so ask your lawyer if unsure.

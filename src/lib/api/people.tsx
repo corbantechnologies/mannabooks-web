@@ -4,7 +4,15 @@ import { useQuery } from "@tanstack/react-query";
 
 import { api, unwrap } from "./client";
 
-export interface PayItem { name: string; kind: "earning" | "deduction"; amount: string | number; taxable?: boolean; advance?: string | null; percent?: string | number | null }
+export interface PayItem { name: string; kind: "earning" | "deduction" | "benefit"; amount: string | number; taxable?: boolean; benefit?: "car" | "meals" | "housing" | "other"; advance?: string | null; percent?: string | number | null }
+export const BENEFITS = [["car", "Car"], ["meals", "Meals"], ["housing", "Housing"], ["other", "Other"]] as const;
+/** The four amounts an employee can declare to pay less PAYE. */
+export const RELIEFS = [
+  ["pension_contribution", "Pension, a month", "To a registered pension other than NSSF."],
+  ["mortgage_interest", "Home loan interest, a month", "Interest only, for the home they live in."],
+  ["medical_fund", "Post-retirement medical fund, a month", ""],
+  ["insurance_premium", "Insurance premium, a month", "Life, health or education cover. Gives insurance relief."],
+] as const;
 export const ADVANCE_STATUS: Record<string, { label: string; tone: Tone }> = {
   pending: { label: "Waiting for their supervisor", tone: "amber" }, recommended: { label: "Waiting for finance", tone: "amber" },
   approved: { label: "Approved, not paid yet", tone: "blue" }, paid: { label: "Paid, being taken back", tone: "blue" },

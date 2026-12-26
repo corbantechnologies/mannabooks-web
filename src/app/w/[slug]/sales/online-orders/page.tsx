@@ -34,7 +34,7 @@ export default function OnlineOrdersPage() {
         actions={<ActionMenu label="Actions" primary actions={[
           { label: "See my shop", onClick: () => { window.open(`/shop/${slug}`, "_blank", "noopener"); }, hidden: !open },
           { label: "Promo codes", href: `/w/${slug}/sales/online-orders/promo-codes` },
-          { label: "Shop settings", href: `/w/${slug}/settings` },
+          { label: "Shop settings", href: `/w/${slug}/settings?tab=shop` },
         ]} />} />
       {!open && <div className="mb-4 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">Your shop is closed. Switch it on in Settings and tick Sell online on the products to show.</div>}
       <ListFilters search={search} setSearch={setSearch} status={status} setStatus={setStatus} placeholder="Search number, name or phone"

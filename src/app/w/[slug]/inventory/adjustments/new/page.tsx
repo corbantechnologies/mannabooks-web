@@ -10,6 +10,7 @@ import { StockRow, StockRowsEditor } from "@/components/stock-lines";
 import { Button, Card, Field, FormError, Input, PageHeader, Select, Textarea } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { ADJUST_REASONS, useWarehouses } from "@/lib/api/purchasing";
+import { lotBody } from "@/lib/api/stock";
 import { todayIso } from "@/lib/format";
 import { useWorkspace, wsPath } from "@/lib/workspace";
 
@@ -23,7 +24,7 @@ function NewAdjustment() {
   const save = useMutation({
     mutationFn: async () => unwrap(await api.POST("/api/v1/w/{workspace}/stock-adjustments/", {
       ...wsPath(slug), body: { ...head, warehouse_id: head.warehouse_id || warehouses.data?.results[0]?.id,
-        lines: rows.filter((r) => r.product_id).map((r) => ({ product_id: r.product_id, quantity: r.quantity, unit_cost: r.unit_cost || null })) } as never,
+        lines: rows.filter((r) => r.product_id).map((r) => ({ product_id: r.product_id, quantity: r.quantity, unit_cost: r.unit_cost || null, ...lotBody(r) })) } as never,
     })),
     onSuccess: (a) => { toast.success(`${a.number} posted`); router.push(`/w/${slug}/inventory/adjustments/${a.id}`); },
   });
@@ -39,7 +40,7 @@ function NewAdjustment() {
           <Field label="Reason"><Select value={head.reason} onChange={set("reason")}>{ADJUST_REASONS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}</Select></Field>
           <Field label="Date"><Input type="date" required value={head.adjustment_date} onChange={set("adjustment_date")} /></Field>
         </Card>
-        <StockRowsEditor slug={slug} rows={rows} setRows={setRows} cost qtyHint={opening ? "Qty on hand" : "Qty (+ add, - remove)"} />
+        <StockRowsEditor slug={slug} rows={rows} setRows={setRows} warehouse={head.warehouse_id || warehouses.data?.results[0]?.id} cost qtyHint={opening ? "Qty on hand" : "Qty (+ add, - remove)"} />
         <Field label="Notes"><Textarea rows={2} value={head.notes} onChange={set("notes")} /></Field>
         <FormError error={save.error} />
         <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={() => router.back()}>Cancel</Button><Button type="submit" loading={save.isPending}>Post</Button></div>

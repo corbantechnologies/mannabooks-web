@@ -66,7 +66,6 @@ The extra modules:
 - **Client portfolios:** services, renewals, contracts, account leads and margins for each client.
 - **Documents:** your own templates, signatories, PDF and Word downloads, and the document library.
 - **Asset management:** locations, items tracked outside the books, moves, maintenance plans and repairs. See [Fixed assets](/guide/fixed-assets).
-- **Assistant:** ask your books a question, and read receipts and bills into forms. See [Assistant](/guide/assistant).
 - **Scoring:** film and media scores from contract to final payment. See [Scoring](/guide/scoring).
 
 **Kampuni includes every extra module**, new ones too. You still switch on only the ones you want.
@@ -82,3 +81,7 @@ Each kind of record has its own number series, for example employees **EMP-0001*
 ## Deleting a workspace
 
 Only an **Owner** can delete a workspace, and must type its name to confirm. Nobody can open it afterwards; its records are kept for audit.
+
+## Your own names for the menu
+
+In **Settings > Menu names**, call a page or section what your team calls it, such as *Work for hire* instead of *Service orders*. The new name shows in the menu, in search and at the top of the page, for everyone. Clear a name to go back to the usual one. Guides keep the usual names.

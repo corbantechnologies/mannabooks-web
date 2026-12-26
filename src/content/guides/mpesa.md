@@ -28,3 +28,7 @@ Use the **Sandbox** environment to test with Safaricom's test numbers first.
 - Anything else waits under **M-Pesa payments > To apply**: choose **Apply** and pick the customer and invoice.
 
 Without Daraja you can still record M-Pesa payments by typing the M-Pesa code.
+
+## Showing it to customers
+
+Once your keys are checked, your paybill or till is added to **How customers pay you**, so it shows on invoices. If you remove it there, it isn't added again. If you connected M-Pesa before this was added, choose **Check keys** once more.

@@ -2,7 +2,7 @@
 
 import { Plus, Trash2 } from "lucide-react";
 
-import type { PayItem } from "@/lib/api/people";
+import { BENEFITS, type PayItem } from "@/lib/api/people";
 
 import { Button, Input, Select } from "./ui";
 
@@ -21,9 +21,9 @@ export function PayItemsEditor({ items, onChange, hint }: { items: PayItem[]; on
     <div className="space-y-2">
       <p className="text-sm font-medium">Allowances and deductions {hint && <span className="font-normal text-stone-500">{hint}</span>}</p>
       {items.map((item, i) => (
-        <div key={i} className="grid grid-cols-[1fr_auto] items-center gap-2 border-b border-stone-100 pb-2 sm:grid-cols-[1fr_8rem_7rem_auto_auto] sm:border-0 sm:pb-0">
+        <div key={i} className="grid grid-cols-[1fr_auto] items-center gap-2 border-b border-stone-100 pb-2 sm:grid-cols-[1fr_9.5rem_7rem_auto_auto] sm:border-0 sm:pb-0">
           <Input placeholder="Name" value={item.name} readOnly={!!item.advance} title={item.advance ? "Takes back a salary advance. Change the amount, or remove it to take it back next time." : undefined} onChange={(e) => update(i, { name: e.target.value })} />
-          <Select value={item.kind} disabled={!!item.advance} onChange={(e) => update(i, { kind: e.target.value as PayItem["kind"] })}><option value="earning">Allowance</option><option value="deduction">Deduction</option></Select>
+          <Select value={item.kind} disabled={!!item.advance} onChange={(e) => update(i, { kind: e.target.value as PayItem["kind"] })}><option value="earning">Allowance</option><option value="deduction">Deduction</option><option value="benefit">Benefit, not cash</option></Select>
           <div className="flex items-center gap-1">
             <Input inputMode="decimal" className="text-right" placeholder={item.percent != null ? "%" : "Amount"} title={item.percent != null ? "A share of the basic salary each month" : undefined}
               value={String(item.percent != null ? item.percent : item.amount)}
@@ -36,6 +36,10 @@ export function PayItemsEditor({ items, onChange, hint }: { items: PayItem[]; on
           </div>
           {item.kind === "earning" ? (
             <label className="flex items-center gap-1 text-xs text-stone-600"><input type="checkbox" checked={item.taxable ?? true} onChange={(e) => update(i, { taxable: e.target.checked })} /> Taxed</label>
+          ) : item.kind === "benefit" ? (
+            <Select aria-label="Kind of benefit" title="Its value is taxed but not paid out" value={item.benefit ?? "other"} onChange={(e) => update(i, { benefit: e.target.value as PayItem["benefit"] })}>
+              {BENEFITS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            </Select>
           ) : <span />}
           <button type="button" aria-label="Remove" className="text-stone-400 hover:text-red-600" onClick={() => onChange(items.filter((_, n) => n !== i))}><Trash2 className="h-4 w-4" /></button>
         </div>

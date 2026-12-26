@@ -15,7 +15,7 @@ const INCOME = "#047857"; // validated pair: green and amber pass colour-blind a
 const EXPENSES = "#d97706";
 const short = (n: number) => (Math.abs(n) >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : Math.abs(n) >= 1e3 ? `${Math.round(n / 1e3)}K` : String(Math.round(n)));
 
-function Tile({ label, value, note, href, tone }: { label: string; value: string | number; note?: string; href?: string; tone?: "good" | "bad" }) {
+function Tile({ label, value, note, href, tone, className }: { label: string; value: string | number; note?: string; href?: string; tone?: "good" | "bad"; className?: string }) {
   const { slug } = useWorkspace();
   const body = (
     <Card className="h-full p-4 transition-colors hover:border-brand-300">
@@ -24,7 +24,7 @@ function Tile({ label, value, note, href, tone }: { label: string; value: string
       {note && <p className="mt-0.5 text-xs text-stone-500">{note}</p>}
     </Card>
   );
-  return href ? <Link href={`/w/${slug}${href}`}>{body}</Link> : body;
+  return href ? <Link className={className} href={`/w/${slug}${href}`}>{body}</Link> : <div className={className}>{body}</div>;
 }
 
 /** The overview of the chosen financial year or month: what came in, what went out, what's owed, and the trend. */
@@ -32,6 +32,7 @@ export function PeriodDashboard() {
   const { slug, context } = useWorkspace();
   const { from, to, label, months, period, setPeriod, year } = usePeriod();
   const [hover, setHover] = useState<number | null>(null);
+  const [more, setMore] = useState(false);  // on a phone: the main figures first, the rest when asked
   const summary = useQuery({
     queryKey: ["period-summary", slug, from, to],
     enabled: Boolean(from && to),
@@ -39,6 +40,7 @@ export function PeriodDashboard() {
   });
   if (!year) return <Card className="p-5 text-sm text-stone-600">Choose a financial year at the top to see its numbers.</Card>;
   const d = summary.data;
+  const rest = more ? undefined : "max-md:hidden";
   const cur = context.workspace.currency;
   const peak = Math.max(1, ...(d?.by_month ?? []).flatMap((m) => [Number(m.income), Number(m.expenses)]));
   return (
@@ -62,18 +64,22 @@ export function PeriodDashboard() {
             <Tile label="Net profit" value={d.net_profit} tone={Number(d.net_profit) < 0 ? "bad" : "good"} note={`Costs ${fmt(Number(d.cost_of_sales) + Number(d.expenses))}`} href="/accounting/reports/profit-and-loss" />
             <Tile label="Cash in, less cash out" value={Number(d.cash_in) - Number(d.cash_out)} note={`In ${fmt(d.cash_in)} · out ${fmt(d.cash_out)}`} href="/banking" />
             <Tile label="Cash and bank at the end" value={d.cash_balance} tone={Number(d.cash_balance) < 0 ? "bad" : undefined} href="/banking" />
-            <Tile label="Invoiced" value={d.invoiced} note={`${d.invoice_count} invoices`} href="/sales/invoices" />
-            <Tile label="Cash sales" value={d.cash_sales} note={`${d.cash_sale_count} sales`} href="/sales/cash-sales" />
-            <Tile label="Customers paid" value={d.payments_received} href="/sales/payments" />
-            <Tile label="Bills and expenses" value={Number(d.bills) + Number(d.spent_on_expenses)} note={`${d.bill_count} bills · expenses ${fmt(d.spent_on_expenses)}`} href="/purchasing/bills" />
+            <Tile className={rest} label="Invoiced" value={d.invoiced} note={`${d.invoice_count} invoices`} href="/sales/invoices" />
+            <Tile className={rest} label="Cash sales" value={d.cash_sales} note={`${d.cash_sale_count} sales`} href="/sales/cash-sales" />
+            <Tile className={rest} label="Customers paid" value={d.payments_received} href="/sales/payments" />
+            <Tile className={rest} label="Bills and expenses" value={Number(d.bills) + Number(d.spent_on_expenses)} note={`${d.bill_count} bills · expenses ${fmt(d.spent_on_expenses)}`} href="/purchasing/bills" />
             <Tile label="Customers owe you" value={d.receivables} tone={Number(d.receivables_overdue) > 0 ? "bad" : undefined} note={`Overdue ${fmt(d.receivables_overdue)}`} href="/accounting/reports/aged-receivables" />
             <Tile label="You owe suppliers" value={d.payables} note={`Overdue ${fmt(d.payables_overdue)}`} href="/accounting/reports/aged-payables" />
-            <Tile label={Number(d.net_vat) >= 0 ? "VAT to pay" : "VAT to carry forward"} value={Math.abs(Number(d.net_vat))} note={`On sales ${fmt(d.output_vat)} · on purchases ${fmt(d.input_vat)}`} href="/accounting/reports/vat" />
-            <Tile label="Payroll cost" value={d.payroll_cost} href="/payroll" />
+            <Tile className={rest} label={Number(d.net_vat) >= 0 ? "VAT to pay" : "VAT to carry forward"} value={Math.abs(Number(d.net_vat))} note={`On sales ${fmt(d.output_vat)} · on purchases ${fmt(d.input_vat)}`} href="/accounting/reports/vat" />
+            <Tile className={rest} label="Payroll cost" value={d.payroll_cost} href="/payroll" />
           </div>
 
+          <button type="button" aria-expanded={more} onClick={() => setMore(!more)} className="w-full rounded-md border border-stone-200 bg-white py-2 text-sm font-medium text-brand-700 md:hidden">
+            {more ? "Fewer figures" : "More figures and the chart"}
+          </button>
+
           {d.by_month.length > 1 && (
-            <Card className="p-4">
+            <Card className={clsx("p-4", rest)}>
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-sm font-semibold text-stone-900">Income and expenses by month</h3>
                 <div className="flex gap-4 text-xs text-stone-600">
@@ -109,7 +115,7 @@ export function PeriodDashboard() {
             </Card>
           )}
 
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className={clsx("grid gap-4 lg:grid-cols-2", rest)}>
             <Card>
               <h3 className="border-b border-stone-200 px-4 py-2.5 text-sm font-semibold">Top customers</h3>
               {d.top_customers.length === 0 ? <p className="px-4 py-6 text-sm text-stone-500">No sales in this period.</p> : (

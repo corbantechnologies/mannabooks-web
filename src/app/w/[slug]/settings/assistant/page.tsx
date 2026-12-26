@@ -29,7 +29,7 @@ export default function AssistantSettingsPage() {
       <Link href={`/w/${slug}/settings`} className="text-sm text-stone-500 hover:underline">&larr; Settings</Link>
       <PageHeader title="Assistant" guide="assistant" description="Answers questions about your business and reads receipts into forms. It can look, never change anything." />
       {!has ? (
-        <Card className="p-5 text-sm"><p>The Assistant is an extra module. Switch it on in Modules first, then come back to choose what it may do.</p><Link href={`/w/${slug}/modules`} className="mt-3 inline-block"><Button>Open Modules</Button></Link></Card>
+        <Card className="p-5 text-sm"><p>The Assistant isn&apos;t available at the moment.</p></Card>
       ) : q.isLoading || status.isLoading ? <Spinner /> : q.error || status.error ? <ErrorState error={q.error ?? status.error} /> : <Fields key={String(q.data!.enabled)} initial={q.data!} status={status.data!} />}
     </div>
   );

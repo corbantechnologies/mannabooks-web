@@ -13,7 +13,7 @@ See today's prices on **Organisation > Plan and billing** or the public pricing 
 
 ## Extra modules
 
-Most modules come with your plan. The extra ones (Attendance, Performance, Documents, Client portfolios, Group companies, Customer loyalty, Online shop, Asset management, Assistant and Scoring) aren't part of the plan's price. Switch them on in **Organisation > Modules**, where each card shows its price, or **No charge**. Most are free for everyone until 31 January 2027. Otherwise the first switch-on gives 14 days free. **Kampuni includes them all**, and Duka includes Customer loyalty and the Online shop: on those plans you still switch on the ones you want, at no extra charge.
+Most modules come with your plan. The extra ones (Attendance, Performance, Documents, Client portfolios, Group companies, Customer loyalty, Online shop, Asset management and Scoring) aren't part of the plan's price. Switch them on in **Organisation > Modules**, where each card shows its price, or **No charge**. Most are free for everyone until 31 January 2027. Otherwise the first switch-on gives 14 days free. **Kampuni includes them all**, and Duka includes Customer loyalty and the Online shop: on those plans you still switch on the ones you want, at no extra charge.
 
 - **With your plan:** each plan payment also covers the extra modules you have on, for the same months. The payment screen lists each one, so they renew together. A yearly payment never charges more than a module's yearly price.
 - **Part-way through a paid period:** **Pay for** on the module's card charges by the day up to the end of the time your plan is paid for, so both renew on the same day.

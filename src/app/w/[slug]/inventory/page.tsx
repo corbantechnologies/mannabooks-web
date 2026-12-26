@@ -4,9 +4,11 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 
-import { Badge, Button, Card, EmptyState, ErrorState, Input, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
+import { ActionMenu } from "@/components/action-menu";
+import { Badge, Card, EmptyState, ErrorState, Input, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { useWarehouses } from "@/lib/api/purchasing";
+import { useStockSettings } from "@/lib/api/stock";
 import { downloadCsv, fmt } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
 import { Pager, usePage } from "@/components/pager";
@@ -14,6 +16,7 @@ import { Pager, usePage } from "@/components/pager";
 export default function StockPage() {
   const { slug, can } = useWorkspace();
   const warehouses = useWarehouses(slug);
+  const rules = useStockSettings(slug);
   const [warehouse, setWarehouse] = useState("");
   const [search, setSearch] = useState("");
   const [low, setLow] = useState(false);
@@ -30,11 +33,14 @@ export default function StockPage() {
     <div className="w-full">
       <PageHeader title="Stock" description="What is on hand in each warehouse, at its average cost." guide="inventory"
         actions={
-          <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" onClick={() => downloadCsv("stock.csv", [["Product", "Code", "Warehouse", "Quantity", "Average cost", "Value"],
-              ...rows.map((r) => [r.product_name, r.product_code, r.warehouse_name, r.quantity, r.average_cost, r.value])])}>Export</Button>
-            {can("inventory.manage") && <Link href={`/w/${slug}/inventory/adjustments/new?reason=opening`}><Button>Enter opening stock</Button></Link>}
-          </div>
+          <ActionMenu primary label="Actions" actions={[
+            { label: "Enter opening stock", href: `/w/${slug}/inventory/adjustments/new?reason=opening`, hidden: !can("inventory.manage") },
+            { label: "Batches and expiry dates", href: `/w/${slug}/inventory/batches`, hidden: !rules.data?.use_batches },
+            { label: "Bins and shelves", href: `/w/${slug}/inventory/bins`, hidden: !rules.data?.use_bins },
+            { label: "Stock settings", href: `/w/${slug}/inventory/settings` },
+            { label: "Export", onClick: () => downloadCsv("stock.csv", [["Product", "Code", "Warehouse", "Quantity", "Average cost", "Value"],
+              ...rows.map((r) => [r.product_name, r.product_code, r.warehouse_name, r.quantity, r.average_cost, r.value])]) },
+          ]} />
         } />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <div className="w-64"><Input placeholder="Search product or code" value={search} onChange={(e) => setSearch(e.target.value)} /></div>

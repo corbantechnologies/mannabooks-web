@@ -63,7 +63,7 @@ export const TAKE_STATUS: Record<string, { label: string; tone: Tone }> = {
   counting: S("Counting", "amber"), posted: S("Posted", "green"), cancelled: S("Cancelled", "stone"),
 };
 export const MO_STATUS: Record<string, { label: string; tone: Tone }> = {
-  planned: S("Planned", "amber"), completed: S("Completed", "green"), cancelled: S("Cancelled", "stone"), undone: S("Undone", "stone"),
+  planned: S("Planned", "amber"), started: S("In progress", "blue"), completed: S("Completed", "green"), cancelled: S("Cancelled", "stone"), undone: S("Undone", "stone"),
 };
 export const PAY_METHODS = [
   { value: "bank", label: "Bank transfer" }, { value: "mpesa", label: "M-Pesa" }, { value: "cheque", label: "Cheque" }, { value: "cash", label: "Cash" },

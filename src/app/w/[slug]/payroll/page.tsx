@@ -1,11 +1,11 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Plus, Settings } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { ActionMenu } from "@/components/action-menu";
 import { AsPage, Badge, Button, Card, EmptyState, Field, FormError, Input, Modal, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
 import { MONTHS, RUN_STATUS } from "@/lib/api/people";
@@ -107,10 +107,12 @@ export default function PayrollPage() {
       <PageHeader title="Payroll" guide="payroll"
         description="The monthly payroll with PAYE, SHIF, NSSF and the Housing Levy worked out, and casual or wage pay for any period, with or without statutory deductions."
         actions={
-          <div className="flex flex-wrap gap-2">
-            <Link href={`/w/${slug}/payroll/rates`}><Button variant="secondary"><Settings className="h-4 w-4" /> Statutory rates</Button></Link>
-            {can("payroll.manage") && <Button onClick={() => { create.reset(); setPicked(null); setCreating(true); }}><Plus className="h-4 w-4" /> Pay staff</Button>}
-          </div>
+          <ActionMenu label="Actions" primary actions={[
+            { label: "Pay staff", onClick: () => { create.reset(); setPicked(null); setCreating(true); }, hidden: !can("payroll.manage") },
+            { label: "Files for KRA, NSSF and SHA", href: `/w/${slug}/payroll/files` },
+            { label: "P9 cards", href: `/w/${slug}/payroll/p9` },
+            { label: "Statutory rates", href: `/w/${slug}/payroll/rates` },
+          ]} />
         } />
       <Card>
         {runs.isLoading ? <div className="px-4"><Spinner /></div> : rows.length === 0 ? <EmptyState title="No payrolls yet">Tick &quot;On the monthly payroll&quot; and enter the salary or wage on each employee, or pay casuals with Pay staff.</EmptyState> : (
