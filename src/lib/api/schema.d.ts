@@ -12989,7 +12989,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description My scoring work: stages with me, and handoffs waiting for me to accept. */
+        /** @description My scoring work: stages with me, and handoffs waiting for me to accept or to verify a file in. */
         get: operations["w_scoring_my_work_list"];
         put?: never;
         post?: never;
@@ -30350,6 +30350,8 @@ export interface components {
             film_sample_rates?: string[];
             /** @description Sample rates songs can use, the usual one first; empty: any */
             song_sample_rates?: string[];
+            /** @description The largest sound or film file added to a stage, in MB (10 to 100) */
+            max_media_mb?: number;
             /** @description Clients can apply on the public page */
             applications_open?: boolean;
             /** @description The words at the top of the page */
@@ -36546,15 +36548,37 @@ export interface components {
              */
             kind: components["schemas"]["ScoringChecklistItemKindEnum"];
             /**
-             * @description A document: whoever accepts looks at the file and marks it verified
+             * @description A document: its file is looked at and marked verified before the stage is accepted
              * @default false
              */
             verify: boolean;
             /**
-             * @description Off: asked of films only, not songs
+             * @description What exactly is wanted: which document, who the money comes from
+             * @default
+             */
+            description: string;
+            /**
+             * @description Off: asked of songs only
+             * @default true
+             */
+            films: boolean;
+            /**
+             * @description Off: asked of films only
              * @default true
              */
             songs: boolean;
+            /**
+             * Format: uuid
+             * @description The only person who verifies the file; blank: whoever accepts the stage
+             */
+            verifier_id?: string | null;
+            /** @description On a stage's work: who verifies the file, while they're on the team */
+            readonly verifier_name: string;
+            /**
+             * @description On a stage's work: whether it's this person who verifies it, now
+             * @default false
+             */
+            readonly can_verify: boolean;
         };
         /**
          * @description * `check` - check
@@ -36584,15 +36608,30 @@ export interface components {
              */
             kind: components["schemas"]["ScoringChecklistItemKindEnum"];
             /**
-             * @description A document: whoever accepts looks at the file and marks it verified
+             * @description A document: its file is looked at and marked verified before the stage is accepted
              * @default false
              */
             verify: boolean;
             /**
-             * @description Off: asked of films only, not songs
+             * @description What exactly is wanted: which document, who the money comes from
+             * @default
+             */
+            description: string;
+            /**
+             * @description Off: asked of songs only
+             * @default true
+             */
+            films: boolean;
+            /**
+             * @description Off: asked of films only
              * @default true
              */
             songs: boolean;
+            /**
+             * Format: uuid
+             * @description The only person who verifies the file; blank: whoever accepts the stage
+             */
+            verifier_id?: string | null;
         };
         ScoringCounterRule: {
             title: string;
@@ -37377,6 +37416,8 @@ export interface components {
             film_sample_rates?: string[];
             /** @description Sample rates songs can use, the usual one first; empty: any */
             song_sample_rates?: string[];
+            /** @description The largest sound or film file added to a stage, in MB (10 to 100) */
+            max_media_mb?: number;
             /** @description Clients can apply on the public page */
             applications_open?: boolean;
             /** @description The words at the top of the page */
@@ -37873,6 +37914,8 @@ export interface components {
             readonly next_note: string;
             readonly can_work: boolean;
             readonly can_accept: boolean;
+            /** @description Whoever accepts, or someone named to verify a file */
+            readonly can_send_back: boolean;
             /** @description Whether this person ticks its approvals: whoever accepts, or the project's lead */
             readonly can_approve: boolean;
             /** Format: date-time */

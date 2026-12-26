@@ -40,7 +40,11 @@ The gate is the checklist done before handing off. **Add an item**, write it as 
 - **Stems unmuted**: lists every instrument to tick, and needs a screenshot of the session.
 - **No gaps**: checks itself. Every bar or second must have something written. For songs, **Sketch: no gaps** looks at the piano sketch instead.
 
-**File verified before accepting**, on a document, makes whoever accepts say they've looked at the file. The stems check always asks for it.
+**Description** says exactly what is wanted. *Retainer received* could say whether it comes from the client or from your own budget; *Master spotting log* could say which document to attach.
+
+**Films and songs**, **Films only** or **Songs only** (on the film stages) says which projects are asked for the item. Songs that follow their own stages have their own gates: choose **Songs** at the top of the page.
+
+**File verified before accepting**, on a document, means someone must look at the file and say it's right. Choose who beside it: whoever accepts the stage, or one named person. When you name someone, nobody else can verify it. They need **Scoring: work** in their role, so they can open the file. The stems check always asks for this.
 
 **Ready-made checks** adds a whole set at once: timecode and sync, MIDI clean-up, routing and headroom, *Is it all there?* (the sketch works, no gaps, stems unmuted), reference bounce and files, rights, and handoff to the mix. Reword them, or take off what you don't need. Studios that started before January 2027 can add **Rights** to their registration stage, and **Handoff to the mix** to their mixing stage, this way.
 

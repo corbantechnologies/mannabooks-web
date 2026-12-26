@@ -23,7 +23,7 @@ function SettingsForm({ initial: s }: { initial: ScoringSettings }) {
   const { slug, can } = useWorkspace();
   const qc = useQueryClient();
   const departments = useQuery({ queryKey: ["departments", slug], queryFn: async () => unwrap(await api.GET("/api/v1/w/{workspace}/departments/", { params: { path: { workspace: slug } } })) });
-  const [f, setF] = useState({ department_id: s.department_id ?? "", department_for_work: s.department_for_work ?? false, top_layer: String(s.top_layer ?? 8), functions: (s.functions ?? []).join(", "), one_role: s.one_role ?? true, note_lines: (s.note_lines ?? []).join(", "),
+  const [f, setF] = useState({ department_id: s.department_id ?? "", department_for_work: s.department_for_work ?? false, top_layer: String(s.top_layer ?? 8), functions: (s.functions ?? []).join(", "), one_role: s.one_role ?? true, max_media_mb: String(s.max_media_mb ?? 50), note_lines: (s.note_lines ?? []).join(", "),
     film_sample_rates: (s.film_sample_rates ?? []).join(", "), song_sample_rates: (s.song_sample_rates ?? []).join(", ") });
   const listOf = (x: string) => x.split(",").map((y) => y.trim()).filter(Boolean);
   const [a, setA] = useState({ applications_open: s.applications_open ?? false, application_intro: s.application_intro ?? "", score_terms: s.score_terms ?? "", song_terms: s.song_terms ?? "", show_extra_costs: s.show_extra_costs ?? true,
@@ -32,7 +32,7 @@ function SettingsForm({ initial: s }: { initial: ScoringSettings }) {
   const flag = (k: "applications_open" | "show_extra_costs" | "atmos_offered" | "video_needs_nda") => ({ type: "checkbox", className: "mt-0.5", checked: a[k], onChange: (e: React.ChangeEvent<HTMLInputElement>) => setA({ ...a, [k]: e.target.checked }) });
   const save = useMutation({
     mutationFn: async () => unwrap(await api.PATCH("/api/v1/w/{workspace}/scoring/settings/", { params: { path: { workspace: slug } }, body: {
-      department_id: f.department_id || null, department_for_work: f.department_for_work, top_layer: Number(f.top_layer), functions: listOf(f.functions), one_role: f.one_role, note_lines: listOf(f.note_lines), film_sample_rates: listOf(f.film_sample_rates), song_sample_rates: listOf(f.song_sample_rates),
+      department_id: f.department_id || null, department_for_work: f.department_for_work, top_layer: Number(f.top_layer), functions: listOf(f.functions), one_role: f.one_role, max_media_mb: Number(f.max_media_mb), note_lines: listOf(f.note_lines), film_sample_rates: listOf(f.film_sample_rates), song_sample_rates: listOf(f.song_sample_rates),
       ...a, score_rate: a.score_rate || null, song_rate: a.song_rate || null, atmos_percent: a.atmos_percent || "0", application_asks: Object.fromEntries(Object.entries(asks).filter(([, v]) => v)) as never } })),
     onSuccess: () => { toast.success("Saved"); for (const k of ["scoring-settings", "scoring-people"]) void qc.invalidateQueries({ queryKey: [k, slug] }); },
   });
@@ -45,7 +45,7 @@ function SettingsForm({ initial: s }: { initial: ScoringSettings }) {
       <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         <fieldset disabled={ro} className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
           <Card className="space-y-3 p-5">
-            <h2 className="font-semibold">People</h2>
+            <h2 className="font-semibold">People and files</h2>
             <Field label="Choose leads from" hint="Anyone whose department this is, or who also works in it, and who can sign in. Set departments under Employees.">
               <Select value={f.department_id} onChange={(e) => setF({ ...f, department_id: e.target.value })}>
                 <option value="">Everyone</option>
@@ -55,6 +55,7 @@ function SettingsForm({ initial: s }: { initial: ScoringSettings }) {
             </Field>
             <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-0.5" disabled={!f.department_id} checked={f.department_for_work && Boolean(f.department_id)} onChange={(e) => setF({ ...f, department_for_work: e.target.checked })} />
               <span>Give stages, handoffs and client changes only to them too<span className="block text-xs text-stone-500">Leave it off if people outside the department, such as an accountant, accept some stages.</span></span></label>
+            <Field label="Largest sound or film file (MB)" hint="For MP4, MOV, WAV, MP3 and M4A files added to a stage. 10 to 100. Documents and pictures: 10"><Input type="number" min={10} max={100} required value={f.max_media_mb} onChange={(e) => setF({ ...f, max_media_mb: e.target.value })} /></Field>
           </Card>
           <Card className="space-y-3 p-5">
             <h2 className="font-semibold">Palettes</h2>

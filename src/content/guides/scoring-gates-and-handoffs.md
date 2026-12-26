@@ -15,7 +15,7 @@ Every stage has a checklist, its gate. Each item is one of these kinds:
 | **Stems unmuted** | The person with the stage | A tick for **every instrument** in the palette, and a **screenshot** of the session. See below. |
 | **No gaps** | Nobody: it checks itself | Something written for every bar of a song, or every second of a cue. |
 
-The card shows who ticked each item, and when.
+The card shows who ticked each item, and when. An item can have a **description** under it, saying exactly what is wanted: which document, or who the money comes from.
 
 ### Every instrument unmuted
 
@@ -29,7 +29,16 @@ Leaving an instrument out on purpose? On the cue's or song's page, under **Expor
 
 ### Verifying the file
 
-When a stage with a stems check, or a document marked **File verified before accepting**, is handed off to you, the picture shows on the card. Look at it, then choose **I've looked at the file: it's right**. You can't accept until you have. If you send the work back, the file is verified again next time.
+When a stage with a stems check, or a document marked **File verified before accepting**, is handed off, someone looks at the file and chooses **I've looked at the file: it's right**. The stage can't be accepted until they have.
+
+**Who verifies** is set for each item under Stages and gates:
+
+- **Whoever accepts the stage**, unless you choose someone.
+- **A named person.** Then only they can verify it, not even a manager. For example, the stage is the lead composer's, but the secretary verifies the client's identity documents, and the music editor verifies the spotting log.
+
+The named person gets a message when the stage is handed off, and finds it in **My scoring work**. If the file is wrong they choose **Send back** and say why. Once every named person has verified their files, whoever accepts is told. If the stage doesn't need anyone to accept it, it moves on by itself then.
+
+If the work is sent back, its files are verified again next time. If the named person leaves the business, whoever accepts verifies instead.
 
 ### Nothing left to guess
 
@@ -40,7 +49,9 @@ A ten-second cue needs ten seconds of plan. **No gaps** looks for what's missing
 
 A ticked document with no file yet shows as *(attach the file)* until one is added.
 
-**Attaching files:** stages with a document item show a **Files** box. Pick the file kind (work file, contract or sign-off, payment proof) and upload. Files stay on that stage of that cue, so the sketch, the MIDI and the bounces are kept where they were made.
+**Attaching files:** stages with a document item show a **Files** box. Pick the file kind (work file, contract or sign-off, payment proof) and upload. You can add documents, pictures, **sound** (WAV, MP3, M4A), **film** (MP4, MOV) and MIDI. Sound and film play on the card, so nobody has to download them to check them. They can be up to 50 MB each; change that, up to 100 MB, under **Scoring settings**. Documents and pictures can be up to 10 MB.
+
+Files stay on that stage of that cue, so the sketch, the MIDI and the bounces are kept where they were made.
 
 ## Handing off
 
@@ -109,7 +120,7 @@ On the project page, click any stage in the row at the top. Its page shows every
 
 **Projects > My scoring work** (also under **Scoring > Actions**) lists:
 
-- **Waiting for you to accept**: handoffs where you're the acceptor.
+- **Waiting for you to accept or verify**: handoffs where you're the acceptor, or where you're named to verify a file.
 - **With you**: stages you have, being worked on or sent back.
 
 Each card shows the project and cue, the checklist, and the buttons, so most days you can work from here without opening each cue.
@@ -119,7 +130,7 @@ Each card shows the project and cue, the checklist, and the buttons, so most day
 Each stage has **Remind after (days)** (7 to start with). Every morning, a stage that has waited longer than that sends a reminder:
 
 - to whoever has it, if it's being worked on or was sent back;
-- to the acceptor, if it's waiting for acceptance.
+- to the acceptor, if it's waiting for acceptance, or to whoever still has a file to verify.
 
 It reminds again after the same number of days. Stages waiting for a payment, projects on hold, and stages set to 0 days aren't reminded.
 

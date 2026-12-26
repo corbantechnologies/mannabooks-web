@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import clsx from "clsx";
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
@@ -15,7 +16,7 @@ import { useFormParam } from "@/lib/page-form";
 import { useWorkspace } from "@/lib/workspace";
 
 type Kind = "check" | "document" | "approval" | "rights" | "stems" | "built" | "sketched";
-type Item = { key?: string; songs?: boolean; verify?: boolean; label: string; kind: Kind };
+type Item = { key?: string; description?: string; films?: boolean; songs?: boolean; verify?: boolean; verifier_id?: string | null; label: string; kind: Kind };
 type Pipe = "film" | "song";
 const KINDS: [Kind, string][] = [["check", "To tick"], ["document", "A document"], ["approval", "An approval"], ["rights", "Writers and shares"], ["stems", "Stems unmuted"], ["built", "No gaps"], ["sketched", "Sketch: no gaps"]];
 
@@ -155,19 +156,43 @@ function StageForm({ stage, scope, pipe, pieces, columns, onDone, onCancel }: { 
       <Card className="space-y-2 p-5">
         <h2 className="font-semibold">The gate</h2>
         <p className="text-xs text-stone-500">Everything here is done before handing off. A document needs a file attached to the stage; an approval is ticked by whoever accepts, or the project&apos;s lead.{scope === "cue" && ` "Stems unmuted" lists every instrument to tick, and needs a screenshot. "No gaps" checks itself: every bar or second must have something written.`}</p>
-        {items.map((i, n) => (
-          <div key={n} className="grid grid-cols-[1fr_auto] gap-2 sm:grid-cols-[1fr_11rem_12rem_auto]">
-            <Input value={i.label} onChange={(e) => setItems(items.map((x, j) => (j === n ? { ...x, label: e.target.value } : x)))} placeholder="e.g. IN and OUT timecodes locked" />
-            <Select className="col-span-1 max-sm:order-3 max-sm:col-span-2" value={i.kind} onChange={(e) => setItems(items.map((x, j) => (j === n ? { ...x, kind: e.target.value as Kind } : x)))}>
-              {kinds.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-            </Select>
-            <div className="space-y-1 self-center text-xs text-stone-600 max-sm:order-4 max-sm:col-span-2">
-              {pipe === "film" && <label className="flex items-center gap-2"><input type="checkbox" checked={i.songs !== false} onChange={(e) => setItems(items.map((x, j) => (j === n ? { ...x, songs: e.target.checked } : x)))} /> For songs too</label>}
-              {(i.kind === "document" || i.kind === "stems") && <label className="flex items-center gap-2"><input type="checkbox" checked={i.kind === "stems" || Boolean(i.verify)} disabled={i.kind === "stems"} onChange={(e) => setItems(items.map((x, j) => (j === n ? { ...x, verify: e.target.checked } : x)))} /> File verified before accepting</label>}
+        {items.map((i, n) => {
+          const change = (x: Partial<Item>) => setItems(items.map((y, j) => (j === n ? { ...y, ...x } : y)));
+          const verified = i.kind === "stems" || (i.kind === "document" && Boolean(i.verify));
+          return (
+            <div key={i.key ?? n} className="space-y-2 rounded-lg border border-stone-200 p-3">
+              <div className="flex items-start gap-2">
+                <div className={clsx("grid min-w-0 flex-1 gap-2", pipe === "film" ? "sm:grid-cols-[1fr_11rem_11rem]" : "sm:grid-cols-[1fr_11rem]")}>
+                  <Input aria-label="What must be done" value={i.label} maxLength={200} onChange={(e) => change({ label: e.target.value })} placeholder="e.g. IN and OUT timecodes locked" />
+                  <Select aria-label="Kind of check" value={i.kind} onChange={(e) => change({ kind: e.target.value as Kind })}>
+                    {kinds.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                  </Select>
+                  {pipe === "film" && (
+                    <Select aria-label="Asked of" value={i.films === false ? "songs" : i.songs === false ? "films" : "both"} onChange={(e) => change({ films: e.target.value !== "songs", songs: e.target.value !== "films" })}>
+                      <option value="both">Films and songs</option><option value="films">Films only</option><option value="songs">Songs only</option>
+                    </Select>
+                  )}
+                </div>
+                <Button type="button" variant="ghost" aria-label="Remove" onClick={() => setItems(items.filter((_, j) => j !== n))}><Trash2 size={14} /></Button>
+              </div>
+              <Textarea aria-label="Description" rows={2} maxLength={1000} value={i.description ?? ""} onChange={(e) => change({ description: e.target.value })}
+                placeholder={i.kind === "document" ? "Description (optional): which document, and what it must show" : "Description (optional): what it means, or who it comes from"} />
+              {(i.kind === "document" || i.kind === "stems") && (
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                  <label className="flex items-center gap-2"><input type="checkbox" checked={verified} disabled={i.kind === "stems"} onChange={(e) => change({ verify: e.target.checked })} /> File verified before accepting</label>
+                  {verified && (
+                    <label className="flex flex-wrap items-center gap-2">by
+                      <Select className="w-64 max-w-full" value={i.verifier_id ?? ""} onChange={(e) => change({ verifier_id: e.target.value || null })}>
+                        <option value="">Whoever accepts the stage</option><PeopleOptions everyone keep={i.verifier_id} />
+                      </Select>
+                    </label>
+                  )}
+                  {verified && i.verifier_id && <span className="text-xs text-stone-500">Only they can verify it, not even a manager.</span>}
+                </div>
+              )}
             </div>
-            <Button type="button" variant="ghost" aria-label="Remove" onClick={() => setItems(items.filter((_, j) => j !== n))}><Trash2 size={14} /></Button>
-          </div>
-        ))}
+          );
+        })}
         <Button type="button" variant="secondary" onClick={() => setItems([...items, { key: `k${Date.now().toString(36)}`, label: "", kind: "check" }])}><Plus size={14} /> Add an item</Button>
         <div className="border-t border-stone-100 pt-3">
           <p className="text-sm font-medium">Ready-made checks</p>

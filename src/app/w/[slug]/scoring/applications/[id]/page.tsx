@@ -123,7 +123,7 @@ export default function MusicApplicationPage() {
       <Modal open={dialog === "project"} title="Start the project" onClose={() => setDialog("")}>
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); act.mutate({ action: "start_project", code: f.code, lead_id: f.lead_id || null }); }}>
           <Field label="Your code for it"><Input required maxLength={30} value={f.code} placeholder="F-07" onChange={(e) => setF({ ...f, code: e.target.value })} /></Field>
-          <Field label="Lead"><Select value={f.lead_id} onChange={(e) => setF({ ...f, lead_id: e.target.value })}><option value="">Not set</option><PeopleOptions lead /></Select></Field>
+          <Field label="Lead"><Select value={f.lead_id} onChange={(e) => setF({ ...f, lead_id: e.target.value })}><option value="">Not set</option><PeopleOptions lead keep={f.lead_id} /></Select></Field>
           <p className="text-xs text-stone-500">The title, client, length, due date and what they asked for are filled in{a.quotation ? ", and the contract value comes from the quotation" : ""}.</p>
           <Foot pending={act.isPending} error={act.error} onCancel={() => setDialog("")} label="Start it" />
         </form>

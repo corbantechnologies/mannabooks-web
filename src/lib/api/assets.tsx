@@ -114,3 +114,20 @@ export async function downloadFile(path: string, filename: string): Promise<void
   if (!res.ok) throw new ApiError(res.status, await res.json().catch(() => undefined));
   await saveBlob(await res.blob(), filename || "download");
 }
+
+/** Download a file that can be large (sound, film) a few megabytes at a time, so a slow connection doesn't lose it halfway. */
+export async function downloadInParts(path: string, filename: string): Promise<void> {
+  const parts: Blob[] = [];
+  let at = 0, total = 0;
+  do {
+    const res = await fetch(`/api/backend${path}`, { headers: { Range: `bytes=${at}-` } });
+    if (!res.ok) throw new ApiError(res.status, await res.json().catch(() => undefined));
+    const part = await res.blob();
+    parts.push(part);
+    if (res.status !== 206) break; // the whole file at once
+    total = Number(res.headers.get("content-range")?.split("/")[1] ?? 0);
+    at += part.size;
+    if (!part.size) throw new Error("The download stopped. Try again.");
+  } while (at < total);
+  await saveBlob(new Blob(parts, { type: parts[0].type }), filename || "download");
+}

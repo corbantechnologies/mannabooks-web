@@ -7,7 +7,7 @@ import toast from "react-hot-toast";
 
 import { Badge, Card, Select } from "@/components/ui";
 import { api, unwrap } from "@/lib/api/client";
-import { downloadFile, sendForm } from "@/lib/api/assets";
+import { downloadFile, downloadInParts, sendForm } from "@/lib/api/assets";
 import { fmtDate } from "@/lib/format";
 import { useWorkspace } from "@/lib/workspace";
 import { ask } from "@/components/confirm";
@@ -25,6 +25,8 @@ const KINDS = {
 } as const;
 const EMAILED: AttachDoc[] = ["invoice", "payment", "supplier_payment"];
 
+const isFilm = (name: string) => /\.(mp4|mov)$/i.test(name);
+const isSound = (name: string) => /\.(wav|mp3|m4a)$/i.test(name);
 const isPicture = (name: string) => /\.(jpe?g|png|gif|webp)$/i.test(name);
 const size = (n: number) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 
@@ -76,7 +78,7 @@ export function Attachments({ docType, id, side, canAdd, missingEtims, onChange 
             <Select aria-label="What the file is" className="w-48 py-1.5 text-sm" value={kind} onChange={(e) => setKind(e.target.value)}>
               {KINDS[side].map(([k, label]) => <option key={k} value={k}>{label}</option>)}
             </Select>
-            <input ref={input} type="file" multiple={side === "asset"} className="hidden" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.csv,.txt"
+            <input ref={input} type="file" multiple={side === "asset"} className="hidden" accept={`image/*,application/pdf,.doc,.docx,.xls,.xlsx,.csv,.txt${side === "scoring" ? ",video/mp4,audio/wav,.mp4,.mov,.wav,.mp3,.m4a,.mid,.midi" : ""}`}
               onChange={(e) => { const list = [...(e.target.files ?? [])]; e.target.value = ""; void (async () => { for (const f of list) await upload.mutateAsync(f).catch(() => undefined); })(); }} />
             <button type="button" disabled={upload.isPending} onClick={() => input.current?.click()}
               className="rounded-md border border-stone-200 bg-white px-3 py-1.5 text-sm font-medium text-stone-800 hover:bg-stone-50 disabled:opacity-60">
@@ -98,12 +100,25 @@ export function Attachments({ docType, id, side, canAdd, missingEtims, onChange 
           ))}
         </div>
       )}
+      {side === "scoring" && files.some((f) => isFilm(f.name) || isSound(f.name)) && (
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          {files.filter((f) => isFilm(f.name) || isSound(f.name)).map((f) => {
+            const src = `/api/backend/api/v1/w/${slug}/attachments/${f.id}/`;
+            return (
+              <figure key={f.id} className="min-w-0">
+                {isFilm(f.name) ? <video controls playsInline preload="metadata" src={src} aria-label={f.name} className="aspect-video w-full rounded-md bg-black" /> : <audio controls preload="none" src={src} aria-label={f.name} className="w-full" />}
+                <figcaption className="truncate text-xs text-stone-500">{f.name}</figcaption>
+              </figure>
+            );
+          })}
+        </div>
+      )}
       {files.length > 0 && (
         <ul className="mt-3 divide-y divide-stone-100">
           {files.map((f) => (
             <li key={f.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
               <Badge tone={f.kind === "etims" ? "green" : "stone"}>{f.kind_label}</Badge>
-              <button type="button" className="min-w-0 truncate text-brand-700 hover:underline" onClick={() => void downloadFile(`/api/v1/w/${slug}/attachments/${f.id}/`, f.name).catch((e) => toast.error(e.message))}>{f.name}</button>
+              <button type="button" className="min-w-0 truncate text-brand-700 hover:underline" onClick={() => void (side === "scoring" ? downloadInParts : downloadFile)(`/api/v1/w/${slug}/attachments/${f.id}/`, f.name).catch((e) => toast.error(e.message))}>{f.name}</button>
               <span className="text-xs text-stone-500">{size(f.size ?? 0)} · {f.added_by_name ?? "Someone"}, {fmtDate(f.created_at)}</span>
               <span className="ml-auto flex items-center gap-3">
                 {emailed && canAdd && (
@@ -118,7 +133,7 @@ export function Attachments({ docType, id, side, canAdd, missingEtims, onChange 
           ))}
         </ul>
       )}
-      {!files.length && canAdd && <p className="mt-2 text-xs text-stone-500">{side === "scoring" ? "The sketch, the bounce or a screenshot of the session. Pictures show here, for whoever accepts to look at." : side === "asset" ? "Photos before and after the work, the service report, or the contractor's invoice. On a phone you can take a photo." : side === "signed" ? "The copy signed on paper, or photos of the work. On a phone you can take a photo." : "Optional: the eTIMS invoice, a receipt, the M-Pesa message or bank slip. On a phone you can take a photo."}</p>}
+      {!files.length && canAdd && <p className="mt-2 text-xs text-stone-500">{side === "scoring" ? "The sketch, the bounce (WAV or MP3), a film clip (MP4) or a screenshot of the session. Pictures, sound and film open here, for whoever verifies or accepts." : side === "asset" ? "Photos before and after the work, the service report, or the contractor's invoice. On a phone you can take a photo." : side === "signed" ? "The copy signed on paper, or photos of the work. On a phone you can take a photo." : "Optional: the eTIMS invoice, a receipt, the M-Pesa message or bank slip. On a phone you can take a photo."}</p>}
     </Card>
   );
 }

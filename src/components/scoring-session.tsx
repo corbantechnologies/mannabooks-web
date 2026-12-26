@@ -234,7 +234,7 @@ export function RevisionCard({ revision: r, onChanged }: { revision: ScoringRevi
         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Timecode"><Input value={f.timecode} placeholder="01:02:14:08" onChange={(e) => setF({ ...f, timecode: e.target.value })} /></Field>
-            <Field label="Who fixes it"><Select value={f.assignee_id} onChange={(e) => setF({ ...f, assignee_id: e.target.value })}><option value="">Nobody yet</option><PeopleOptions /></Select></Field>
+            <Field label="Who fixes it"><Select value={f.assignee_id} onChange={(e) => setF({ ...f, assignee_id: e.target.value })}><option value="">Nobody yet</option><PeopleOptions keep={f.assignee_id} /></Select></Field>
           </div>
           <Field label="What to change"><Textarea required rows={3} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></Field>
           <Field label="What was done"><Textarea rows={2} value={f.fix} onChange={(e) => setF({ ...f, fix: e.target.value })} /></Field>

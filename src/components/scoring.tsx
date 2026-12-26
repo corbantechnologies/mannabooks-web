@@ -78,11 +78,14 @@ export function useScoringPeople() {
   });
 }
 
-/** Options for choosing a lead, or who a stage or change is given to: only the department's people, as Scoring settings say. `keep` is whoever is chosen now. */
-export function PeopleOptions({ lead, keep }: { lead?: boolean; keep?: string | null }) {
+/** Options for choosing a lead, or who a stage or change is given to: only the department's people, as Scoring settings say. `keep` is whoever is chosen now; `everyone` is for jobs people outside the department do, such as verifying a contract. */
+export function PeopleOptions({ lead, keep, everyone }: { lead?: boolean; keep?: string | null; everyone?: boolean }) {
   const q = useScoringPeople();
-  const all = !lead && !q.data?.for_work;
-  return <>{(q.data?.people ?? []).filter((m) => all || m.in_department || m.id === keep).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</>;
+  const all = everyone || (!lead && !q.data?.for_work);
+  // the one chosen now is there from the start: a box whose choice only arrives later shows its first option instead
+  const found = (q.data?.people ?? []).filter((m) => all || m.in_department || m.id === keep);
+  const list = keep && !found.some((m) => m.id === keep) ? [...found, { id: keep, name: q.data ? "Someone no longer on the team" : "Loading…" }] : found;
+  return <>{list.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</>;
 }
 
 /** What a project's pieces are called: a film has cues, a song project has songs. */
@@ -90,7 +93,7 @@ export const pieces = (kind?: string) => (kind === "song"
   ? { song: true, one: "song", many: "songs", One: "Song", Many: "Songs", whole: "the project", Whole: "The project" }
   : { song: false, one: "cue", many: "cues", One: "Cue", Many: "Cues", whole: "the film", Whole: "The film" });
 
-type GateItem = { key: string; label: string; verify?: boolean; kind: "check" | "document" | "approval" | "rights" | "stems" | "built" | "sketched" };
+type GateItem = { key: string; label: string; description?: string; verify?: boolean; verifier_name?: string | null; can_verify?: boolean; kind: "check" | "document" | "approval" | "rights" | "stems" | "built" | "sketched" };
 type Tick = { done?: boolean; by?: string; at?: string; items?: Record<string, { by?: string; at?: string }>; verified?: { by?: string; at?: string } };
 
 const KIND_ICON = { check: CircleDashed, document: FileText, approval: ShieldCheck, rights: Users, stems: AudioLines, built: ScanSearch, sketched: ScanSearch } as const;
@@ -156,7 +159,6 @@ export function WorkCard({ work, onChanged, compact }: { work: ScoringWork; onCh
   const done = work.status === "accepted";
   const canTick = (kind: string) => !done && !locked && (kind === "approval" ? work.can_approve : work.can_work && work.status !== "handed_off");
   const hasDocs = items.some((i) => i.kind === "document" || i.kind === "stems");
-  const verifying = work.status === "handed_off" && work.can_accept;
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -179,25 +181,27 @@ export function WorkCard({ work, onChanged, compact }: { work: ScoringWork; onCh
           {items.map((i) => {
             const c = checks[i.key];
             const Icon = c?.done ? Check : KIND_ICON[i.kind] ?? CircleDashed;
-            const seen = i.verify && (c?.verified || verifying) && (
+            const seen = i.verify && !done && (c?.verified || i.can_verify || i.verifier_name) && (
               <div className="ml-6 mt-1 text-sm">
-                {c?.verified ? <span className="inline-flex flex-wrap items-center gap-1.5 text-xs text-green-700"><Eye size={12} /> File verified by {stamp(c.verified.by, c.verified.at)}{verifying && <button type="button" className="underline" onClick={() => act.mutate({ action: "verify", key: i.key, done: false })}>Undo</button>}</span>
+                {c?.verified ? <span className="inline-flex flex-wrap items-center gap-1.5 text-xs text-green-700"><Eye size={12} /> File verified by {stamp(c.verified.by, c.verified.at)}{i.can_verify && <button type="button" className="underline" onClick={() => act.mutate({ action: "verify", key: i.key, done: false })}>Undo</button>}</span>
+                  : !i.can_verify ? <span className="inline-flex items-center gap-1.5 text-xs text-stone-500"><Eye size={12} /> {i.verifier_name} verifies the file{work.status === "handed_off" ? ": waiting for them" : " after the handoff"}</span>
                   : <Button type="button" variant="secondary" className="px-2 py-1 text-xs" disabled={act.isPending} onClick={() => act.mutate({ action: "verify", key: i.key, done: true })}><Eye size={12} /> I&apos;ve looked at the file: it&apos;s right</Button>}
               </div>
             );
+            const about = i.description && <span className="block whitespace-pre-line text-xs text-stone-500">{i.description}</span>;
             if (i.kind === "built" || i.kind === "sketched") {
               const gap = work.missing.find((x) => x.startsWith(`${i.label}: `))?.slice(i.label.length + 2);
               return (
                 <li key={i.key} className="flex items-start gap-2 text-sm">
                   {gap ? <CircleAlert size={14} className="mt-0.5 shrink-0 text-amber-600" /> : <Check size={14} className="mt-0.5 shrink-0 text-green-700" />}
-                  <span className="min-w-0">{i.label}{gap ? <span className="block text-xs text-amber-800">{gap[0].toUpperCase() + gap.slice(1)}. {work.can_work && work.cue && <Link className="underline" href={`/w/${slug}/scoring/${work.project}/cues/${work.cue}?form=edit`}>Fill it in</Link>}</span> : <span className="ml-2 text-xs text-stone-500">checked for you</span>}</span>
+                  <span className="min-w-0">{i.label}{gap ? <span className="block text-xs text-amber-800">{gap[0].toUpperCase() + gap.slice(1)}. {work.can_work && work.cue && <Link className="underline" href={`/w/${slug}/scoring/${work.project}/cues/${work.cue}?form=edit`}>Fill it in</Link>}</span> : <span className="ml-2 text-xs text-stone-500">checked for you</span>}{about}</span>
                 </li>
               );
             }
             if (i.kind === "stems" && work.stem_sheet.length > 0) {
               return (
                 <li key={i.key} className="text-sm">
-                  <span className="flex items-start gap-2"><AudioLines size={14} className="mt-0.5 shrink-0 text-stone-500" /><span className="min-w-0">{i.label}<span className="ml-2 inline-flex items-center gap-1 text-xs text-stone-500"><FileText size={12} />screenshot needed</span></span></span>
+                  <span className="flex items-start gap-2"><AudioLines size={14} className="mt-0.5 shrink-0 text-stone-500" /><span className="min-w-0">{i.label}<span className="ml-2 inline-flex items-center gap-1 text-xs text-stone-500"><FileText size={12} />screenshot needed</span>{about}</span></span>
                   <StemTicks rows={work.stem_sheet} ticks={c?.items ?? {}} disabled={!canTick(i.kind) || act.isPending} onTick={(instruments, done) => act.mutate({ action: "tick", key: i.key, done, instruments })} />
                   {seen}
                 </li>
@@ -213,6 +217,7 @@ export function WorkCard({ work, onChanged, compact }: { work: ScoringWork; onCh
                     {i.kind === "rights" && !done && <Link className="ml-2 text-xs text-brand-700 underline" href={`/w/${slug}/scoring/${work.project}/cue-sheet?form=${work.cue ?? "rights"}`}>Add or check them</Link>}
                     {i.kind !== "check" && i.kind !== "rights" && <span className="ml-2 inline-flex items-center gap-1 text-xs text-stone-500"><Icon size={12} />{i.kind === "document" ? "file needed" : i.kind === "stems" ? "screenshot needed" : "approval"}</span>}
                     {c?.done && c.by && <span className="ml-2 text-xs text-stone-500">{stamp(c.by, c.at)}</span>}
+                    {about}
                   </span>
                 </label>
                 {seen}
@@ -231,12 +236,8 @@ export function WorkCard({ work, onChanged, compact }: { work: ScoringWork; onCh
         {(work.status === "open" || work.status === "sent_back") && work.can_work && !locked && (
           <Button onClick={() => setDialog("hand_off")}>Hand off</Button>
         )}
-        {work.status === "handed_off" && work.can_accept && (
-          <>
-            <Button loading={act.isPending} onClick={() => act.mutate({ action: "accept" })}>Accept</Button>
-            <Button variant="secondary" onClick={() => setDialog("send_back")}>Send back</Button>
-          </>
-        )}
+        {work.can_accept && <Button loading={act.isPending} onClick={() => act.mutate({ action: "accept" })}>Accept</Button>}
+        {work.can_send_back && <Button variant="secondary" onClick={() => setDialog("send_back")}>Send back</Button>}
         {work.status === "handed_off" && work.can_work && !work.can_accept && (
           <Button variant="secondary" loading={act.isPending} onClick={() => act.mutate({ action: "recall" })}>Take it back</Button>
         )}

@@ -29,12 +29,12 @@ export default function MyScoringWorkPage() {
   );
   return (
     <div className="w-full space-y-4">
-      <PageHeader title="My scoring work" guide="scoring" description="Stages with you, and handoffs waiting for you to accept." />
+      <PageHeader title="My scoring work" guide="scoring" description="Stages with you, and handoffs waiting for you to accept or to verify a file in." />
       {q.isLoading ? <Spinner /> : q.error ? <ErrorState error={q.error} /> : rows.length === 0 ? (
-        <EmptyState title="Nothing waiting for you">When a stage is given to you or a handoff needs your acceptance, it shows here and in the bell.</EmptyState>
+        <EmptyState title="Nothing waiting for you">When a stage is given to you or a handoff needs you to accept it or verify a file, it shows here and in the bell.</EmptyState>
       ) : (
         <>
-          {toAccept.length > 0 && <section className="space-y-2"><h2 className="font-semibold">Waiting for you to accept ({toAccept.length})</h2><div className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">{toAccept.map(card)}</div></section>}
+          {toAccept.length > 0 && <section className="space-y-2"><h2 className="font-semibold">Waiting for you to accept or verify ({toAccept.length})</h2><div className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">{toAccept.map(card)}</div></section>}
           {mine.length > 0 && <section className="space-y-2"><h2 className="font-semibold">With you ({mine.length})</h2><div className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">{mine.map(card)}</div></section>}
         </>
       )}
